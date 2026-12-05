@@ -777,6 +777,9 @@ def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None =
                 kept = policy.finalize(finding, asset)
                 if kept is not None:
                     findings.append(kept)
+    from .chrome_p256 import findings as chrome_p256_findings  # noqa: PLC0415 (cross-asset: needs every cert)
+
+    findings += chrome_p256_findings(assets, policy, skip)
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))
     return findings

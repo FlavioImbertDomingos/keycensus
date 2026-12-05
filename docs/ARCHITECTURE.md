@@ -107,6 +107,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/analysis/strength.py` | security strength & quantum classification tables |
 | `keycensus/analysis/policy.py` | rules engine + policy loading/merging |
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |
+| `keycensus/analysis/chrome_p256.py` | Chrome's P-256 CA distrust: the CCADB-derived list (`data/chrome-p256-cas.json`) and the chain walk |
 | `keycensus/analysis/executive.py` | executive summary: quantum-vulnerable share and milestones from docs/PQC-TIMELINE.md |
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
 | `keycensus/identity.py` | the same certificate or key in several places as one asset; relationships |
@@ -124,5 +125,5 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `mock-voltage/` | Flask mock of a Voltage export + an HTTPS port |
 | `tests/` | pytest; `fixtures/` holds the vendored CycloneDX schemas |
 | `deploy/` | least-privilege kits: AWS, Azure, GCP, Vault, AD |
-| `packaging/` | PyInstaller build, the first-run smoke test, the Homebrew formula generator |
+| `packaging/` | PyInstaller build, the first-run smoke test, the Homebrew formula generator, the Chrome P-256 list builder |
 | `prometheus/`, `grafana/` | optional monitoring profile |
