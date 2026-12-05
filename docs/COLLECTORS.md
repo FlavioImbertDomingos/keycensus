@@ -486,7 +486,9 @@ not configured is still reported, as a locked keystore, with its protection. Key
 ```
 
 One `protocol` asset per endpoint (negotiated version, cipher suite, legacy versions the server
-*also* accepts, key exchange group) plus one `certificate` asset for the leaf. Verification is disabled
+*also* accepts, key exchange group) plus one `certificate` asset for the leaf and, on Python 3.13 and later, one
+for each CA certificate the server sends (`served_chain_of` names the leaf, `chain_position` its place).
+Those intermediates are what the `chrome-p256-ca` rule checks ([CHROME-P256.md](CHROME-P256.md)). Verification is disabled
 on purpose — we inventory, we don't trust. `probe_legacy` needs an OpenSSL that can still speak TLS 1.0
 (`@SECLEVEL=0`); if it can't, legacy versions are reported as not accepted.
 

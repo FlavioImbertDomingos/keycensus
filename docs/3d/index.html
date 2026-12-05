@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keycensus 3D Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical map shown to colleagues and auditors
+   IDEA a metro map stood up in three dimensions: four stacked levels, one line per stage, data riding up
+   PICTURE the 3D tower itself: 16 sources on the ground ring, inventory, analysis, outputs above, clickable
+   COLOUR white / night #0e1116, metro blue #0a5cff, green #00a05a, amber #ffb400, red #e6261f, black ink
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT laptop: title row, scene left (2/3) with detail card right; phone: title, scene, card, then the full list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#11141b,#eef1f6);--muted:light-dark(#4a5263,#a7b0c0);--rule:light-dark(#e3e6ec,#262c38);--card:light-dark(#f6f7f9,#161b24);--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--red:#e6261f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+.lede{color:var(--muted);margin:10px 0 0;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.levels{display:flex;flex-wrap:wrap;gap:8px}
+.levels button{font:600 14px Figtree,sans-serif;border:2px solid var(--c);background:transparent;color:var(--ink);border-radius:22px;padding:8px 14px;min-height:40px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.levels button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.levels button[aria-pressed=true]{background:var(--c);color:#fff}
+.levels button[aria-pressed=true] i{background:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.fig{position:relative;min-height:620px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab{position:absolute;left:0;top:0;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);transform:translate(-50%,-140%);transition:opacity .2s}
+.lab.core{font-size:14px;font-weight:800}
+.lab.dim{opacity:.25}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools button{font:600 13px Figtree,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+.hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 8px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card .lvl{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.card .lvl i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.card h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0}
+.card p{margin:0}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0}
+.card code{font-size:14px;overflow-wrap:anywhere}
+.card a{color:var(--blue);font-weight:600}
+.flow{font-size:15px;border-top:1px solid var(--rule);padding-top:10px}
+.flow b{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:8px}
+.list h3{font-size:18px;margin:0 0 8px;padding-bottom:6px;border-bottom:4px solid var(--c)}
+.list button{all:unset;display:block;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.list button b{display:block;font-weight:600}
+.list button span{color:var(--muted);font-size:14px}
+.list button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
+.note{color:var(--muted);font-size:14px;margin-top:20px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.fig{min-height:440px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fig{min-height:380px}.list{grid-template-columns:1fr}.hint{display:none}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>keycensus, level by level</h1>
+      <p class="lede">From 16 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
+    </div>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="stage">
+    <div class="fig" id="fig">
+      <div class="hint" id="hint">Drag to turn · scroll or pinch to zoom · click a stop</div>
+      <div class="tools"><button id="spin" type="button">Pause</button><button id="reset" type="button">Reset view</button></div>
+    </div>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="sec">Every stop on the map</h2>
+  <div class="list" id="list"></div>
+  <p class="note">keycensus 0.22.0. Each stop links to its page in the repository's docs folder.</p>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const DOC = "https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/";
+const LEVELS = [
+  {id: "src", name: "Sources", c: "#0a5cff", y: 0, blurb: "What keycensus reads, each with a least-privilege grant"},
+  {id: "inv", name: "Inventory", c: "#00a05a", y: 4.2, blurb: "One record per place, grouped into assets, with coverage"},
+  {id: "ana", name: "Evidence and analysis", c: "#ffb400", y: 8.4, blurb: "Policy, Chrome, linking and observed use"},
+  {id: "out", name: "Outputs", c: "#e6261f", y: 12.6, blurb: "What auditors, operators and tools receive"}
+];
+const S = (id, name, desc) => ({id, lvl: "src", name, desc, doc: "COLLECTORS.md", facts: []});
+const N = [
+  S("pkcs11", "PKCS#11 HSMs", "Thales Luna, Entrust nShield, CloudHSM, Utimaco and SoftHSM through the vendor's PKCS#11 library."),
+  S("vault", "HashiCorp Vault", "Transit keys and PKI certificates, with the policies that grant each key."),
+  S("aws-kms", "AWS KMS", "Keys and CloudHSM key stores, grants and key policies; one account or a whole Organization."),
+  S("azure-keyvault", "Azure Key Vault", "Key Vault and Managed HSM keys and certificates, RBAC and access policies."),
+  S("gcp-kms", "Google Cloud KMS", "Software, HSM and external keys, with the IAM bindings on each key."),
+  S("ciphertrust", "CipherTrust", "Thales CipherTrust Manager keys over REST, with application and owner."),
+  S("keysafe5", "KeySafe 5", "Entrust nShield Security World keys over REST."),
+  S("voltage", "Voltage", "OpenText Voltage SecureData key inventory export."),
+  S("adcs", "AD CS", "CA certificates and templates from Active Directory, issued certificates from certutil exports."),
+  S("kubernetes", "Kubernetes", "TLS and Opaque secrets, cert-manager Certificates, and the pods and ingresses that use them."),
+  S("pem", "Files", "PEM and DER certificates and keys, PKCS#12 and Java keystores, SSH keys (also called files)."),
+  S("code", "Source code", "Hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C# and C."),
+  S("tls", "TLS endpoints", "Protocol, cipher, key exchange (classical, hybrid, ML-KEM), the certificate and the chain the server sends."),
+  S("ssh", "SSH servers", "Offered key exchange including post-quantum hybrids, host key, ciphers and MACs."),
+  S("network", "Network discovery", "Scans CIDR ranges for TLS, LDAP and SSH, then probes each endpoint."),
+  S("ct", "Certificate Transparency", "Every public certificate issued for your domains, found on a host or not."),
+  {id: "assets", lvl: "inv", name: "Assets and coverage", doc: "QUALIFICATION.md", desc: "Every key, certificate and protocol, normalised into one model. Each source reports complete, partial or failed, so a denied mount shows as a gap instead of a short count.", facts: ["Findings, diffs and carry-forward stay per record", "<code>inventory.json</code> is the source of truth"]},
+  {id: "doctor", lvl: "inv", name: "Doctor", doc: "DOCTOR.md", desc: "What each source reached, what it missed, and the exact grant that fixes it, file by file.", facts: ["<code>keycensus doctor</code>", "Run by <code>keycensus init</code> on every new source"]},
+  {id: "identity", lvl: "inv", name: "Asset identity", doc: "IDENTITY.md", desc: "The same certificate in a file, a secret and on an endpoint is one asset with three observations. Certificates match by fingerprint, keys by public key, AWS multi-region keys by key id.", facts: ["Names never match anything", "A copy going away is not a deletion"]},
+  {id: "rels", lvl: "inv", name: "Relationships", doc: "IDENTITY.md", desc: "Which key a certificate certifies, which CA issued it, which Key Vault key backs it.", facts: ["<code>certifies</code>, <code>issued-by</code>, <code>backed-by</code>", "Feeds the Chrome chain walk"]},
+  {id: "policy", lvl: "ana", name: "Policy packs", doc: "POLICY.md", desc: "Versioned rule sets graded against PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547. Rules can take effect on a date and change severity on a schedule.", facts: ["Every finding records the pack and version", "<code>nist-pqc</code> follows IR 8547's dates"]},
+  {id: "chrome", lvl: "ana", name: "Chrome P-256 CAs", doc: "CHROME-P256.md", desc: "Certificates whose chain includes a P-256 CA key Chrome trusts. Chrome 164 rejects them from 2027-03-15.", facts: ["323 CA keys, built from CCADB", "High now, critical from 2027-03-15"]},
+  {id: "linking", lvl: "ana", name: "Linking", doc: "LINKING.md", desc: "Who may use each key (grants, policies, RBAC, mounts) and which application says it does (config and SBOMs), joined in both directions.", facts: ["<code>unlinked-asset</code> for keys nobody claims", "The blast radius of a revoked key"]},
+  {id: "observed", lvl: "ana", name: "Observed use", doc: "OBSERVED-USE.md", desc: "Who actually called each key, from CloudTrail, the Vault audit device, Key Vault AuditEvent logs and Google Cloud Audit Logs.", facts: ["Unknown when no log covers a key, never unused", "<code>key-not-used</code> and authorised-but-unseen consumers"]},
+  {id: "pqc", lvl: "ana", name: "Quantum readiness", doc: "PQC-TIMELINE.md", desc: "Which keys and key exchanges are quantum-vulnerable, and the executive summary against the NIST and EO 14412 milestones.", facts: ["Hybrid and ML-KEM key exchange recognised", "Harvest-now-decrypt-later graded higher"]},
+  {id: "hub", lvl: "ana", name: "inventory.json", doc: "ARCHITECTURE.md", desc: "Assets, identities, relationships, coverage, findings and observed use in one signed file. Every output is rendered from it.", facts: ["Ed25519-signed manifests, RFC 3161 timestamps", "Re-render any output without rescanning"], core: true},
+  {id: "cbom", lvl: "out", name: "CBOM", doc: "CBOM.md", desc: "CycloneDX 1.6 or 1.7 with one component per asset, evidence occurrences and dependency edges.", facts: ["Round-tripped through Dependency-Track 5.1 in CI"]},
+  {id: "report", lvl: "out", name: "HTML report", doc: "ARCHITECTURE.md", desc: "The human answer: findings, coverage, blast radius, observed callers, assets seen in several places.", facts: ["<code>report.html</code>"]},
+  {id: "sarif", lvl: "out", name: "SARIF", doc: "SARIF.md", desc: "Findings for GitHub code scanning, with code findings at file and line.", facts: ["Stable fingerprints across scans"]},
+  {id: "metrics", lvl: "out", name: "Prometheus and alerts", doc: "ALERTING.md", desc: "Gauges for findings, coverage and use, and change alerts that page or go to a digest.", facts: ["Alert rules and a Grafana dashboard ship with it"]},
+  {id: "diff", lvl: "out", name: "Diff", doc: "DIFF.md", desc: "What changed between two scans, and whether the asset, the policy or the date caused it.", facts: ["<code>keycensus diff</code>"]},
+  {id: "serve", lvl: "out", name: "serve", doc: "PERMISSIONS.md", desc: "Long-running mode with token or OIDC login, TLS, an audit log and signed manifests for every rescan.", facts: ["Helm chart and compose demo"]},
+  {id: "dtrack", lvl: "out", name: "Dependency-Track", doc: "DEPENDENCY-TRACK.md", desc: "Upload the CBOM and see the dependency graph next to your SBOMs.", facts: ["5.1 and later; 4.x cannot import a CBOM"]}
+];
+const E = [];
+N.filter(n => n.lvl === "src").forEach(n => E.push([n.id, "assets"]));
+[["assets","doctor"],["assets","identity"],["identity","rels"],["assets","policy"],["rels","chrome"],["assets","linking"],["assets","pqc"],["assets","observed"],
+ ["policy","hub"],["chrome","hub"],["linking","hub"],["observed","hub"],["pqc","hub"],
+ ["hub","cbom"],["hub","report"],["hub","sarif"],["hub","metrics"],["hub","diff"],["hub","serve"],["cbom","dtrack"]].forEach(e => E.push(e));
+["aws-kms","vault","azure-keyvault","gcp-kms"].forEach(s => E.push([s, "observed", "log"]));
+const byId = Object.fromEntries(N.map(n => [n.id, n]));
+const lvl = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// positions: rings per level
+const RAD = {src: 7.2, inv: 2.6, ana: 4.6, out: 4.8};
+LEVELS.forEach(L => {
+  const ns = N.filter(n => n.lvl === L.id && !n.core);
+  ns.forEach((n, i) => { const a = i / ns.length * Math.PI * 2 + (L.id === "src" ? 0 : 0.4); n.p = [Math.cos(a) * RAD[L.id], L.y, Math.sin(a) * RAD[L.id]]; });
+});
+byId.hub.p = [0, 10.5, 0];
+
+// level chips and the full list
+let focus = null, selected = "chrome";
+const levelsEl = document.getElementById("levels");
+levelsEl.innerHTML = LEVELS.map(L => `<button type="button" data-l="${L.id}" style="--c:${L.c}" aria-pressed="false"><i></i>${esc(L.name)}</button>`).join("");
+document.getElementById("list").innerHTML = LEVELS.map(L => `<div style="--c:${L.c}"><h3>${esc(L.name)}</h3>${N.filter(n => n.lvl === L.id).map(n => `<button type="button" data-n="${n.id}"><b>${esc(n.name)}</b><span>${esc(n.desc.split(". ")[0].replace(/\.$/, ""))}</span></button>`).join("")}</div>`).join("");
+
+function flow(id) {
+  const from = E.filter(e => e[1] === id).map(e => byId[e[0]].name), to = E.filter(e => e[0] === id).map(e => byId[e[1]].name);
+  const row = (h, xs) => xs.length ? `<div class="flow"><b>${h}</b>${xs.length > 6 ? `${xs.length} sources` : xs.map(esc).join(", ")}</div>` : "";
+  return row("Fed by", from) + row("Feeds", to);
+}
+function showCard(id) {
+  const n = byId[id], L = lvl[n.lvl];
+  selected = id;
+  document.getElementById("card").innerHTML = `<div class="lvl" style="--c:${L.c}"><i></i>${esc(L.name)}</div><h2>${esc(n.name)}</h2><p>${esc(n.desc)}</p>${n.facts.length ? `<ul>${n.facts.map(f => `<li>${f}</li>`).join("")}</ul>` : ""}${flow(id)}<p><a href="${DOC}${n.doc}">Read docs/${esc(n.doc)}</a></p>`;
+  if (window.__kc) window.__kc.highlight();
+}
+document.getElementById("list").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) { showCard(b.dataset.n); document.getElementById("card").scrollIntoView({block: "nearest", behavior: "smooth"}); } });
+levelsEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-l]"); if (!b) return;
+  focus = focus === b.dataset.l ? null : b.dataset.l;
+  levelsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.l === focus)));
+  if (window.__kc) window.__kc.highlight();
+});
+showCard(selected);
+
+// the 3D scene
+const fig = document.getElementById("fig");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ok = false;
+try { ok = !!window.THREE && !!document.createElement("canvas").getContext("webgl"); } catch (e) { ok = false; }
+if (!ok) {
+  fig.insertAdjacentHTML("beforeend", `<div class="fallback">The 3D map needs WebGL, which this browser has turned off. Every stop is listed below.</div>`);
+  document.getElementById("hint").hidden = true;
+} else {
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  fig.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+  const home = new THREE.Vector3(16, 10.5, 18);
+  camera.position.copy(home);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 5.6, 0);
+  controls.enableDamping = true; controls.minDistance = 8; controls.maxDistance = 45;
+  controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.65); sun.position.set(8, 20, 10); scene.add(sun);
+
+  const inkColor = () => getComputedStyle(document.body).color;
+  // level discs
+  const discs = {};
+  LEVELS.forEach(L => {
+    const r = L.id === "src" ? 8.4 : L.id === "out" ? 6 : L.id === "ana" ? 5.8 : 3.8;
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 72), new THREE.MeshBasicMaterial({color: L.c, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false}));
+    disc.rotation.x = -Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.06, r, 96), new THREE.MeshBasicMaterial({color: L.c, transparent: true, opacity: 0.8, side: THREE.DoubleSide}));
+    ring.rotation.x = -Math.PI / 2;
+    g.add(disc, ring); g.position.y = L.y - 0.02; scene.add(g); discs[L.id] = [disc, ring];
+  });
+  // stops
+  const meshes = [];
+  N.forEach(n => {
+    const L = lvl[n.lvl];
+    const geo = n.lvl === "src" ? new THREE.SphereGeometry(0.34, 24, 16) : n.core ? new THREE.CylinderGeometry(0.9, 0.9, 0.5, 40) : new THREE.BoxGeometry(0.9, 0.5, 0.9);
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color: L.c, transparent: true, opacity: 1}));
+    m.position.set(...n.p); m.userData.id = n.id; scene.add(m); meshes.push(m); n.mesh = m;
+    const lab = document.createElement("div"); lab.className = "lab" + (n.lvl === "src" ? "" : " core"); lab.textContent = n.name; fig.appendChild(lab); n.lab = lab;
+  });
+  // lines with travelling dots
+  const lines = [], dots = [];
+  E.forEach(([a, b, kind]) => {
+    const A = new THREE.Vector3(...byId[a].p), B = new THREE.Vector3(...byId[b].p);
+    const mid = A.clone().lerp(B, 0.5); mid.y += kind === "log" ? 1.6 : 0.6;
+    const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+    const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
+    const col = kind === "log" ? "#7b8494" : lvl[byId[b].lvl].c;
+    const mat = kind === "log" ? new THREE.LineDashedMaterial({color: col, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.7}) : new THREE.LineBasicMaterial({color: col, transparent: true, opacity: 0.45});
+    const line = new THREE.Line(geo, mat); if (kind === "log") line.computeLineDistances();
+    line.userData = {a, b}; scene.add(line); lines.push(line);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({color: col}));
+    dot.userData = {curve, t: Math.random(), a, b}; scene.add(dot); dots.push(dot);
+  });
+
+  let near = new Set();
+  function highlight() {
+    near = new Set([selected]);
+    E.forEach(([a, b]) => { if (a === selected) near.add(b); if (b === selected) near.add(a); });
+    N.forEach(n => {
+      const on = (!focus || n.lvl === focus);
+      n.mesh.material.opacity = on ? 1 : 0.18;
+      n.mesh.scale.setScalar(n.id === selected ? 1.45 : 1);
+      n.lab.classList.toggle("dim", !on);
+    });
+    lines.forEach(l => {
+      const touch = l.userData.a === selected || l.userData.b === selected;
+      const on = !focus || byId[l.userData.a].lvl === focus || byId[l.userData.b].lvl === focus;
+      l.material.opacity = touch ? 0.95 : on ? 0.4 : 0.06;
+    });
+    dots.forEach(d => { const on = !focus || byId[d.userData.a].lvl === focus || byId[d.userData.b].lvl === focus; d.visible = on; });
+    LEVELS.forEach(L => { discs[L.id][0].material.opacity = focus === L.id ? 0.16 : 0.07; });
+  }
+  window.__kc = {highlight};
+  highlight();
+
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let down = null;
+  renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; spinBtn.textContent = "Spin"; });
+  renderer.domElement.addEventListener("pointerup", e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(meshes)[0];
+    if (hit) showCard(hit.object.userData.id);
+  });
+  renderer.domElement.addEventListener("pointermove", e => {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    renderer.domElement.style.cursor = ray.intersectObjects(meshes).length ? "pointer" : "grab";
+  });
+  const spinBtn = document.getElementById("spin");
+  if (reduce) spinBtn.textContent = "Spin";
+  spinBtn.addEventListener("click", () => { controls.autoRotate = !controls.autoRotate; spinBtn.textContent = controls.autoRotate ? "Pause" : "Spin"; });
+  document.getElementById("reset").addEventListener("click", () => { camera.position.copy(home); controls.target.set(0, 5.6, 0); controls.update(); });
+
+  let fitted = false;
+  const size = () => {
+    const W = fig.clientWidth, H = fig.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    if (!fitted) { home.multiplyScalar(W / H < 1 ? 1.3 : 1); camera.position.copy(home); fitted = true; }
+  };
+  const ro = new ResizeObserver(size); ro.observe(fig); size();
+  const v = new THREE.Vector3();
+  function frame() {
+    controls.update();
+    if (!reduce) dots.forEach(d => { d.userData.t = (d.userData.t + 0.0045) % 1; d.position.copy(d.userData.curve.getPoint(d.userData.t)); });
+    else dots.forEach(d => d.position.copy(d.userData.curve.getPoint(0.5)));
+    renderer.render(scene, camera);
+    const W = fig.clientWidth, H = fig.clientHeight;
+    N.forEach(n => {
+      v.set(n.p[0], n.p[1], n.p[2]).project(camera);
+      const vis = v.z < 1 && (W >= 600 || near.has(n.id));
+      n.lab.style.display = vis ? "" : "none";
+      n.lab.style.left = ((v.x + 1) / 2 * W) + "px";
+      n.lab.style.top = ((1 - v.y) / 2 * H) + "px";
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+}
+</script>
+</html>

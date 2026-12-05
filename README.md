@@ -389,6 +389,7 @@ Prometheus. Urgency is re-mappable per estate (`changes.urgency` in the config),
 - [docs/OBSERVED-USE.md](docs/OBSERVED-USE.md) — who actually called each key, from CloudTrail, Vault, Key Vault and Google Cloud audit logs
 - [docs/SARIF.md](docs/SARIF.md) — findings as SARIF 2.1.0 for GitHub code scanning
 - [docs/INSTALL.md](docs/INSTALL.md) — binaries, Homebrew, pipx and extras, `keycensus init`
+- [docs/3d/index.html](docs/3d/index.html) — an interactive 3D map of keycensus: every source, the inventory, the evidence and analysis layer and the outputs, each linked to its page (open it in a browser, or with GitHub Pages at `/keycensus/3d/`)
 - [docs/CHROME-P256.md](docs/CHROME-P256.md) — which certificates Chrome stops trusting on 2027-03-15 because a CA in their chain has a P-256 key
 - [docs/ROADMAP.md](docs/ROADMAP.md) — what comes next, with stages and acceptance criteria
 - [docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md) — pushing the CBOM into OWASP Dependency-Track

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- docs/3d/index.html: an interactive 3D map of keycensus (sources, inventory, evidence and analysis,
+  outputs), each stop linked to its documentation page.
+- Docs: 0.22.0 is on PyPI; the release workflow has run end to end, so PyPI and the binaries move to
+  integration-tested; the TLS collector's served chain is documented; install and SARIF examples use the
+  current release.
+
 ## 0.22.0 — 2026-12-05
 
 **Chrome's distrust of P-256 CA keys (Chrome 164, 2027-03-15).**

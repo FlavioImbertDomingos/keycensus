@@ -57,7 +57,7 @@ DESCRIPTIONS = {
     "files": "Same as pem",
     "kubernetes": "Kubernetes TLS and Opaque secrets (certificates, keys, keystores) and cert-manager Certificates",
     "code": "Source code: hard-coded private keys and keystores, crypto API calls in Python, Java, Go, JS/TS, C#, C",
-    "tls": "Live TLS endpoints: protocol, cipher suite, key exchange (classical / hybrid / ML-KEM), leaf certificate",
+    "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), certificate and chain",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "network": "Discovery: scan CIDR ranges for TLS, LDAP (StartTLS and LDAPS) and SSH endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",
