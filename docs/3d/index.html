@@ -59,6 +59,15 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
 .note{color:var(--muted);font-size:14px;margin-top:20px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.fig{min-height:440px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.fig{min-height:380px}.list{grid-template-columns:1fr}.hint{display:none}}
+.capleg{display:none}
+.cap .band{padding:0}
+.cap .top,.cap .card,.cap .tools,.cap .hint,.cap .sec,.cap #list,.cap .note{display:none}
+.cap .stage{display:block;margin:0}
+.cap .fig{position:fixed;inset:0;border:0;border-radius:0;min-height:0}
+.cap .capleg{display:flex;position:absolute;left:24px;top:20px;flex-direction:column;gap:6px;z-index:2}
+.capleg b{font-size:26px;letter-spacing:-.02em;font-weight:800}
+.capleg span{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.capleg i{width:12px;height:12px;border-radius:50%}
 </style>
 
 <div class="band"><div class="wrap">
@@ -152,6 +161,8 @@ byId.hub.p = [0, 10.5, 0];
 
 // level chips and the full list
 let focus = null, selected = "chrome";
+const CAPTURE = location.hash === "#capture";
+if (CAPTURE) { document.body.classList.add("cap"); selected = "__none"; }
 const levelsEl = document.getElementById("levels");
 levelsEl.innerHTML = LEVELS.map(L => `<button type="button" data-l="${L.id}" style="--c:${L.c}" aria-pressed="false"><i></i>${esc(L.name)}</button>`).join("");
 document.getElementById("list").innerHTML = LEVELS.map(L => `<div style="--c:${L.c}"><h3>${esc(L.name)}</h3>${N.filter(n => n.lvl === L.id).map(n => `<button type="button" data-n="${n.id}"><b>${esc(n.name)}</b><span>${esc(n.desc.split(". ")[0].replace(/\.$/, ""))}</span></button>`).join("")}</div>`).join("");
@@ -174,7 +185,7 @@ levelsEl.addEventListener("click", e => {
   levelsEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.l === focus)));
   if (window.__kc) window.__kc.highlight();
 });
-showCard(selected);
+if (!CAPTURE) showCard(selected);
 
 // the 3D scene
 const fig = document.getElementById("fig");
@@ -185,7 +196,7 @@ if (!ok) {
   fig.insertAdjacentHTML("beforeend", `<div class="fallback">The 3D map needs WebGL, which this browser has turned off. Every stop is listed below.</div>`);
   document.getElementById("hint").hidden = true;
 } else {
-  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: CAPTURE});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   fig.prepend(renderer.domElement);
   const scene = new THREE.Scene();
@@ -285,11 +296,7 @@ if (!ok) {
   };
   const ro = new ResizeObserver(size); ro.observe(fig); size();
   const v = new THREE.Vector3();
-  function frame() {
-    controls.update();
-    if (!reduce) dots.forEach(d => { d.userData.t = (d.userData.t + 0.0045) % 1; d.position.copy(d.userData.curve.getPoint(d.userData.t)); });
-    else dots.forEach(d => d.position.copy(d.userData.curve.getPoint(0.5)));
-    renderer.render(scene, camera);
+  function labels() {
     const W = fig.clientWidth, H = fig.clientHeight;
     N.forEach(n => {
       v.set(n.p[0], n.p[1], n.p[2]).project(camera);
@@ -298,10 +305,36 @@ if (!ok) {
       n.lab.style.left = ((v.x + 1) / 2 * W) + "px";
       n.lab.style.top = ((1 - v.y) / 2 * H) + "px";
     });
+  }
+  if (CAPTURE) {
+    fig.insertAdjacentHTML("afterbegin", `<div class="capleg"><b>keycensus</b>${LEVELS.map(L => `<span><i style="background:${L.c}"></i>${esc(L.name)}</span>`).join("")}</div>`);
+    controls.autoRotate = false;
+    const R = Math.hypot(home.x, home.z) * 1.12, a0 = Math.atan2(home.z, home.x), camY = home.y * 1.75;
+    controls.target.set(0, 5.7, 0);
+    dots.forEach((d, k) => { d.userData.seed = (k * 0.6180339) % 1; });
+    window.__kc.capture = (i, n) => {
+      const a = a0 + Math.PI * 2 * i / n;
+      camera.position.set(R * Math.cos(a), camY, R * Math.sin(a));
+      camera.lookAt(controls.target);
+      dots.forEach(d => d.position.copy(d.userData.curve.getPoint((d.userData.seed + 3 * i / n) % 1)));
+      renderer.render(scene, camera);
+      labels();
+      return true;
+    };
+    window.__kc.ready = true;
+  }
+  function frame() {
+    if (CAPTURE) return;
+    controls.update();
+    if (!reduce) dots.forEach(d => { d.userData.t = (d.userData.t + 0.0045) % 1; d.position.copy(d.userData.curve.getPoint(d.userData.t)); });
+    else dots.forEach(d => d.position.copy(d.userData.curve.getPoint(0.5)));
+    renderer.render(scene, camera);
+    labels();
     requestAnimationFrame(frame);
   }
   frame();
 }
 }
 </script>
+
 </html>

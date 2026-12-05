@@ -3,7 +3,10 @@
 ## Unreleased
 
 - docs/3d/index.html: an interactive 3D map of keycensus (sources, inventory, evidence and analysis,
-  outputs), each stop linked to its documentation page.
+  outputs), each stop linked to its documentation page. `docs/.nojekyll` lets GitHub Pages serve it as is.
+- README images rebuilt from a sample estate by `packaging/readme/make_images.py`: the turning 3D map as an
+  animated GIF at the top, the report's executive summary, the findings and observed use. The images live in
+  docs/img instead of an uploaded attachment, so they can be regenerated with each release.
 - Docs: 0.22.0 is on PyPI; the release workflow has run end to end, so PyPI and the binaries move to
   integration-tested; the TLS collector's served chain is documented; install and SARIF examples use the
   current release.

@@ -1,6 +1,15 @@
 # keycensus
 
+[![CI](https://github.com/FlavioImbertDomingos/keycensus/actions/workflows/ci.yml/badge.svg)](https://github.com/FlavioImbertDomingos/keycensus/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/keycensus.svg)](https://pypi.org/project/keycensus/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CBOM: CycloneDX 1.6 / 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.6%20%2F%201.7-orange.svg)](docs/CBOM.md)
+
 **A census of every cryptographic key, certificate and TLS endpoint you own — and what's wrong with them.**
+
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 16 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use), and the outputs on top (CBOM, report, SARIF, metrics, diff)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+
+<sub>Click the map to turn it yourself and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
 One command scans your HSMs (PKCS#11, CipherTrust Manager, KeySafe 5), Vault, AWS KMS, Azure Key Vault /
 Managed HSM, Google Cloud KMS (one account, or every account, subscription and project in your organization),
@@ -14,14 +23,7 @@ report a human can read, Prometheus metrics. **What just got worse** — every r
 so a key that became exportable pages someone instead of waiting for an audit. **What breaks if this key is
 revoked** — your SBOMs joined to the keys each application actually uses.
 
-<img width="1233" alt="Who uses this key: inferred evidence from key stores, AD CS and Kubernetes, declared evidence from SBOMs, observed use from audit logs, the join, and what comes out" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/who-uses-this-key.png" />
-
-
-<img width="791" height="795" alt="keycensus HTML report: findings ranked by severity, each naming the asset, the rule and the PCI DSS / NIST control it maps to" src="https://github.com/user-attachments/assets/4fbf4273-ffa2-49c1-9bc3-b476d63d0a16" />
-
-[![CI](https://github.com/FlavioImbertDomingos/keycensus/actions/workflows/ci.yml/badge.svg)](https://github.com/FlavioImbertDomingos/keycensus/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![CycloneDX 1.6](https://img.shields.io/badge/CBOM-CycloneDX%201.6-orange.svg)](docs/CBOM.md)
+<img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary with the share of quantum-vulnerable keys and certificates, what must move before each NIST and EO 14412 date, and the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
 ---
 
@@ -223,6 +225,8 @@ GCP Secret Manager. See [SECURITY.md](SECURITY.md).
 
 ## What it checks
 
+<img width="1100" alt="Findings in the report, ranked by severity: an expired certificate, an endpoint that still accepts TLS 1.0, 3DES in an HSM and in code, AES in ECB mode, RSA-1024, each with the asset, the source and the PCI DSS or NIST control" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/findings.png" />
+
 | Rule | Default | Control |
 |---|---|---|
 | Broken / deprecated algorithm (DES, 3DES, RC4) | high | PCI 3.5.1, 3.7.5; NIST 800-131A |
@@ -304,6 +308,8 @@ has the walkthrough.
 
 ## Who uses this key
 
+<img width="1233" alt="Who uses this key: inferred evidence from key stores, AD CS and Kubernetes, declared evidence from SBOMs, observed use from audit logs, the join, and what comes out" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/who-uses-this-key.png" />
+
 The question an incident actually starts with is not *is this key weak* — it is *if I revoke this key right
 now, what stops working?* keycensus answers it from two kinds of evidence.
 
@@ -346,6 +352,8 @@ Vault `AuditEvent`, Google Cloud Audit Logs): each key then reports its callers,
 the log's window, and the authorised consumers that never called it ([docs/OBSERVED-USE.md](docs/OBSERVED-USE.md)). Scope also
 differs by platform: AWS, GCP and Vault authorize per key; **Azure authorizes per vault**, so every asset in a
 vault carries the same consumer list. Details: [docs/LINKING.md](docs/LINKING.md).
+
+<img width="1100" alt="Observed use in the report: CloudTrail and Vault audit logs with their windows, each key's callers with operations, refused calls, last call and whether the key store authorises them, and the authorised consumers that never called" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/observed-use.png" />
 
 ## Alerting on change, not just on state
 
