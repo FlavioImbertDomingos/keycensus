@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.21.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.22.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -47,6 +47,7 @@ forward if it fails, because a failed source never removes anything.
 | SARIF output | Validated against the OASIS SARIF 2.1.0 schema; code findings from the sample repository checked for file, line and relative paths; fingerprints compared across runs | implemented |
 | `keycensus init` | Unit tests: interactive and non-interactive runs, every source type's generated block loaded by the config loader, secrets only as `*_env`, detection from the environment, missing extras | implemented |
 | Packages and binaries | Built and run by hand during development: the wheel in a clean venv, and a PyInstaller binary on Linux with an empty environment, through `init`, a scan and every output, with every optional collector library loading. The release workflow repeats this on every tag, on Linux and macOS | implemented |
+| Chrome P-256 CA distrust | Unit tests with certificates built to chain to listed CAs, to a P-256 root through a P-384 intermediate, to a new P-256 CA under a Chrome-trusted CA, and through private P-256 hierarchies; a local TLS server sending a P-256 intermediate, read on Python 3.13; the list cross-checked at build time against ctlogs.dev's independent count (every key both sources have agrees) | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
 
 ## FIPS 140

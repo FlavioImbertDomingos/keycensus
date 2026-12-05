@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.22.0 — 2026-12-05
+
+**Chrome's distrust of P-256 CA keys (Chrome 164, 2027-03-15).**
+
+- New rule `chrome-p256-ca`: a certificate whose chain includes an ECDSA P-256 CA key Chrome trusts, or a
+  publicly trusted P-256 CA certificate in a file or secret. High until 2027-03-15, critical from then (a
+  `schedule` in the default pack). Private CAs are outside Chrome's rule and get nothing. See
+  docs/CHROME-P256.md.
+- `keycensus/data/chrome-p256-cas.json`: the 323 P-256 CA keys Chrome trusts as of 2026-12-05, and the key
+  identifiers of every Chrome-trusted CA, built from CCADB with the key type read from each certificate
+  (`packaging/chrome/update_p256_cas.py` rebuilds it).
+- The TLS collector records every CA certificate the server sends (Python 3.13+), as certificate assets with
+  `served_chain_of` and `chain_position`; the identity layer links them by `issued-by`.
+- The container image, the binaries and the release builds move to Python 3.13; CI tests 3.11, 3.12 and 3.13.
+- Default policy pack 2026.12.0.
+
 ## 0.21.0 — 2026-11-19
 
 **`keycensus init`, PyPI, Homebrew and single-file binaries.**

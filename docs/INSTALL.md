@@ -7,7 +7,7 @@ command.
 |---|---|---|
 | Single-file binary | nothing | every collector, on Linux x86_64 (glibc 2.36 or later: Debian 12, Ubuntu 24.04, RHEL 10 and newer) and macOS on Apple silicon |
 | Homebrew | Homebrew | the same binary, kept up to date by `brew upgrade` |
-| pipx | Python 3.11+ | the Python package, with the extras you choose |
+| pipx | Python 3.11+ (3.13+ to record the chains TLS servers send) | the Python package, with the extras you choose |
 | Container | Docker or Kubernetes | `ghcr.io/flavioimbertdomingos/keycensus`, also used by the Helm chart ([HELM.md](HELM.md)) |
 
 ## Single-file binary

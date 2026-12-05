@@ -389,6 +389,7 @@ Prometheus. Urgency is re-mappable per estate (`changes.urgency` in the config),
 - [docs/OBSERVED-USE.md](docs/OBSERVED-USE.md) — who actually called each key, from CloudTrail, Vault, Key Vault and Google Cloud audit logs
 - [docs/SARIF.md](docs/SARIF.md) — findings as SARIF 2.1.0 for GitHub code scanning
 - [docs/INSTALL.md](docs/INSTALL.md) — binaries, Homebrew, pipx and extras, `keycensus init`
+- [docs/CHROME-P256.md](docs/CHROME-P256.md) — which certificates Chrome stops trusting on 2027-03-15 because a CA in their chain has a P-256 key
 - [docs/ROADMAP.md](docs/ROADMAP.md) — what comes next, with stages and acceptance criteria
 - [docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md) — pushing the CBOM into OWASP Dependency-Track
 - [helm/keycensus/README.md](helm/keycensus/README.md) — the Helm chart (serve Deployment and/or scan CronJob)
@@ -435,7 +436,8 @@ every scan and finding records. 0.18.0 treats the same certificate or key pair s
 asset, and links certificates to their keys and issuers. 0.19.0 reads the key stores' audit logs to show who
 actually used each key, next to who may. 0.20.0 adds SARIF output for GitHub code scanning and tests the
 audit-log reader against a real Vault in CI. 0.21.0 adds `keycensus init`, PyPI, Homebrew and single-file
-binaries. Next come the agent and central server, the web UI with owners and risk exceptions, and Jira and
+binaries. 0.22.0 finds the certificates Chrome stops trusting on 2027-03-15 because a CA key in their chain is
+P-256. Next come the agent and central server, the web UI with owners and risk exceptions, and Jira and
 ServiceNow tickets.
 
 Thanks to [Jitendra Bhargude](https://www.linkedin.com/in/jitendrabhargude/) for suggesting alerting on

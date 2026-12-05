@@ -46,7 +46,7 @@ def test_every_builtin_pack_is_versioned_dated_and_valid(name):
 
 def test_custom_pack_does_not_inherit_the_defaults_version(tmp_path):
     p = Policy.load(pack(tmp_path, "name: acme\nrules:\n  rotation-overdue: {severity: high}\n"))
-    assert p.version is None and p.ref == "acme@unversioned" and p.base == "default@2026.11.0"
+    assert p.version is None and p.ref == "acme@unversioned" and p.base == "default@2026.12.0"
     assert p.severity("rotation-overdue") == "high" and p.severity("weak-algorithm") == "high"
 
 
@@ -88,8 +88,8 @@ def test_a_rule_with_a_future_effective_date_raises_nothing_until_then(tmp_path)
     key = rsa_encrypt_key()
     assert "quantum-vulnerable-encryption" not in rules_of(evaluate([key], p, today=TODAY))
     assert "quantum-vulnerable-encryption" in rules_of(evaluate([key], p, today=dt.date(2027, 6, 1)))
-    assert p.describe(TODAY)["upcoming"] == [
-        {"rule": "quantum-vulnerable-encryption", "from": "2027-06-01", "change": "rule takes effect"}]  # fmt: skip
+    assert {"rule": "quantum-vulnerable-encryption", "from": "2027-06-01", "change": "rule takes effect"} in (
+        p.describe(TODAY)["upcoming"])  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -147,12 +147,12 @@ def _scan(tmp_path, cert_dir, policy_text=None):
 def test_the_scan_records_the_exact_pack(tmp_path, cert_dir):
     r, inv, bom = _scan(tmp_path, cert_dir)
     pp = inv["policy_pack"]
-    assert pp["ref"] == "default@2026.11.0" and pp["digest"] == Policy.default().digest
+    assert pp["ref"] == "default@2026.12.0" and pp["digest"] == Policy.default().digest
     assert pp["source"] == "builtin:default" and pp["review_by"] == "2027-05-14"
-    assert all(f["policy"] == "default@2026.11.0" for f in inv["findings"])
+    assert all(f["policy"] == "default@2026.12.0" for f in inv["findings"])
     props = {p["name"]: p["value"] for p in bom["metadata"]["properties"]}
-    assert props["keycensus:policy"] == "default@2026.11.0" and props["keycensus:policyDigest"] == pp["digest"]
-    assert "policy: default@2026.11.0" in r.output
+    assert props["keycensus:policy"] == "default@2026.12.0" and props["keycensus:policyDigest"] == pp["digest"]
+    assert "policy: default@2026.12.0" in r.output
     assert Inventory.from_dict(inv).policy_pack == pp
 
 
@@ -178,7 +178,7 @@ def test_a_diff_tells_policy_from_asset_from_time(tmp_path):
     stricter = Policy.load(pack(tmp_path, 'name: acme\nversion: "2"\nrules:\n  quantum-vulnerable-encryption: '
                                           "{severity: high}\n  key-software-backed: {enabled: false}\n"))  # fmt: skip
     d = diff_dicts(_inv([key], base, TODAY), _inv([key], stricter, TODAY))
-    assert d.policy_changed == {"before": "default@2026.11.0", "after": "acme@2"}
+    assert d.policy_changed == {"before": "default@2026.12.0", "after": "acme@2"}
     regraded = {f["rule_id"]: f for f in d.findings_regraded}
     assert regraded["quantum-vulnerable-encryption"]["severity_before"] == "medium"
     assert regraded["quantum-vulnerable-encryption"]["cause"] == "policy"
@@ -205,13 +205,13 @@ def test_policy_commands(tmp_path):
     assert r.exit_code == 0 and "nist-pqc@2026.11.0" in r.output
     assert any(line.startswith("quantum-vulnerable-encryption") and " high " in line for line in r.output.splitlines())
     body = json.loads(CliRunner().invoke(main, ["policy", "show", "default", "--json"]).output)
-    assert body["ref"] == "default@2026.11.0" and body["rules"]
+    assert body["ref"] == "default@2026.12.0" and body["rules"]
 
     bad = pack(tmp_path, "rules:\n  weak-hsh: {severity: high}\n", "bad.yml")
     r = CliRunner().invoke(main, ["policy", "validate", bad])
     assert r.exit_code == 1 and "did you mean weak-hash?" in r.output
     r = CliRunner().invoke(main, ["policy", "validate", "default"])
-    assert r.exit_code == 0 and "ok: default@2026.11.0" in r.output
+    assert r.exit_code == 0 and "ok: default@2026.12.0" in r.output
     r = CliRunner().invoke(main, ["policy", "validate", pack(tmp_path, "name: x\n", "nov.yml")])
     assert r.exit_code == 0 and "no version" in r.output
 

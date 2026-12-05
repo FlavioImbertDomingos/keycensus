@@ -136,6 +136,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `ct-unexpected-issuer` | `ct` collector: a public certificate from a CA not in `expected_issuers` | high | 4.2.1 |
 | `ldap-cleartext` | `network` collector: an LDAP server on 389 that refuses StartTLS | medium | 4.2.1, 12.3.3 |
 | `key-reuse-on-renewal` | `kubernetes` collector: a cert-manager Certificate with `privateKey.rotationPolicy: Never` | low | 3.7.4, SP 800-57 |
+| `chrome-p256-ca` | a certificate whose chain includes a P-256 CA key Chrome trusts, or a publicly trusted P-256 CA certificate in a file or secret: Chrome 164 rejects them from 2027-03-15 ([CHROME-P256.md](CHROME-P256.md)) | high, critical from 2027-03-15 | 4.2.1, 12.3.3 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)
 

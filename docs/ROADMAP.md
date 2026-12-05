@@ -15,7 +15,13 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Now: 0.21.0, init and packaging
+## Now: 0.22.0, Chrome's P-256 CA distrust
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Chrome P-256 CA distrust | implemented | Every certificate whose chain includes a P-256 CA key Chrome trusts gets `chrome-p256-ca`, high until 2027-03-15 and critical from then, matched against a list built from CCADB with the key type read from each certificate; P-256 CAs found in the inventory count when a Chrome-trusted CA issued them; private CAs get nothing. The TLS collector records the chain the server sends (Python 3.13+). See [CHROME-P256.md](CHROME-P256.md). |
+
+## Shipped in 0.21.0, init and packaging
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

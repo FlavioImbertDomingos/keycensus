@@ -13,8 +13,9 @@
 
 Produces one `protocol` asset per endpoint (negotiated version + cipher suite,
 plus which legacy versions the server *also* accepts, plus the TLS 1.3 key
-exchange group a current browser would get) and one `certificate` asset for the
-leaf certificate. This is the "cipher suites and protocols in use" half of
+exchange group a current browser would get), one `certificate` asset for the
+leaf certificate and, on Python 3.13 and later, one for each CA certificate the
+server sends in its chain (`served_chain_of` names the leaf). This is the "cipher suites and protocols in use" half of
 PCI DSS 12.3.3. The key exchange probe is in `tls_groups.py`, StartTLS in `starttls.py`.
 """
 
@@ -105,6 +106,7 @@ def scan_endpoint(collector: Collector, host: str, port: int, timeout: float, pr
             version = tls.version() or "unknown"
             cipher = tls.cipher()  # (name, protocol, bits)
             der = tls.getpeercert(binary_form=True)
+            chain = _served_chain(tls)
     cipher_name = cipher[0] if cipher else "unknown"
 
     weak_accepted: list[str] = []
@@ -146,7 +148,35 @@ def scan_endpoint(collector: Collector, host: str, port: int, timeout: float, pr
                 **fields,
             )
         )
+        leaf_fp = fields["fingerprint_sha256"]
+        for n, ca_der in enumerate(chain[1:], 1):
+            try:
+                ca_fields = certificate_fields(x509.load_der_x509_certificate(ca_der))
+            except ValueError:
+                continue
+            if ca_fields["fingerprint_sha256"] == leaf_fp:
+                continue
+            ca_fields["extra"].update({"served_chain_of": leaf_fp, "chain_position": n, **(extra or {})})
+            out.append(
+                collector.asset(
+                    native_id=f"{host}:{port}#chain{n}-{ca_fields['fingerprint_sha256'][:16]}",
+                    location=f"{host}:{port}",
+                    hardware_backed=None,
+                    **ca_fields,
+                )
+            )
     return out
+
+
+def _served_chain(tls: ssl.SSLSocket) -> list[bytes]:
+    """The certificates the server sent, leaf first, as DER (Python 3.13+; older versions see the leaf only)."""
+    get = getattr(tls, "get_unverified_chain", None)
+    if get is None:
+        return []
+    try:
+        return [bytes(c) for c in get() or [] if isinstance(c, (bytes, bytearray))]
+    except (ssl.SSLError, ValueError, AttributeError):
+        return []
 
 
 def _accepts(host: str, port: int, timeout: float, version: ssl.TLSVersion, starttls: str | None = None) -> bool:

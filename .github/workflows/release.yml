@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: The tag matches the package version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     # Debian 12 has glibc 2.36: the binary runs on Debian 12+, Ubuntu 24.04+, RHEL 10+ and Fedora 37+.
     # (Debian 11's package archive is gone since its LTS ended in August 2026.)
-    container: python:3.12-slim-bookworm
+    container: python:3.13-slim-bookworm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,7 +86,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Build
         run: |
           pip install pyinstaller ".[all]"

@@ -9,8 +9,8 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.11.0"         # bump on every change; every scan and finding records it
-effective: 2026-11-14        # the date this version applies from
+version: "2026.12.0"         # bump on every change; every scan and finding records it
+effective: 2026-12-05        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
 references:
@@ -28,6 +28,9 @@ references:
     url: https://csrc.nist.gov/pubs/ir/8547/final
   - id: EO-14412
     title: Executive Order 14412
+  - id: CHROME-P256-CA
+    title: Chrome distrust of ECDSA P-256 CA keys, Chrome 164, 2027-03-15
+    url: https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o
 
 # How long a key may be used before it must be rotated (days).
 # NIST SP 800-57 Pt.1 Table 1 suggests <= 2 years for symmetric data-encryption
@@ -83,6 +86,11 @@ rules:
   ct-unexpected-issuer:      {enabled: true, severity: high}     # CT: a public certificate from a CA you did not list
   ldap-cleartext:            {enabled: true, severity: medium}   # network: LDAP on 389 that refuses StartTLS
   key-reuse-on-renewal:      {enabled: true, severity: low}      # cert-manager rotationPolicy: Never
+  chrome-p256-ca:                                                # Chrome 164 distrusts P-256 CA keys
+    enabled: true
+    severity: high
+    schedule: [{from: 2027-03-15, severity: critical}]
+    references: [CHROME-P256-CA]
   unlinked-asset:            {enabled: true, severity: info}   # only evaluated when `applications:` are declared
   key-not-used:              {enabled: true, severity: info}   # only evaluated for keys an audit log covers (`usage:`)
 
