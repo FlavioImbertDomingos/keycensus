@@ -125,5 +125,6 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `mock-voltage/` | Flask mock of a Voltage export + an HTTPS port |
 | `tests/` | pytest; `fixtures/` holds the vendored CycloneDX schemas |
 | `deploy/` | least-privilege kits: AWS, Azure, GCP, Vault, AD |
+| `docs/3d/index.html` | the interactive 3D map of the pipeline (three.js, no build step) |
 | `packaging/` | PyInstaller build, the first-run smoke test, the Homebrew formula generator, the Chrome P-256 list builder |
 | `prometheus/`, `grafana/` | optional monitoring profile |

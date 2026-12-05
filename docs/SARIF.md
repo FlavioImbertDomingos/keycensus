@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install git+https://github.com/FlavioImbertDomingos/keycensus@v0.20.0
+      - run: pipx install keycensus
       - run: keycensus scan -c .keycensus.yml -o out -f sarif
       - uses: github/codeql-action/upload-sarif@v3
         with:

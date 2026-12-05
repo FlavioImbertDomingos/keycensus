@@ -26,7 +26,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | `keycensus init` | implemented | Asks which sources you run (marking the ones the machine looks set up for), asks only the settings a first scan needs, writes the config with secrets as environment variable references, tests every source with `doctor`, names the extra a missing library needs, and runs the first scan. See [INSTALL.md](INSTALL.md). |
-| `pipx install keycensus`, Homebrew, single-file binaries | implemented | A `v*` tag builds the wheel, the sdist and single-file binaries for Linux x86_64 and macOS arm64, installs each on a clean machine with no Python on the path and runs `init` and a scan with it, publishes to PyPI by trusted publishing and attaches the binaries, checksums, provenance and a Homebrew formula to the release. Integration-tested once the first tagged release has run it end to end. |
+| `pipx install keycensus`, Homebrew, single-file binaries | integration-tested (PyPI, binaries), implemented (Homebrew tap) | A `v*` tag builds the wheel, the sdist and single-file binaries for Linux x86_64 and macOS arm64, installs each on a clean machine with no Python on the path and runs `init` and a scan with it, publishes to PyPI by trusted publishing and attaches the binaries, checksums, provenance and a Homebrew formula to the release. The v0.22.0 release ran it end to end: both binaries passed on GitHub's runners and 0.22.0 is on PyPI. The Homebrew formula is generated with each release; the tap repository is the step left. |
 
 ## Shipped in 0.20.0, SARIF and observed use against a real Vault
 
