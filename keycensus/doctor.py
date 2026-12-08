@@ -121,7 +121,31 @@ def classify_error(text: str) -> str:
     return GAP_ERROR
 
 
+_SECRETS_POLICY = "deploy/vault/keycensus-secrets.hcl"
+_SECRETS_APPROLE = "deploy/vault/keycensus-approle.sh"
+
+
+def secret_store_fix(text: str) -> Fix | None:
+    """The source failed before it started: keycensus could not fetch its credential from Vault."""
+    if "do not allow read on this path" in text:
+        return Fix("give keycensus's Vault role read on that KV path (for KV v2, the secret/data/... path)",
+                   _SECRETS_POLICY)  # fmt: skip
+    if "unwrap of the approle secret_id" in text:
+        return Fix("deliver a fresh response-wrapped secret ID: vault write -wrap-ttl=10m -f "
+                   "auth/approle/role/keycensus/secret-id", _SECRETS_APPROLE)  # fmt: skip
+    if "approle login" in text:
+        return Fix("check role_id and secret_id; a secret ID stops working when its secret_id_ttl passes or its "
+                   "secret_id_num_uses run out, or from an address outside secret_id_bound_cidrs. Issue a new one: "
+                   "vault write -f auth/approle/role/keycensus/secret-id", _SECRETS_APPROLE)  # fmt: skip
+    if "kubernetes login" in text:
+        return Fix("check the Vault kubernetes auth role (bound service account and namespace) and the mount path")
+    return None
+
+
 def failure_fix(stype: str, kind: str, text: str) -> Fix | None:
+    store = secret_store_fix(text)
+    if store is not None:
+        return store
     if kind == "dependency":
         m = _DEPENDENCY.search(text)
         return Fix(f"pip install '{m.group(1)}'" if m else "install the Python package the error names")

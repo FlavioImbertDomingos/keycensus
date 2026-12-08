@@ -51,7 +51,10 @@ sources:
 ```
 
 `_gcp_secret` (Secret Manager) works the same way. Fetched values are cached for `cache_seconds`
-(default 300). The audit log records which reference each source used, never the value.
+(default 300). The audit log records which reference each source used, never the value. Vault can be reached
+with a token, Kubernetes auth or AppRole (with a response-wrapped secret ID);
+[SECRETS.md](SECRETS.md) has the setup, and [`deploy/vault/keycensus-secrets.hcl`](../deploy/vault/keycensus-secrets.hcl)
+is the read-only policy for keycensus's credentials.
 
 ### Audit logs for observed use
 

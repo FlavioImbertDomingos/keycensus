@@ -167,6 +167,43 @@ jobs:
           unused = {f["asset_name"] for f in inv["findings"] if f["rule_id"] == "key-not-used" and f["source"] == "vault"}
           assert "legacy-rsa" in unused and "payments-dek" not in unused, unused
           EOF
+      - name: keycensus logs in to Vault with AppRole and reads its credential from KV
+        run: |
+          V="docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=root vault vault"
+          docker cp deploy/vault/keycensus-secrets.hcl vault:/tmp/keycensus-secrets.hcl
+          docker cp deploy/vault/keycensus-policy.hcl vault:/tmp/keycensus-policy.hcl
+          $V policy write keycensus-secrets /tmp/keycensus-secrets.hcl
+          $V policy write keycensus-scan /tmp/keycensus-policy.hcl
+          SCAN=$($V token create -policy=keycensus-scan -field=token)
+          $V kv put secret/keycensus/vault-prod token="$SCAN" >/dev/null
+          $V auth enable approle
+          $V write auth/approle/role/keycensus token_policies=keycensus-secrets token_ttl=20m secret_id_num_uses=0
+          $V read -field=role_id auth/approle/role/keycensus/role-id > role-id
+          $V write -f -wrap-ttl=10m -field=wrapping_token auth/approle/role/keycensus/secret-id > secret-id.wrapped
+          printf '%s\n' \
+            'secrets:' \
+            '  vault: {url: "http://vault:8200", auth: approle, role_id_file: /tmp/role-id,' \
+            '          secret_id_file: /tmp/secret-id.wrapped, secret_id_wrapped: true}' \
+            'sources:' \
+            '  - {name: vault-prod, type: vault, url: "http://vault:8200",' \
+            '     token_vault: "secret/data/keycensus/vault-prod#token"}' > approle.yml
+          for f in role-id secret-id.wrapped approle.yml; do docker cp "$f" "keycensus:/tmp/$f"; done
+          docker exec -e VAULT_TOKEN= keycensus keycensus doctor -c /tmp/approle.yml --json > approle-doctor.json
+          cat approle-doctor.json
+          python3 - <<'EOF'
+          import json
+          d = json.load(open("approle-doctor.json"))
+          src = d["sources"][0]
+          assert d["status"] == "complete" and src["assets"] >= 7, src
+          EOF
+          echo "a used wrapping token must fail with the remedy, not the value"
+          rc=0
+          docker exec -e VAULT_TOKEN= keycensus keycensus doctor -c /tmp/approle.yml > used.txt 2>&1 || rc=$?
+          cat used.txt
+          test "$rc" = 2
+          grep -q "unwrap of the approle secret_id" used.txt
+          grep -q "wrap-ttl" used.txt
+          if grep -q "$(cat secret-id.wrapped)" used.txt; then echo "the wrapping token leaked"; exit 1; fi
       - name: Logs on failure
         if: failure()
         run: docker compose logs

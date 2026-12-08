@@ -15,7 +15,13 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Now: 0.22.0, Chrome's P-256 CA distrust
+## Now: 0.23.0, Vault AppRole for keycensus's own credentials
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Vault AppRole | integration-tested | keycensus logs in to Vault with AppRole (role ID and secret ID from files or variables, optionally response-wrapped), reads every credential it needs from KV, logs in again before the token expires or when Vault revokes it, and refuses a secret ID written in the config. The compose test logs in with a wrapped secret ID against Vault 1.18, scans Vault with a token it read from KV, and checks that a used wrapping token fails with the remedy and without the value. See [SECRETS.md](SECRETS.md). |
+
+## Shipped in 0.22.0, Chrome's P-256 CA distrust
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
