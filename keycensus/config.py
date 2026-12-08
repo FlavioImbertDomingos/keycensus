@@ -73,6 +73,10 @@ class Config:
 def load(path: str | Path) -> Config:
     data = Path(path).read_bytes()
     raw = yaml.safe_load(data) or {}
+    try:
+        secrets.validate(raw.get("secrets") or {})
+    except secrets.SecretError as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
     secrets.configure(raw.get("secrets") or {})
     sources_raw = raw.get("sources") or []
     if not sources_raw:

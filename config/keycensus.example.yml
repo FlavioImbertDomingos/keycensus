@@ -5,8 +5,14 @@
 policy: default                       # or: /config/my-policy.yml
 
 # ---- Where *_vault / *_aws_secret / ... references are fetched from (docs/PERMISSIONS.md)
-# secrets:
-#   vault: {url: https://vault.example.com:8200, auth: kubernetes, role: keycensus}
+# secrets:                                   # docs/SECRETS.md
+#   vault:                                   # AppRole on a VM or CI runner (deploy/vault/keycensus-approle.sh)
+#     url: https://vault.example.com:8200
+#     auth: approle
+#     role_id_file: /etc/keycensus/role-id
+#     secret_id_file: /run/keycensus/secret-id.wrapped
+#     secret_id_wrapped: true
+#   # vault: {url: https://vault.example.com:8200, auth: kubernetes, role: keycensus}   # in Kubernetes
 #   aws: {region: us-east-1}
 
 # ---- keycensus serve: the report and CBOM need a token (docs/PERMISSIONS.md)

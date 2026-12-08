@@ -1,15 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.23.0 — 2026-12-07
 
-- docs/3d/index.html: an interactive 3D map of keycensus (sources, inventory, evidence and analysis,
-  outputs), each stop linked to its documentation page. `docs/.nojekyll` lets GitHub Pages serve it as is.
-- README images rebuilt from a sample estate by `packaging/readme/make_images.py`: the turning 3D map as an
-  animated GIF at the top, the report's executive summary, the findings and observed use. The images live in
-  docs/img instead of an uploaded attachment, so they can be regenerated with each release.
-- Docs: 0.22.0 is on PyPI; the release workflow has run end to end, so PyPI and the binaries move to
-  integration-tested; the TLS collector's served chain is documented; install and SARIF examples use the
-  current release.
+**keycensus's own credentials from Vault with AppRole.**
+
+- `secrets.vault.auth: approle`: the role ID from `role_id_file`, `role_id_env` or inline, the secret ID from
+  `secret_id_file` or `secret_id_env` (never the config file), optionally response-wrapped
+  (`secret_id_wrapped: true`), and `mount` for a non-default path. See docs/SECRETS.md.
+- Vault tokens from AppRole and Kubernetes auth are renewed by logging in again at 80% of their lease, or once
+  after a 403; a wrapped secret ID is unwrapped once and reused. With `auth: token`, a `token_file` is read
+  again after a 403, so a Vault Agent's rotation is picked up.
+- The `secrets:` block is checked when the config loads: the auth method, a role ID source, no inline secret ID.
+- `keycensus doctor` names the fix when keycensus cannot fetch its own credential: a refused role or secret
+  ID, a used wrapping token, a path the policy does not allow.
+- `deploy/vault/keycensus-secrets.hcl` (read `secret/data/keycensus/*`) and `deploy/vault/keycensus-approle.sh`
+  (policy, role with short tokens and optional CIDR binding, role ID and wrapped secret ID).
+- The README's sample config reads the HSM PIN from Vault.
+- Docs since 0.22.0: the interactive 3D map (docs/3d) and the README images built from a sample estate by
+  `packaging/readme/make_images.py`; PyPI and the release binaries are integration-tested.
 
 ## 0.22.0 — 2026-12-05
 

@@ -142,12 +142,19 @@ in `deploy/` grants it. See [docs/DOCTOR.md](docs/DOCTOR.md).
 ```yaml
 # config/keycensus.yml
 policy: default
+secrets:                       # where keycensus's own credentials come from (docs/SECRETS.md)
+  vault:
+    url: https://vault.example.com:8200
+    auth: approle
+    role_id_file: /etc/keycensus/role-id
+    secret_id_file: /run/keycensus/secret-id.wrapped
+    secret_id_wrapped: true
 sources:
   - name: luna-payments
     type: pkcs11
     module: /usr/safenet/lunaclient/lib/libCryptoki2_64.so
     token_label: payments-partition
-    pin_env: LUNA_PIN_PAYMENTS
+    pin_vault: secret/data/keycensus/luna-payments#pin   # from Vault, see docs/SECRETS.md
     hardware_backed: true
     fips_validated: true
   - name: vault-prod
@@ -393,6 +400,7 @@ Prometheus. Urgency is re-mappable per estate (`changes.urgency` in the config),
 - [docs/INTEGRATION-TESTS.md](docs/INTEGRATION-TESTS.md) — live tests against real Azure / GCP accounts via OIDC (harness ready, not yet run)
 - [docs/QUALIFICATION.md](docs/QUALIFICATION.md) — what each collector was tested against, and its known limits
 - [docs/DOCTOR.md](docs/DOCTOR.md) — `keycensus doctor`: what each source reached, what it missed, and the grant that fixes it
+- [docs/SECRETS.md](docs/SECRETS.md) — keycensus's own credentials from Vault (AppRole, Kubernetes, Agent), cloud secret stores, files or env vars, never the config file
 - [docs/IDENTITY.md](docs/IDENTITY.md) — the same certificate or key in several places as one asset, and how assets relate
 - [docs/OBSERVED-USE.md](docs/OBSERVED-USE.md) — who actually called each key, from CloudTrail, Vault, Key Vault and Google Cloud audit logs
 - [docs/SARIF.md](docs/SARIF.md) — findings as SARIF 2.1.0 for GitHub code scanning

@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.22.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.23.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -48,6 +48,7 @@ forward if it fails, because a failed source never removes anything.
 | `keycensus init` | Unit tests: interactive and non-interactive runs, every source type's generated block loaded by the config loader, secrets only as `*_env`, detection from the environment, missing extras | implemented |
 | Packages and binaries | The release workflow on every tag: the wheel in a clean venv, and PyInstaller binaries on Linux (Debian 12) and macOS 15 run with an empty environment through `init`, a scan and every output; trusted publishing to PyPI. First full run: v0.22.0 | integration-tested (PyPI, binaries), implemented (Homebrew tap) |
 | Chrome P-256 CA distrust | Unit tests with certificates built to chain to listed CAs, to a P-256 root through a P-384 intermediate, to a new P-256 CA under a Chrome-trusted CA, and through private P-256 hierarchies; a local TLS server sending a P-256 intermediate, read on Python 3.13; the list cross-checked at build time against ctlogs.dev's independent count (every key both sources have agrees) | implemented |
+| Vault AppRole for credentials | CI: Vault 1.18 in the compose test, AppRole with a response-wrapped secret ID, a source whose token is read from KV v2; a reused wrapping token. Unit tests: login from files and variables, a custom mount, unwrap once for every later login, re-login at lease end and after a 403, a rotated Vault Agent token file, config validation | integration-tested |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
 
 ## FIPS 140

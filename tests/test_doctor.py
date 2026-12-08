@@ -201,3 +201,16 @@ def test_cli_explains_an_earlier_scan_without_scanning(tmp_path, cert_dir):
 
 def test_cli_needs_exactly_one_input(tmp_path):
     assert CliRunner().invoke(main, ["doctor"]).exit_code == 2
+
+
+def test_credential_fetch_failures_point_at_the_vault_setup():
+    failure_fix, secret_store_fix = doctor.failure_fix, doctor.secret_store_fix
+    denied = failure_fix("pkcs11", "config", "Vault GET secret/data/keycensus/luna -> 403: the token's policies do "
+                         "not allow read on this path")  # fmt: skip
+    assert denied.file == "deploy/vault/keycensus-secrets.hcl" and "read on that KV path" in denied.action
+    login = failure_fix("ciphertrust", "auth", "Vault approle login at auth/approle -> 400: invalid secret id")
+    assert login.file == "deploy/vault/keycensus-approle.sh" and "secret_id_ttl" in login.action
+    unwrap = secret_store_fix("Vault unwrap of the approle secret_id -> 400")
+    assert "-wrap-ttl" in unwrap.action
+    assert secret_store_fix("connection refused") is None
+    assert all((REPO / f).is_file() for f in (denied.file, login.file))
