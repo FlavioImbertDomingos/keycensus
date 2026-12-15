@@ -713,6 +713,50 @@ def rule_key_reuse_on_renewal(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:3.7.4", "NIST-SP-800-57"], default_sev="low")  # fmt: skip
 
 
+FILE_SOURCES = {"pem", "files"}
+
+
+def _key_file(a: CryptoAsset) -> bool:
+    return (a.kind == KIND_KEY and a.key_type == "private-key" and a.source_type in FILE_SOURCES
+            and not a.hardware_backed)  # fmt: skip
+
+
+def rule_private_key_world_readable(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    if _key_file(a) and ex.get("readable_by_others"):
+        how = ("stored in the clear, so reading the file is enough to use it" if ex.get("in_clear")
+               else "encrypted, but anyone can copy it and try passwords offline")  # fmt: skip
+        yield _f(p, "private-key-world-readable", a, "Private key file is readable by every account on the host",
+                 f"{a.location} has mode {ex.get('file_mode')} and every directory above it lets any account "
+                 f"through. The key is {how}.",
+                 f"chmod 600 {a.location} (or 640 with a group only the service is in) and chown it to the "
+                 "service account. If other accounts could log in to this host, replace the key: assume a copy "
+                 "exists.",
+                 ["PCI-DSS-4.0:3.6.1.3", "PCI-DSS-4.0:3.6.1.2"], default_sev="high")  # fmt: skip
+
+
+def rule_private_key_no_passphrase(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    if not (_key_file(a) and ex.get("in_clear")):
+        return
+    tree = ex.get("git_worktree")
+    user_key = ex.get("ssh_role") == "user-key"
+    if not (tree or ex.get("under_home") or user_key):
+        return  # a server key in /etc: the service has to read it unattended, and file permissions guard it
+    where = f"inside the git working tree {tree}" if tree else "in a home directory"
+    title = "Private key with no passphrase in a " + ("git working tree" if tree else "home directory")
+    yield _f(p, "private-key-no-passphrase", a, title,
+             f"{a.location} is {where} and has no passphrase. Any program running as that user can read it "
+             "and use it without asking: developer tools, package install scripts, AI coding agents and the "
+             "tools they call." + (" One `git add .` puts it in the repository's history." if tree else ""),
+             ("Move it out of the working tree, add it to .gitignore and, if it was ever committed, replace it. "
+              if tree else "")
+             + "Add a passphrase (ssh-keygen -p -f FILE, or openssl pkey -aes256) and load it into an agent, "
+             "or use a hardware-backed key (ssh-keygen -t ed25519-sk, a smart card, the Secure Enclave) or a "
+             "key held in a vault or KMS.",
+             ["PCI-DSS-4.0:3.6.1.2", "PCI-DSS-4.0:3.6.1.3"], default_sev="medium")  # fmt: skip
+
+
 RULES: dict[str, Rule] = {
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
@@ -739,6 +783,8 @@ RULES: dict[str, Rule] = {
     "ct-unexpected-issuer": rule_ct_unexpected_issuer,
     "ldap-cleartext": rule_ldap_cleartext,
     "key-reuse-on-renewal": rule_key_reuse_on_renewal,
+    "private-key-world-readable": rule_private_key_world_readable,
+    "private-key-no-passphrase": rule_private_key_no_passphrase,
 }
 
 
@@ -780,6 +826,9 @@ def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None =
     from .chrome_p256 import findings as chrome_p256_findings  # noqa: PLC0415 (cross-asset: needs every cert)
 
     findings += chrome_p256_findings(assets, policy, skip)
+    from .copies import findings as copy_findings  # noqa: PLC0415 (cross-asset: needs every key)
+
+    findings += copy_findings(assets, policy, skip)
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))
     return findings

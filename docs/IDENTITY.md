@@ -82,3 +82,10 @@ key and public key, and the CA certificate that issued it.
   identity even when the same material lives somewhere else.
 * Findings stay per record: a certificate in three places with an expiry finding has three findings, one per
   place to fix.
+
+## Copies of a private key
+
+A certificate is meant to be in many places; a private key is not. When one identity holds private keys in
+more than one place (two hosts, a PEM file and a PKCS#12 bundle, a secret and a file in the repository),
+each copy gets a `private-key-copied` finding (medium, PCI DSS 3.6.1.4: keys in the fewest possible
+locations) that names the other places. When one of the copies is in an HSM, the copies outside it say so.

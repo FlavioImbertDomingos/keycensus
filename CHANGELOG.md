@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.24.0 — 2026-12-15
+
+**Private key exposure, offline scans, path redaction and post-quantum scan signatures.**
+
+- New rule `private-key-copied` (medium, PCI DSS 3.6.1.4): one private key in more than one place, matched by
+  public key across files, keystores, secrets, code and HSMs. Every copy gets a finding naming the others; a
+  copy outside an HSM that also holds the key says so.
+- New rule `private-key-world-readable` (high, PCI DSS 3.6.1.3): a private key file every account on the host
+  can read, checking the file and every directory above it.
+- New rule `private-key-no-passphrase` (medium, PCI DSS 3.6.1.2): a private key with no passphrase in a home
+  directory or a git working tree, or an SSH user key with none, which any program running as that user can
+  use, AI coding agents included. Server keys in system folders are left out.
+- The `pem` / `files` collector records `file_mode`, `readable_by_others`, `under_home`, `git_worktree` and
+  `in_clear` for each private key file.
+- `keycensus scan --offline`: only local sources, no secret-store references, no timestamp authority; while
+  it runs, IP connections and DNS lookups are refused. A new CI job runs it in an empty network namespace
+  under strace and finds no IP traffic, with a negative control. See docs/OFFLINE.md.
+- `--redact-paths` replaces file paths in every output with stable `path:<hash>` surrogates (an HMAC with
+  `KEYCENSUS_REDACT_KEY`); `--redact-map` writes the table for your own use.
+- Signed scans carry an ML-DSA-65 (FIPS 204) signature, `manifest.json.mldsa.sig`, next to the Ed25519 one.
+  `keycensus keygen` makes both keys (`--algorithm` for one); `keycensus verify` checks every key in the public
+  key file and `--require-ml-dsa` insists on the post-quantum one. Keys and manifests from earlier versions
+  still work. `serve` publishes `/manifest.json.mldsa.sig`.
+- PCI DSS 3.6.1.2, 3.6.1.3 and 3.6.1.4 in the control catalogue. Default policy pack 2026.12.1.
+
 ## 0.23.0 — 2026-12-07
 
 **keycensus's own credentials from Vault with AppRole.**

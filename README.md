@@ -259,6 +259,10 @@ GCP Secret Manager. See [SECURITY.md](SECURITY.md).
 | Public certificate in CT logs from a CA not in `expected_issuers` | high | PCI 4.2.1 |
 | LDAP server on 389 refuses StartTLS | medium | PCI 4.2.1, 12.3.3 |
 | cert-manager reuses the private key at every renewal (`rotationPolicy: Never`) | low | PCI 3.7.4; NIST 800-57 |
+| Certificate chains to a P-256 CA key that Chrome stops trusting on 2027-03-15 | high, then critical | PCI 4.2.1, 12.3.3 |
+| The same private key in more than one place (hosts, keystores, secrets, code) | medium | PCI 3.6.1.4 |
+| Private key file every account on the host can read | high | PCI 3.6.1.3, 3.6.1.2 |
+| Private key with no passphrase in a home directory or git working tree, where any tool or AI agent running as that user can use it | medium | PCI 3.6.1.2 |
 
 All thresholds and severities live in one YAML: [`keycensus/data/default-policy.yml`](keycensus/data/default-policy.yml).
 Copy it, change the numbers, pass `--policy`. Full list: [docs/POLICY.md](docs/POLICY.md).
@@ -277,7 +281,7 @@ Copy it, change the numbers, pass `--policy`. Full list: [docs/POLICY.md](docs/P
 | `/metrics` | Prometheus | Findings by severity/rule/source, key age, cert expiry, quantum class, assets due before each PQC date, **and change counters** |
 | `diff.json` / `diff.md` | Change review, CI gates | With `--baseline previous/inventory.json`: assets added / removed / changed, findings new / resolved, sources broken |
 | `changes.json` | Alerting | Each change classified into a kind with an urgency: what should page, what waits for the weekly digest |
-| `manifest.json` + `.sig` (+ `.tsr`) | Assessors, evidence | With `signing:`: the SHA-256 of every output, an Ed25519 signature over them, and with `signing.timestamp` an RFC 3161 timestamp on the signature; `keycensus verify` checks it |
+| `manifest.json` + `.sig` + `.mldsa.sig` (+ `.tsr`) | Assessors, evidence | With `signing:`: the SHA-256 of every output, an Ed25519 and an ML-DSA-65 (post-quantum) signature over them, and with `signing.timestamp` an RFC 3161 timestamp on the signature; `keycensus verify` checks them |
 | `audit.jsonl` | Security, assessors | With `audit:`: every scan, config change, report read (by token name), refused request and webhook, hash-chained |
 | Applications (in all of the above) | Incident response, ownership | `applications:` + SBOMs → which app uses which key; CBOM gets `application` components with `dependsOn` → keys; `unlinked-asset` findings for orphans |
 | Observed use (in all of the above) | Least privilege, retiring keys | `usage:` + CloudTrail, Vault audit, Key Vault `AuditEvent` or Google Cloud Audit Logs → who called each key, apart from who may; `key-not-used` findings |
@@ -286,6 +290,7 @@ Copy it, change the numbers, pass `--policy`. Full list: [docs/POLICY.md](docs/P
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-new high   # exit 3 on new high+ findings
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-page       # exit 5 if the estate got worse
 keycensus keygen --out keycensus-signing && keycensus verify out --public-key keycensus-signing.pub.pem   # signed scans
+keycensus scan --offline -c keycensus.yml -o out --redact-paths                            # air-gapped host, paths hidden
 keycensus audit verify /var/log/keycensus/audit.jsonl                                       # check the audit chain
 keycensus diff last/inventory.json out/inventory.json -f markdown                           # or text / json
 keycensus link -c keycensus.yml -i out/inventory.json --sbom sboms/payments-api.cdx.json -o out   # SBOM ↔ CBOM
@@ -401,6 +406,7 @@ Prometheus. Urgency is re-mappable per estate (`changes.urgency` in the config),
 - [docs/QUALIFICATION.md](docs/QUALIFICATION.md) — what each collector was tested against, and its known limits
 - [docs/DOCTOR.md](docs/DOCTOR.md) — `keycensus doctor`: what each source reached, what it missed, and the grant that fixes it
 - [docs/SECRETS.md](docs/SECRETS.md) — keycensus's own credentials from Vault (AppRole, Kubernetes, Agent), cloud secret stores, files or env vars, never the config file
+- [docs/OFFLINE.md](docs/OFFLINE.md) — air-gapped scans: `--offline`, the strace proof in CI, `--redact-paths`, carrying a signed result out
 - [docs/IDENTITY.md](docs/IDENTITY.md) — the same certificate or key in several places as one asset, and how assets relate
 - [docs/OBSERVED-USE.md](docs/OBSERVED-USE.md) — who actually called each key, from CloudTrail, Vault, Key Vault and Google Cloud audit logs
 - [docs/SARIF.md](docs/SARIF.md) — findings as SARIF 2.1.0 for GitHub code scanning

@@ -107,6 +107,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/analysis/strength.py` | security strength & quantum classification tables |
 | `keycensus/analysis/policy.py` | rules engine + policy loading/merging |
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |
+| `keycensus/analysis/copies.py` | `private-key-copied`: one private key in several places |
 | `keycensus/analysis/chrome_p256.py` | Chrome's P-256 CA distrust: the CCADB-derived list (`data/chrome-p256-cas.json`) and the chain walk |
 | `keycensus/analysis/executive.py` | executive summary: quantum-vulnerable share and milestones from docs/PQC-TIMELINE.md |
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
@@ -116,7 +117,9 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/scanner.py` | orchestration |
 | `keycensus/secrets.py` | secret references: env, file, Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager |
 | `keycensus/audit.py` | hash-chained JSON lines audit log and its verifier |
-| `keycensus/signing.py` | Ed25519-signed scan manifests: keygen, sign, verify |
+| `keycensus/signing.py` | signed scan manifests, Ed25519 and ML-DSA-65: keygen, sign, verify |
+| `keycensus/offline.py` | `scan --offline`: which sources may run, and the guard that refuses IP connections and DNS |
+| `keycensus/redact.py` | `--redact-paths`: path surrogates in every output file |
 | `keycensus/timestamp.py` | RFC 3161 timestamp requests and verification (TSTInfo, CMS signature, TSA chain) |
 | `keycensus/oidc.py` | OpenID Connect for `serve`: discovery, JWKS, JWT checks, code + PKCE login, signed sessions |
 | `keycensus/serve.py` | long-running mode: token auth, TLS, audit, signed manifests per rescan |

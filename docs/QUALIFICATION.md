@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.23.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.24.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -49,6 +49,10 @@ forward if it fails, because a failed source never removes anything.
 | Packages and binaries | The release workflow on every tag: the wheel in a clean venv, and PyInstaller binaries on Linux (Debian 12) and macOS 15 run with an empty environment through `init`, a scan and every output; trusted publishing to PyPI. First full run: v0.22.0 | integration-tested (PyPI, binaries), implemented (Homebrew tap) |
 | Chrome P-256 CA distrust | Unit tests with certificates built to chain to listed CAs, to a P-256 root through a P-384 intermediate, to a new P-256 CA under a Chrome-trusted CA, and through private P-256 hierarchies; a local TLS server sending a P-256 intermediate, read on Python 3.13; the list cross-checked at build time against ctlogs.dev's independent count (every key both sources have agrees) | implemented |
 | Vault AppRole for credentials | CI: Vault 1.18 in the compose test, AppRole with a response-wrapped secret ID, a source whose token is read from KV v2; a reused wrapping token. Unit tests: login from files and variables, a custom mount, unwrap once for every later login, re-login at lease end and after a 403, a rotated Vault Agent token file, config validation | integration-tested |
+| Private key copies and file exposure | CI: keys made by openssl and ssh-keygen on real files, one key in three places across two sources, a 0644 key under 0755 directories, keys with no passphrase in a git working tree and a home directory. Unit tests: encrypted and locked copies that cannot be matched, a copy outside an HSM, a 0644 file in a 0700 directory, SSH keys with and without a passphrase, keys from other collectors left alone | integration-tested |
+| Offline scans | CI: `scan --offline` in a network namespace with no interfaces, under strace: no connect or send on an IP socket; the same trace catches a TLS scan's connection attempt. Unit tests: which sources and secret references are refused, the socket guard for TCP, UDP and DNS, local sockets still working | integration-tested |
+| Path redaction | CI and unit tests: no path left in JSON, CBOM, CSV, HTML or SARIF (including `file://` and relative URIs, a path with `&`), the same surrogates on a second scan, a redacted inventory used as the baseline, the HMAC key, the map file | implemented |
+| Ed25519 and ML-DSA-65 scan signatures | CI: both signatures verified with `--require-ml-dsa` after the offline scan. Unit tests: a wrong or missing ML-DSA-65 signature fails, an Ed25519-only public key verifies and says what it skipped, ML-DSA-65-only keys, keys and manifests from before 0.24 | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
 
 ## FIPS 140

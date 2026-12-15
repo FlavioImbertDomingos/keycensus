@@ -43,6 +43,28 @@ jobs:
           KEYCENSUS_REQUIRE_SLAPD: "1"   # the StartTLS tests must run here, not skip
         run: python -m pytest -q
 
+  offline:
+    # `scan --offline` in a network namespace with no interfaces, under strace: no IP traffic at all, and the
+    # same check catches a scan that does connect. Also: dual signatures and --redact-paths. See docs/OFFLINE.md.
+    name: Offline scan (unshare -n, strace)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q strace
+      - name: Install
+        run: pip install -e .
+      - name: Offline scan, traced
+        run: tests/integration/offline_check.sh
+
   helm-chart:
     name: helm lint + template (serve and scan modes)
     runs-on: ubuntu-latest

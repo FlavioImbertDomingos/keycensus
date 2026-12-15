@@ -66,9 +66,16 @@ A browser asks for a user name and password: any user name, the token as the pas
 stays public, so Prometheus needs nothing. The audit log records which token read what.
 
 **How does an assessor check that a CBOM was not edited after the scan?**
-Turn on `signing:`. Each scan writes `manifest.json` (a SHA-256 per output file) and
-`manifest.json.sig`. The assessor runs `keycensus verify <folder> --public-key keycensus-signing.pub.pem`;
-any changed byte, missing file or other key fails it.
+Turn on `signing:`. Each scan writes `manifest.json` (a SHA-256 per output file),
+`manifest.json.sig` (Ed25519) and `manifest.json.mldsa.sig` (ML-DSA-65, post-quantum). The assessor runs
+`keycensus verify <folder> --public-key keycensus-signing.pub.pem`; any changed byte, missing file, other
+key or wrong signature fails it. `--require-ml-dsa` also fails when the post-quantum signature was not
+checked.
+
+**Can keycensus scan an air-gapped host?**
+Yes, from files: `keycensus scan --offline` allows only local sources, refuses every network connection
+while it runs, and CI checks under `strace` in an empty network namespace that it makes none. Add
+`--redact-paths` before the result leaves the site. See [OFFLINE.md](OFFLINE.md).
 
 **Which timestamp authority should I use?**
 Any RFC 3161 TSA. DigiCert (`http://timestamp.digicert.com`) and Sectigo run free public ones whose roots

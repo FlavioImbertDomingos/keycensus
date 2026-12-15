@@ -15,7 +15,17 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Now: 0.23.0, Vault AppRole for keycensus's own credentials
+## Now: 0.24.0, private key exposure, offline scans, post-quantum signatures
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Copies of a private key | integration-tested | One private key found in two or more places (files, keystores, secrets, code, an HSM) gets `private-key-copied` on every copy, naming the others. CI checks it on keys made by openssl across two sources. |
+| Who can reach a key file | implemented | A private key file every account can read gets `private-key-world-readable` (file and parent directory bits checked); a key with no passphrase in a home directory or git working tree gets `private-key-no-passphrase`; server keys in system folders do not. CI checks both on keys made by openssl and ssh-keygen. |
+| Offline scans | integration-tested | `scan --offline` refuses network sources, secret-store references and timestamps before it starts, and refuses IP connections and DNS while it runs. CI runs it in an empty network namespace under strace and finds no IP traffic, and the same check catches a scan that connects. See [OFFLINE.md](OFFLINE.md). |
+| Path redaction | implemented | `--redact-paths` leaves no path in any output (JSON, CBOM, CSV, HTML, SARIF, diff), keeps surrogates stable between scans, and optionally keys them with an HMAC. |
+| Post-quantum scan signatures | implemented | `keygen` makes an Ed25519 and an ML-DSA-65 key; every signed scan carries both signatures; `verify` checks each key given and `--require-ml-dsa` fails without the post-quantum one. |
+
+## Shipped in 0.23.0, Vault AppRole for keycensus's own credentials
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -98,6 +108,20 @@ supports each finding.
 Voltage reads export files and stays complete-or-failed.
 
 ## Next
+
+### Collectors
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| F5 BIG-IP and Citrix NetScaler | planned | Certificates and keys on the appliances, read over iControl REST and NITRO with a read-only account, with the virtual servers that use each one. |
+| Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
+| Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
+
+### Findings
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
 
 ### Collector qualification
 

@@ -9,6 +9,9 @@ standard. Not QSA or legal advice.
 |---|---|---|
 | **3.5.1** | Stored PAN rendered unreadable with strong cryptography | `weak-algorithm`, `weak-key-size` findings on keys tagged for PAN protection |
 | **3.6.1** | Procedures protect keys used to protect stored account data | `key-exportable`, `key-software-backed`; `hardwareBacked` / `securedBy` per key in the CBOM |
+| **3.6.1.2** | Secret and private keys stored encrypted, in a secure cryptographic device, or as components | `private-key-no-passphrase`, `private-key-world-readable` |
+| **3.6.1.3** | Access to cleartext keys restricted to the fewest custodians | `private-key-world-readable` |
+| **3.6.1.4** | Keys stored in the fewest possible locations | `private-key-copied` |
 | **3.6.1.1** *(service providers)* | Documented cryptographic architecture: algorithms, protocols, keys, expiry, HSM usage | The CBOM **is** this document; `no-creation-date` flags the gaps |
 | **3.7.1** | Strong key generation | `weak-key-size`; `adcs-template-weak-key-size` for AD CS templates that still allow weak keys |
 | **3.7.3** | Secure key storage | `key-exportable`, `key-software-backed` |

@@ -138,7 +138,7 @@ def _pem_block(label: str, block: bytes, name: str, i: int, passwords: list[str]
                                       "extra": {"encrypted_pem": True}})]  # fmt: skip
         key = serialization.load_pem_private_key(block, password=None)
         return [Entry(f"key{i}:{_spki_fingerprint(key.public_key())[:16]}",
-                      _key_fields(key, "private-key", name, encrypted_pem=False))]  # fmt: skip
+                      _key_fields(key, "private-key", name, encrypted_pem=False, in_clear=True))]  # fmt: skip
     if "PUBLIC KEY" in label:
         if label == "SSH2 PUBLIC KEY":
             return []
@@ -161,7 +161,8 @@ def _der_entries(data: bytes, name: str) -> list[Entry]:
         if kind == "cert":
             return [_cert_entry(obj)]
         pub = obj.public_key() if kind == "private-key" else obj
-        return [Entry(f"{kind}:{_spki_fingerprint(pub)[:16]}", _key_fields(obj, kind, name))]
+        extra = {"in_clear": True} if kind == "private-key" else {}
+        return [Entry(f"{kind}:{_spki_fingerprint(pub)[:16]}", _key_fields(obj, kind, name, **extra))]
     return []
 
 
@@ -499,6 +500,8 @@ def openssh_private(body: bytes, name: str) -> Entry:
     if not f.get("hardware_backed"):
         f["exportable"] = True
         f["hardware_backed"] = False
+        if cipher == "none":
+            f["extra"]["in_clear"] = True
     return Entry(f"sshkey:{f['extra']['ssh_fingerprint']}", f)
 
 
