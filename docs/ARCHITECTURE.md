@@ -6,7 +6,7 @@
                   ▼
         ┌── collectors/ ───────────────────────────────────────────┐
         │ pkcs11  vault  aws_kms  azure_keyvault  gcp_kms          │   each returns list[CryptoAsset]
-        │ ciphertrust  keysafe5  voltage  adcs                     │
+        │ ciphertrust  keysafe5  voltage  adcs  f5  netscaler      │
         │ pem_files  tls_endpoint  ssh_endpoint  network           │
         └──────────────────────────────────────────────────────────┘
                   │

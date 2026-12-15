@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.24.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.25.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -17,6 +17,8 @@ Last updated for 0.24.0. Every row runs in CI on every push unless it says other
 | `gcp-kms` | Recorded REST responses | implemented | projects, locations; denied getIamPolicy | Same live harness, not run yet. |
 | `ciphertrust` | A mock written from Thales' API reference | implemented | keys (listing) | Field names unconfirmed on a real appliance; remappable. |
 | `keysafe5` | The bundled mock | implemented | keys (listing) | Same as CipherTrust. |
+| `f5-bigip` | Responses in the shape of F5's iControl REST reference: certificates, keys (normal and FIPS), client SSL profiles with `certKeyChain` and the older fields, virtual servers in two partitions, paging, a refused login, refused profiles | implemented | certificates, keys (listings); denied profile and virtual server reads | Not yet run against a live BIG-IP. |
+| `netscaler` | Responses in the shape of the NITRO reference: pairs with file, FIPS and HSM keys, bindings, certificate files in PEM and DER, the read-only policy's refusals | implemented | certkeys; denied bindings and `show system file` | Not yet run against a live appliance. Default admin partition only. |
 | `voltage` | JSON and CSV exports | implemented | complete or failed | Voltage has no public inventory API. |
 | `adcs` | An in-memory LDAP directory with real attribute names and encodings; CSVs shaped like `certutil -view` | implemented | directory, exports | Not run against a live forest or CA. `certutil` headers are localised. |
 | `files` / `pem` | Files made by `openssl`, `keytool` (JKS, JCEKS, PKCS#12) and `ssh-keygen`; SSH fingerprints compared with `ssh-keygen -l` | integration-tested | paths, files | PKCS#12 contents need the password. |

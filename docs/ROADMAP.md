@@ -15,12 +15,19 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Now: 0.24.0, private key exposure, offline scans, post-quantum signatures
+## Now: 0.25.0, F5 BIG-IP and NetScaler
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| F5 BIG-IP | implemented | Every certificate and key in every partition over iControl REST with an Auditor user, GET only; HSM keys (`fips`, `netHSM`) marked hardware-backed; the virtual servers serving each certificate and key in `used_by`, through the client and server SSL profiles; certificate fingerprints that join the `tls` collector's view of the same virtual server. Refused profile or virtual server reads are optional permissions with a remedy. |
+| NetScaler | implemented | Every certificate-key pair over NITRO with the read-only command policy, GET only; FIPS and external HSM keys marked hardware-backed; the bound SSL virtual servers in `used_by`; with `read_certificates`, the certificate parsed in full and the pair's key matched to copies elsewhere. |
+
+## Shipped in 0.24.0, private key exposure, offline scans, post-quantum signatures
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Copies of a private key | integration-tested | One private key found in two or more places (files, keystores, secrets, code, an HSM) gets `private-key-copied` on every copy, naming the others. CI checks it on keys made by openssl across two sources. |
-| Who can reach a key file | implemented | A private key file every account can read gets `private-key-world-readable` (file and parent directory bits checked); a key with no passphrase in a home directory or git working tree gets `private-key-no-passphrase`; server keys in system folders do not. CI checks both on keys made by openssl and ssh-keygen. |
+| Who can reach a key file | integration-tested | A private key file every account can read gets `private-key-world-readable` (file and parent directory bits checked); a key with no passphrase in a home directory or git working tree gets `private-key-no-passphrase`; server keys in system folders do not. CI checks both on keys made by openssl and ssh-keygen. |
 | Offline scans | integration-tested | `scan --offline` refuses network sources, secret-store references and timestamps before it starts, and refuses IP connections and DNS while it runs. CI runs it in an empty network namespace under strace and finds no IP traffic, and the same check catches a scan that connects. See [OFFLINE.md](OFFLINE.md). |
 | Path redaction | implemented | `--redact-paths` leaves no path in any output (JSON, CBOM, CSV, HTML, SARIF, diff), keeps surrogates stable between scans, and optionally keys them with an HMAC. |
 | Post-quantum scan signatures | implemented | `keygen` makes an Ed25519 and an ML-DSA-65 key; every signed scan carries both signatures; `verify` checks each key given and `--require-ml-dsa` fails without the post-quantum one. |
@@ -113,7 +120,6 @@ Voltage reads export files and stays complete-or-failed.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| F5 BIG-IP and Citrix NetScaler | planned | Certificates and keys on the appliances, read over iControl REST and NITRO with a read-only account, with the virtual servers that use each one. |
 | Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
 | Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
 
@@ -130,6 +136,7 @@ Voltage reads export files and stays complete-or-failed.
 | Live Azure Key Vault and GCP KMS runs in CI | implemented (harness only) | The OIDC harness in [INTEGRATION-TESTS.md](INTEGRATION-TESTS.md) runs on a schedule against real accounts, and its last result is published. Until then both collectors stay "implemented". |
 | Cloud organization discovery live | planned | One real AWS organization, Azure tenant and GCP folder, with the coverage counts checked by hand. |
 | CipherTrust and KeySafe 5 field mappings | planned | A redacted response from a real appliance, checked into the test fixtures. |
+| F5 BIG-IP and NetScaler against real appliances | planned | A redacted `ssl-cert`, `ssl-key`, profile and virtual server listing from a BIG-IP, and `sslcertkey` and bindings from a NetScaler, checked into the test fixtures. |
 | AD CS against a live forest and CA export | planned | A run against a lab forest, with a real `certutil -view` export. |
 
 ### Standards and interoperability

@@ -124,6 +124,21 @@ sources:
     auth: bearer
     token_env: KS5_TOKEN
 
+  # ---- F5 BIG-IP (iControl REST; an Auditor user, deploy/f5/README.md)
+  - name: lb-dc1
+    type: f5-bigip
+    url: https://bigip-dc1.example.com
+    username: keycensus
+    password_env: F5_PASSWORD
+
+  # ---- NetScaler / Citrix ADC (NITRO; the read-only command policy, deploy/netscaler/README.md)
+  - name: adc-dc1
+    type: netscaler
+    url: https://adc-dc1.example.com
+    username: keycensus
+    password_env: NETSCALER_PASSWORD
+    # read_certificates: true        # fingerprints and copied-key matching; needs `show system file`
+
   # ---- Voltage SecureData (inventory export)
   - name: voltage
     type: voltage

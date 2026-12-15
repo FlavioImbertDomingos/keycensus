@@ -329,6 +329,70 @@ auditor disagrees.
 names are matched tolerantly (see the module docstring for the accepted names) and `field_map` covers the
 rest; a redacted real `GET keys` response in an issue is the fastest way to make the defaults right.
 
+## `f5-bigip`: F5 BIG-IP load balancers
+
+Every certificate and key on the BIG-IP, in every partition, and which virtual servers serve each one,
+read over iControl REST with GET requests only.
+
+```yaml
+- name: lb-dc1
+  type: f5-bigip
+  url: https://bigip-dc1.example.com     # the management address
+  username: keycensus                    # Auditor role, all partitions (deploy/f5/README.md)
+  password_env: F5_PASSWORD
+  verify_tls: /etc/ssl/certs/corp-ca.pem
+  # login_provider: tmos                 # or your remote auth provider's name
+  # auth: basic                          # default: token (POST /mgmt/shared/authn/login)
+  include_bundles: false                 # ca-bundle.crt and other CA bundles are trust stores
+```
+
+**What maps:** `sys/file/ssl-cert` gives each certificate's subject, issuer, expiry, key type and size,
+curve, serial, SANs and SHA-256 fingerprint. The fingerprint is the certificate's, so the same certificate
+on the BIG-IP, on its virtual server's address (seen by `tls`) and in a file is one identity.
+`sys/file/ssl-key` gives each key's type, size and curve, and `securityType`: `normal` is a file on the
+appliance (software, no passphrase), `password` a passphrase-protected file, `fips` and `netHSM` keys
+held in an HSM, recorded as `hardware_backed`. The client SSL and server SSL profiles say which
+certificate and key each profile uses (`certKeyChain`), and the virtual servers say which profiles they
+attach: each certificate and key gets a `used_by` entry of type `virtual-server` per virtual server, with
+the profile and the destination address, and `extra.virtual_servers`.
+
+**What it does not do:** it never reads key material. It does not grade the profile's cipher string;
+point the `tls` collector at the virtual servers for what clients actually get.
+
+**Honesty:** field names are from F5's iControl REST reference and tested against responses in that
+shape, not yet against a live BIG-IP. A redacted `GET /mgmt/tm/sys/file/ssl-cert` from a real appliance
+in an issue is the fastest way to confirm them.
+
+## `netscaler`: NetScaler (Citrix ADC)
+
+Every certificate-key pair on the appliance and the SSL virtual servers bound to each, over NITRO with GET
+requests only.
+
+```yaml
+- name: adc-dc1
+  type: netscaler
+  url: https://adc-dc1.example.com       # the NSIP
+  username: keycensus                    # read-only command policy (deploy/netscaler/README.md)
+  password_env: NETSCALER_PASSWORD
+  verify_tls: /etc/ssl/certs/corp-ca.pem
+  read_certificates: false               # true: also download each certificate file
+```
+
+**What maps:** each `sslcertkey` pair becomes a certificate (subject, issuer, serial, validity,
+signature algorithm, public key type and size, status, and `certificatetype`, where ROOT_CERT and
+INTM_CERT mark CA certificates) and, when it has one, a private key. A key in the appliance's FIPS HSM
+(`fipskey`) or an external HSM (`hsmkey`) is `hardware_backed`; `password` marks an encrypted key file.
+`sslcertkey_sslvserver_binding` fills `used_by` with the SSL virtual servers.
+
+With `read_certificates: true` the collector also downloads each certificate file (`systemfile`), so the
+certificate is parsed in full: fingerprint, SANs, key identifiers and the public key. The pair's private
+key has the same public key, so a key that is also on another appliance or in a file on a server is found
+by `private-key-copied`. The read-only command policy does not allow `show system file`; the deploy note
+has the one-line policy that adds it.
+
+**Limits:** admin partitions other than the default are not read yet. Field names are from the NITRO
+reference and tested against responses in that shape, not yet against a live appliance.
+
 ## `adcs` — Microsoft Active Directory Certificate Services
 
 AD CS keeps its inventory in two places, and the collector reads either or both.

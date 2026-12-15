@@ -13,7 +13,8 @@
 
 One command scans your HSMs (PKCS#11, CipherTrust Manager, KeySafe 5), Vault, AWS KMS, Azure Key Vault /
 Managed HSM, Google Cloud KMS (one account, or every account, subscription and project in your organization),
-Voltage, Microsoft AD CS, Kubernetes secrets and cert-manager, keystores and SSH keys on disk, source code,
+Voltage, Microsoft AD CS, F5 BIG-IP and NetScaler load balancers, Kubernetes secrets and cert-manager,
+keystores and SSH keys on disk, source code,
 Certificate Transparency logs, TLS, LDAP and SSH endpoints and whole network ranges, and grades every asset
 against
 **PCI DSS v4.0**, **NIST SP 800-57 / 800-131A** and the **NIST IR 8547** post-quantum timeline.
@@ -179,6 +180,16 @@ sources:
   - name: voltage
     type: voltage
     file: /exports/voltage-keys.csv
+  - name: lb-dc1                  # F5 BIG-IP: certificates, keys, and the virtual servers that serve them
+    type: f5-bigip
+    url: https://bigip-dc1.example.com
+    username: keycensus
+    password_env: F5_PASSWORD
+  - name: adc-dc1                 # NetScaler: certificate-key pairs and their SSL virtual servers
+    type: netscaler
+    url: https://adc-dc1.example.com
+    username: keycensus
+    password_env: NETSCALER_PASSWORD
   - name: corp-pki
     type: adcs
     ldap_url: ldaps://dc01.corp.example.com
@@ -433,9 +444,10 @@ Every collector's test stage, what it was tested against and its known limits ar
 - Integration-tested against real implementations: PKCS#11 (SoftHSM), Vault (in the compose smoke test),
   AWS KMS and Organizations (moto, the AWS emulator), files and keystores (`openssl`, `keytool`,
   `ssh-keygen`), TLS and StartTLS (OpenSSL 3.5, Go, OpenLDAP), SSH (OpenSSH 9.6), Certificate Transparency
-  (Cert Spotter), and code scanning (a sample repository that compiles in five languages).
-- Mock-tested only, not yet run against the real thing: Azure Key Vault, Google Cloud KMS, Kubernetes,
-  CipherTrust Manager, KeySafe 5, AD CS, and cloud organization discovery. A redacted real response for any
+  (Cert Spotter), Kubernetes (kind with cert-manager), and code scanning (a sample repository that compiles
+  in five languages).
+- Mock-tested only, not yet run against the real thing: Azure Key Vault, Google Cloud KMS, CipherTrust
+  Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, and cloud organization discovery. A redacted real response for any
   of these is the most useful issue you can open.
 - Voltage SecureData has no public inventory API; the `voltage` collector reads an export.
 - A scan that could not look never reports a key as removed or a finding as resolved: failed and partly

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.25.0 — 2026-12-15
+
+**F5 BIG-IP and NetScaler load balancers.**
+
+- New source `f5-bigip`: every certificate and key in every partition over iControl REST (GET only, an
+  Auditor user). Keys in the appliance's FIPS HSM or a network HSM are hardware-backed. Each certificate and
+  key lists the virtual servers that serve it in `used_by` (type `virtual-server`, with the SSL profile and
+  the destination), from the client and server SSL profiles and the virtual servers. The certificate
+  fingerprint joins the same certificate seen by `tls` on the virtual server's address or in a file.
+- New source `netscaler`: every certificate-key pair over NITRO (GET only, the read-only command policy).
+  FIPS and external HSM keys are hardware-backed, encrypted key files are marked, and the bound SSL virtual
+  servers are in `used_by`. With `read_certificates: true` each certificate file is parsed in full, and the
+  pair's private key is matched to copies of it elsewhere (`private-key-copied`).
+- `deploy/f5/README.md` and `deploy/netscaler/README.md`: the read-only accounts, and what each read needs.
+  `keycensus doctor` names the role or command policy when a read is refused, and `keycensus init` asks
+  for both.
+- Both are refused by `scan --offline`: they talk to an appliance.
+
 ## 0.24.0 — 2026-12-15
 
 **Private key exposure, offline scans, path redaction and post-quantum scan signatures.**

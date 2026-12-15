@@ -174,6 +174,24 @@ QUESTIONS: dict[str, SourceType] = {
             fixed={"auth": "bearer"},
         ),
         SourceType(
+            "f5-bigip",
+            "bigip",
+            [
+                Question("url", "BIG-IP management URL (https://bigip.example.com)", TEXT, None, True),
+                Question("username", "User with the Auditor role", TEXT, "keycensus"),
+                Question("password", "Environment variable that holds the password", ENV, "F5_PASSWORD"),
+            ],
+        ),
+        SourceType(
+            "netscaler",
+            "netscaler",
+            [
+                Question("url", "NetScaler NSIP URL (https://adc.example.com)", TEXT, None, True),
+                Question("username", "System user with the read-only command policy", TEXT, "keycensus"),
+                Question("password", "Environment variable that holds the password", ENV, "NETSCALER_PASSWORD"),
+            ],
+        ),
+        SourceType(
             "voltage", "voltage", [Question("file", "Path to the Voltage key export (JSON or CSV)", TEXT, None, True)]
         ),  # fmt: skip
     )
