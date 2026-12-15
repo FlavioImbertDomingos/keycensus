@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..config import SourceConfig
 from .adcs import AdcsCollector
+from .atalla import AtallaCollector
 from .aws_kms import AwsKmsCollector
 from .azure_keyvault import AzureKeyVaultCollector
 from .base import Collector, CollectorError
@@ -44,6 +45,7 @@ REGISTRY: dict[str, type[Collector]] = {
         KubernetesCollector,
         CodeCollector,
         F5BigIpCollector,
+        AtallaCollector,
         NetScalerCollector,
     )
 }
@@ -65,6 +67,7 @@ DESCRIPTIONS = {
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "network": "Discovery: scan CIDR ranges for TLS, LDAP (StartTLS and LDAPS) and SSH endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",
+    "atalla": "Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory",
     "f5-bigip": "F5 BIG-IP certificates and keys (iControl REST), with the virtual servers that serve each one",
     "netscaler": "NetScaler (Citrix ADC) certificate-key pairs (NITRO), with the SSL virtual servers bound to each",
     "adcs": "Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil",

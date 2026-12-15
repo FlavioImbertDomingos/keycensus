@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.26.0 — 2026-12-15
+
+**Utimaco Atalla payment HSMs.**
+
+- New source `atalla`: a fleet of Atalla units over the host port, read-only (`9A ID`, `9A KEY`,
+  `9A CRYPTO`, `7E`), plain or TLS with a client certificate. Each unit's MFK, and a loaded pending MFK,
+  is a hardware-backed key asset with its check digits, product, software and serial. With TLS, the host
+  port's certificate is reported. A unit that does not answer is a coverage gap.
+- `key_inventory`: the AKBs from the key database (the atalla-hsm-toolkit's format) become key assets
+  with their usage, check digits, owner and partner, and with `reconcile: true` each one is checked on
+  every unit.
+- New rules: `hsm-mfk-mismatch` (critical), `hsm-pending-mfk` (medium), `hsm-self-test-failed` (critical),
+  `working-key-not-reconciled` (high). Default policy pack 2026.12.2.
+- CI runs the collector against the atalla-hsm-toolkit's mock HSM, pinned to one commit: a healthy
+  fleet, a unit restored on the wrong MFK, and a pending MFK.
+- `deploy/atalla/README.md` lists the commands for the HSM security policy. `doctor` and `init` know the
+  new source.
+
 ## 0.25.0 — 2026-12-15
 
 **F5 BIG-IP and NetScaler load balancers.**

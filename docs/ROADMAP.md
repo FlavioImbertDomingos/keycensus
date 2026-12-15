@@ -15,7 +15,13 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Now: 0.25.0, F5 BIG-IP and NetScaler
+## Now: 0.26.0, Atalla payment HSMs
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Atalla payment HSMs | implemented | Each unit's MFK and pending MFK check digits, identity and self test over the host port with read-only commands; units of one fleet on different MFKs, or off the ceremony record, are critical findings; an AKB key inventory reconciled on every unit with `7E`. CI runs it against the atalla-hsm-toolkit's mock fleet, including a unit on the wrong MFK. |
+
+## Shipped in 0.25.0, F5 BIG-IP and NetScaler
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -136,6 +142,7 @@ Voltage reads export files and stays complete-or-failed.
 | Live Azure Key Vault and GCP KMS runs in CI | implemented (harness only) | The OIDC harness in [INTEGRATION-TESTS.md](INTEGRATION-TESTS.md) runs on a schedule against real accounts, and its last result is published. Until then both collectors stay "implemented". |
 | Cloud organization discovery live | planned | One real AWS organization, Azure tenant and GCP folder, with the coverage counts checked by hand. |
 | CipherTrust and KeySafe 5 field mappings | planned | A redacted response from a real appliance, checked into the test fixtures. |
+| Atalla against a real unit | planned | `9A ID`, `9A KEY` and `9A CRYPTO` replies and a few AKB headers from a real AT1000 or Ax160, redacted, checked into the test fixtures. |
 | F5 BIG-IP and NetScaler against real appliances | planned | A redacted `ssl-cert`, `ssl-key`, profile and virtual server listing from a BIG-IP, and `sslcertkey` and bindings from a NetScaler, checked into the test fixtures. |
 | AD CS against a live forest and CA export | planned | A run against a lab forest, with a real `certutil -view` export. |
 

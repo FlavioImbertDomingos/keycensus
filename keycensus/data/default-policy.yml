@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.1"         # bump on every change; every scan and finding records it
+version: "2026.12.2"         # bump on every change; every scan and finding records it
 effective: 2026-12-15        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -89,6 +89,10 @@ rules:
   private-key-copied:        {enabled: true, severity: medium}   # one private key in several places
   private-key-world-readable: {enabled: true, severity: high}    # key file every account on the host can read
   private-key-no-passphrase: {enabled: true, severity: medium}   # key in a home dir or git tree with no passphrase
+  hsm-mfk-mismatch:          {enabled: true, severity: critical} # payment HSM fleet on different MFKs, or not the ceremony's
+  hsm-pending-mfk:           {enabled: true, severity: medium}   # a pending MFK left loaded
+  hsm-self-test-failed:      {enabled: true, severity: critical} # 9A CRYPTO did not pass
+  working-key-not-reconciled: {enabled: true, severity: high}    # an AKB that does not open, or opens to another key
   chrome-p256-ca:                                                # Chrome 164 distrusts P-256 CA keys
     enabled: true
     severity: high

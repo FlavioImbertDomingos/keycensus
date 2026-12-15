@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.25.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.26.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -17,6 +17,7 @@ Last updated for 0.25.0. Every row runs in CI on every push unless it says other
 | `gcp-kms` | Recorded REST responses | implemented | projects, locations; denied getIamPolicy | Same live harness, not run yet. |
 | `ciphertrust` | A mock written from Thales' API reference | implemented | keys (listing) | Field names unconfirmed on a real appliance; remappable. |
 | `keysafe5` | The bundled mock | implemented | keys (listing) | Same as CipherTrust. |
+| `atalla` | CI: the atalla-hsm-toolkit's mock HSM, three units, an AKB inventory made with command 10, a unit on the wrong MFK, a pending MFK. Unit tests: a fake host port, TLS, a unit that does not answer, ceremony mismatch, failed self test | implemented | hsms, inventory | The mock is the only HSM it has met. Reply layouts of `9A` and the AKB header are the toolkit's reading of public material. |
 | `f5-bigip` | Responses in the shape of F5's iControl REST reference: certificates, keys (normal and FIPS), client SSL profiles with `certKeyChain` and the older fields, virtual servers in two partitions, paging, a refused login, refused profiles | implemented | certificates, keys (listings); denied profile and virtual server reads | Not yet run against a live BIG-IP. |
 | `netscaler` | Responses in the shape of the NITRO reference: pairs with file, FIPS and HSM keys, bindings, certificate files in PEM and DER, the read-only policy's refusals | implemented | certkeys; denied bindings and `show system file` | Not yet run against a live appliance. Default admin partition only. |
 | `voltage` | JSON and CSV exports | implemented | complete or failed | Voltage has no public inventory API. |

@@ -139,6 +139,10 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `private-key-copied` | the same private key (same public key) in more than one place: files, keystores, secrets, code. One finding per copy, naming the others; a copy outside an HSM that holds the same key says so. Keys whose public half cannot be read (encrypted, locked, non-exportable) cannot be matched | medium | 3.6.1.4, 3.6.1 |
 | `private-key-world-readable` | `pem` / `files` collector: a private key file every account on the host can read (the file is o+r and every directory above it is o+x; ACLs are not read) | high | 3.6.1.3, 3.6.1.2 |
 | `private-key-no-passphrase` | `pem` / `files` collector: a private key with no passphrase in a home directory or a git working tree, or an SSH user key with none. Any program running as that user can use it, AI coding agents included. Server keys in system folders are left out: the service has to read them unattended | medium | 3.6.1.2, 3.6.1.3 |
+| `hsm-mfk-mismatch` | `atalla`: a unit whose MFK check digits differ from the rest of its fleet, or from `expect_mfk_check` | critical | 3.6.1 |
+| `hsm-pending-mfk` | `atalla`: a pending MFK is loaded, an MFK change under way or abandoned | medium | 3.6.1 |
+| `hsm-self-test-failed` | `atalla`: `9A CRYPTO` did not answer PASS | critical | 3.6.1 |
+| `working-key-not-reconciled` | `atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits | high | 3.6.1, 3.7.5 |
 | `chrome-p256-ca` | a certificate whose chain includes a P-256 CA key Chrome trusts, or a publicly trusted P-256 CA certificate in a file or secret: Chrome 164 rejects them from 2027-03-15 ([CHROME-P256.md](CHROME-P256.md)) | high, critical from 2027-03-15 | 4.2.1, 12.3.3 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)

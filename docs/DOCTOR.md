@@ -104,6 +104,7 @@ whose policy lacks one PKI path, and checks that it names that mount and the Vau
 | `pkcs11` | tokens, objects (an object whose attributes cannot be read) |
 | `adcs` | directory (the LDAP read), exports (each `certutil` export, and rows without a readable certificate) |
 | `ciphertrust`, `keysafe5` | keys (the listing, including a page that fails part way or a listing cut off) |
+| `atalla` | hsms (each unit's host port), inventory |
 | `f5-bigip` | certificates, keys (each listing); optional client SSL and server SSL profiles, virtual servers |
 | `netscaler` | certkeys; optional virtual server bindings, certificate files (`show system file`) |
 | `files`, `pem` | paths, files |

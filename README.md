@@ -11,7 +11,7 @@
 
 <sub>Click the map to turn it yourself and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
-One command scans your HSMs (PKCS#11, CipherTrust Manager, KeySafe 5), Vault, AWS KMS, Azure Key Vault /
+One command scans your HSMs (PKCS#11, CipherTrust Manager, KeySafe 5, Atalla payment HSMs), Vault, AWS KMS, Azure Key Vault /
 Managed HSM, Google Cloud KMS (one account, or every account, subscription and project in your organization),
 Voltage, Microsoft AD CS, F5 BIG-IP and NetScaler load balancers, Kubernetes secrets and cert-manager,
 keystores and SSH keys on disk, source code,
@@ -180,6 +180,10 @@ sources:
   - name: voltage
     type: voltage
     file: /exports/voltage-keys.csv
+  - name: atalla-auth-prod        # Atalla payment HSMs: MFK per unit, fleet consistency, AKB inventory
+    type: atalla
+    hsms: ["10.20.0.11:7000", "10.20.0.12:7000"]
+    expect_mfk_check: 08D7B4
   - name: lb-dc1                  # F5 BIG-IP: certificates, keys, and the virtual servers that serve them
     type: f5-bigip
     url: https://bigip-dc1.example.com
@@ -272,6 +276,8 @@ GCP Secret Manager. See [SECURITY.md](SECURITY.md).
 | cert-manager reuses the private key at every renewal (`rotationPolicy: Never`) | low | PCI 3.7.4; NIST 800-57 |
 | Certificate chains to a P-256 CA key that Chrome stops trusting on 2027-03-15 | high, then critical | PCI 4.2.1, 12.3.3 |
 | The same private key in more than one place (hosts, keystores, secrets, code) | medium | PCI 3.6.1.4 |
+| Payment HSMs in one fleet on different MFKs, or an MFK that is not the ceremony record's | critical | PCI 3.6.1 |
+| A stored AKB that does not open on an HSM, or opens to a different key than recorded | high | PCI 3.6.1, 3.7.5 |
 | Private key file every account on the host can read | high | PCI 3.6.1.3, 3.6.1.2 |
 | Private key with no passphrase in a home directory or git working tree, where any tool or AI agent running as that user can use it | medium | PCI 3.6.1.2 |
 
@@ -447,7 +453,8 @@ Every collector's test stage, what it was tested against and its known limits ar
   (Cert Spotter), Kubernetes (kind with cert-manager), and code scanning (a sample repository that compiles
   in five languages).
 - Mock-tested only, not yet run against the real thing: Azure Key Vault, Google Cloud KMS, CipherTrust
-  Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, and cloud organization discovery. A redacted real response for any
+  Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, Atalla (against the atalla-hsm-toolkit's mock), and
+  cloud organization discovery. A redacted real response for any
   of these is the most useful issue you can open.
 - Voltage SecureData has no public inventory API; the `voltage` collector reads an export.
 - A scan that could not look never reports a key as removed or a finding as resolved: failed and partly

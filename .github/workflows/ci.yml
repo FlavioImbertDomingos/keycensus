@@ -65,6 +65,30 @@ jobs:
       - name: Offline scan, traced
         run: tests/integration/offline_check.sh
 
+  atalla:
+    # The atalla collector against the atalla-hsm-toolkit's mock HSM, pinned to one commit: a fleet of three, an
+    # AKB inventory made with command 10, then a unit on the wrong MFK and a pending MFK. See docs/COLLECTORS.md.
+    name: Atalla (toolkit mock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FlavioImbertDomingos/atalla-hsm-toolkit
+          ref: 46967f6a769c86b33df383aabae1abb8303e2606
+          path: atalla-hsm-toolkit
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Scan the mock fleet
+        run: tests/integration/atalla_check.sh "$GITHUB_WORKSPACE/atalla-hsm-toolkit/mock-atalla/atalla_mock.py"
+
   helm-chart:
     name: helm lint + template (serve and scan modes)
     runs-on: ubuntu-latest

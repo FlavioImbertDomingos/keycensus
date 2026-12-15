@@ -174,6 +174,14 @@ QUESTIONS: dict[str, SourceType] = {
             fixed={"auth": "bearer"},
         ),
         SourceType(
+            "atalla",
+            "atalla-fleet",
+            [
+                Question("hsms", "Atalla host ports in one fleet (host:port, comma separated)", LIST, required=True),
+                Question("expect_mfk_check", "MFK check digits from the ceremony record (blank to skip)", TEXT),
+            ],
+        ),
+        SourceType(
             "f5-bigip",
             "bigip",
             [

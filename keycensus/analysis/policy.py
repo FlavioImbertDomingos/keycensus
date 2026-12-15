@@ -757,6 +757,66 @@ def rule_private_key_no_passphrase(p: Policy, a: CryptoAsset):
              ["PCI-DSS-4.0:3.6.1.2", "PCI-DSS-4.0:3.6.1.3"], default_sev="medium")  # fmt: skip
 
 
+def _atalla_mfk(a: CryptoAsset) -> bool:
+    return a.source_type == "atalla" and a.kind == KIND_KEY and "check_digits" in (a.extra or {})
+
+
+def rule_hsm_mfk_mismatch(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    if not _atalla_mfk(a) or ex.get("pending"):
+        return
+    hsm, cd = ex.get("hsm"), ex.get("check_digits")
+    if ex.get("fleet_mismatch"):
+        yield _f(p, "hsm-mfk-mismatch", a, "HSM holds a different MFK from the rest of its fleet",
+                 f"{hsm} has MFK check digits {cd}; other units in {a.source} have "
+                 f"{', '.join(ex['fleet_mismatch'])}. AKBs made on one will not open on the other, so a share of "
+                 "transactions routed to the odd unit fails.",
+                 "Compare each unit's MFK with the ceremony record. Reload the right MFK on the odd unit from its "
+                 "key components or backup cards, under dual control, before it takes traffic again.",
+                 ["PCI-DSS-4.0:3.6.1"], default_sev="critical")  # fmt: skip
+    elif ex.get("matches_ceremony") is False:
+        yield _f(p, "hsm-mfk-mismatch", a, "HSM's MFK does not match the ceremony record",
+                 f"{hsm} has MFK check digits {cd}; the ceremony record says {ex.get('expected_check_digits')}. "
+                 "Either the record is out of date after an MFK change, or the unit holds a key nobody recorded.",
+                 "Find the MFK change or the load that produced these check digits in the key custodians' log. "
+                 "If there is none, treat it as an incident. If there is, update expect_mfk_check.",
+                 ["PCI-DSS-4.0:3.6.1"], default_sev="critical")  # fmt: skip
+
+
+def rule_hsm_pending_mfk(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    if a.source_type == "atalla" and ex.get("pending"):
+        yield _f(p, "hsm-pending-mfk", a, "A pending MFK is loaded",
+                 f"{ex.get('hsm')} holds a pending MFK with check digits {ex.get('check_digits')}. Either an MFK "
+                 "change is under way, or one was started and left: a key that is loaded but unaccounted for.",
+                 "Check the change record. Finish the change (translate every AKB, then promote), or have the "
+                 "security administrators erase the pending MFK.",
+                 ["PCI-DSS-4.0:3.6.1"], default_sev="medium")  # fmt: skip
+
+
+def rule_hsm_self_test_failed(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    if _atalla_mfk(a) and str(ex.get("self_test") or "").upper() not in ("", "PASS"):
+        yield _f(p, "hsm-self-test-failed", a, "HSM cryptographic self test failed",
+                 f"{ex.get('hsm')} answered 9A CRYPTO with {ex.get('self_test')}.",
+                 "Take the unit out of the pool and open a case with the vendor; a unit that fails its self test "
+                 "must not process transactions.", ["PCI-DSS-4.0:3.6.1"], default_sev="critical")  # fmt: skip
+
+
+def rule_working_key_not_reconciled(p: Policy, a: CryptoAsset):
+    ex = a.extra or {}
+    bad = ex.get("not_reconciled")
+    if a.source_type == "atalla" and bad:
+        states = "; ".join(f"{u}: {ex['reconcile'][u]['status']}" for u in bad)
+        yield _f(p, "working-key-not-reconciled", a, "Stored key does not reconcile with the HSM",
+                 f"The AKB for {a.name} ({ex.get('usage')}) did not give its recorded check digits "
+                 f"{ex.get('check_digits')} on {states}. 'rejected' means it does not open under that unit's MFK; "
+                 "'mismatch' means it opens to a different key than the one recorded.",
+                 "Find which is wrong, the key database or the unit's MFK. A key that opens nowhere has to be "
+                 "re-established with its partner; a unit that rejects every key is on the wrong MFK.",
+                 ["PCI-DSS-4.0:3.6.1", "PCI-DSS-4.0:3.7.5"], default_sev="high")  # fmt: skip
+
+
 RULES: dict[str, Rule] = {
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
@@ -785,6 +845,10 @@ RULES: dict[str, Rule] = {
     "key-reuse-on-renewal": rule_key_reuse_on_renewal,
     "private-key-world-readable": rule_private_key_world_readable,
     "private-key-no-passphrase": rule_private_key_no_passphrase,
+    "hsm-mfk-mismatch": rule_hsm_mfk_mismatch,
+    "hsm-pending-mfk": rule_hsm_pending_mfk,
+    "hsm-self-test-failed": rule_hsm_self_test_failed,
+    "working-key-not-reconciled": rule_working_key_not_reconciled,
 }
 
 
