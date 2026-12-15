@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- The Grafana dashboard is rebuilt. The two tables asked Prometheus for one frame per series and showed
+  only the first; they now list every certificate and key, sorted, with colored cells for days to expiry
+  and days since rotation. The default range is the last 24 hours, so a new install's data is not a
+  sliver at the edge of 7 days. New panels for metrics keycensus already exported: findings by source
+  and rule, the PQC dates and what must move before each, per-source status and coverage gaps, changes
+  per rescan by urgency, time since the last scan, linked applications, observed use, policy review and
+  failed scans. A `source` variable filters every panel. A test checks the JSON matches its generator,
+  every queried metric is exported, every table asks for the table format and no panels overlap.
+
 ## 0.26.0 — 2026-12-15
 
 **Utimaco Atalla payment HSMs.**
