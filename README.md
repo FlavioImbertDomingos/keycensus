@@ -76,7 +76,8 @@ then open **http://localhost:9742/report.html**.
 Want charts and alerts too? `docker compose --profile monitoring up -d` adds Prometheus and Grafana
 (http://localhost:3000, admin/admin) with a pre-built dashboard: findings, post-quantum readiness and the
 PQC dates, whether each source scanned completely and what it missed, what changed in the last rescan,
-certificate expiry and key age per asset, and linked applications. A `source` filter narrows every panel.
+payment HSMs (MFK per unit and whether the fleet agrees, stored keys that do not reconcile), certificate
+expiry and key age per asset, and linked applications. A `source` filter narrows every panel.
 
 ### What the demo scans
 

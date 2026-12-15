@@ -7,8 +7,8 @@ Every series it queries comes from keycensus.exporters.prometheus; tests/test_da
 JSON is what this script writes and that each metric it names is one keycensus exports.
 
 Rows, top to bottom: the estate at a glance; findings; post-quantum; sources and coverage (was the scan
-complete?); what changed; certificates and keys (expiry and age, per asset); applications and observed
-use. The `source` variable narrows every panel whose series carry a source label.
+complete?); what changed; payment HSMs (MFK per unit, fleet and ceremony agreement, stored keys that do not
+reconcile); certificates and keys (expiry and age, per asset); applications and observed use. The `source` variable narrows every panel whose series carry a source label.
 """
 
 from __future__ import annotations
@@ -269,6 +269,70 @@ panels += [
 ]  # fmt: skip
 y += 8
 
+# ------------------------------------------------------------------ payment HSMs
+panels.append(row("Payment HSMs", y))
+y += 1
+OK_BAD = mappings({1: ("yes", "green"), 0: ("NO", "red")})
+panels += [
+    stat("HSM units", f"count(keycensus_hsm_mfk_info{{{SRC}}})", 0, y, w=4, no_value="none",
+         description="Atalla units that answered on their host port in the last scan."),
+    stat("Units off the fleet MFK", f"count(keycensus_hsm_mfk_matches_fleet{{{SRC}}} == 0) or vector(0)", 4, y,
+         w=4, thr=thresholds(("green", None), ("dark-red", 1)),
+         description="Units whose MFK check digits differ from the other units of the same source. AKBs made on "
+                     "one will not open on the other."),
+    stat("Units off the ceremony record", f"count(keycensus_hsm_mfk_matches_ceremony{{{SRC}}} == 0) or vector(0)",
+         8, y, w=4, thr=thresholds(("green", None), ("dark-red", 1)),
+         description="Units whose MFK is not the one on the ceremony record (expect_mfk_check)."),
+    stat("Pending MFK loaded", f"sum(keycensus_hsm_pending_mfk_loaded{{{SRC}}}) or vector(0)", 12, y, w=4,
+         thr=thresholds(("green", None), ("orange", 1)),
+         description="An MFK change under way, or one started and left."),
+    stat("Self test failed", f"count(keycensus_hsm_self_test_ok{{{SRC}}} == 0) or vector(0)", 16, y, w=4,
+         thr=thresholds(("green", None), ("dark-red", 1))),
+    stat("Stored keys not reconciling", f'sum(keycensus_hsm_working_keys{{{SRC}, reconciled="no"}}) or vector(0)',
+         20, y, w=4, thr=thresholds(("green", None), ("red", 1)),
+         description="AKBs from the key inventory that did not give their recorded check digits on every unit."),
+]  # fmt: skip
+y += 4
+panels += [
+    table("Units: identity and MFK",
+          [target(f"keycensus_hsm_mfk_info{{{SRC}}}", instant=True, table=True, ref="A"),
+           target(f"keycensus_hsm_mfk_matches_fleet{{{SRC}}}", instant=True, table=True, ref="B"),
+           target(f"keycensus_hsm_mfk_matches_ceremony{{{SRC}}}", instant=True, table=True, ref="C"),
+           target(f"keycensus_hsm_self_test_ok{{{SRC}}}", instant=True, table=True, ref="D")],
+          0, y, w=14, h=8, merge=True, hide=("Value #A",), sort=("Same MFK as fleet", False),
+          rename={"source": "Fleet", "hsm": "Unit", "serial": "Serial", "product": "Product", "software": "Software",
+                  "check_digits": "MFK check digits", "pending_check_digits": "Pending MFK",
+                  "Value #B": "Same MFK as fleet", "Value #C": "Matches ceremony", "Value #D": "Self test"},
+          overrides=[by_name(n, {"id": "custom.cellOptions", "value": {"type": "color-background"}}, OK_BAD)
+                     for n in ("Same MFK as fleet", "Matches ceremony", "Self test")],
+          description="One row per unit. Check digits are meant to be shared: they are what the ceremony form and "
+                      "partner key letters carry.", no_value="no payment HSMs scanned"),
+    table("Stored keys by usage",
+          [target(f"sum by (usage, reconciled) (keycensus_hsm_working_keys{{{SRC}}})", instant=True, table=True)],
+          14, y, w=10, h=8, sort=("Keys", True),
+          rename={"usage": "Usage", "reconciled": "Reconciles on every unit", "Value": "Keys"},
+          overrides=[by_name("Reconciles on every unit",
+                             {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+                             mappings({"yes": ("yes", "green"), "no": ("NO", "red"),
+                                       "unknown": ("not checked", "text")}))],
+          description="From key_inventory: PIN, MAC, card verification and key-encrypting keys held as AKBs.",
+          no_value="no key inventory"),
+]  # fmt: skip
+y += 8
+panels.append(table(
+    "Stored keys that do not reconcile",
+    [target(f"keycensus_hsm_working_key_reconciled{{{SRC}}} == 0", instant=True, table=True)], 0, y, h=7,
+    hide=("Value",), sort=("Key", False),
+    rename={"source": "Fleet", "key": "Key", "usage": "Usage", "hsm": "Unit", "status": "Result"},
+    overrides=[by_name("Result", {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+                       mappings({"rejected": ("rejected: does not open under this unit's MFK", "red"),
+                                 "mismatch": ("mismatch: opens to other check digits", "orange")}))],
+    description="Each AKB is checked on each unit with 7E. A unit that rejects every key is on the wrong MFK; a "
+                "key that fails everywhere is wrong in the key database.",
+    no_value="every stored key reconciles",
+))  # fmt: skip
+y += 7
+
 # ------------------------------------------------------------------ certificates and keys
 panels.append(row("Certificates and keys", y))
 y += 1
@@ -329,7 +393,7 @@ panels += [
 
 dashboard = {
     "uid": "keycensus", "title": "keycensus: crypto inventory", "tags": ["keycensus", "crypto", "pci", "pqc"],
-    "timezone": "browser", "editable": True, "refresh": "1m", "schemaVersion": 39, "version": 2,
+    "timezone": "browser", "editable": True, "refresh": "1m", "schemaVersion": 39, "version": 3,
     "time": {"from": "now-24h", "to": "now"}, "panels": panels,
     "templating": {"list": [{
         "name": "source", "label": "Source", "type": "query", "datasource": DS,

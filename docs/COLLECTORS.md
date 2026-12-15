@@ -362,8 +362,8 @@ check digits, owner and partner. With `reconcile: true` each AKB is checked on e
 (the HSM opens it internally and returns only check digits): ok, mismatch or rejected per unit. The
 inventory file is the atalla-hsm-toolkit's format. keycensus keeps no AKB in its outputs, only the header.
 
-**Findings:** `hsm-mfk-mismatch` (critical: units in one fleet on different MFKs, or an MFK that is not
-the ceremony record's), `hsm-pending-mfk`, `hsm-self-test-failed` and `working-key-not-reconciled`.
+**Findings:** `hsm-mfk-mismatch` (critical: a unit whose MFK is not the one most of its fleet holds, every
+unit when there is no majority, or an MFK that is not the ceremony record's), `hsm-pending-mfk`, `hsm-self-test-failed` and `working-key-not-reconciled`.
 3DES MFKs and working keys are graded like any other 3DES key; tune it in a policy pack if your payment
 keys are governed by PCI PIN rather than NIST SP 800-131A.
 

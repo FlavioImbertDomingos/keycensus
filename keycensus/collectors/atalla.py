@@ -53,6 +53,7 @@ import json
 import logging
 import socket
 import ssl
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -231,9 +232,10 @@ class AtallaCollector(Collector):
             raise RuntimeError(f"no HSM answered: {'; '.join(g for g in self.coverage.gap_ids)}")
 
         fleet = sorted({u["mfk"] for u in units if u.get("mfk")})
+        majority = self._majority([u["mfk"] for u in units if u.get("mfk")])
         assets: list[CryptoAsset] = []
         for u in units:
-            assets += self._unit_assets(u, fleet, units)
+            assets += self._unit_assets(u, fleet, units, majority)
         for k in inventory:
             assets.append(self._working_key(k, units, reconcile))
             self.coverage.ok("inventory")
@@ -268,15 +270,26 @@ class AtallaCollector(Collector):
         finally:
             conn.close()
 
-    def _unit_assets(self, u: dict, fleet: list[str], units: list[dict]) -> list[CryptoAsset]:
+    @staticmethod
+    def _majority(mfks: list[str]) -> str | None:
+        """The MFK most units hold; None when no single MFK has more units than every other (one against one)."""
+        top = Counter(mfks).most_common(2)
+        if not top or (len(top) == 2 and top[0][1] == top[1][1]):
+            return None
+        return top[0][0]
+
+    def _unit_assets(self, u: dict, fleet: list[str], units: list[dict], majority: str | None) -> list[CryptoAsset]:
         out: list[CryptoAsset] = []
         alg, size = self.mfk_alg
         where = f"{u['host']}:{u['port']}"
         ident = {k: u.get(k) for k in ("product", "software", "serial") if u.get(k)}
-        others = sorted({f"{v['name']} ({v['mfk']})" for v in units if v.get("mfk") and v["mfk"] != u.get("mfk")})
+        # The odd one out is a unit whose MFK is not the majority's; with no majority, every unit is
+        odd = len(fleet) > 1 and (majority is None or u.get("mfk") != majority)
+        others = sorted({f"{v['name']} ({v['mfk']})" for v in units
+                         if odd and v.get("mfk") and v["mfk"] != u.get("mfk")})  # fmt: skip
         mfk_extra = {
             "hsm": u["name"], **ident, "check_digits": u.get("mfk"), "self_test": u.get("self_test"),
-            "fleet_mfks": fleet, "fleet_mismatch": others,
+            "fleet_mfks": fleet, "fleet_mismatch": others, "fleet_majority_mfk": majority if len(fleet) > 1 else None,
             "expected_check_digits": self.expect,
             "matches_ceremony": None if not self.expect else check_matches(self.expect, u.get("mfk")),
             "pending_mfk": u.get("pmfk"), "algorithm_source": "mfk_algorithm",

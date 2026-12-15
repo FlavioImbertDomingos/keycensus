@@ -141,10 +141,18 @@ def test_one_unit_on_the_wrong_mfk(fleet, tmp_path):
     odd = next(f for f in mm if "hsm-2" in f.detail.split(";")[0])
     assert odd.severity == "critical" and "different MFK from the rest of its fleet" in odd.title
     assert "hsm-0 (08D7B4)" in odd.detail
-    assert len(mm) == 3  # every unit sees the split; the odd one names the others
+    assert len(mm) == 1  # only the odd unit: the other two agree with each other
     nr = _rules(findings, "working-key-not-reconciled")
     assert len(nr) == 3 and all("hsm-2: rejected" in f.detail for f in nr)
     assert next(a for a in res.assets if a.name == "zpk-visa-in").state == "unknown"
+
+
+def test_two_units_that_disagree_are_both_flagged(fleet):
+    fleet[1].mfk = "C3D41F"
+    res = build(_src(fleet[:2])).run()
+    mm = _rules(evaluate(res.assets, Policy.default()), "hsm-mfk-mismatch")
+    assert len(mm) == 2  # one against one: no majority says which is right
+    assert all(a.extra.get("fleet_majority_mfk") is None for a in res.assets if a.native_id.endswith(":mfk"))
 
 
 def test_ceremony_mismatch_pending_mfk_and_failed_self_test(tmp_path):

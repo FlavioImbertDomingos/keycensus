@@ -11,7 +11,7 @@
   "editable": true,
   "refresh": "1m",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "time": {
     "from": "now-24h",
     "to": "now"
@@ -1651,7 +1651,7 @@
     {
       "id": 40,
       "type": "row",
-      "title": "Certificates and keys",
+      "title": "Payment HSMs",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -1663,11 +1663,821 @@
     },
     {
       "id": 42,
+      "type": "stat",
+      "title": "HSM units",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(keycensus_hsm_mfk_info{source=~\"$source\"})",
+          "legendFormat": "__auto",
+          "refId": "R41",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Atalla units that answered on their host port in the last scan."
+    },
+    {
+      "id": 44,
+      "type": "stat",
+      "title": "Units off the fleet MFK",
+      "gridPos": {
+        "x": 4,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(keycensus_hsm_mfk_matches_fleet{source=~\"$source\"} == 0) or vector(0)",
+          "legendFormat": "__auto",
+          "refId": "R43",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "dark-red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Units whose MFK check digits differ from the other units of the same source. AKBs made on one will not open on the other."
+    },
+    {
+      "id": 46,
+      "type": "stat",
+      "title": "Units off the ceremony record",
+      "gridPos": {
+        "x": 8,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(keycensus_hsm_mfk_matches_ceremony{source=~\"$source\"} == 0) or vector(0)",
+          "legendFormat": "__auto",
+          "refId": "R45",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "dark-red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Units whose MFK is not the one on the ceremony record (expect_mfk_check)."
+    },
+    {
+      "id": 48,
+      "type": "stat",
+      "title": "Pending MFK loaded",
+      "gridPos": {
+        "x": 12,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(keycensus_hsm_pending_mfk_loaded{source=~\"$source\"}) or vector(0)",
+          "legendFormat": "__auto",
+          "refId": "R47",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "An MFK change under way, or one started and left."
+    },
+    {
+      "id": 50,
+      "type": "stat",
+      "title": "Self test failed",
+      "gridPos": {
+        "x": 16,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(keycensus_hsm_self_test_ok{source=~\"$source\"} == 0) or vector(0)",
+          "legendFormat": "__auto",
+          "refId": "R49",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "dark-red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 52,
+      "type": "stat",
+      "title": "Stored keys not reconciling",
+      "gridPos": {
+        "x": 20,
+        "y": 51,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(keycensus_hsm_working_keys{source=~\"$source\", reconciled=\"no\"}) or vector(0)",
+          "legendFormat": "__auto",
+          "refId": "R51",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "AKBs from the key inventory that did not give their recorded check digits on every unit."
+    },
+    {
+      "id": 53,
+      "type": "table",
+      "title": "Units: identity and MFK",
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 14,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "keycensus_hsm_mfk_info{source=~\"$source\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "keycensus_hsm_mfk_matches_fleet{source=~\"$source\"}",
+          "legendFormat": "__auto",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "keycensus_hsm_mfk_matches_ceremony{source=~\"$source\"}",
+          "legendFormat": "__auto",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "keycensus_hsm_self_test_ok{source=~\"$source\"}",
+          "legendFormat": "__auto",
+          "refId": "D",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "no payment HSMs scanned",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Same MFK as fleet"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "yes",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "NO",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Matches ceremony"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "yes",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "NO",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Self test"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "yes",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "NO",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true,
+              "Value #A": true
+            },
+            "renameByName": {
+              "source": "Fleet",
+              "hsm": "Unit",
+              "serial": "Serial",
+              "product": "Product",
+              "software": "Software",
+              "check_digits": "MFK check digits",
+              "pending_check_digits": "Pending MFK",
+              "Value #B": "Same MFK as fleet",
+              "Value #C": "Matches ceremony",
+              "Value #D": "Self test"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Same MFK as fleet",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "description": "One row per unit. Check digits are meant to be shared: they are what the ceremony form and partner key letters carry."
+    },
+    {
+      "id": 55,
+      "type": "table",
+      "title": "Stored keys by usage",
+      "gridPos": {
+        "x": 14,
+        "y": 55,
+        "w": 10,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (usage, reconciled) (keycensus_hsm_working_keys{source=~\"$source\"})",
+          "legendFormat": "__auto",
+          "refId": "R54",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "no key inventory",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reconciles on every unit"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "yes": {
+                        "text": "yes",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "no": {
+                        "text": "NO",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "unknown": {
+                        "text": "not checked",
+                        "color": "text",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            },
+            "renameByName": {
+              "usage": "Usage",
+              "reconciled": "Reconciles on every unit",
+              "Value": "Keys"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Keys",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "description": "From key_inventory: PIN, MAC, card verification and key-encrypting keys held as AKBs."
+    },
+    {
+      "id": 57,
+      "type": "table",
+      "title": "Stored keys that do not reconcile",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "keycensus_hsm_working_key_reconciled{source=~\"$source\"} == 0",
+          "legendFormat": "__auto",
+          "refId": "R56",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "every stored key reconciles",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "rejected": {
+                        "text": "rejected: does not open under this unit's MFK",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "mismatch": {
+                        "text": "mismatch: opens to other check digits",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true,
+              "Value": true
+            },
+            "renameByName": {
+              "source": "Fleet",
+              "key": "Key",
+              "usage": "Usage",
+              "hsm": "Unit",
+              "status": "Result"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Key",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Each AKB is checked on each unit with 7E. A unit that rejects every key is on the wrong MFK; a key that fails everywhere is wrong in the key database."
+    },
+    {
+      "id": 58,
+      "type": "row",
+      "title": "Certificates and keys",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 60,
       "type": "table",
       "title": "Certificates: days to expiry",
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 71,
         "w": 12,
         "h": 10
       },
@@ -1683,7 +2493,7 @@
           },
           "expr": "sort((keycensus_certificate_expiry_timestamp_seconds{source=~\"$source\"} - time()) / 86400)",
           "legendFormat": "__auto",
-          "refId": "R41",
+          "refId": "R59",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1782,12 +2592,12 @@
       "description": "Soonest first. Negative: already expired."
     },
     {
-      "id": 44,
+      "id": 62,
       "type": "table",
       "title": "Keys: days since creation or rotation",
       "gridPos": {
         "x": 12,
-        "y": 51,
+        "y": 71,
         "w": 12,
         "h": 10
       },
@@ -1803,7 +2613,7 @@
           },
           "expr": "sort_desc(keycensus_key_age_days{source=~\"$source\"})",
           "legendFormat": "__auto",
-          "refId": "R43",
+          "refId": "R61",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1902,25 +2712,25 @@
       "description": "Oldest first. Rotation periods come from the policy pack (rotation-overdue)."
     },
     {
-      "id": 45,
+      "id": 63,
       "type": "row",
       "title": "Applications and observed use",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 81,
         "w": 24,
         "h": 1
       }
     },
     {
-      "id": 46,
+      "id": 64,
       "type": "table",
       "title": "Applications: linked keys and worst open finding",
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 82,
         "w": 12,
         "h": 8
       },
@@ -2062,12 +2872,12 @@
       "description": "From the applications (SBOMs) linked with `keycensus link`; see docs/LINKING.md."
     },
     {
-      "id": 48,
+      "id": 66,
       "type": "stat",
       "title": "Keys no application uses",
       "gridPos": {
         "x": 12,
-        "y": 62,
+        "y": 82,
         "w": 4,
         "h": 4
       },
@@ -2083,7 +2893,7 @@
           },
           "expr": "keycensus_assets_unlinked",
           "legendFormat": "__auto",
-          "refId": "R47",
+          "refId": "R65",
           "instant": true,
           "range": false
         }
@@ -2120,12 +2930,12 @@
       "description": "Keys and certificates no linked application declares. Each is either missing from an SBOM or nobody's."
     },
     {
-      "id": 50,
+      "id": 68,
       "type": "stat",
       "title": "Identities in several places",
       "gridPos": {
         "x": 16,
-        "y": 62,
+        "y": 82,
         "w": 4,
         "h": 4
       },
@@ -2141,7 +2951,7 @@
           },
           "expr": "keycensus_assets_in_several_places",
           "legendFormat": "__auto",
-          "refId": "R49",
+          "refId": "R67",
           "instant": true,
           "range": false
         }
@@ -2178,12 +2988,12 @@
       "description": "One certificate or key pair seen in more than one place: a file, an endpoint, a vault."
     },
     {
-      "id": 52,
+      "id": 70,
       "type": "stat",
       "title": "Keys with observed use",
       "gridPos": {
         "x": 20,
-        "y": 62,
+        "y": 82,
         "w": 4,
         "h": 4
       },
@@ -2199,7 +3009,7 @@
           },
           "expr": "keycensus_assets_usage_covered",
           "legendFormat": "__auto",
-          "refId": "R51",
+          "refId": "R69",
           "instant": true,
           "range": false
         }
@@ -2232,12 +3042,12 @@
       "description": "Keys an audit log covers (CloudTrail, Vault audit, cloud audit logs): their use is known, not just their permissions. See docs/OBSERVED-USE.md."
     },
     {
-      "id": 54,
+      "id": 72,
       "type": "stat",
       "title": "Covered keys never used",
       "gridPos": {
         "x": 12,
-        "y": 66,
+        "y": 86,
         "w": 4,
         "h": 4
       },
@@ -2253,7 +3063,7 @@
           },
           "expr": "keycensus_assets_not_used",
           "legendFormat": "__auto",
-          "refId": "R53",
+          "refId": "R71",
           "instant": true,
           "range": false
         }
@@ -2290,12 +3100,12 @@
       "description": "Keys an audit log covers with no successful call in the log's window: candidates to retire."
     },
     {
-      "id": 56,
+      "id": 74,
       "type": "stat",
       "title": "Policy pack review overdue",
       "gridPos": {
         "x": 16,
-        "y": 66,
+        "y": 86,
         "w": 4,
         "h": 4
       },
@@ -2311,7 +3121,7 @@
           },
           "expr": "keycensus_policy_review_overdue",
           "legendFormat": "__auto",
-          "refId": "R55",
+          "refId": "R73",
           "instant": true,
           "range": false
         }
@@ -2348,12 +3158,12 @@
       "description": "1 when the policy pack the last scan used is past its review date."
     },
     {
-      "id": 58,
+      "id": 76,
       "type": "stat",
       "title": "Failed scans",
       "gridPos": {
         "x": 20,
-        "y": 66,
+        "y": 86,
         "w": 4,
         "h": 4
       },
@@ -2369,7 +3179,7 @@
           },
           "expr": "keycensus_scan_failures_total",
           "legendFormat": "__auto",
-          "refId": "R57",
+          "refId": "R75",
           "instant": true,
           "range": false
         }

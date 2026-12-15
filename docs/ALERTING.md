@@ -111,6 +111,24 @@ keycensus_audit_log_calls{log,matched}               calls read, matched to a ke
 A rise in `keycensus_audit_log_calls{matched="false"}` means keys are being used that the inventory does not
 hold: an account, region or vault that no source scans.
 
+With an `atalla` source, the payment HSMs and their stored keys:
+
+```
+keycensus_hsm_mfk_info{source,hsm,serial,product,software,check_digits,pending_check_digits}   1 per unit
+keycensus_hsm_mfk_matches_fleet{source,hsm}          0 for a unit whose MFK is not the majority's (every unit when there is no majority)
+keycensus_hsm_mfk_matches_ceremony{source,hsm}       0 when the MFK is not expect_mfk_check; absent without a record
+keycensus_hsm_pending_mfk_loaded{source,hsm}         1 while a pending MFK is loaded
+keycensus_hsm_self_test_ok{source,hsm}               0 when 9A CRYPTO did not answer PASS
+keycensus_hsm_working_keys{source,usage,reconciled}  stored keys by usage; reconciled yes, no, or unknown (not checked)
+keycensus_hsm_working_key_reconciled{source,key,usage,hsm,status}   per key and unit (per-asset metrics)
+```
+
+MFK check digits are labels on purpose: they go on ceremony forms and partner key letters, and they are what
+lets a query find the unit that disagrees. The `keycensus-payment-hsm` alert group pages on a unit off the
+fleet MFK or off the ceremony record and on a failed self test, and warns on a pending MFK left for a week
+and on stored keys that stop reconciling. keycensus sees the units once per scan; for minute-by-minute health
+run the atalla-hsm-toolkit exporter next to it.
+
 `increase(keycensus_change_total{urgency="page"}[15m]) > 0` is the whole alert. `keycensus_diffs_total` matters more than it looks: if it stops advancing, change alerting is blind, and `KeycensusNoChangeDetectionRunning` says so.
 
 `serve` also publishes `/diff.json` and `/changes.json` alongside the report, so a responder can see the classified list without re-running anything.

@@ -13,7 +13,7 @@ from keycensus.collectors import build
 from keycensus.exporters.prometheus import InventoryCollector
 from keycensus.model import Inventory, utcnow
 
-from .conftest import source
+from .conftest import make_asset, source
 
 ROOT = Path(__file__).parent.parent
 BUILDER = ROOT / "grafana" / "build_dashboard.py"
@@ -32,9 +32,58 @@ def test_committed_json_is_what_the_builder_writes():
     assert json.loads(JSON.read_text()) == _dashboard(), "run: python grafana/build_dashboard.py"
 
 
+def _atalla_result():
+    """A two-unit fleet that disagrees, a pending MFK and a stored key that fails on one unit."""
+    from keycensus.model import SourceResult
+
+    def unit(hsm, cd, **extra):
+        return make_asset(source="auth-prod", source_type="atalla", native_id=f"AT1K-{hsm}:mfk", name=f"MFK {cd}",
+                          algorithm="3DES", key_type="secret-key", hardware_backed=True,
+                          extra={"hsm": hsm, "serial": f"AT1K-{hsm}", "product": "AT1000", "software": "1.40",
+                                 "check_digits": cd, "self_test": "PASS", **extra})  # fmt: skip
+
+    assets = [
+        unit("phx-01", "08D7B4", matches_ceremony=True),
+        unit("dal-01", "C3D41F", matches_ceremony=False, fleet_mismatch=["phx-01 (08D7B4)"], self_test="FAIL"),
+        make_asset(source="auth-prod", source_type="atalla", native_id="AT1K-phx-01:pmfk", key_type="secret-key",
+                   extra={"hsm": "phx-01", "check_digits": "5E6F70", "pending": True}),
+        make_asset(source="auth-prod", source_type="atalla", native_id="akb:zpk-visa", name="zpk-visa",
+                   key_type="secret-key", extra={"usage": "PIN encryption key", "not_reconciled": ["dal-01"],
+                   "reconcile": {"phx-01": {"status": "ok"}, "dal-01": {"status": "rejected"}}}),
+        make_asset(source="auth-prod", source_type="atalla", native_id="akb:mak", name="mak", key_type="secret-key",
+                   extra={"usage": "MAC key"}),
+    ]  # fmt: skip
+    return SourceResult(name="auth-prod", type="atalla", assets=assets)
+
+
+def _exported(inv):
+    col = InventoryCollector()
+    col.inventory = inv
+    col.record_changes([])
+    reg = CollectorRegistry()
+    reg.register(col)
+    return generate_latest(reg).decode()
+
+
+def test_payment_hsm_metrics():
+    text = _exported(Inventory(generated_at=utcnow(), sources=[_atalla_result()]))
+    assert 'keycensus_hsm_mfk_info{check_digits="08D7B4",hsm="phx-01",pending_check_digits="5E6F70"' in text
+    assert 'keycensus_hsm_mfk_matches_fleet{hsm="dal-01",source="auth-prod"} 0.0' in text
+    assert 'keycensus_hsm_mfk_matches_fleet{hsm="phx-01",source="auth-prod"} 1.0' in text
+    assert 'keycensus_hsm_mfk_matches_ceremony{hsm="dal-01",source="auth-prod"} 0.0' in text
+    assert 'keycensus_hsm_pending_mfk_loaded{hsm="phx-01",source="auth-prod"} 1.0' in text
+    assert 'keycensus_hsm_pending_mfk_loaded{hsm="dal-01",source="auth-prod"} 0.0' in text
+    assert 'keycensus_hsm_self_test_ok{hsm="dal-01",source="auth-prod"} 0.0' in text
+    assert 'keycensus_hsm_working_keys{reconciled="no",source="auth-prod",usage="PIN encryption key"} 1.0' in text
+    assert 'keycensus_hsm_working_keys{reconciled="unknown",source="auth-prod",usage="MAC key"} 1.0' in text
+    assert ('keycensus_hsm_working_key_reconciled{hsm="dal-01",key="zpk-visa",source="auth-prod",status="rejected",'
+            'usage="PIN encryption key"} 0.0') in text  # fmt: skip
+    assert "keycensus_hsm_" not in _exported(Inventory(generated_at=utcnow(), sources=[]))
+
+
 def test_every_metric_the_dashboard_queries_is_exported(cert_dir):
     res = build(source("certs", "files", paths=[str(cert_dir)])).run()
-    inv = Inventory(generated_at=utcnow(), sources=[res])
+    inv = Inventory(generated_at=utcnow(), sources=[res, _atalla_result()])
     inv.findings = evaluate(inv.assets, Policy.default())
     col = InventoryCollector()
     col.inventory = inv

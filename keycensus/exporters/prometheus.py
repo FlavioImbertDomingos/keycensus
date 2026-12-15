@@ -48,6 +48,65 @@ class InventoryCollector:
 
             self.last_change_ts = _time.time()
 
+    def _payment_hsms(self, inv: Inventory):
+        """Atalla units and the AKB inventory: one series per unit, and per key and unit when per-asset metrics
+        are on. Check digits are labels: they are meant to be shared (ceremony forms, key exchange letters) and
+        they are what lets a query find the unit whose MFK differs from the rest."""
+        units = [a for a in inv.assets if a.source_type == "atalla" and a.native_id.endswith(":mfk")]
+        pending = {(a.source, (a.extra or {}).get("hsm")): (a.extra or {}).get("check_digits")
+                   for a in inv.assets if a.source_type == "atalla" and a.native_id.endswith(":pmfk")}  # fmt: skip
+        keys = [a for a in inv.assets if a.source_type == "atalla" and a.native_id.startswith("akb:")]
+        if not units and not keys:
+            return
+        lab = ["source", "hsm"]
+        info = GaugeMetricFamily(f"{NS}_hsm_mfk_info", "Payment HSM unit: identity and MFK check digits (value 1)",
+                                 labels=[*lab, "serial", "product", "software", "check_digits",
+                                         "pending_check_digits"])  # fmt: skip
+        fleet = GaugeMetricFamily(f"{NS}_hsm_mfk_matches_fleet", "1 if the unit's MFK matches every other unit "
+                                  "of its source, 0 if not", labels=lab)  # fmt: skip
+        ceremony = GaugeMetricFamily(f"{NS}_hsm_mfk_matches_ceremony", "1 if the MFK matches the ceremony record "
+                                     "(expect_mfk_check), 0 if not; absent without a record", labels=lab)  # fmt: skip
+        pend = GaugeMetricFamily(f"{NS}_hsm_pending_mfk_loaded", "1 if a pending MFK is loaded", labels=lab)
+        selftest = GaugeMetricFamily(f"{NS}_hsm_self_test_ok", "1 if 9A CRYPTO answered PASS, 0 if not; absent "
+                                     "when the unit did not answer it", labels=lab)  # fmt: skip
+        for a in units:
+            ex = a.extra or {}
+            hsm = str(ex.get("hsm") or a.name)
+            pcd = pending.get((a.source, ex.get("hsm"))) or ""
+            ident = [str(ex.get(k) or "") for k in ("serial", "product", "software", "check_digits")]
+            info.add_metric([a.source, hsm, *ident, str(pcd)], 1.0)
+            fleet.add_metric([a.source, hsm], 0.0 if ex.get("fleet_mismatch") else 1.0)
+            if ex.get("matches_ceremony") is not None:
+                ceremony.add_metric([a.source, hsm], 1.0 if ex["matches_ceremony"] else 0.0)
+            pend.add_metric([a.source, hsm], 1.0 if pcd else 0.0)
+            if ex.get("self_test"):
+                selftest.add_metric([a.source, hsm], 1.0 if str(ex["self_test"]).upper() == "PASS" else 0.0)
+        yield from (info, fleet, ceremony, pend, selftest)
+
+        by_usage = GaugeMetricFamily(f"{NS}_hsm_working_keys", "Stored keys (AKBs) in the key inventory, by usage "
+                                     "and whether they reconcile on every unit",
+                                     labels=["source", "usage", "reconciled"])  # fmt: skip
+        counts: dict[tuple[str, str, str], int] = {}
+        for a in keys:
+            ex = a.extra or {}
+            state = "unknown" if "not_reconciled" not in ex else ("no" if ex["not_reconciled"] else "yes")
+            k = (a.source, str(ex.get("usage") or "unknown"), state)
+            counts[k] = counts.get(k, 0) + 1
+        for k, n in sorted(counts.items()):
+            by_usage.add_metric(list(k), float(n))
+        yield by_usage
+        if not self.per_asset:
+            return
+        rec = GaugeMetricFamily(f"{NS}_hsm_working_key_reconciled", "1 if the stored key gave its recorded check "
+                                "digits on the unit (7E), 0 if not",
+                                labels=["source", "key", "usage", "hsm", "status"])  # fmt: skip
+        for a in keys:
+            ex = a.extra or {}
+            for hsm, r in sorted((ex.get("reconcile") or {}).items()):
+                rec.add_metric([a.source, a.name, str(ex.get("usage") or ""), hsm, r["status"]],
+                               1.0 if r["status"] == "ok" else 0.0)  # fmt: skip
+        yield rec
+
     def describe(self):
         return []
 
@@ -241,6 +300,8 @@ class InventoryCollector:
         for s, n in sev_counts.items():
             by_sev.add_metric([s], float(n))
         yield by_sev
+
+        yield from self._payment_hsms(inv)
 
         if not self.per_asset:
             return

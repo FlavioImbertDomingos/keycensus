@@ -100,7 +100,7 @@ keycensus scan -c k.yml -o out2 -f json > scan2.log 2>&1 || rc=$?
 check out2 '
 mm = rules["hsm-mfk-mismatch"]
 odd = [f for f in mm if f["detail"].startswith("dal-hsm-01")]
-assert len(odd) == 1 and odd[0]["severity"] == "critical", mm
+assert len(mm) == 1 and len(odd) == 1 and odd[0]["severity"] == "critical", mm  # only the odd unit
 nr = rules["working-key-not-reconciled"]
 assert len(nr) == 4 and all("dal-hsm-01: rejected" in f["detail"] for f in nr), nr
 '

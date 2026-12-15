@@ -11,6 +11,15 @@
   failed scans. A `source` variable filters every panel. A test checks the JSON matches its generator,
   every queried metric is exported, every table asks for the table format and no panels overlap.
 
+- A payment HSM row on the dashboard: units, units off the fleet MFK or the ceremony record, pending MFKs,
+  failed self tests, stored keys that do not reconcile, a table per unit (serial, software, MFK and pending
+  MFK check digits, agreement with the fleet and the record, self test), stored keys by usage, and the keys
+  that fail per unit. New metrics `keycensus_hsm_*` (docs/ALERTING.md) and five alerts in a
+  `keycensus-payment-hsm` group.
+- `atalla`: a unit is off the fleet MFK when its MFK is not the one most units hold. Before, every unit of a
+  split fleet was flagged, so one bad unit out of three raised three critical findings; now it raises one.
+  With no majority (one against one) both are still flagged.
+
 ## 0.26.0 — 2026-12-15
 
 **Utimaco Atalla payment HSMs.**
