@@ -26,6 +26,8 @@ from .conftest import make_cert, pem, source
 def test_registry_has_all_types():
     assert set(REGISTRY) == {
         "pkcs11",
+        "f5-bigip",
+        "netscaler",
         "vault",
         "aws-kms",
         "voltage",

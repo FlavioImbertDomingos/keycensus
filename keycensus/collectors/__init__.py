@@ -10,9 +10,11 @@ from .base import Collector, CollectorError
 from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
 from .ct import CtCollector
+from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
 from .keysafe5 import KeySafe5Collector
 from .kubernetes import KubernetesCollector
+from .netscaler import NetScalerCollector
 from .network import NetworkCollector
 from .pem_files import FilesCollector, PemCollector
 from .pkcs11 import Pkcs11Collector
@@ -41,6 +43,8 @@ REGISTRY: dict[str, type[Collector]] = {
         CtCollector,
         KubernetesCollector,
         CodeCollector,
+        F5BigIpCollector,
+        NetScalerCollector,
     )
 }
 
@@ -61,6 +65,8 @@ DESCRIPTIONS = {
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "network": "Discovery: scan CIDR ranges for TLS, LDAP (StartTLS and LDAPS) and SSH endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",
+    "f5-bigip": "F5 BIG-IP certificates and keys (iControl REST), with the virtual servers that serve each one",
+    "netscaler": "NetScaler (Citrix ADC) certificate-key pairs (NITRO), with the SSL virtual servers bound to each",
     "adcs": "Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil",
 }
 

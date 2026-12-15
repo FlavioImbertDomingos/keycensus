@@ -35,6 +35,8 @@ FILES = {
     "gcp-kms": "deploy/gcp/keycensus-kms-viewer-role.yaml",
     "kubernetes": "deploy/kubernetes/keycensus-reader.yaml",
     "adcs": "deploy/ad/README.md",
+    "f5-bigip": "deploy/f5/README.md",
+    "netscaler": "deploy/netscaler/README.md",
 }
 AWS_MEMBER_ROLE = "deploy/aws/keycensus-member-role.yaml"
 AZURE_README = "deploy/azure/README.md"
@@ -55,6 +57,8 @@ CREDENTIALS = {
     "keysafe5": "a bearer token or client certificate with read access to keys",
     "adcs": "a Domain Users account that can bind over LDAPS (or auth: kerberos with a keytab)",
     "ct": "a valid Cert Spotter API key, or no key at all (the free tier is rate limited)",
+    "f5-bigip": "a BIG-IP user with the Auditor role on all partitions (login_provider: for a remote user)",
+    "netscaler": "a NetScaler system user bound to the read-only command policy",
 }  # fmt: skip
 
 CARRIED = ("Assets in this part were not inventoried; ones seen before are carried forward as not observed "
@@ -261,6 +265,11 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
                    "Run with -v to see which, and report the vendor and model in an issue")  # fmt: skip
     if stype in ("ciphertrust", "keysafe5"):
         return Fix("the key listing stopped part way; raise timeout or lower page_size and rerun")
+    if stype in ("f5-bigip", "netscaler"):
+        if denied:
+            return Fix("the user cannot read this listing; give it the read-only role the deploy note names",
+                       FILES[stype])  # fmt: skip
+        return Fix("the listing stopped part way; raise timeout and rerun, and check the management plane's load")
     return None
 
 
@@ -288,6 +297,15 @@ _OPTIONAL = {
         ),
     },
     "gcp-kms": {"cloudkms.cryptoKeys.getIamPolicy": "IAM consumers are missing from used_by"},
+    "f5-bigip": {
+        "ltm/profile/client-ssl": "virtual servers are missing from used_by",
+        "ltm/profile/server-ssl": "back-end client certificates are not linked to virtual servers",
+        "ltm/virtual": "used_by is empty: no virtual server could be read",
+    },
+    "netscaler": {
+        "sslcertkey_sslvserver_binding": "virtual servers are missing from used_by",
+        "systemfile": ("certificates have no fingerprint, SANs or key identifiers", "show system file"),
+    },
     "kubernetes": {
         "pods/list": ("workloads that mount each secret are missing from used_by", 'resources: ["pods"]'),
         "ingresses/list": ("ingresses that terminate TLS with each secret are missing", 'resources: ["ingresses"]'),
@@ -321,6 +339,12 @@ def optional_fix(stype: str, permission: str) -> tuple[str, Fix]:
         )
     elif stype == "kubernetes":
         action = f"grant list on {permission.split('/')[0]} to the keycensus-reader role"
+    elif stype == "f5-bigip":
+        action = f"give the keycensus user read access to {grant}: the Auditor role on all partitions has it"
+    elif stype == "netscaler" and permission == "systemfile":
+        action = "bind a command policy that allows show system file (only for read_certificates: true)"
+    elif stype == "netscaler":
+        action = f"bind the read-only command policy to the keycensus user; it allows show for {grant}"
     else:
         action = f"grant {grant}"
     return effect, Fix(action, file)

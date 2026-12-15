@@ -16,6 +16,8 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `gcp-kms` | `resourcemanager.projects.get` and six `cloudkms.*` list/get permissions, at the organization or folder | [`deploy/gcp/keycensus-kms-viewer-role.yaml`](../deploy/gcp/keycensus-kms-viewer-role.yaml) |
 | `ciphertrust` | A read-only API user | |
 | `keysafe5` | A bearer token or client certificate with read access to keys | |
+| `f5-bigip` | A user with the Auditor role on all partitions, no terminal access | [`deploy/f5/README.md`](../deploy/f5/README.md) |
+| `netscaler` | A system user bound to the built-in `read-only` command policy; plus `show system file` for `read_certificates: true` | [`deploy/netscaler/README.md`](../deploy/netscaler/README.md) |
 | `adcs` | A Domain Users account for LDAP; CA *Read* for the account that runs the `certutil` export on each CA | [`deploy/ad/README.md`](../deploy/ad/README.md) |
 | `voltage`, `files` (`pem`) | Read access to the export or the folders. Keystore passwords, if you want PKCS#12 contents, through `keystore_passwords` secret references | |
 | `kubernetes` | `get`/`list` secrets; `list` pods and ingresses (for `used_by`); `get`/`list` cert-manager certificates, issuers, clusterissuers. RBAC cannot limit secrets to TLS ones, so this reads every value in scope: use RoleBindings per namespace to narrow it | [`deploy/kubernetes/keycensus-reader.yaml`](../deploy/kubernetes/keycensus-reader.yaml), Helm `rbac.kubernetesSource` |
