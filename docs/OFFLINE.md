@@ -20,7 +20,7 @@ Only sources that read local files:
 | `code` | yes |
 | `voltage` | with `file:`, not `url:` |
 | `adcs` | with `exports:` only (the `certutil -view` CSVs), no `ldap_url` |
-| everything else (`pkcs11`, `vault`, cloud KMS, `kubernetes`, `tls`, `ssh`, `network`, `ct`, `ciphertrust`, `keysafe5`, `f5-bigip`, `netscaler`) | no |
+| everything else (`pkcs11`, `vault`, cloud KMS, `kubernetes`, `tls`, `ssh`, `network`, `ct`, `ciphertrust`, `keysafe5`, `f5-bigip`, `netscaler`, `atalla`) | no |
 
 `pkcs11` is refused even though it loads a local library: a network HSM's client library (Luna, nShield
 Connect, CloudHSM) opens its own connections, which nothing inside Python can see or stop.

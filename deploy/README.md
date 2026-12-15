@@ -13,6 +13,7 @@ Kubernetes secrets, whose values RBAC cannot separate from their metadata).
 | `gcp/keycensus-kms-viewer-role.yaml` | `gcp-kms` | Custom role: seven read permissions, bound at the organization or a folder |
 | `vault/keycensus-policy.hcl` | `vault`, and `*_vault` secret references | Vault policy and a Kubernetes auth role example |
 | `ad/README.md` | `adcs` | Checklist for the LDAP account and the CA export task |
+| `atalla/README.md` | `atalla` | The host-port commands keycensus sends, for the security policy, and the key inventory export |
 | `f5/README.md` | `f5-bigip` | An Auditor user for iControl REST, and what each read needs |
 | `netscaler/README.md` | `netscaler` | A system user with the read-only command policy, and the one extra command for certificate files |
 | `kubernetes/keycensus-reader.yaml` | `kubernetes` | Service account and ClusterRole: secrets, pods, ingresses, cert-manager resources (the Helm chart has the same as `rbac.kubernetesSource`) |

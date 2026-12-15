@@ -154,3 +154,44 @@ groups:
           description: >-
             Change alerting is blind while this is firing: the rules above are driven by the diff
             between consecutive scans, and no diff has been computed. Check the serve loop.
+
+  # Payment HSMs (the atalla source). keycensus scans every `serve` interval, so these are state alerts on
+  # what the last scan saw. For per-minute health of the same units, run the atalla-hsm-toolkit exporter.
+  - name: keycensus-payment-hsm
+    rules:
+      - alert: KeycensusHsmMfkMismatch
+        expr: keycensus_hsm_mfk_matches_fleet == 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Payment HSM {{ $labels.hsm }} holds a different MFK from the rest of {{ $labels.source }}"
+          description: "AKBs made under one MFK do not open under the other, so transactions routed to this unit fail. Compare its check digits (keycensus_hsm_mfk_info) with the ceremony record and reload the right MFK under dual control."
+
+      - alert: KeycensusHsmMfkNotCeremony
+        expr: keycensus_hsm_mfk_matches_ceremony == 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Payment HSM {{ $labels.hsm }} MFK does not match the ceremony record"
+          description: "Either expect_mfk_check is out of date after an MFK change, or the unit holds a key nobody recorded. Find the change record; without one, treat it as an incident."
+
+      - alert: KeycensusHsmPendingMfkLeft
+        expr: keycensus_hsm_pending_mfk_loaded == 1
+        for: 7d
+        labels: {severity: warning}
+        annotations:
+          summary: "A pending MFK has been loaded on {{ $labels.hsm }} for over a week"
+          description: "An MFK change that was started and not finished leaves a loaded key nobody is accounting for. Finish the change or have the security administrators erase it."
+
+      - alert: KeycensusHsmSelfTestFailed
+        expr: keycensus_hsm_self_test_ok == 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Payment HSM {{ $labels.hsm }} failed its cryptographic self test"
+          description: "Take the unit out of the pool and open a vendor case."
+
+      - alert: KeycensusStoredKeyNotReconciling
+        expr: sum by (source) (keycensus_hsm_working_keys{reconciled="no"}) > 0
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value }} stored key(s) in {{ $labels.source }} do not reconcile on every HSM"
+          description: "keycensus_hsm_working_key_reconciled == 0 lists them per unit. A unit that rejects every key is on the wrong MFK; a key that fails everywhere is wrong in the key database."

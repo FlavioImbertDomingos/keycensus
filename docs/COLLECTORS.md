@@ -329,6 +329,53 @@ auditor disagrees.
 names are matched tolerantly (see the module docstring for the accepted names) and `field_map` covers the
 rest; a redacted real `GET keys` response in an issue is the fastest way to make the defaults right.
 
+## `atalla`: Utimaco Atalla payment HSMs
+
+An Atalla keeps one key inside, the MFK. Every working key (PIN, MAC, card verification, KEK) is stored
+outside, in the application's key database, as an AKB encrypted under the MFK. The collector reads both.
+
+```yaml
+- name: atalla-auth-prod
+  type: atalla
+  hsms:                                  # one fleet: units that must hold the same MFK
+    - {name: phx-hsm-01, host: 10.20.0.11}
+    - {name: phx-hsm-02, host: 10.20.0.12}
+    - {name: dal-hsm-01, host: 10.30.0.11, port: 7000}
+  tls: true
+  ca_file: /etc/keycensus/atalla-ca.pem
+  # client_cert: /etc/keycensus/atalla-client.pem
+  # client_key: /etc/keycensus/atalla-client.key
+  expect_mfk_check: 08D7B4               # from the MFK ceremony record
+  mfk_algorithm: 3DES                    # or AES-256
+  key_inventory: /secure/atalla-keys.yml # optional: name, akb, check_digits (+ owner, partner, algorithm)
+  reconcile: true                        # check every AKB on every unit with 7E
+```
+
+**On each unit**, over one short host-port connection: `9A ID` (product, software, serial), `9A KEY` (MFK
+and pending MFK check digits) and `9A CRYPTO` (self test). Each MFK is a key asset (hardware-backed, never
+exportable, algorithm from `mfk_algorithm`), a loaded pending MFK another one in pre-activation, and with
+TLS the host port's server certificate is reported too. A unit that does not answer is a coverage gap,
+not a failure of the whole fleet.
+
+**From the key inventory**, each AKB is a key asset with its usage from the AKB header, its recorded
+check digits, owner and partner. With `reconcile: true` each AKB is checked on each unit with `7E`
+(the HSM opens it internally and returns only check digits): ok, mismatch or rejected per unit. The
+inventory file is the atalla-hsm-toolkit's format. keycensus keeps no AKB in its outputs, only the header.
+
+**Findings:** `hsm-mfk-mismatch` (critical: a unit whose MFK is not the one most of its fleet holds, every
+unit when there is no majority, or an MFK that is not the ceremony record's), `hsm-pending-mfk`, `hsm-self-test-failed` and `working-key-not-reconciled`.
+3DES MFKs and working keys are graded like any other 3DES key; tune it in a policy pack if your payment
+keys are governed by PCI PIN rather than NIST SP 800-131A.
+
+**Commands:** only `9A` and `7E`, all read-only. The host port has no login, so the security policy
+loaded from the SCA must allow them; see [deploy/atalla/README.md](../deploy/atalla/README.md).
+
+**Honesty:** the framing is Utimaco's. The `9A` reply layouts and the AKB header positions are the
+atalla-hsm-toolkit's reading of public material. CI runs this collector against that toolkit's mock HSM
+(a fleet of three, a unit on the wrong MFK, a pending MFK), not a real unit. Only the header's first two
+characters (version, usage) are interpreted. When a working key's algorithm is not in the inventory or
+`working_key_algorithm`, it is assumed to be double-length 3DES, and `extra.algorithm_source` says so.
+
 ## `f5-bigip`: F5 BIG-IP load balancers
 
 Every certificate and key on the BIG-IP, in every partition, and which virtual servers serve each one,

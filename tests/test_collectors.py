@@ -26,6 +26,7 @@ from .conftest import make_cert, pem, source
 def test_registry_has_all_types():
     assert set(REGISTRY) == {
         "pkcs11",
+        "atalla",
         "f5-bigip",
         "netscaler",
         "vault",

@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased
+
+- The Grafana dashboard is rebuilt. The two tables asked Prometheus for one frame per series and showed
+  only the first; they now list every certificate and key, sorted, with colored cells for days to expiry
+  and days since rotation. The default range is the last 24 hours, so a new install's data is not a
+  sliver at the edge of 7 days. New panels for metrics keycensus already exported: findings by source
+  and rule, the PQC dates and what must move before each, per-source status and coverage gaps, changes
+  per rescan by urgency, time since the last scan, linked applications, observed use, policy review and
+  failed scans. A `source` variable filters every panel. A test checks the JSON matches its generator,
+  every queried metric is exported, every table asks for the table format and no panels overlap.
+
+- A payment HSM row on the dashboard: units, units off the fleet MFK or the ceremony record, pending MFKs,
+  failed self tests, stored keys that do not reconcile, a table per unit (serial, software, MFK and pending
+  MFK check digits, agreement with the fleet and the record, self test), stored keys by usage, and the keys
+  that fail per unit. New metrics `keycensus_hsm_*` (docs/ALERTING.md) and five alerts in a
+  `keycensus-payment-hsm` group.
+- `atalla`: a unit is off the fleet MFK when its MFK is not the one most units hold. Before, every unit of a
+  split fleet was flagged, so one bad unit out of three raised three critical findings; now it raises one.
+  With no majority (one against one) both are still flagged.
+
+## 0.26.0 — 2026-12-15
+
+**Utimaco Atalla payment HSMs.**
+
+- New source `atalla`: a fleet of Atalla units over the host port, read-only (`9A ID`, `9A KEY`,
+  `9A CRYPTO`, `7E`), plain or TLS with a client certificate. Each unit's MFK, and a loaded pending MFK,
+  is a hardware-backed key asset with its check digits, product, software and serial. With TLS, the host
+  port's certificate is reported. A unit that does not answer is a coverage gap.
+- `key_inventory`: the AKBs from the key database (the atalla-hsm-toolkit's format) become key assets
+  with their usage, check digits, owner and partner, and with `reconcile: true` each one is checked on
+  every unit.
+- New rules: `hsm-mfk-mismatch` (critical), `hsm-pending-mfk` (medium), `hsm-self-test-failed` (critical),
+  `working-key-not-reconciled` (high). Default policy pack 2026.12.2.
+- CI runs the collector against the atalla-hsm-toolkit's mock HSM, pinned to one commit: a healthy
+  fleet, a unit restored on the wrong MFK, and a pending MFK.
+- `deploy/atalla/README.md` lists the commands for the HSM security policy. `doctor` and `init` know the
+  new source.
+
 ## 0.25.0 — 2026-12-15
 
 **F5 BIG-IP and NetScaler load balancers.**

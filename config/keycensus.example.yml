@@ -124,6 +124,17 @@ sources:
     auth: bearer
     token_env: KS5_TOKEN
 
+  # ---- Utimaco Atalla payment HSMs (host port; deploy/atalla/README.md)
+  - name: atalla-auth-prod
+    type: atalla
+    hsms:
+      - {name: phx-hsm-01, host: 10.20.0.11}
+      - {name: phx-hsm-02, host: 10.20.0.12}
+    tls: true
+    ca_file: /etc/keycensus/atalla-ca.pem
+    expect_mfk_check: 08D7B4           # from the MFK ceremony record
+    # key_inventory: /secure/atalla-keys.yml   # AKBs from the key database, reconciled on every unit
+
   # ---- F5 BIG-IP (iControl REST; an Auditor user, deploy/f5/README.md)
   - name: lb-dc1
     type: f5-bigip

@@ -36,6 +36,7 @@ FILES = {
     "kubernetes": "deploy/kubernetes/keycensus-reader.yaml",
     "adcs": "deploy/ad/README.md",
     "f5-bigip": "deploy/f5/README.md",
+    "atalla": "deploy/atalla/README.md",
     "netscaler": "deploy/netscaler/README.md",
 }
 AWS_MEMBER_ROLE = "deploy/aws/keycensus-member-role.yaml"
@@ -57,6 +58,8 @@ CREDENTIALS = {
     "keysafe5": "a bearer token or client certificate with read access to keys",
     "adcs": "a Domain Users account that can bind over LDAPS (or auth: kerberos with a keytab)",
     "ct": "a valid Cert Spotter API key, or no key at all (the free tier is rate limited)",
+    "atalla": "network reach to the host port, a security policy that allows 9A and 7E, and the TLS client "
+              "certificate if the host port asks for one",
     "f5-bigip": "a BIG-IP user with the Auditor role on all partitions (login_provider: for a remote user)",
     "netscaler": "a NetScaler system user bound to the read-only command policy",
 }  # fmt: skip
@@ -265,6 +268,11 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
                    "Run with -v to see which, and report the vendor and model in an issue")  # fmt: skip
     if stype in ("ciphertrust", "keysafe5"):
         return Fix("the key listing stopped part way; raise timeout or lower page_size and rerun")
+    if stype == "atalla" and scope == "hsms":
+        return Fix("the unit did not answer on its host port: check the address, the port, the TLS settings and that "
+                   "the security policy allows 9A", FILES[stype])  # fmt: skip
+    if stype == "atalla":
+        return Fix("the key inventory file could not be read in full; check the path and its YAML", FILES[stype])
     if stype in ("f5-bigip", "netscaler"):
         if denied:
             return Fix("the user cannot read this listing; give it the read-only role the deploy note names",
