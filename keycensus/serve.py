@@ -8,7 +8,7 @@
     /cbom.json          CycloneDX CBOM                      token required
     /findings.json      just the findings                   token required
     /findings.sarif     the findings as SARIF 2.1.0         token required
-    /diff.json, /changes.json, /manifest.json(.sig)         token required
+    /diff.json, /changes.json, /manifest.json(.sig, .mldsa.sig) token required
 
 The report and the CBOM are a map of every key you own and what is wrong with it, so they need a
 token. Configure it in the `serve:` block:
@@ -237,10 +237,12 @@ def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, 
                 files = {p.lstrip("/"): b.encode() for p, (_, b) in rendered.items()}
                 meta = {"generated_at": inv.to_dict()["generated_at"], "config_sha256": config.config_sha256,
                         "policy_sha256": policy_hash}  # fmt: skip
-                body, sig = build_manifest(files, signing_key, meta)
+                body, sigs = build_manifest(files, signing_key, meta)
                 rendered["/manifest.json"] = ("application/json", body.decode())
-                rendered["/manifest.json.sig"] = ("text/plain", sig.decode())
-                tsr, ts_info = stamp_signature(sig, (config.signing or {}).get("timestamp"))
+                for name, sig in sigs.items():
+                    rendered[f"/{name}"] = ("text/plain", sig.decode())
+                primary = sigs.get("manifest.json.sig") or next(iter(sigs.values()))
+                tsr, ts_info = stamp_signature(primary, (config.signing or {}).get("timestamp"))
                 if tsr:
                     rendered["/manifest.json.tsr"] = ("application/timestamp-reply", tsr)
                 if audit:

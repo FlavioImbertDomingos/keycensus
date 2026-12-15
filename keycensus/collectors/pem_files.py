@@ -24,12 +24,23 @@ What it reads (see keycensus.collectors.keyfiles):
 Private keys are reported with no creation date (files carry none), which the policy flags as
 "no-creation-date": a key on disk with no register entry is what an inventory should surface.
 Key material is never stored: only the algorithm, size, fingerprints and protection.
+
+For each private key file the collector also records who can reach it, for the
+`private-key-world-readable` and `private-key-no-passphrase` rules:
+
+* `extra.file_mode` (e.g. "0600") and `extra.readable_by_others`: the file is readable by every
+  account on the host, and every directory above it lets every account through (POSIX permission
+  bits; ACLs are not read). Not recorded on Windows.
+* `extra.under_home`: the file is in a home directory (/home, /Users, /root).
+* `extra.git_worktree`: the git working tree the file is in, if any.
+* `extra.in_clear` (from keyfiles): the key is stored without a passphrase or encryption.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import stat
 from datetime import datetime
 from pathlib import Path
 
@@ -89,6 +100,7 @@ class PemCollector(Collector):
         recursive = bool(self.opt.get("recursive", True))
         self.max_bytes = int(self.opt.get("max_file_bytes", 10_000_000))
         self.passwords = keystore_passwords(self.opt, self.name)
+        self._dir_cache: dict[Path, bool] = {}
         assets: list[CryptoAsset] = []
         self.coverage.expect("paths", len(paths))
         for root in paths:
@@ -127,14 +139,63 @@ class PemCollector(Collector):
         except (keyfiles.KeyfileError, ValueError) as exc:
             log.warning("[%s] %s: %s", self.name, path, exc)
             return []
-        mtime = datetime.fromtimestamp(path.stat().st_mtime).astimezone().isoformat()
+        st = path.stat()
+        mtime = datetime.fromtimestamp(st.st_mtime).astimezone().isoformat()
         assets = entries_to_assets(self, entries, str(path), str(path))
         for a in assets:
             a.extra["coverage_scope"] = [f"files:{path}"]
+        reach = None
         for a in assets:
             if a.kind == KIND_KEY:
                 a.extra.setdefault("file_mtime", mtime)
+            if a.kind == KIND_KEY and a.key_type == "private-key":
+                reach = reach if reach is not None else file_reach(path, st, self._dir_cache)
+                a.extra.update(reach)
         return assets
+
+
+HOME_ROOTS = ("/home/", "/Users/", "/root/", "/var/root/")
+
+
+def _others_can_enter(directory: Path, cache: dict[Path, bool]) -> bool:
+    """Every directory from / down to `directory` lets any account through (o+x)."""
+    if directory in cache:
+        return cache[directory]
+    try:
+        ok = bool(directory.stat().st_mode & stat.S_IXOTH)
+    except OSError:
+        ok = False
+    if ok and directory.parent != directory:
+        ok = _others_can_enter(directory.parent, cache)
+    cache[directory] = ok
+    return ok
+
+
+def _git_worktree(path: Path) -> str | None:
+    for parent in path.parents:
+        if (parent / ".git").exists():
+            return str(parent)
+    return None
+
+
+def file_reach(path: Path, st: os.stat_result | None = None, cache: dict[Path, bool] | None = None
+               ) -> dict[str, object]:  # fmt: skip
+    """Who can get at a private key file: mode, readable by every account, in a home dir or a git tree."""
+    path = path.absolute()
+    out: dict[str, object] = {}
+    if os.name != "nt":
+        st = st or path.stat()
+        mode = stat.S_IMODE(st.st_mode)
+        out["file_mode"] = f"{mode:04o}"
+        cache = {} if cache is None else cache
+        out["readable_by_others"] = bool(mode & stat.S_IROTH) and _others_can_enter(path.parent, cache)
+    text = str(path)
+    home = str(Path.home())
+    out["under_home"] = text.startswith(HOME_ROOTS) or (home not in ("/", "") and text.startswith(home + os.sep))
+    tree = _git_worktree(path)
+    if tree:
+        out["git_worktree"] = tree
+    return out
 
 
 class FilesCollector(PemCollector):

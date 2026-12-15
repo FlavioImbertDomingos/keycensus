@@ -16,16 +16,16 @@ Download it from the [releases page](https://github.com/FlavioImbertDomingos/key
 
 ```
 curl -LO https://github.com/FlavioImbertDomingos/keycensus/releases/latest/download/SHA256SUMS
-curl -LO https://github.com/FlavioImbertDomingos/keycensus/releases/download/v0.22.0/keycensus-0.22.0-linux-x86_64
+curl -LO https://github.com/FlavioImbertDomingos/keycensus/releases/download/v0.24.0/keycensus-0.24.0-linux-x86_64
 sha256sum -c --ignore-missing SHA256SUMS
-chmod +x keycensus-0.22.0-linux-x86_64 && sudo mv keycensus-0.22.0-linux-x86_64 /usr/local/bin/keycensus
+chmod +x keycensus-0.24.0-linux-x86_64 && sudo mv keycensus-0.24.0-linux-x86_64 /usr/local/bin/keycensus
 ```
 
-Each binary carries a build provenance attestation; `gh attestation verify keycensus-0.22.0-linux-x86_64
+Each binary carries a build provenance attestation; `gh attestation verify keycensus-0.24.0-linux-x86_64
 --repo FlavioImbertDomingos/keycensus` checks that it was built by the release workflow from this repository.
 
 On macOS, a binary downloaded with a browser is quarantined by Gatekeeper because it is not notarised. Remove
-the flag with `xattr -d com.apple.quarantine keycensus-0.22.0-macos-arm64`, or install with Homebrew, which
+the flag with `xattr -d com.apple.quarantine keycensus-0.24.0-macos-arm64`, or install with Homebrew, which
 does not set it.
 
 The PKCS#11 collector still needs your HSM vendor's client library on the machine, whichever way keycensus is

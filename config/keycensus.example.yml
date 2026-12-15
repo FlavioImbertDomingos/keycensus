@@ -38,7 +38,7 @@ serve:
 #   path: /var/log/keycensus/audit.jsonl
 #   hmac_key_env: KEYCENSUS_AUDIT_KEY
 
-# ---- Signed scan records: manifest.json + Ed25519 signature next to the outputs
+# ---- Signed scan records: manifest.json + Ed25519 and ML-DSA-65 signatures next to the outputs
 #      (keycensus keygen --out keycensus-signing; keycensus verify out --public-key ...)
 # signing:
 #   private_key_file: /run/secrets/keycensus-signing.pem

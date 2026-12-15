@@ -465,6 +465,12 @@ entry was added, so those keys have a creation date. SSH keys carry `extra.ssh_r
 `user-key`, `authorized-key`, `known-host`) and `extra.ssh_fingerprint` in `ssh-keygen -l` form; FIDO keys
 (`sk-*`) are `hardware_backed: true`.
 
+For each private key file the collector also records who can reach it: `extra.file_mode` (`"0600"`),
+`extra.readable_by_others` (the file is o+r and every directory above it lets every account through; POSIX
+bits only, not ACLs, and not recorded on Windows), `extra.under_home`, `extra.git_worktree` and
+`extra.in_clear` (no passphrase or encryption). `private-key-world-readable` (high) and
+`private-key-no-passphrase` (medium) read them; see [POLICY.md](POLICY.md).
+
 `keystore-weak-protection` (medium) fires for a keystore that is JKS or JCEKS (proprietary, SHA-1 based key
 protection), legacy PKCS#12 (RC2-40, 3DES, SHA-1 MAC), opens with an empty password, or opens with a
 well-known one (`changeit`, `changeme`, `password`, `secret`, `123456`). A PKCS#12 file whose password is

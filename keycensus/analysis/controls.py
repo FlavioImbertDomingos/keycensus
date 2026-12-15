@@ -23,6 +23,21 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Documented description of the cryptographic architecture (service providers)",
         "why": "Requires an inventory of all keys, algorithms, protocols and their expiry -- exactly what a CBOM is.",
     },
+    "PCI-DSS-4.0:3.6.1.2": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Secret and private keys are stored encrypted, in a secure cryptographic device, or as components",
+        "why": "A private key file with no passphrase or key-encrypting key is stored in none of the allowed forms.",
+    },
+    "PCI-DSS-4.0:3.6.1.3": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Access to cleartext key material is restricted to the fewest custodians necessary",
+        "why": "A key file every account on the host can read has no custodians at all.",
+    },
+    "PCI-DSS-4.0:3.6.1.4": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Cryptographic keys are stored in the fewest possible locations",
+        "why": "Every copy of a private key is one more place it can leak from and one more to clean up.",
+    },
     "PCI-DSS-4.0:3.7.1": {
         "framework": "PCI DSS v4.0.1",
         "title": "Generation of strong cryptographic keys",

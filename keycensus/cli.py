@@ -70,6 +70,14 @@ def main():
               help="With --baseline: POST the classified changes to the configured webhook. "
                    "Defaults to on when the config has a notifications block.")  # fmt: skip
 @click.option("--notify-dry-run", is_flag=True, help="Print the webhook payload instead of sending it.")
+@click.option("--offline", is_flag=True,
+              help="Air-gapped scan: only local sources (files, code, exports); refuse every network connection "
+                   "and DNS lookup. See docs/OFFLINE.md.")  # fmt: skip
+@click.option("--redact-paths", is_flag=True,
+              help="Replace file paths in every output with stable path:<hash> surrogates (KEYCENSUS_REDACT_KEY "
+                   "makes them an HMAC).")  # fmt: skip
+@click.option("--redact-map", default=None, type=click.Path(dir_okay=False),
+              help="With --redact-paths: write the surrogate-to-path table here, not in the output.")  # fmt: skip
 @click.option("-v", "--verbose", is_flag=True)
 def scan(
     config_path,
@@ -85,6 +93,9 @@ def scan(
     require_complete,
     notify,
     notify_dry_run,
+    offline,
+    redact_paths,
+    redact_map,
     verbose,
 ):
     """Collect from every source, apply the policy, write reports."""
@@ -99,6 +110,17 @@ def scan(
         signing_key = _signing_key(config)
     except (ConfigError, FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
+    if redact_map and not redact_paths:
+        raise click.ClickException("--redact-map needs --redact-paths")
+    if offline:
+        from .offline import problems
+
+        probs = problems(config)
+        if notify:
+            probs.append("--notify sends to a webhook; it cannot run offline")
+        if probs:
+            raise click.ClickException("cannot scan offline:\n  " + "\n  ".join(probs))
+        notify = False
 
     baseline = None
     if baseline_path:
@@ -112,7 +134,13 @@ def scan(
     started = time.perf_counter()
     if audit:
         audit.scan_started(config, policy_sha256(policy_path or config.policy), policy.ref)
-    inv = run_scan(config, policy, baseline=baseline if carry_forward else None)
+    if offline:
+        from .offline import Guard
+
+        with Guard() as guard:
+            inv = run_scan(config, policy, baseline=baseline if carry_forward else None)
+    else:
+        inv = run_scan(config, policy, baseline=baseline if carry_forward else None)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     written: list[str] = []
@@ -199,17 +227,42 @@ def scan(
             click.echo(f"\nfailing: {n} page-worthy change(s) since the baseline", err=True)
             rc = rc or 5
 
+    if offline:
+        if guard.refused:
+            click.echo(f"offline: refused {len(guard.refused)} network attempt(s): {'; '.join(guard.refused[:5])}",
+                       err=True)  # fmt: skip
+        else:
+            click.echo("offline: no network connection or DNS lookup was attempted", err=True)
+    if redact_paths:
+        from .redact import apply as redact_apply
+        from .redact import collect_paths, key_from_env, table
+
+        mapping = table(collect_paths(inv, config), key_from_env())
+        n = redact_apply(out, written, mapping)
+        click.echo(f"redacted {len(mapping)} path(s), {n} occurrence(s), in {len(written)} file(s)", err=True)
+        if redact_map:
+            import json as _json
+
+            Path(redact_map).write_text(_json.dumps({v: k for k, v in sorted(mapping.items())}, indent=2) + "\n")
+            os.chmod(redact_map, 0o600)
+    meta = _manifest_meta(config, policy_path, inv)
+    if offline:
+        meta["offline"] = True
+    if redact_paths:
+        meta["paths_redacted"] = True
     if signing_key is not None:
         from .signing import sign_dir
 
         try:
-            signed = sign_dir(out, written, signing_key, _manifest_meta(config, policy_path, inv),
+            signed = sign_dir(out, written, signing_key, meta,
                               (config.signing or {}).get("timestamp"))  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - a required timestamp that failed
             if audit:
                 audit.write("scan.signing_failed", error=str(exc))
             raise click.ClickException(str(exc)) from exc
-        click.echo(f"signed {out / 'manifest.json'} ({signed['files']} files, key {signed['key']})", err=True)
+        algs = " + ".join({"ed25519": "Ed25519", "ml-dsa-65": "ML-DSA-65"}[k] for k in signed["keys"])
+        click.echo(f"signed {out / 'manifest.json'} ({signed['files']} files, {algs}, key {signed['key']})",
+                   err=True)  # fmt: skip
         ts = signed.get("timestamp") or {}
         if ts.get("gen_time"):
             click.echo(f"timestamped by {ts['url']}: {ts['gen_time']}", err=True)
@@ -873,13 +926,16 @@ if __name__ == "__main__":
 @main.command()
 @click.option("--out", "prefix", default="keycensus-signing", show_default=True,
               help="Writes PREFIX.pem (private, mode 0600) and PREFIX.pub.pem.")  # fmt: skip
-def keygen(prefix):
-    """Create an Ed25519 key pair for signed scan records."""
-    from .signing import SigningError
+@click.option("--algorithm", type=click.Choice(["both", "ed25519", "ml-dsa-65"]), default="both", show_default=True,
+              help="both: an Ed25519 and an ML-DSA-65 (post-quantum) key in each file; every scan gets both "
+                   "signatures.")  # fmt: skip
+def keygen(prefix, algorithm):
+    """Create the signing keys for signed scan records: Ed25519 and ML-DSA-65."""
+    from .signing import ALGORITHMS, SigningError
     from .signing import keygen as make_keys
 
     try:
-        key_path, pub_path = make_keys(prefix)
+        key_path, pub_path = make_keys(prefix, ALGORITHMS if algorithm == "both" else (algorithm,))
     except SigningError as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(f"private key: {key_path}  (point signing.private_key_file at it; keep it from everyone else)")
@@ -892,12 +948,14 @@ def keygen(prefix):
 @click.option("--tsa-ca-file", default=None, type=click.Path(exists=True),
               help="Root(s) of the timestamp authority, to trust manifest.json.tsr.")  # fmt: skip
 @click.option("--require-timestamp", is_flag=True, help="Fail unless a timestamp from a trusted TSA is present.")
-def verify(output_dir, public_key, tsa_ca_file, require_timestamp):
-    """Check a signed scan folder: signature, trusted timestamp, then every file's hash. Exit 1 if anything is off."""
+@click.option("--require-ml-dsa", is_flag=True, help="Fail unless the post-quantum ML-DSA-65 signature is verified.")
+def verify(output_dir, public_key, tsa_ca_file, require_timestamp, require_ml_dsa):
+    """Check a signed scan folder: signatures, trusted timestamp, then every file's hash. Exit 1 if anything is off."""
     from .signing import SigningError, load_public_key, verify_dir
 
     try:
-        ok, lines = verify_dir(output_dir, load_public_key(public_key), tsa_ca_file, require_timestamp)
+        ok, lines = verify_dir(output_dir, load_public_key(public_key), tsa_ca_file, require_timestamp,
+                               require_ml_dsa)  # fmt: skip
     except SigningError as exc:
         raise click.ClickException(str(exc)) from exc
     for line in lines:
