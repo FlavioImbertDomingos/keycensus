@@ -107,7 +107,7 @@ They're meant to be changed. Copy the default policy, edit `rules:`, pass `--pol
 
 **Is this a substitute for a commercial crypto-inventory / CBOM product?**
 For discovery across the common sources and a standards-based output, it's a solid start. The
-commercial tools add network-wide passive discovery, code scanning, agent-based endpoint
+commercial tools add network-wide passive discovery, deeper code analysis, agent-based endpoint
 inventory, and workflow. keycensus is the open, scriptable, inspectable core you can run today.
 
 **License / trademarks?**

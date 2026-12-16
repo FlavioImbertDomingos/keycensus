@@ -15,6 +15,16 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
+## Merged, in the next release
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Executive summary in plain words | implemented | The report opens with what to fix now, what to plan, what is done and what was not checked. Red is for critical and high findings only, and a failed or empty scan never reads as an all-clear. |
+| CA certificates counted apart | implemented | The headline share covers your own keys and certificates; CA certificates are counted next to it and stay in the dated rows. |
+| Certificate lifetimes by issue date | implemented | `cert-long-validity` uses the CA/B Forum limit in force on the day a certificate was issued (398, 200, 100, 47 days). |
+| Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
+| PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
+
 ## Now: 0.26.0, Atalla payment HSMs
 
 | Item | Stage | Acceptance criterion |
@@ -122,24 +132,40 @@ Voltage reads export files and stays complete-or-failed.
 
 ## Next
 
+### Owners: who uses this key
+
+Linking a key to its application means editing `applications:` in the config. That works for engineers and
+for a few dozen keys. These two items come before the web UI because they need no server.
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Link helper in the report | planned | On an unlinked asset in `report.html`, type an application and an owner and copy the `applications:` entry to paste. A test loads the generated entry and checks that the `unlinked-asset` finding clears. The page itself changes nothing. |
+| Owners from the CMDB | planned | A ServiceNow CMDB export (CSV or JSON) read as applications with owners, matched to assets by hostname, application id, cloud account or tag. The report counts matched, ambiguous and unmatched assets and lists the last two; an ambiguous match is never picked for you. |
+
 ### Collectors
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
 | Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
+| Old TLS versions: refused, or not tested | planned | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector says those versions were not tested. Today it reports them as not accepted. |
+| Certificate Transparency rate limits | planned | When Cert Spotter answers 429 and no API key is set, the `ct` source stops early, and the error and `doctor` both name the key setting. Today it retries for several minutes first. |
 
 ### Findings
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
+| PCI scope for 4.2.1.1 and 12.3.3 | planned | Sources and endpoints tagged as carrying PAN get their own section: the keys and certificates (4.2.1.1) and the protocols and cipher suites (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted, so the scope is never assumed complete. |
+| A reason for every ignored line | planned | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and a policy setting makes a missing reason a finding. |
 
 ### Collector qualification
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Live Azure Key Vault and GCP KMS runs in CI | implemented (harness only) | The OIDC harness in [INTEGRATION-TESTS.md](INTEGRATION-TESTS.md) runs on a schedule against real accounts, and its last result is published. Until then both collectors stay "implemented". |
+| PKCS#11 against a vendor HSM | planned | A scan of a real Luna, nShield or CloudHSM partition, with the attributes it refused to read written down in QUALIFICATION.md. So far the collector has only met SoftHSM. |
+| Kubernetes on a managed cluster | planned | A run against EKS, AKS, GKE or OpenShift with the shipped read-only RBAC. |
 | Cloud organization discovery live | planned | One real AWS organization, Azure tenant and GCP folder, with the coverage counts checked by hand. |
 | CipherTrust and KeySafe 5 field mappings | planned | A redacted response from a real appliance, checked into the test fixtures. |
 | Atalla against a real unit | planned | `9A ID`, `9A KEY` and `9A CRYPTO` replies and a few AKB headers from a real AT1000 or Ax160, redacted, checked into the test fixtures. |
@@ -160,7 +186,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Agent and server | planned | One agent per network zone sends Ed25519-signed results to a central server, which accepts only registered agent keys. |
-| Web UI with roles | planned | Findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. |
+| Web UI with roles | planned | Assign an owner to an unclaimed key or mark it for retirement; findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. Every change is in the audit log. The UI changes keycensus's own records only and never a key store: retiring a key opens a ticket for its owner. |
 | Jira and ServiceNow tickets; GRC export | planned | One ticket per finding with no duplicates, closed only when the finding is resolved in a complete scan; a CSV and an OSCAL POA&M export. |
 | Operational requirements | planned | Written and tested before release: agent enrollment and revocation, replay protection, offline buffering and retry, retention, backup and restore, and a tested scale limit. |
 
@@ -169,7 +195,13 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Risk-based PQC migration plan | planned | Per application: data sensitivity, how long it must stay confidential, exposure, owner, replacement support and effort, and why it ranks where it does. Absorbs the earlier "migration plan per quantum-vulnerable key" item. |
-| Deeper code analysis | planned | Language-aware analysis of variables and wrappers, a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
+| Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
+
+### Documentation
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| 3D map with every source | planned | The map and the README animation show all nineteen sources. F5, NetScaler and Atalla are missing today. |
 
 ## Language
 
