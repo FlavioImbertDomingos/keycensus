@@ -483,8 +483,8 @@ asset, and links certificates to their keys and issuers. 0.19.0 reads the key st
 actually used each key, next to who may. 0.20.0 adds SARIF output for GitHub code scanning and tests the
 audit-log reader against a real Vault in CI. 0.21.0 adds `keycensus init`, PyPI, Homebrew and single-file
 binaries. 0.22.0 finds the certificates Chrome stops trusting on 2027-03-15 because a CA key in their chain is
-P-256. Next come the agent and central server, the web UI with owners and risk exceptions, and Jira and
-ServiceNow tickets.
+P-256. Next come owners from a CMDB export and a link helper in the report, then the agent and central server, the web
+UI with roles and risk exceptions, and Jira and ServiceNow tickets.
 
 Thanks to [Jitendra Bhargude](https://www.linkedin.com/in/jitendrabhargude/) for suggesting alerting on
 change (0.4.0).
