@@ -36,6 +36,7 @@ from ..model import (
     Inventory,
 )
 from . import strength
+from .brief import brief
 
 # Findings that mean the crypto is broken or disallowed already, whatever the quantum timeline says.
 BROKEN_NOW_RULES = frozenset({
@@ -215,7 +216,7 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
     if nb:
         headline += f" {nb} asset{'s' if nb != 1 else ''} already fail{'' if nb != 1 else 's'} today's rules."
 
-    return {
+    out = {
         "as_of": day.isoformat(),
         "headline": headline,
         "keys_and_certificates": total,
@@ -241,3 +242,5 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
             "so plan a second move to pure ML-KEM.",
         ],
     }
+    out["brief"] = brief(inv, out)
+    return out

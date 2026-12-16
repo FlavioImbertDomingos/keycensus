@@ -178,6 +178,10 @@ def scan(
     if pack.get("review_overdue"):
         click.echo(f"warning: the policy pack was due for review on {pack.get('review_by')}", err=True)
     ex = inv.executive()
+    click.echo("")
+    for b in ex["brief"]:
+        click.echo(f"{b['title']}{'.' if b['id'] == 'now' else ':'} {b['text']}")
+    click.echo("")
     click.echo(f"quantum:  {ex['headline']}")
     for m in ex["milestones"]:
         when = "now       " if m["id"] == "now" else m["date"]

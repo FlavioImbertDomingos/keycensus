@@ -14,8 +14,11 @@ to its source. Last checked: 4 November 2026.
 
 ## The executive summary
 
-`report.html` opens with a summary built from these dates. The same numbers are in `inventory.json`
-under `executive`, in the console output of `keycensus scan`, and in Prometheus. It counts keys and
+`report.html` opens with four plain lines: what to fix now, what to plan, what is already done and what was
+not checked (`executive.brief` in `inventory.json`). Quantum migration is a plan there, never an alarm: only
+critical and high findings are red. The figures built from these dates are further down, under "Post-quantum
+readiness". The same numbers are in `inventory.json` under `executive`, in the console output of
+`keycensus scan`, and in Prometheus. The summary counts keys and
 certificates (the public half of a key pair is folded into its private key) and probed endpoints, as
 of the scan date.
 

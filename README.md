@@ -24,7 +24,7 @@ report a human can read, Prometheus metrics. **What just got worse** — every r
 so a key that became exportable pages someone instead of waiting for an audit. **What breaks if this key is
 revoked** — your SBOMs joined to the keys each application actually uses.
 
-<img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary with the share of quantum-vulnerable keys and certificates, what must move before each NIST and EO 14412 date, and the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
+<img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
 ---
 
@@ -294,7 +294,7 @@ Copy it, change the numbers, pass `--policy`. Full list: [docs/POLICY.md](docs/P
 | Format | For | Notes |
 |---|---|---|
 | `cbom.json` | Auditors, Dependency-Track, PQC migration tools | CycloneDX 1.6, or 1.7 with Cryptography Registry names; `cryptographic-asset` components; findings as `vulnerabilities`; **schema-validated in CI** |
-| `report.html` | Humans | Self-contained, printable, filterable. Opens with an executive summary: the share of quantum-vulnerable keys and certificates, and what must move before each date in [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md) |
+| `report.html` | Humans | Self-contained, printable, filterable. Opens with an executive summary in plain words: what to fix now, what to plan, what is done, what was not checked. The share of quantum-vulnerable keys and certificates, and what must move before each date in [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md), follow under "Post-quantum readiness" |
 | `inventory.json` | Scripts | Everything, including raw source fields; the executive summary as `executive` |
 | `inventory.csv` | Spreadsheets, GRC uploads | One row per asset with findings column |
 | `keycensus.sarif` | GitHub code scanning, other SARIF tools | With `-f sarif`: findings in SARIF 2.1.0; code findings at file and line, so they show on the pull request ([docs/SARIF.md](docs/SARIF.md)) |

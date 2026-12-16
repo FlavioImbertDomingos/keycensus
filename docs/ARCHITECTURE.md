@@ -110,6 +110,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |
 | `keycensus/analysis/copies.py` | `private-key-copied`: one private key in several places |
 | `keycensus/analysis/chrome_p256.py` | Chrome's P-256 CA distrust: the CCADB-derived list (`data/chrome-p256-cas.json`) and the chain walk |
+| `keycensus/analysis/brief.py` | the executive summary in plain words, from the figures below |
 | `keycensus/analysis/executive.py` | executive summary: quantum-vulnerable share and milestones from docs/PQC-TIMELINE.md |
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
 | `keycensus/identity.py` | the same certificate or key in several places as one asset; relationships |

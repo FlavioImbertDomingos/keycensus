@@ -133,11 +133,13 @@ def test_report_puts_the_summary_first():
     top = html.index('id="executive-summary"')
     assert top < html.index("At a glance") < html.index("Post-quantum readiness")
     section = html[top : html.index("</section>", top)]
-    assert "75.0%" in section
+    assert "75.0%" not in section and "2030-12-31" not in section  # figures and dates are further down
+    dates = html[html.index('id="quantum-dates"') : html.index("<h2>Findings (")]
+    assert "75.0%" in dates
     for d in ("2030-12-31", "2031-12-31", "2035-12-31"):
-        assert d in section
-    assert "EO 14412" in section and "IR 8547" in section and "12.3.3" in section
-    assert "purpose unknown" in section and "hybrid endpoint" in section
+        assert d in dates
+    assert "EO 14412" in dates and "IR 8547" in dates and "12.3.3" in dates
+    assert "no recorded purpose" in dates and "hybrid endpoint" in dates
     assert not re.search(r"<script", section)
 
 

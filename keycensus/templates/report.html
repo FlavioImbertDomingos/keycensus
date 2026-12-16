@@ -20,6 +20,7 @@
   .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px }
   .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px }
   .tile .n { font-size:28px; font-weight:600; line-height:1.1 }
+  .tile.zero .n { color:var(--muted) }
   .tile .l { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em }
   .tile.critical .n { color:var(--critical) } .tile.high .n { color:var(--high) }
   .tile.medium .n { color:var(--medium) } .tile.low .n { color:var(--low) } .tile.info .n { color:var(--info) }
@@ -31,7 +32,7 @@
   .sev.critical{background:var(--critical)} .sev.high{background:var(--high)} .sev.medium{background:var(--medium)}
   .sev.low{background:var(--low)} .sev.info{background:var(--info)}
   .pill { display:inline-block; padding:1px 7px; border-radius:6px; background:#eef2f7; font-size:12px; margin-right:4px }
-  .pill.vuln{background:#fde8e6;color:#8a1c14} .pill.reduced{background:#fff4d6;color:#6b4d00} .pill.safe{background:#e2f5ea;color:#155c38} .pill.hybrid{background:#e8f0fd;color:#1c3f8a} .pill.weak{background:#f3e6f5;color:#5f1f6b}
+  .pill.vuln{background:#e6eaf0;color:#3a4657} .pill.reduced{background:#fff4d6;color:#6b4d00} .pill.safe{background:#e2f5ea;color:#155c38} .pill.hybrid{background:#e8f0fd;color:#1c3f8a} .pill.weak{background:#f3e6f5;color:#5f1f6b}
   .pill.app{background:#e6eefc;color:#1c3f8a}
   .bar { display:flex; height:18px; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#fff }
   .bar div { height:100%; }
@@ -42,21 +43,22 @@
   details summary { cursor:pointer; color:var(--muted) }
   code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12px }
   input[type=search] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:10px; font-size:14px }
-  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .tile .warn{color:#8a5a00}
   .explain { background:#eef6ff; border:1px solid #cfe3ff; border-radius:10px; padding:12px 16px; margin:12px 0 }
-  .exec { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--bad); border-radius:10px; padding:16px 20px; margin:8px 0 12px }
+  .exec { background:var(--card); border:1px solid var(--line); border-left:4px solid #94a3b8; border-radius:10px; padding:16px 20px; margin:8px 0 12px }
   .exec h2 { margin:0 0 6px }
-  .exec .headline { font-size:16px; margin:0 0 12px }
-  .exec .big { font-size:34px; font-weight:600; color:var(--bad); line-height:1 }
-  .exec .row { display:flex; gap:24px; align-items:center; flex-wrap:wrap; margin-bottom:12px }
-  .exec .meter { flex:1; min-width:220px }
-  .due.past td:first-child { color:var(--bad); font-weight:600 }
+  .exec.tone-bad { border-left-color:var(--bad) } .exec.tone-attention { border-left-color:var(--warn) } .exec.tone-good { border-left-color:var(--ok) }
+  .brief { font-size:15px; margin:0 0 10px }
+  .brief.lead { font-size:17px } .brief.lead strong { font-size:19px }
+  .brief.tone-bad strong { color:var(--bad) } .brief.tone-good strong { color:var(--ok) } .brief.tone-attention strong { color:#8a5a00 }
+  .due.past td:first-child { font-weight:600 }
   .num { text-align:right; white-space:nowrap }
   .coverage { margin:0 0 12px; padding:8px 12px; border-radius:6px; background:var(--bg) }
-  .coverage.partial, .coverage.failed { border-left:4px solid var(--bad) }
+  .coverage.partial, .coverage.failed { border-left:4px solid var(--warn) }
   .coverage.complete { border-left:4px solid var(--ok) }
   .scroll { overflow-x:auto }
-  .exec table { min-width:720px }
+  .scroll table { min-width:720px }
+  h3 { font-size:15px; margin:20px 0 8px }
   @media print { .exec { break-inside:avoid } }
   @media print { header{background:#fff;color:#000} input{display:none} }
 </style>
@@ -71,9 +73,12 @@
 <main>
 
 {% set ex = executive %}
-<section class="exec" id="executive-summary">
+<section class="exec tone-{{ ex.brief[0].tone }}" id="executive-summary">
   <h2>Executive summary</h2>
-  <p class="headline">{{ ex.headline }}</p>
+  {% for b in ex.brief %}
+  <p class="brief tone-{{ b.tone }}{{ ' lead' if loop.first }}"><strong>{{ b.title }}{{ '.' if loop.first else ':' }}</strong> {{ b.text }}</p>
+  {% endfor %}
+  <details class="small"><summary>Scan details</summary>
   {% set incomplete = sources|selectattr("status", "ne", "complete")|list %}
   <p class="coverage {{ scan_status }}" id="scan-coverage">
     {% if not incomplete %}<strong>Scan complete:</strong> every source ({{ sources|length }}) scanned its whole scope.
@@ -82,50 +87,7 @@
       {% if summary.assets_unobserved %}{{ summary.assets_unobserved }} asset{{ 's' if summary.assets_unobserved != 1 }} could not be observed and {{ 'are' if summary.assets_unobserved != 1 else 'is' }} carried from the last scan; {{ summary.findings_unverified }} finding{{ 's' if summary.findings_unverified != 1 }} on them stay open but were not re-verified.{% endif %}
     {% endif %}
   </p>
-  {% if ex.keys_and_certificates %}
-  <div class="row">
-    <div><div class="big">{{ ex.quantum_vulnerable_percent }}%</div><div class="muted small">quantum-vulnerable keys and certificates</div></div>
-    <div class="meter">
-      <div class="bar" role="img" aria-label="{{ ex.quantum_vulnerable_percent }}% quantum-vulnerable">
-        <div style="width:{{ ex.quantum_vulnerable_percent }}%;background:var(--bad)"></div>
-      </div>
-      <div class="legend">
-        <span>{{ ex.vulnerable_by_use['key-establishment'] }} encrypt or agree keys (harvest now, decrypt later)</span>
-        <span>{{ ex.vulnerable_by_use['signature'] }} sign or certificates</span>
-        {% if ex.vulnerable_by_use['unknown'] %}<span>{{ ex.vulnerable_by_use['unknown'] }} purpose unknown</span>{% endif %}
-      </div>
-    </div>
-  </div>
-  {% endif %}
-  <div class="scroll"><table>
-    <thead><tr><th>Due</th><th>What must have moved</th><th class="num">Keys / certs</th><th class="num">Endpoints</th><th class="num">Still valid on the date</th><th>Basis and who it binds</th></tr></thead>
-    <tbody>
-    {% for m in ex.milestones %}
-      <tr class="due {{ 'past' if m.past }}">
-        <td>{% if m.id == 'now' %}Now<div class="small muted">in force since {{ m.date }}</div>{% else %}{{ m.date }}<div class="small muted">{{ m.days_left }} days left</div>{% endif %}</td>
-        <td><strong>{{ m.title }}</strong><div class="small muted">{{ m.covers }}</div></td>
-        <td class="num">{{ m.assets }}{% if m.ca_certificates %}<div class="small muted">{{ m.ca_certificates }} CA</div>{% endif %}</td>
-        <td class="num">{{ m.endpoints if m.id in ('now', 'key-establishment-2030', 'disallowed-2035') else '' }}</td>
-        <td class="num">{{ m.valid_past_date if m.id != 'now' else '' }}</td>
-        <td class="small">{{ m.basis }}<div class="muted">{{ m.binding }}</div></td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  <p class="small muted">
-    "Still valid on the date" counts keys and certificates whose expiry falls after the deadline: replacing them at normal renewal will be late.
-    {% if ex.ca_certificates %}CA certificates are in the table but not in the percentage: replace the ones you run; the rest move when your CA does.{% endif %}
-    {% if ex.vulnerable_by_use['unknown'] %}{{ ex.vulnerable_by_use['unknown'] }} quantum-vulnerable key{{ 's' if ex.vulnerable_by_use['unknown'] != 1 }} {{ 'have' if ex.vulnerable_by_use['unknown'] != 1 else 'has' }} no recorded purpose and {{ 'appear' if ex.vulnerable_by_use['unknown'] != 1 else 'appears' }} only in the 2035 row; treat them as 2030 if they could encrypt.{% endif %}
-    {% if ex.endpoints.hybrid %}{{ ex.endpoints.hybrid }} hybrid endpoint{{ 's' if ex.endpoints.hybrid != 1 }} {{ 'meet' if ex.endpoints.hybrid != 1 else 'meets' }} the 2030 date but NIST treats hybrids as temporary.{% endif %}
-    {% if ex.endpoints.unprobed %}{{ ex.endpoints.unprobed }} endpoint{{ 's' if ex.endpoints.unprobed != 1 }} had no key exchange probed and {{ 'are' if ex.endpoints.unprobed != 1 else 'is' }} not counted.{% endif %}
-    {% for n in ex.notes[:1] %}{{ n }}{% endfor %}
-    Dates and sources: docs/PQC-TIMELINE.md. Counts as of {{ ex.as_of }}.
-  </p>
-  {% if ex.top_sources %}
-  <p class="small"><span class="muted">Most exposed sources:</span>
-    {% for r in ex.top_sources %}<span class="pill vuln">{{ r.source }} {{ r.vulnerable }}/{{ r.total }}</span>{% endfor %}
-  </p>
-  {% endif %}
+  </details>
 </section>
 
 <div class="explain">
@@ -139,16 +101,17 @@
 <div class="tiles">
   <div class="tile"><div class="n">{{ summary.assets_distinct }}</div><div class="l">distinct assets{% if summary.assets_distinct != summary.assets %} ({{ summary.assets }} records){% endif %}</div></div>
   {% for sev in ["critical","high","medium","low","info"] %}
-  <div class="tile {{ sev }}"><div class="n">{{ summary.findings_by_severity[sev] }}</div><div class="l">{{ sev }}</div></div>
+  <div class="tile {{ sev if summary.findings_by_severity[sev] else 'zero' }}"><div class="n">{{ summary.findings_by_severity[sev] }}</div><div class="l">{{ sev }}</div></div>
   {% endfor %}
   <div class="tile"><div class="n">{{ pqc.vulnerable }}</div><div class="l">quantum-vulnerable</div></div>
-  <div class="tile"><div class="n {{ 'ok' if scan_status == 'complete' else 'bad' }}">{{ sources|selectattr("status", "eq", "complete")|list|length }}/{{ summary.sources }}</div><div class="l">sources complete</div></div>
+  <div class="tile"><div class="n {{ 'ok' if scan_status == 'complete' else 'warn' }}">{{ sources|selectattr("status", "eq", "complete")|list|length }}/{{ summary.sources }}</div><div class="l">sources complete</div></div>
 </div>
 
 <h2>Post-quantum readiness</h2>
+<p class="muted">Planning for the years ahead. What is broken today is in the findings below.</p>
 <div class="bar">
   {% if pqc.total %}
-  <div style="width:{{ 100*pqc.vulnerable/pqc.total }}%;background:#d9480f" title="quantum-vulnerable"></div>
+  <div style="width:{{ 100*pqc.vulnerable/pqc.total }}%;background:#64748b" title="quantum-vulnerable"></div>
   <div style="width:{{ 100*pqc.weak/pqc.total }}%;background:#8e3b9e" title="classically weak"></div>
   <div style="width:{{ 100*pqc.reduced/pqc.total }}%;background:#f0b429" title="reduced"></div>
   <div style="width:{{ 100*pqc.safe/pqc.total }}%;background:#2f9e63" title="quantum-safe"></div>
@@ -156,7 +119,7 @@
   {% endif %}
 </div>
 <div class="legend">
-  <span><i style="background:#d9480f"></i>quantum-vulnerable: {{ pqc.vulnerable }} (RSA / ECC / DH — deprecated 2030, disallowed 2035 per NIST IR 8547)</span>
+  <span><i style="background:#64748b"></i>quantum-vulnerable: {{ pqc.vulnerable }} (RSA / ECC / DH — deprecated 2030, disallowed 2035 per NIST IR 8547)</span>
   <span><i style="background:#8e3b9e"></i>classically weak: {{ pqc.weak }} (3DES, DES, RC4: replace now)</span>
   <span><i style="background:#f0b429"></i>reduced: {{ pqc.reduced }} (AES-128 etc.)</span>
   <span><i style="background:#2f9e63"></i>quantum-safe: {{ pqc.safe }}</span>
@@ -169,6 +132,38 @@
   <b>{{ kex.pqc }}</b> ML-KEM only ·
   <b>{{ kex.unprobed }}</b> not probed (TLS 1.2 or unreachable)</p>
 {% endif %}
+
+<h3 id="quantum-dates">Dates to plan for</h3>
+<p>{{ ex.headline }}</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Due</th><th>What must have moved</th><th class="num">Keys / certs</th><th class="num">Endpoints</th><th class="num">Still valid on the date</th><th>Basis and who it binds</th></tr></thead>
+    <tbody>
+    {% for m in ex.milestones %}
+      <tr class="due {{ 'past' if m.past }}">
+        <td>{% if m.id == 'now' %}Now<div class="small muted">rule in force since {{ m.date }}</div>{% else %}{{ m.date }}<div class="small muted">{{ m.days_left }} days left</div>{% endif %}</td>
+        <td><strong>{{ m.title }}</strong><div class="small muted">{{ m.covers }}</div></td>
+        <td class="num">{{ m.assets }}{% if m.ca_certificates %}<div class="small muted">{{ m.ca_certificates }} CA</div>{% endif %}</td>
+        <td class="num">{{ m.endpoints if m.id in ('now', 'key-establishment-2030', 'disallowed-2035') else '' }}</td>
+        <td class="num">{{ m.valid_past_date if m.id != 'now' else '' }}</td>
+        <td class="small">{{ m.basis }}<div class="muted">{{ m.binding }}</div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+<p class="small muted">
+    "Still valid on the date" counts keys and certificates whose expiry falls after the deadline: replacing them at normal renewal will be late.
+    {% if ex.ca_certificates %}CA certificates are in the table but not in the percentage: replace the ones you run; the rest move when your CA does.{% endif %}
+    {% if ex.vulnerable_by_use['unknown'] %}{{ ex.vulnerable_by_use['unknown'] }} quantum-vulnerable key{{ 's' if ex.vulnerable_by_use['unknown'] != 1 }} {{ 'have' if ex.vulnerable_by_use['unknown'] != 1 else 'has' }} no recorded purpose and {{ 'appear' if ex.vulnerable_by_use['unknown'] != 1 else 'appears' }} only in the 2035 row; treat them as 2030 if they could encrypt.{% endif %}
+    {% if ex.endpoints.hybrid %}{{ ex.endpoints.hybrid }} hybrid endpoint{{ 's' if ex.endpoints.hybrid != 1 }} {{ 'meet' if ex.endpoints.hybrid != 1 else 'meets' }} the 2030 date but NIST treats hybrids as temporary.{% endif %}
+    {% if ex.endpoints.unprobed %}{{ ex.endpoints.unprobed }} endpoint{{ 's' if ex.endpoints.unprobed != 1 }} had no key exchange probed and {{ 'are' if ex.endpoints.unprobed != 1 else 'is' }} not counted.{% endif %}
+    {% for n in ex.notes[:1] %}{{ n }}{% endfor %}
+    Dates and sources: docs/PQC-TIMELINE.md. Counts as of {{ ex.as_of }}.
+  </p>
+  {% if ex.top_sources %}
+  <p class="small"><span class="muted">Most to migrate:</span>
+    {% for r in ex.top_sources %}<span class="pill vuln">{{ r.source }} {{ r.vulnerable }}/{{ r.total }}</span>{% endfor %}
+  </p>
+  {% endif %}
 
 <h2>Findings ({{ findings|length }})</h2>
 {% if findings %}

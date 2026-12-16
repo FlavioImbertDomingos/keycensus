@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The executive summary is in plain words: what to fix now, what to plan, what is already done and what was
+  not checked. It used to open with the share of quantum-vulnerable keys as a large red percentage, so a site
+  with nothing wrong looked like an emergency. Red now means critical or high findings only, and a scan that
+  failed or found nothing says so and never reads as an all-clear. The percentage, the dates table and the
+  sources moved to "Post-quantum readiness". The same lines are printed by `keycensus scan` and are in
+  `inventory.json` as `executive.brief`.
 - `cert-long-validity` uses the CA/B Forum limit for the date a certificate was issued: 398 days, 200 from
   2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. It used 398 for all of them. `max_validity_days`
   takes these dated steps or, as before, one number. Private CAs that issue one-year certificates will see
