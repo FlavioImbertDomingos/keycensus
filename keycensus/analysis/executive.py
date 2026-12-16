@@ -127,6 +127,10 @@ def _use(a: CryptoAsset) -> str:
     return "unknown"
 
 
+def _is_ca(a: CryptoAsset) -> bool:
+    return a.kind == KIND_CERTIFICATE and bool((a.extra or {}).get("is_ca"))
+
+
 def _pct(n: int, total: int) -> float:
     return round(100.0 * n / total, 1) if total else 0.0
 
@@ -135,6 +139,10 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
     day = _today(today)
     population = _population(inv)
     vulnerable = [a for a in population if strength.assess(a).quantum_class == strength.QUANTUM_VULNERABLE]
+    # CA certificates are counted apart: most are a public CA's to replace, and every endpoint serves a few.
+    own = [a for a in population if not _is_ca(a)]
+    own_vulnerable = [a for a in vulnerable if not _is_ca(a)]
+    nca, nca_vuln = len(population) - len(own), len(vulnerable) - len(own_vulnerable)
     by_use: dict[str, list[CryptoAsset]] = {"key-establishment": [], "signature": [], "unknown": []}
     for a in vulnerable:
         by_use[_use(a)].append(a)
@@ -169,6 +177,7 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
             "binding": m["binding"],
             "covers": m["covers"],
             "assets": len(assets),
+            "ca_certificates": sum(1 for a in assets if _is_ca(a)),
             "endpoints": len(eps),
             "valid_past_date": outlive,
             "days_left": days_left,
@@ -187,14 +196,18 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
         key=lambda r: (-r["vulnerable"], r["source"]),
     )
 
-    total = len(population)
-    nvuln = len(vulnerable)
+    total = len(own)
+    nvuln = len(own_vulnerable)
     probed = len(ep_class)
     if total:
         headline = (f"{nvuln} of {total} keys and certificates ({_pct(nvuln, total)}%) use quantum-vulnerable "
                     "algorithms.")  # fmt: skip
+    elif nca:
+        headline = "No keys or certificates were found, other than CA certificates."
     else:
         headline = "No keys or certificates were found."
+    if nca:
+        headline += f" Counted apart: {nca_vuln} of {nca} CA certificate{'s' if nca != 1 else ''}."
     if probed:
         headline += (f" {len(classical_eps)} of {probed} probed endpoints still use classical key exchange"
                      f" ({len(hybrid_eps)} hybrid, {len(pqc_eps)} pure post-quantum).")  # fmt: skip
@@ -208,8 +221,10 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
         "keys_and_certificates": total,
         "quantum_vulnerable": nvuln,
         "quantum_vulnerable_percent": _pct(nvuln, total),
+        "ca_certificates": nca,
+        "quantum_vulnerable_ca_certificates": nca_vuln,
         "harvest_now_decrypt_later": len(by_use["key-establishment"]),
-        "vulnerable_by_use": {k: len(v) for k, v in by_use.items()},
+        "vulnerable_by_use": {k: sum(1 for a in v if not _is_ca(a)) for k, v in by_use.items()},
         "endpoints": {
             "probed": probed,
             "unprobed": len(endpoints) - probed,

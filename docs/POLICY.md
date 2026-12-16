@@ -114,7 +114,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `cert-expiring-critical` | < `expiring_critical_days` (7) | high | 4.2.1 |
 | `cert-expiring-soon` | < `expiring_soon_days` (30) | medium | 4.2.1 |
 | `cert-self-signed` | subject == issuer (not Vault PKI roots) | info | 4.2.1 |
-| `cert-long-validity` | end-entity validity > `max_validity_days` (398); CA certificates are exempt | info | 3.7.4 |
+| `cert-long-validity` | end-entity validity > `max_validity_days`; CA certificates are exempt. The default follows the CA/B Forum limits for public TLS by issue date: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. keycensus cannot always tell a private CA from a public one, so give one number (`max_validity_days: 365`) if yours issues for longer | info | 3.7.4 |
 | `key-exportable` | extractable / exportable / imported material | medium | 3.7.3, 3.6.1 |
 | `key-software-backed` | `hardware_backed: false` with a protective purpose | low | 3.6.1, FIPS 140-3 |
 | `key-not-active` | state is disabled / pending deletion / destroyed | info | 3.7.5 |

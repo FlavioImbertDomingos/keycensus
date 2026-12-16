@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `cert-long-validity` uses the CA/B Forum limit for the date a certificate was issued: 398 days, 200 from
+  2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. It used 398 for all of them. `max_validity_days`
+  takes these dated steps or, as before, one number. Private CAs that issue one-year certificates will see
+  new info findings; set one number if that is your policy. Default policy pack 2026.12.3.
+- The executive summary counts CA certificates apart from your own keys and certificates. One TLS endpoint
+  used to read "3 of 3 quantum-vulnerable" when two of the three were the public CA's. The milestone rows still
+  include CA certificates and say how many. In `inventory.json`, `executive.keys_and_certificates`,
+  `quantum_vulnerable`, the percentage and `vulnerable_by_use` no longer include them; `ca_certificates`,
+  `quantum_vulnerable_ca_certificates` and a per-milestone `ca_certificates` are new. The
+  `keycensus_quantum_vulnerable_ratio` metric follows the percentage.
 - 3DES, DES, RC4, RC2, Blowfish, IDEA and CAST5 have their own class, `classically-weak`. They were labelled
   `quantum-vulnerable`, so a 3DES key was counted in the post-quantum share and in the 2030 and 2035 rows of
   the executive summary. They are broken or disallowed today and stay in the "now" row. Findings and

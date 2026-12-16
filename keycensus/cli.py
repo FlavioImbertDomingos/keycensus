@@ -182,7 +182,8 @@ def scan(
     for m in ex["milestones"]:
         when = "now       " if m["id"] == "now" else m["date"]
         eps = f", {m['endpoints']} endpoints" if m["endpoints"] else ""
-        click.echo(f"  {when}  {m['assets']:5} keys/certs{eps}  {m['title']}")
+        ca = f" ({m['ca_certificates']} CA)" if m["ca_certificates"] else ""
+        click.echo(f"  {when}  {m['assets']:5} keys/certs{ca}{eps}  {m['title']}")
     if inv.findings:
         click.echo("")
         for f in inv.findings[:15]:

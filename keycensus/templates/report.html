@@ -104,7 +104,7 @@
       <tr class="due {{ 'past' if m.past }}">
         <td>{% if m.id == 'now' %}Now<div class="small muted">in force since {{ m.date }}</div>{% else %}{{ m.date }}<div class="small muted">{{ m.days_left }} days left</div>{% endif %}</td>
         <td><strong>{{ m.title }}</strong><div class="small muted">{{ m.covers }}</div></td>
-        <td class="num">{{ m.assets }}</td>
+        <td class="num">{{ m.assets }}{% if m.ca_certificates %}<div class="small muted">{{ m.ca_certificates }} CA</div>{% endif %}</td>
         <td class="num">{{ m.endpoints if m.id in ('now', 'key-establishment-2030', 'disallowed-2035') else '' }}</td>
         <td class="num">{{ m.valid_past_date if m.id != 'now' else '' }}</td>
         <td class="small">{{ m.basis }}<div class="muted">{{ m.binding }}</div></td>
@@ -114,6 +114,7 @@
   </table></div>
   <p class="small muted">
     "Still valid on the date" counts keys and certificates whose expiry falls after the deadline: replacing them at normal renewal will be late.
+    {% if ex.ca_certificates %}CA certificates are in the table but not in the percentage: replace the ones you run; the rest move when your CA does.{% endif %}
     {% if ex.vulnerable_by_use['unknown'] %}{{ ex.vulnerable_by_use['unknown'] }} quantum-vulnerable key{{ 's' if ex.vulnerable_by_use['unknown'] != 1 }} {{ 'have' if ex.vulnerable_by_use['unknown'] != 1 else 'has' }} no recorded purpose and {{ 'appear' if ex.vulnerable_by_use['unknown'] != 1 else 'appears' }} only in the 2035 row; treat them as 2030 if they could encrypt.{% endif %}
     {% if ex.endpoints.hybrid %}{{ ex.endpoints.hybrid }} hybrid endpoint{{ 's' if ex.endpoints.hybrid != 1 }} {{ 'meet' if ex.endpoints.hybrid != 1 else 'meets' }} the 2030 date but NIST treats hybrids as temporary.{% endif %}
     {% if ex.endpoints.unprobed %}{{ ex.endpoints.unprobed }} endpoint{{ 's' if ex.endpoints.unprobed != 1 }} had no key exchange probed and {{ 'are' if ex.endpoints.unprobed != 1 else 'is' }} not counted.{% endif %}

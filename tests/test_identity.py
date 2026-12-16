@@ -208,7 +208,8 @@ def test_a_single_record_keeps_its_asset_id_as_bom_ref(sample_inventory):
 def test_executive_summary_counts_each_identity_once(tmp_path):
     inv, _, _ = estate(tmp_path)
     ex = inv.executive()
-    assert ex["keys_and_certificates"] == 3  # the leaf, the CA and the key pair, whatever the number of copies
+    assert ex["keys_and_certificates"] == 2  # the leaf and the key pair, whatever the number of copies
+    assert ex["ca_certificates"] == 1
     names = [a.name for a in identity.group(inv.assets)]
     assert names.count("web.example.com") == 1
 

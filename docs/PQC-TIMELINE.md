@@ -28,6 +28,9 @@ of the scan date.
 
 Choices worth knowing:
 
+- CA certificates are counted apart from the headline percentage, because every TLS endpoint serves a few
+  and most belong to a public CA. The headline gives their number, and the rows include them and say how
+  many. Replace the ones you run; the rest move when your CA does.
 - A key that both signs and decrypts falls due at the earlier date (2030).
 - A quantum-vulnerable key with no recorded purpose appears only in the 2035 row, and the report says
   how many there are. If it could be used to encrypt, plan it for 2030.

@@ -37,6 +37,13 @@ WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
 WEAK_TLS_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.0", "TLSv1.1"}
 WEAK_CIPHER_MARKERS = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "anon", "MD5", "RC2", "IDEA")
+# CA/Browser Forum ballot SC-081v3, by issue date. Used when a pack replaces `certificate:` without this key.
+DEFAULT_MAX_VALIDITY = [
+    {"days": 398},
+    {"from": date(2026, 3, 15), "days": 200},
+    {"from": date(2027, 3, 15), "days": 100},
+    {"from": date(2029, 3, 15), "days": 47},
+]
 PROTECTIVE_PURPOSES = {"encrypt", "decrypt", "wrap", "unwrap", "sign"}
 
 
@@ -224,6 +231,15 @@ class Policy:
             return int(by_alg[asset.algorithm])
         return int(cp.get("default", 365))
 
+    def max_validity_days(self, issued: date) -> int:
+        """Longest validity allowed for a certificate issued on this date: one number, or dated steps."""
+        limit = (self.data.get("certificate") or {}).get("max_validity_days") or DEFAULT_MAX_VALIDITY
+        if not isinstance(limit, list):
+            return int(limit)
+        steps = sorted(limit, key=lambda st: _as_date(st.get("from")) or date.min)
+        due = [st for st in steps if (_as_date(st.get("from")) or date.min) <= issued]
+        return int((due[-1] if due else steps[0])["days"])
+
     def cert(self, key: str, default: int) -> int:
         return int((self.data.get("certificate") or {}).get(key, default))
 
@@ -249,6 +265,7 @@ def validate_pack(pack: dict, known_rules: set[str], where: str = "policy") -> l
         if not isinstance(ref, dict) or not ref.get("id"):
             out.append(f"{where}: each reference needs an id (and ideally a title and url): {ref!r}")
     out += _validate_applies(pack.get("applies_to"), f"{where}: applies_to")
+    out += _validate_max_validity((pack.get("certificate") or {}).get("max_validity_days"), where)
     rules = pack.get("rules") or {}
     if not isinstance(rules, dict):
         return out + [f"{where}: rules must be a mapping of rule id to settings"]
@@ -288,6 +305,22 @@ def _safe_date(v: Any) -> date | None:
         return _as_date(v)
     except (TypeError, ValueError):
         return None
+
+
+def _validate_max_validity(limit: Any, where: str) -> list[str]:
+    at = f"{where}: certificate.max_validity_days"
+    if limit is None or (isinstance(limit, int) and not isinstance(limit, bool) and limit > 0):
+        return []
+    if not isinstance(limit, list) or not limit:
+        return [f"{at}: expected a number of days, or a list of {{from: date, days: number}}"]
+    out = []
+    for i, step in enumerate(limit):
+        days = step.get("days") if isinstance(step, dict) else None
+        if not isinstance(days, int) or isinstance(days, bool) or days <= 0:
+            out.append(f"{at}[{i}] needs days: a positive number")
+        elif "from" in step and _safe_date(step["from"]) is None:
+            out.append(f"{at}[{i}] from {step['from']!r} is not a date (YYYY-MM-DD)")
+    return out
 
 
 def _validate_applies(scope: Any, at: str) -> list[str]:
@@ -461,10 +494,11 @@ def rule_cert_long_validity(p: Policy, a: CryptoAsset):
     if (a.kind == KIND_CERTIFICATE and a.created and a.expires and not a.self_signed
             and not (a.extra or {}).get("is_ca")):  # fmt: skip
         validity = (a.expires - a.created).days
-        limit = p.cert("max_validity_days", 398)
+        limit = p.max_validity_days(a.created.date())
         if validity > limit:
             yield _f(p, "cert-long-validity", a, f"Certificate valid for {validity} days",
-                     f"{a.name} has a {validity}-day validity; limit in policy is {limit}.",
+                     f"{a.name} has a {validity}-day validity; the policy allows {limit} for a certificate issued "
+                     f"on {a.created:%Y-%m-%d}.",
                      "Shorter-lived certificates limit the blast radius of a key compromise.",
                      ["PCI-DSS-4.0:3.7.4"], default_sev="info")  # fmt: skip
 
