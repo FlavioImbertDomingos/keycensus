@@ -133,7 +133,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `weak-hash` | `code` collector: MD5 or SHA-1 calls | medium | SP 800-131A, 3.5.1, 12.3.3 |
 | `weak-cipher-mode` | `code` collector: ECB mode, including Java's `Cipher.getInstance("AES")` | high | 3.5.1, SP 800-131A |
 | `keystore-weak-protection` | JKS or JCEKS; PKCS#12 with RC2, RC4, DES or 3DES, a SHA-1/MD5 MAC or under 1000 MAC iterations; or a keystore that opens with no password or a well-known one | medium | 3.6.1, 3.7.3 |
-| `ct-unexpected-issuer` | `ct` collector: a public certificate from a CA not in `expected_issuers` | high | 4.2.1 |
+| `ct-unexpected-issuer` | `ct` collector: a public certificate from a CA not in `expected_issuers` | high | 4.2.1, 4.2.1.1 |
 | `ldap-cleartext` | `network` collector: an LDAP server on 389 that refuses StartTLS | medium | 4.2.1, 12.3.3 |
 | `key-reuse-on-renewal` | `kubernetes` collector: a cert-manager Certificate with `privateKey.rotationPolicy: Never` | low | 3.7.4, SP 800-57 |
 | `private-key-copied` | the same private key (same public key) in more than one place: files, keystores, secrets, code. One finding per copy, naming the others; a copy outside an HSM that holds the same key says so. Keys whose public half cannot be read (encrypted, locked, non-exportable) cannot be matched | medium | 3.6.1.4, 3.6.1 |

@@ -43,7 +43,7 @@ def test_json_and_csv(sample_inventory):
     assert len(rows) == 5
     tdes = next(r for r in rows if r["name"] == "tdes")
     assert "high:weak-algorithm" in tdes["findings"]
-    assert tdes["quantum_class"] == "quantum-vulnerable"
+    assert tdes["quantum_class"] == "classically-weak"
 
 
 def test_html_report_renders(sample_inventory):
@@ -51,6 +51,7 @@ def test_html_report_renders(sample_inventory):
     assert "<!doctype html>" in html.lower()
     assert "Certificate expires in" in html
     assert "3DES is a broken" in html
+    assert "classically weak: 1 (3DES, DES, RC4: replace now)" in html
     assert "PCI-DSS-4.0:3.7.5" in html
     assert "boom" in html  # failed source is visible
 

@@ -54,6 +54,7 @@ def test_unexpected_issuer_is_a_finding(monkeypatch):
     assert [a.issuer for a in flagged] == ["CN=WE1,O=Google Trust Services,C=US"]
     findings = [f for f in evaluate(r.assets, Policy.default()) if f.rule_id == "ct-unexpected-issuer"]
     assert len(findings) == 1 and "Google Trust Services" in findings[0].detail
+    assert findings[0].controls == ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:4.2.1.1"]
 
 
 @responses.activate

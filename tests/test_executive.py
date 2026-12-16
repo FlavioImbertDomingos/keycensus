@@ -74,6 +74,16 @@ def test_shares_and_milestones():
     assert "1 of 2 probed endpoints still use classical key exchange (1 hybrid" in ex["headline"]
 
 
+def test_classically_weak_ciphers_are_due_now_not_in_the_pqc_rows():
+    weak = [make_asset(name=alg, native_id=alg, algorithm=alg, key_type="secret-key", purposes=["encrypt", "decrypt"])
+            for alg in ("3DES", "DES", "RC4", "Blowfish")]  # fmt: skip
+    ex = summarize(_inv(weak), today=TODAY)
+    assert ex["keys_and_certificates"] == 4 and ex["quantum_vulnerable"] == 0
+    assert ex["harvest_now_decrypt_later"] == 0
+    assert {m["id"]: m["assets"] for m in ex["milestones"]} == {
+        "now": 4, "key-establishment-2030": 0, "signatures-2031": 0, "disallowed-2035": 0}  # fmt: skip
+
+
 def test_past_dates_after_the_deadline():
     ex = summarize(_inv(_estate()), today=dt.date(2032, 1, 2))
     m = {x["id"]: x for x in ex["milestones"]}

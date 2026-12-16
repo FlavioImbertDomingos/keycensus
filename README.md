@@ -274,7 +274,7 @@ GCP Secret Manager. See [SECURITY.md](SECURITY.md).
 | Private key or keystore committed to a source tree | critical | PCI 3.6.1, 3.7.3 |
 | Code calls MD5 or SHA-1 / uses ECB mode (incl. Java's `Cipher.getInstance("AES")`) | medium / high | NIST 800-131A; PCI 3.5.1 |
 | Keystore is JKS/JCEKS, legacy PKCS#12 (RC2, 3DES, SHA-1 MAC), or opens with no password or `changeit` | medium | PCI 3.6.1, 3.7.3 |
-| Public certificate in CT logs from a CA not in `expected_issuers` | high | PCI 4.2.1 |
+| Public certificate in CT logs from a CA not in `expected_issuers` | high | PCI 4.2.1, 4.2.1.1 |
 | LDAP server on 389 refuses StartTLS | medium | PCI 4.2.1, 12.3.3 |
 | cert-manager reuses the private key at every renewal (`rotationPolicy: Never`) | low | PCI 3.7.4; NIST 800-57 |
 | Certificate chains to a P-256 CA key that Chrome stops trusting on 2027-03-15 | high, then critical | PCI 4.2.1, 12.3.3 |
@@ -348,7 +348,8 @@ now, what stops working?* keycensus answers it from two kinds of evidence.
 **Inferred**, from the key store itself: AWS KMS grants and key-policy principals, GCP IAM bindings, Azure
 role assignments and access policies, Vault ACL policies granting `transit/<op>/<key>`, CipherTrust
 application and owner, the account that enrolled for an AD CS certificate, the pods and ingresses that mount a
-Kubernetes secret. Seven of the sixteen collectors can do this; PKCS#11, files, TLS, SSH, network discovery,
+Kubernetes secret, the F5 and NetScaler virtual servers that serve a certificate, the owner in an Atalla key
+inventory. Ten of the nineteen collectors can do this; PKCS#11, files, TLS, SSH, network discovery,
 Certificate Transparency, code, Voltage and KeySafe 5 have no notion of a consumer, so those keys are declared
 instead.
 

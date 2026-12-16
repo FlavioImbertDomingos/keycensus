@@ -18,6 +18,7 @@ standard. Not QSA or legal advice.
 | **3.7.4** | Key changes at the end of the cryptoperiod | `rotation-overdue`, `rotation-disabled`; the policy file documents the cryptoperiods |
 | **3.7.5** | Retire/replace weakened or compromised keys | `weak-algorithm`, `deprecated-signature-hash`, `key-not-active` |
 | **4.2.1** | Strong cryptography for PAN in transit; only trusted keys/certs | `tls-*` findings, `cert-expired`, `cert-expiring-*`, `cert-self-signed`; with the `adcs` collector, every certificate an internal CA has issued, not only the ones found on disk or on a port |
+| **4.2.1.1** | Inventory of the trusted keys and certificates that protect PAN in transit, kept current | The certificate and key assets in the CBOM, with issuer, expiry and where each was found (`tls`, `network`, `f5-bigip`, `netscaler`, `kubernetes`, `adcs`, `files`); `ct-unexpected-issuer` finds public certificates nobody recorded. keycensus does not know which endpoints carry PAN: tag those sources (`tags: {pci: "true"}`) and filter |
 | **12.3.3** | Inventory of cipher suites and protocols in use, reviewed ≥ annually, with a plan for deprecated ones | The CBOM + `quantum-*`, `tls-*`, `ssh-*` and key exchange findings; the `network` collector finds the endpoints nobody listed; run it on a schedule and keep the outputs |
 
 **How to present it to an assessor:** a dated `cbom.json` + `report.html` from a scheduled scan (its
