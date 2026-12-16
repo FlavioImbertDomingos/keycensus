@@ -79,7 +79,7 @@ When audit logs are read (from 0.19.0), a key also carries `keycensus:observedUs
 ## Extra properties
 
 Anything CycloneDX has no field for is carried as `properties` with a `keycensus:` prefix:
-`source`, `sourceType`, `quantumClass` (quantum-vulnerable / quantum-reduced / hybrid / quantum-safe),
+`source`, `sourceType`, `quantumClass` (quantum-vulnerable / quantum-reduced / hybrid / quantum-safe / classically-weak / unknown),
 `rotationEnabled`, `exportable`, `hardwareBacked`, `fipsValidated`, `signatureHash`,
 `selfSigned`, `weakVersionsAccepted`; and your `tags:` as `tag:<key>`.
 

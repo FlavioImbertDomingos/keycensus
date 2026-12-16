@@ -13,6 +13,9 @@ Two questions every inventory has to answer per asset:
    not expect to move off AES-128/192/256 or SHA-2, because Grover's algorithm
    costs them far less than Shor's costs RSA and ECC. keycensus still marks
    AES-128/192 "quantum-reduced" as a margin note, not as a NIST requirement.
+   3DES, DES, RC4 and the old 64-bit block ciphers are "classically-weak": they fail
+   today, for reasons that have nothing to do with Shor, so they are not part of the
+   post-quantum migration count.
 
 `nist_quantum_level` follows the NIST PQC evaluation levels used by CycloneDX:
 1 = at least as hard as AES-128 key search, 2 = SHA-256 collision,
@@ -48,6 +51,7 @@ QUANTUM_VULNERABLE = "quantum-vulnerable"  # broken by Shor's algorithm
 QUANTUM_REDUCED = "quantum-reduced"  # Grover halves the strength; may still be OK
 QUANTUM_SAFE = "quantum-safe"  # PQC algorithm or symmetric ≥ 256-bit
 QUANTUM_HYBRID = "hybrid"  # classical + post-quantum key exchange: allowed by NIST IR 8547, but temporary
+CLASSICALLY_WEAK = "classically-weak"  # 3DES, DES, RC4 ...: replace now; no quantum computer needed
 QUANTUM_UNKNOWN = "unknown"
 
 LEGACY_CIPHERS = {"Blowfish", "RC2", "IDEA", "CAST5"}
@@ -192,19 +196,19 @@ def assess(asset: CryptoAsset) -> Strength:
     if alg == ALG_3DES:
         return Strength(
             112 if (size or 192) >= 168 else 80,
-            QUANTUM_VULNERABLE,
+            CLASSICALLY_WEAK,
             0,
             "Triple-DES is disallowed by NIST SP 800-131A Rev.2 after 2023 and 'weak' under PCI DSS v4.",
         )
     if alg in (ALG_DES, ALG_RC4):
         return Strength(
             56 if alg == ALG_DES else 0,
-            QUANTUM_VULNERABLE,
+            CLASSICALLY_WEAK,
             0,
             f"{alg} is broken classically; retire immediately.",
         )
     if alg in LEGACY_CIPHERS:
-        return Strength(None, QUANTUM_VULNERABLE, 0,
+        return Strength(None, CLASSICALLY_WEAK, 0,
                         f"{alg} has a 64-bit block (SWEET32) or known weaknesses; replace with AES-GCM.")  # fmt: skip
     if alg in BROKEN_HASHES:
         return Strength(0, QUANTUM_UNKNOWN, None,

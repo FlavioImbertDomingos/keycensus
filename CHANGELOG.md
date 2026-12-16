@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- 3DES, DES, RC4, RC2, Blowfish, IDEA and CAST5 have their own class, `classically-weak`. They were labelled
+  `quantum-vulnerable`, so a 3DES key was counted in the post-quantum share and in the 2030 and 2035 rows of
+  the executive summary. They are broken or disallowed today and stay in the "now" row. Findings and
+  severities do not change. The value changes in the CSV `quantum_class` column, the CBOM
+  `keycensus:quantumClass` property and the `quantum_class` metric label; update queries that relied on it.
+- PCI DSS 4.2.1.1 (inventory of trusted keys and certificates for PAN in transit) is in the control
+  catalogue and docs/COMPLIANCE.md, and `ct-unexpected-issuer` cites it.
+- README: ten of nineteen collectors record who uses a key (it still said seven of sixteen).
+
 - The Grafana dashboard is rebuilt. The two tables asked Prometheus for one frame per series and showed
   only the first; they now list every certificate and key, sorted, with colored cells for days to expiry
   and days since rotation. The default range is the last 24 hours, so a new install's data is not a

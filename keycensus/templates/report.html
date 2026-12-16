@@ -31,7 +31,7 @@
   .sev.critical{background:var(--critical)} .sev.high{background:var(--high)} .sev.medium{background:var(--medium)}
   .sev.low{background:var(--low)} .sev.info{background:var(--info)}
   .pill { display:inline-block; padding:1px 7px; border-radius:6px; background:#eef2f7; font-size:12px; margin-right:4px }
-  .pill.vuln{background:#fde8e6;color:#8a1c14} .pill.reduced{background:#fff4d6;color:#6b4d00} .pill.safe{background:#e2f5ea;color:#155c38} .pill.hybrid{background:#e8f0fd;color:#1c3f8a}
+  .pill.vuln{background:#fde8e6;color:#8a1c14} .pill.reduced{background:#fff4d6;color:#6b4d00} .pill.safe{background:#e2f5ea;color:#155c38} .pill.hybrid{background:#e8f0fd;color:#1c3f8a} .pill.weak{background:#f3e6f5;color:#5f1f6b}
   .pill.app{background:#e6eefc;color:#1c3f8a}
   .bar { display:flex; height:18px; border-radius:9px; overflow:hidden; border:1px solid var(--line); background:#fff }
   .bar div { height:100%; }
@@ -148,6 +148,7 @@
 <div class="bar">
   {% if pqc.total %}
   <div style="width:{{ 100*pqc.vulnerable/pqc.total }}%;background:#d9480f" title="quantum-vulnerable"></div>
+  <div style="width:{{ 100*pqc.weak/pqc.total }}%;background:#8e3b9e" title="classically weak"></div>
   <div style="width:{{ 100*pqc.reduced/pqc.total }}%;background:#f0b429" title="reduced"></div>
   <div style="width:{{ 100*pqc.safe/pqc.total }}%;background:#2f9e63" title="quantum-safe"></div>
   <div style="width:{{ 100*pqc.unknown/pqc.total }}%;background:#9aa4b2" title="unknown"></div>
@@ -155,6 +156,7 @@
 </div>
 <div class="legend">
   <span><i style="background:#d9480f"></i>quantum-vulnerable: {{ pqc.vulnerable }} (RSA / ECC / DH — deprecated 2030, disallowed 2035 per NIST IR 8547)</span>
+  <span><i style="background:#8e3b9e"></i>classically weak: {{ pqc.weak }} (3DES, DES, RC4: replace now)</span>
   <span><i style="background:#f0b429"></i>reduced: {{ pqc.reduced }} (AES-128 etc.)</span>
   <span><i style="background:#2f9e63"></i>quantum-safe: {{ pqc.safe }}</span>
   <span><i style="background:#9aa4b2"></i>unknown: {{ pqc.unknown }}</span>

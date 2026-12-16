@@ -690,7 +690,7 @@ def rule_ct_unexpected_issuer(p: Policy, a: CryptoAsset):
                  f"({', '.join(ex.get('expected_issuers') or [])}).",
                  "Find out who requested it. If nobody in the organisation did, have the CA revoke it and add CAA "
                  "records that name only your CAs.",
-                 ["PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
+                 ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:4.2.1.1"], default_sev="high")  # fmt: skip
 
 
 def rule_ldap_cleartext(p: Policy, a: CryptoAsset):

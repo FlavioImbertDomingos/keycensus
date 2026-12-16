@@ -63,6 +63,11 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Strong cryptography and protocols protect PAN in transit",
         "why": "TLS < 1.2, weak cipher suites, expired or weakly-signed certificates fail this control.",
     },
+    "PCI-DSS-4.0:4.2.1.1": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Inventory of the trusted keys and certificates that protect PAN in transit",
+        "why": "Mandatory from 31 March 2025. A certificate nobody recorded is a gap in this inventory.",
+    },
     "PCI-DSS-4.0:12.3.3": {
         "framework": "PCI DSS v4.0.1",
         "title": "Inventory of cryptographic cipher suites and protocols, reviewed at least annually",

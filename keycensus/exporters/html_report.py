@@ -17,6 +17,7 @@ _Q_CSS = {
     strength.QUANTUM_REDUCED: "reduced",
     strength.QUANTUM_SAFE: "safe",
     strength.QUANTUM_HYBRID: "hybrid",
+    strength.CLASSICALLY_WEAK: "weak",
     strength.QUANTUM_UNKNOWN: "",
 }
 
@@ -31,7 +32,7 @@ def render(inv: Inventory) -> str:
     tpl = _env().from_string(template_text)
 
     assets = []
-    pqc = {"vulnerable": 0, "reduced": 0, "safe": 0, "unknown": 0, "total": 0}
+    pqc = {"vulnerable": 0, "reduced": 0, "safe": 0, "weak": 0, "unknown": 0, "total": 0}
     kex = {"classical": 0, "hybrid": 0, "pqc": 0, "unprobed": 0}
     for a in inv.assets:
         d = a.to_dict()
@@ -53,6 +54,7 @@ def render(inv: Inventory) -> str:
                 strength.QUANTUM_VULNERABLE: "vulnerable",
                 strength.QUANTUM_REDUCED: "reduced",
                 strength.QUANTUM_SAFE: "safe",
+                strength.CLASSICALLY_WEAK: "weak",
             }.get(s.quantum_class, "unknown")
             pqc[key] += 1
 
