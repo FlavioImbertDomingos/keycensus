@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.2"         # bump on every change; every scan and finding records it
+version: "2026.12.3"         # bump on every change; every scan and finding records it
 effective: 2026-12-15        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -51,7 +51,13 @@ cryptoperiod_days:
 certificate:
   expiring_soon_days: 30
   expiring_critical_days: 7
-  max_validity_days: 398   # CA/B Forum limit for public TLS; longer = flag (info)
+  # CA/B Forum limits for public TLS (ballot SC-081v3), by the date the certificate was issued; longer =
+  # flag (info). One number also works: `max_validity_days: 365`.
+  max_validity_days:
+    - {days: 398}
+    - {from: 2026-03-15, days: 200}
+    - {from: 2027-03-15, days: 100}
+    - {from: 2029-03-15, days: 47}
 
 rules:
   weak-algorithm:            {enabled: true, severity: high}

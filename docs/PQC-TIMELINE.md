@@ -14,8 +14,11 @@ to its source. Last checked: 4 November 2026.
 
 ## The executive summary
 
-`report.html` opens with a summary built from these dates. The same numbers are in `inventory.json`
-under `executive`, in the console output of `keycensus scan`, and in Prometheus. It counts keys and
+`report.html` opens with four plain lines: what to fix now, what to plan, what is already done and what was
+not checked (`executive.brief` in `inventory.json`). Quantum migration is a plan there, never an alarm: only
+critical and high findings are red. The figures built from these dates are further down, under "Post-quantum
+readiness". The same numbers are in `inventory.json` under `executive`, in the console output of
+`keycensus scan`, and in Prometheus. The summary counts keys and
 certificates (the public half of a key pair is folded into its private key) and probed endpoints, as
 of the scan date.
 
@@ -28,6 +31,9 @@ of the scan date.
 
 Choices worth knowing:
 
+- CA certificates are counted apart from the headline percentage, because every TLS endpoint serves a few
+  and most belong to a public CA. The headline gives their number, and the rows include them and say how
+  many. Replace the ones you run; the rest move when your CA does.
 - A key that both signs and decrypts falls due at the earlier date (2030).
 - A quantum-vulnerable key with no recorded purpose appears only in the 2035 row, and the report says
   how many there are. If it could be used to encrypt, plan it for 2030.

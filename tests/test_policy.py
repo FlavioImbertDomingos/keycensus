@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 
 from keycensus.analysis import strength
-from keycensus.analysis.policy import Policy, evaluate
+from keycensus.analysis.policy import DEFAULT_MAX_VALIDITY, Policy, PolicyError, evaluate
 from keycensus.model import KIND_CERTIFICATE, utcnow
 
 from .conftest import make_asset
@@ -168,3 +168,32 @@ def test_every_control_a_rule_cites_is_in_the_catalogue():
     ]  # fmt: skip
     cited = {c for f in evaluate(assets, Policy.default()) for c in f.controls}
     assert cited and cited <= set(CONTROLS)
+
+
+@pytest.mark.parametrize(
+    ("issued", "days", "flagged"),
+    [
+        ("2026-03-14", 398, False), ("2026-03-14", 399, True),
+        ("2026-03-15", 200, False), ("2026-03-15", 201, True),
+        ("2027-03-14", 200, False), ("2027-03-15", 100, False), ("2027-03-15", 101, True),
+        ("2029-03-15", 47, False), ("2029-03-15", 48, True),
+    ],
+)  # fmt: skip
+def test_long_validity_follows_the_issue_date(issued, days, flagged):
+    start = dt.datetime.fromisoformat(issued).replace(tzinfo=dt.UTC)
+    cert = make_asset(kind=KIND_CERTIFICATE, algorithm="RSA", key_size=2048, key_type="public-key",
+                      created=start, expires=start + dt.timedelta(days=days))  # fmt: skip
+    assert ("cert-long-validity" in rules_for(cert)) is flagged
+
+
+def test_max_validity_in_a_custom_pack(tmp_path):
+    f = tmp_path / "p.yml"
+    f.write_text("certificate: {max_validity_days: 365}\n")
+    assert Policy.load(str(f)).max_validity_days(dt.date(2028, 1, 1)) == 365
+    f.write_text("certificate: {expiring_soon_days: 60}\n")  # replaces the block, keeps the dated limits
+    assert Policy.load(str(f)).max_validity_days(dt.date(2028, 1, 1)) == 100
+    assert Policy.default().data["certificate"]["max_validity_days"] == DEFAULT_MAX_VALIDITY
+    for bad in ("-1", "soon", "[{from: 2026-03-15}]", "[{from: nope, days: 5}]"):
+        f.write_text(f"certificate: {{max_validity_days: {bad}}}\n")
+        with pytest.raises(PolicyError, match="max_validity_days"):
+            Policy.load(str(f))

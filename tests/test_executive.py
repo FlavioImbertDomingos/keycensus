@@ -84,6 +84,35 @@ def test_classically_weak_ciphers_are_due_now_not_in_the_pqc_rows():
         "now": 4, "key-establishment-2030": 0, "signatures-2031": 0, "disallowed-2035": 0}  # fmt: skip
 
 
+def _chain():
+    def cert(name, ca):
+        return make_asset(kind=KIND_CERTIFICATE, name=name, native_id=name, algorithm="RSA", key_size=2048,
+                          key_type="public-key", signature_hash="SHA256", extra={"is_ca": ca})  # fmt: skip
+
+    return [cert("www", False), cert("intermediate", True), cert("root", True)]
+
+
+def test_ca_certificates_are_counted_apart_from_the_headline():
+    ex = summarize(_inv(_chain()), today=TODAY)
+    assert ex["keys_and_certificates"] == 1 and ex["quantum_vulnerable"] == 1
+    assert ex["ca_certificates"] == 2 and ex["quantum_vulnerable_ca_certificates"] == 2
+    assert ex["vulnerable_by_use"]["signature"] == 1
+    assert "1 of 1 keys and certificates" in ex["headline"]
+    assert "Counted apart: 2 of 2 CA certificates." in ex["headline"]
+    m = {x["id"]: x for x in ex["milestones"]}
+    for row in ("signatures-2031", "disallowed-2035"):  # still due, and labelled
+        assert m[row]["assets"] == 3 and m[row]["ca_certificates"] == 2
+    html = render(_inv(_chain()))
+    assert "2 CA</div>" in html and "replace the ones you run" in html
+
+
+def test_only_ca_certificates():
+    ex = summarize(_inv(_chain()[1:]), today=TODAY)
+    assert ex["quantum_vulnerable_percent"] == 0.0 and ex["keys_and_certificates"] == 0
+    assert ex["headline"].startswith("No keys or certificates were found, other than CA certificates.")
+    assert "2 of 2 CA certificates" in ex["headline"]
+
+
 def test_past_dates_after_the_deadline():
     ex = summarize(_inv(_estate()), today=dt.date(2032, 1, 2))
     m = {x["id"]: x for x in ex["milestones"]}
@@ -104,11 +133,13 @@ def test_report_puts_the_summary_first():
     top = html.index('id="executive-summary"')
     assert top < html.index("At a glance") < html.index("Post-quantum readiness")
     section = html[top : html.index("</section>", top)]
-    assert "75.0%" in section
+    assert "75.0%" not in section and "2030-12-31" not in section  # figures and dates are further down
+    dates = html[html.index('id="quantum-dates"') : html.index("<h2>Findings (")]
+    assert "75.0%" in dates
     for d in ("2030-12-31", "2031-12-31", "2035-12-31"):
-        assert d in section
-    assert "EO 14412" in section and "IR 8547" in section and "12.3.3" in section
-    assert "purpose unknown" in section and "hybrid endpoint" in section
+        assert d in dates
+    assert "EO 14412" in dates and "IR 8547" in dates and "12.3.3" in dates
+    assert "no recorded purpose" in dates and "hybrid endpoint" in dates
     assert not re.search(r"<script", section)
 
 

@@ -263,7 +263,8 @@ class InventoryCollector:
 
         ex = inv.executive()
         ratio = GaugeMetricFamily(f"{NS}_quantum_vulnerable_ratio",
-                                  "Share of keys and certificates that are quantum-vulnerable (0..1)")  # fmt: skip
+                                  "Share of keys and certificates, CA certificates apart, that are "
+                                  "quantum-vulnerable (0..1)")  # fmt: skip
         ratio.add_metric([], ex["quantum_vulnerable_percent"] / 100.0)
         yield ratio
         due = GaugeMetricFamily(
