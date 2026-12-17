@@ -6,9 +6,9 @@
                   ▼
         ┌── collectors/ ───────────────────────────────────────────┐
         │ pkcs11  vault  aws_kms  azure_keyvault  gcp_kms          │   each returns list[CryptoAsset]
-        │ ciphertrust  keysafe5  voltage  adcs  f5  netscaler      │
-        │ atalla                                                   │
-        │ pem_files  tls_endpoint  ssh_endpoint  network           │
+        │ ciphertrust  keysafe5  voltage  adcs  atalla  f5         │   (+ coverage: what it reached,
+        │ netscaler  kubernetes  pem_files  code  ct               │    what it skipped and why)
+        │ tls_endpoint  ssh_endpoint  network                      │
         └──────────────────────────────────────────────────────────┘
                   │
                   ▼
@@ -17,16 +17,20 @@
                   ▼
         analysis/policy.evaluate()  ──► list[Finding]      (rules × assets, thresholds from policy YAML)
         analysis/strength.assess()  ──► classical bits, quantum class, NIST level
-        analysis/controls           ──► control catalogue text
-        analysis/executive.summarize() ──► quantum share + what is due before each PQC date
+        identity                    ──► one key or certificate seen in several places
+        linking.apply()             ──► applications from `applications:` and SBOMs, `unlinked-asset`
+        cmdb.apply()                ──► applications and owners from a ServiceNow export
+        usage                       ──► observed use from audit logs
+        analysis/executive          ──► quantum share + what is due before each PQC date
+        analysis/pci_scope          ──► the PCI DSS 4.2.1.1 and 12.3.3 inventories
                   │
                   ▼
-        exporters/  json · csv · cbom (CycloneDX 1.6 / 1.7) · html_report · prometheus
+        exporters/  json · csv · cbom (CycloneDX 1.6 / 1.7) · sarif · html_report · prometheus
                   │
                   ▼
-        cli.py (scan / doctor / serve / rules / collectors / controls / validate)
-        doctor.py (coverage and errors per source -> the grant or option that fixes them)
-        serve.py (rescan loop + tiny HTTP server: /metrics /report.html /cbom.json ...)
+        read the saved inventory:  diff / changes (what changed) · triage (plans and tickets)
+                                   mcp (read-only tools for an AI agent) · upload dtrack
+        cli.py, doctor.py (the grant or option that fixes each source), serve.py (rescan loop + HTTP)
 ```
 
 ## The one model everything speaks
@@ -104,7 +108,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 |---|---|
 | `keycensus/model.py` | CryptoAsset, Finding, SourceResult, Inventory |
 | `keycensus/config.py` | YAML loading, secret resolution (`*_env`, `*_file`) |
-| `keycensus/collectors/` | one module per source type + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
+| `keycensus/collectors/` | one module per source type (`code.py` also reads CODEOWNERS and `keycensus:ignore` reasons) + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
 | `keycensus/analysis/strength.py` | security strength & quantum classification tables |
 | `keycensus/analysis/policy.py` | rules engine + policy loading/merging |
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |
@@ -113,6 +117,14 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/analysis/brief.py` | the executive summary in plain words, from the figures below |
 | `keycensus/analysis/executive.py` | executive summary: quantum-vulnerable share and milestones from docs/PQC-TIMELINE.md |
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
+| `keycensus/linking.py` | applications from `applications:` and SBOMs, `used_by` matching, `unlinked-asset`, the report's link helper entries |
+| `keycensus/cmdb.py` | owners from a ServiceNow CMDB export: matched by hostname, cloud account or tag; ambiguous matches listed, never picked |
+| `keycensus/analysis/pci_scope.py` | the PCI DSS scope section: in-scope keys and certificates (4.2.1.1), protocols and algorithms (12.3.3), untagged endpoints |
+| `keycensus/diff.py`, `keycensus/changes.py` | what changed between two scans, and how urgent each change is |
+| `keycensus/notify.py` | Slack and Teams webhooks for page-worthy changes |
+| `keycensus/dtrack.py` | `keycensus upload dtrack`: the CBOM to OWASP Dependency-Track |
+| `keycensus/registry.py` | algorithm names from the CycloneDX Cryptography Registry (CBOM 1.7) |
+| `keycensus/doctor.py` | `keycensus doctor`: what each source reached, what it could not, and the grant or option that fixes it |
 | `keycensus/identity.py` | the same certificate or key in several places as one asset; relationships |
 | `keycensus/usage.py` | observed use: CloudTrail, Vault audit, Key Vault and Cloud Audit Logs readers |
 | `keycensus/init.py` | `keycensus init`: questions per source type, environment detection, the config it writes |

@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use), and the outputs on top (CBOM, report, SARIF, metrics, diff, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -30,6 +30,7 @@ and SARIF. It only reads: no collector changes a key store, and no key material 
 - [Security model](#security-model)
 - [Compliance evidence](#compliance-evidence)
 - [Who uses this key](#who-uses-this-key)
+- [Triage: who fixes what, by when](#triage-who-fixes-what-by-when)
 - [Alerting on change](#alerting-on-change)
 - [AI agents (MCP)](#ai-agents-mcp)
 - [Maturity and known limits](#maturity-and-known-limits)
@@ -61,9 +62,9 @@ full list in a format auditors and other tools can read.
 |---|---|
 | Discovers | 19 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, source code, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547; every finding names its control |
-| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date |
-| Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence |
-| Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, AI agents over MCP |
+| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, who fixes each finding and by when |
+| Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
+| Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, ServiceNow CMDB exports, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
 | Access | Read-only, least privilege per source, credentials from your secret store, never in the config file |
 
@@ -107,7 +108,7 @@ The code paths are real; only the backends are stand-ins.
 | `voltage` | A mock export in Voltage's inventory shape | Rotation overdue (800 days), 3DES, software-only keys |
 | `app-certs` | A folder of deliberately flawed PEM files | Expired certificate, one expiring soon, RSA-1024, an orphan private key |
 | `edges` | The mock's HTTPS port, scanned like any TLS endpoint | Self-signed, expiring, hybrid post-quantum key exchange |
-| applications | Two CycloneDX SBOMs and a declared app, linked to the keys above | The applications table, `unlinked-asset` findings for orphan keys |
+| applications | Two CycloneDX SBOMs and a declared app, linked to the keys above; `payments-api` is tagged as PCI DSS scope | The applications table, `unlinked-asset` findings for orphan keys, the PCI DSS scope section |
 
 ```
 $ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
@@ -292,10 +293,10 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Key lifecycle | Older than its cryptoperiod, rotation off, no creation date | PCI 3.7.4; NIST 800-57 |
 | Key protection | Exportable, in software instead of an HSM, world-readable key files, the same private key in several places | PCI 3.6.1, 3.6.1.2 to 3.6.1.4, 3.7.3 |
 | Certificates | Expired or expiring, self-signed, unexpected issuer in CT logs, chains Chrome stops trusting on 2027-03-15 | PCI 4.2.1, 4.2.1.1 |
-| Protocols | TLS below 1.2, weak cipher suites, no forward secrecy, weak SSH algorithms, LDAP without StartTLS | PCI 4.2.1, 12.3.3 |
+| Protocols | TLS below 1.2, weak cipher suites, no forward secrecy, weak SSH algorithms, LDAP without StartTLS; old versions the scanning host could not test are reported as not tested, never as refused | PCI 4.2.1, 12.3.3 |
 | Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange; hybrids noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
 | PKI and platforms | AD CS templates that allow weak keys, cert-manager reusing private keys | PCI 3.7.1, 3.7.4 |
-| Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords | PCI 3.5.1, 3.6.1 |
+| Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
 | Payment HSMs | Units on different MFKs, an MFK that is not the ceremony record's, stored keys that do not reconcile | PCI 3.6.1, 3.7.5 |
 
 Thresholds and severities live in a versioned policy pack, and every finding records the pack and version
@@ -340,7 +341,8 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 | 5 | A page-worthy change (`--fail-on-page`) |
 | 6 | The scan was not complete (`--require-complete`) |
 
-Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
+Add `keycensus triage -i out/inventory.json -o out/plans.md` to the job to keep a draft ticket per
+problem with each run. Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
 `cbom.json` to Dependency-Track to keep a CBOM next to each SBOM.
 
 ## Security model
@@ -404,6 +406,38 @@ explain how to read each. Ambiguous CMDB matches are listed, never picked, and t
 writes the `applications:` entry for any key nobody claims.
 
 <img width="1100" alt="Observed use in the report: CloudTrail and Vault audit logs with their windows, each key's callers with operations, refused calls, last call and whether the key store authorises them, and the authorised consumers that never called" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/observed-use.png" />
+
+## Triage: who fixes what, by when
+
+A list of findings is not a plan. `keycensus triage` turns each asset that needs work into one: priority,
+due date and why, owner, everything that uses it, the same problem on other assets, the steps, what a scan
+must show for it to count as done, and a ticket to paste into Jira or ServiceNow.
+
+```
+$ keycensus triage -i out/inventory.json --top 1
+
+## [P1] reports.demobank.example: Certificate has EXPIRED
+
+**Due:** 2026-12-17 (critical finding: fix now).
+**Owner:** unknown. Nothing links this asset to an application or a team yet.
+
+### Same problem elsewhere
+- `quantum-vulnerable` on 12 other asset(s), e.g. jwt, vpn.demobank.example ...
+
+### Steps
+1. Find the owner: link the asset to its application (`applications:` in the config, or a CMDB export) ...
+2. Renew immediately; anything validating it is failing or about to.
+3. Add to the PQC migration plan required by PCI DSS 12.3.3; target ML-DSA / SLH-DSA for signatures.
+
+### Done when
+A complete scan no longer reports cert-expired, quantum-vulnerable on kc-7821bb6daee0.
+```
+
+Owners come from linked applications, a ServiceNow CMDB export (matched by hostname, cloud account or tag;
+ambiguous matches are listed, never picked) and CODEOWNERS. For keys nobody claims, the report's link
+helper writes the `applications:` entry to paste. Plans are built from the inventory alone, with no model
+and no network, so the same scan always gives the same plan; an AI agent gets the same plans through the
+MCP `triage` tool. Details: [docs/TRIAGE.md](docs/TRIAGE.md), [docs/LINKING.md](docs/LINKING.md).
 
 ## Alerting on change
 

@@ -31,7 +31,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Old TLS versions: refused, or not tested | implemented | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector lists them as not tested, with an info finding, instead of reporting them as not accepted. |
 | Certificate Transparency rate limits | implemented | With no Cert Spotter API key, the first 429 ends the source, and the error and `doctor` both name the key setting. |
 | A reason for every ignored line | implemented | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and the `ignore-without-reason` rule makes a missing reason a finding. |
-| 3D map with every source | implemented | The map and the README animation show all nineteen sources and the MCP output. |
+| 3D map with every source | implemented | The map and the README animation show all nineteen sources, PCI DSS scope, triage and the MCP output. |
 | PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
 
 ## Now: 0.26.0, Atalla payment HSMs

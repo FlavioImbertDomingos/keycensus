@@ -81,7 +81,8 @@ When audit logs are read (from 0.19.0), a key also carries `keycensus:observedUs
 Anything CycloneDX has no field for is carried as `properties` with a `keycensus:` prefix:
 `source`, `sourceType`, `quantumClass` (quantum-vulnerable / quantum-reduced / hybrid / quantum-safe / classically-weak / unknown),
 `rotationEnabled`, `exportable`, `hardwareBacked`, `fipsValidated`, `signatureHash`,
-`selfSigned`, `weakVersionsAccepted`; and your `tags:` as `tag:<key>`.
+`selfSigned`, `weakVersionsAccepted`; and your `tags:` as `tag:<key>`, including `tag:pci_scope` (`in` or
+`out`) when you tag PCI DSS scope ([PCI-SCOPE.md](PCI-SCOPE.md)).
 
 ## Using it
 

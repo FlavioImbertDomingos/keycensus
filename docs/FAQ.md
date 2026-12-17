@@ -73,9 +73,30 @@ key or wrong signature fails it. `--require-ml-dsa` also fails when the post-qua
 checked.
 
 **Can an AI agent use the inventory?**
-Yes, read-only: `keycensus mcp` serves it to any MCP client (a desktop assistant, a coding agent) as nine tools
-(search, findings, coverage, post-quantum dates, changes, a remediation plan and more). No tool can change anything, and text
-from scanned systems, such as certificate subjects, is treated as untrusted. See [MCP.md](MCP.md).
+Yes, read-only: `keycensus mcp` serves it to any MCP client (a desktop assistant, a coding agent) as nine
+tools (search, findings, coverage, post-quantum dates, changes, a remediation plan and more). No tool can
+change anything, and text from scanned systems, such as certificate subjects, is treated as untrusted. See
+[MCP.md](MCP.md).
+
+**Who fixes each finding, and by when?**
+`keycensus triage -i out/inventory.json` drafts a plan per asset: the owner (from linked applications, the
+CMDB or CODEOWNERS), what uses it, the due date and why, the steps, and a ticket to paste. It reads only the
+inventory, so the same scan always gives the same plan. See [TRIAGE.md](TRIAGE.md).
+
+**Most of my keys say "owner unknown". How do I fix that?**
+Three ways, which combine: declare `applications:` (with SBOMs if you have them), point `cmdb:` at a
+ServiceNow export, or use the link helper in the report, which writes the `applications:` entry for any key
+nobody claims. See [LINKING.md](LINKING.md).
+
+**How do I give my assessor the PCI DSS 4.2.1.1 and 12.3.3 inventories?**
+Tag what carries card data with `pci_scope` (on a source, on endpoints, or on an application). The report then
+has a "PCI DSS scope" section with both tables, and counts the endpoints nobody tagged, so an incomplete scope
+is visible. See [PCI-SCOPE.md](PCI-SCOPE.md).
+
+**How do I skip a line the code scanner flags but that is fine?**
+Put `keycensus:ignore` and a reason on it, or on the line before:
+`etag = hashlib.md5(body).hexdigest()  # keycensus:ignore cache key, not security`. The report lists every
+ignored line with its reason. Turn on the `ignore-without-reason` rule to make reasons mandatory.
 
 **Can keycensus scan an air-gapped host?**
 Yes, from files: `keycensus scan --offline` allows only local sources, refuses every network connection
@@ -94,8 +115,10 @@ of the signature leaves your network.
 stack and the container image. The PKCS#11 extra needs the vendor library on the host.
 
 **How do I gate a pipeline?**
-`keycensus scan -c config.yml --fail-on high` → exit code 1 on high/critical findings, 2 if any
-source failed, 0 otherwise.
+`keycensus scan -c config.yml --fail-on high` exits 1 on high or critical findings, 2 if any source
+failed, 0 otherwise. With `--baseline`, `--fail-on-new` (3) and `--fail-on-page` (5) gate on what got worse,
+and `--require-complete` (6) fails a scan that did not reach every source in full. The README's CI/CD
+section has the full table.
 
 **What's the difference between `scan` and `serve`?**
 `scan` runs once and writes files. `serve` rescans on an interval and exposes `/metrics`,

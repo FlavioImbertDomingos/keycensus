@@ -9,6 +9,14 @@ never inline. The permissions each source needs are in [PERMISSIONS.md](PERMISSI
 Every collector runs inside a try/except: one broken source is reported as `error`
 in the output and the others still scan. `keycensus scan` exits `2` if any source failed.
 
+Options every source accepts:
+
+| Option | Effect |
+|---|---|
+| `tags: {key: value}` | added to every asset the source finds (and matched by `applications:` selectors and `cmdb.tag_keys`) |
+| `pci_scope: true` / `false` | every asset is in, or reviewed and out of, PCI DSS scope ([PCI-SCOPE.md](PCI-SCOPE.md)) |
+| `pci_scope_endpoints: [patterns]` | assets whose location or name matches a pattern are in PCI DSS scope; on `tls` and `network` that is the endpoint and its certificates |
+
 ## `pkcs11` — HSMs
 
 Thales Luna, Entrust nShield, AWS CloudHSM (client SDK), Utimaco, Securosys, YubiHSM,
@@ -818,6 +826,11 @@ Every skipped line is kept in the source's coverage (`ignored`: file, line, reas
 listed in the report under "Ignored lines", so a reviewer sees what was waved through and why. Turn on the
 `ignore-without-reason` rule in a policy pack to make the reason mandatory: a marker with no reason then
 skips nothing, and the line is reported with a finding that names it.
+
+When a repository has a `CODEOWNERS` file (at the root, in `.github/`, `.gitlab/` or `docs/`), each finding
+records the owners of the files it was found in as `extra.codeowners`, using GitHub's matching rules (the
+last matching line wins). `keycensus triage` uses them as the owner when no application claims the finding
+([TRIAGE.md](TRIAGE.md)).
 
 Detection reads each language's standard APIs line by line. It does not follow variables
 (`Cipher.getInstance(name)` with `name` from config is not seen), wrappers or third-party crypto libraries

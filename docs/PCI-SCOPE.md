@@ -47,7 +47,8 @@ application that uses it is. Everything else is untagged.
 ## What you get
 
 When anything is tagged, the report has a "PCI DSS scope" section, `inventory.json` has `pci_scope`, the
-scan summary prints a `pci:` line, and the MCP `summary` tool gives the counts.
+scan summary prints a `pci:` line, and the MCP `summary` tool gives the counts. Each tagged asset carries
+`tag:pci_scope` in the CBOM, so tools downstream can filter on it.
 
 | Part | Contents |
 |---|---|
