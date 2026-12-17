@@ -230,6 +230,7 @@ class Application:
     uses: list[dict[str, Any]] = field(default_factory=list)  # selectors from the config
     asset_ids: list[str] = field(default_factory=list)
     matches: dict[str, list[str]] = field(default_factory=dict)  # asset id -> why it matched
+    pci_scope: bool | None = None  # True: its keys carry PAN (PCI DSS 4.2.1.1, 12.3.3); False: reviewed, no PAN
 
     @property
     def ref(self) -> str:
@@ -268,6 +269,8 @@ class Coverage:
     scopes: dict[str, ScopeCoverage] = field(default_factory=dict)
     # optional permissions that were denied: the scan is complete, but some fields are missing
     optional_denied: dict[str, int] = field(default_factory=dict)  # "kms:ListGrants" -> how many times
+    # lines the source was told to skip (keycensus:ignore in code): file, line, reason, what was skipped
+    ignored: list[dict[str, Any]] = field(default_factory=list)
 
     def scope(self, name: str) -> ScopeCoverage:
         return self.scopes.setdefault(name, ScopeCoverage())
@@ -289,7 +292,13 @@ class Coverage:
         return {g["id"] for s in self.scopes.values() for g in s.gaps}
 
     def to_dict(self) -> dict[str, Any]:
-        return {"scopes": {k: v.to_dict() for k, v in self.scopes.items()}, "optional_denied": self.optional_denied}
+        d: dict[str, Any] = {
+            "scopes": {k: v.to_dict() for k, v in self.scopes.items()},
+            "optional_denied": self.optional_denied,
+        }
+        if self.ignored:
+            d["ignored"] = self.ignored
+        return d
 
     @classmethod
     def from_dict(cls, d: dict[str, Any] | None) -> Coverage:
@@ -297,6 +306,7 @@ class Coverage:
         for name, s in ((d or {}).get("scopes") or {}).items():
             c.scopes[name] = ScopeCoverage(s.get("expected"), int(s.get("scanned") or 0), list(s.get("gaps") or []))
         c.optional_denied = dict((d or {}).get("optional_denied") or {})
+        c.ignored = list((d or {}).get("ignored") or [])
         return c
 
     def describe(self) -> str:
@@ -406,6 +416,7 @@ class Inventory:
     applications: list[Application] = field(default_factory=list)
     policy_pack: dict[str, Any] | None = None  # Policy.describe(): version, digest, dates, upcoming changes
     usage: dict[str, Any] | None = None  # the audit logs read for observed use (keycensus.usage), if any
+    cmdb: dict[str, Any] | None = None  # owners from a CMDB export: matched, ambiguous, unmatched (keycensus.cmdb)
 
     @property
     def assets(self) -> list[CryptoAsset]:
@@ -430,6 +441,7 @@ class Inventory:
             policy_name=str(d.get("policy", "default")),
             policy_pack=d.get("policy_pack"),
             usage=d.get("usage"),
+            cmdb=d.get("cmdb"),
         )
         fnames = {f.name for f in Finding.__dataclass_fields__.values()}
         inv.findings = [Finding(**{k: v for k, v in f.items() if k in fnames}) for f in d.get("findings") or []]
@@ -497,7 +509,7 @@ class Inventory:
 
         idents = group(self.assets)
         idx = index(idents)
-        return {
+        out = {
             "tool": "keycensus",
             "generated_at": iso(self.generated_at),
             "policy": self.policy_name,
@@ -519,9 +531,16 @@ class Inventory:
             ],
             "applications": [a.to_dict() for a in self.applications],
             "usage": self.usage,
+            **({"cmdb": self.cmdb} if self.cmdb is not None else {}),
             "assets": [a.to_dict() | {"identity": idx[a.id]} for a in self.assets],
             # identities with more than one record; every asset above names its identity
             "identities": [i.to_dict() for i in idents if len(i.asset_ids) > 1],
             "relationships": relationships(self.assets, idents),
             "findings": [f.to_dict() for f in self.findings],
         }
+        from .analysis.pci_scope import compute  # noqa: PLC0415
+
+        scope = compute(out)
+        if scope is not None:
+            out["pci_scope"] = scope
+        return out

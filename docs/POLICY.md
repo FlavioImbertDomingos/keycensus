@@ -124,6 +124,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-weak-protocol` | negotiates or accepts SSLv3/TLS 1.0/1.1 | high | 4.2.1, 12.3.3 |
 | `tls-weak-cipher` | RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA | high | 4.2.1, 12.3.3 |
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
+| `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
 | `quantum-vulnerable-key-exchange` | TLS 1.3 group or SSH kex is classical (x25519, P-256, curve25519-sha256 …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `ssh-weak-algorithm` | SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs | high | SP 800-131A, 12.3.3 |
@@ -143,6 +144,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `hsm-pending-mfk` | `atalla`: a pending MFK is loaded, an MFK change under way or abandoned | medium | 3.6.1 |
 | `hsm-self-test-failed` | `atalla`: `9A CRYPTO` did not answer PASS | critical | 3.6.1 |
 | `working-key-not-reconciled` | `atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits | high | 3.6.1, 3.7.5 |
+| `ignore-without-reason` | `code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it | low | 12.3.3 |
 | `chrome-p256-ca` | a certificate whose chain includes a P-256 CA key Chrome trusts, or a publicly trusted P-256 CA certificate in a file or secret: Chrome 164 rejects them from 2027-03-15 ([CHROME-P256.md](CHROME-P256.md)) | high, critical from 2027-03-15 | 4.2.1, 12.3.3 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)

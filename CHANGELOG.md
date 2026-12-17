@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+- Owners from the CMDB: `cmdb: {file: ...}` reads a ServiceNow export (CSV or JSON, display values
+  included) as applications with owners and links assets to them by hostname (endpoints, certificate SANs
+  and CN), cloud account (in ARNs and resource ids) or tag. An asset two rows claim is ambiguous and never
+  picked; the report's "Owners from the CMDB" section counts matched, ambiguous and unmatched assets and lists
+  the last two. Also in inventory.json (`cmdb`), the scan summary and `keycensus link`.
+- The report has a link helper: for any key or certificate no application claims, type an application and an
+  owner and copy the `applications:` entry it writes. The page only writes text.
+
+- PCI DSS scope. Tag what carries PAN with `pci_scope: true` on a source or an application, or
+  `pci_scope_endpoints` patterns on a source, and `pci_scope: false` for what you reviewed and left out. The
+  report gets a "PCI DSS scope" section with the 4.2.1.1 table (keys and certificates: purpose, where, the
+  applications that use them, expiry) and the 12.3.3 table (endpoints and algorithms in use: protocol version,
+  cipher suites, key exchange, older versions accepted). Endpoints nobody tagged are counted and named, and
+  the section says the scope is not complete until each is tagged. Also in inventory.json (`pci_scope`), the
+  scan summary and the MCP `summary` tool. See docs/PCI-SCOPE.md.
+
+- `keycensus triage`: a remediation plan and a draft ticket for each asset that needs work, or for one asset
+  (`--asset`). A plan has the priority, the due date and why, the owner (from linked applications, then
+  CODEOWNERS), the blast radius (applications, authorised consumers, audit-log callers, other copies, related
+  assets, code locations), the same problem on other assets, the steps, and what a complete scan must show for
+  it to be done. Built from inventory.json alone, with no model and no network, so the same scan always gives
+  the same plans. Markdown or JSON. See docs/TRIAGE.md.
+- `keycensus mcp` has a ninth tool, `triage`, with the same plans for an agent. Read-only: it drafts and never
+  files or changes anything.
+- The `code` collector reads CODEOWNERS and records the owners of each finding's files in `extra.codeowners`.
+
+- `keycensus:ignore` takes a reason: the text after the marker (`# keycensus:ignore cache key, not security`).
+  Every skipped line is kept in the source's coverage as `ignored` (file, line, reason, what was skipped) and
+  listed in the report under "Ignored lines". A new rule, `ignore-without-reason`, off by default, makes the
+  reason mandatory: with it on, a marker with no reason skips nothing and the line gets a finding.
+- The `tls` collector no longer reports TLS 1.0 and 1.1 as "not accepted" when the scanning host's OpenSSL
+  will not offer them. It checks first, lists them in `extra.versions_not_tested`, and a new info rule,
+  `tls-versions-not-tested`, says so in the report.
+- Certificate Transparency: with no Cert Spotter API key, the first HTTP 429 ends the source at once instead
+  of retrying for minutes; the error and `keycensus doctor` both name `api_key_env`.
+- Default policy pack 2026.12.4: adds `tls-versions-not-tested` (info) and `ignore-without-reason` (off).
+
 - The README is reorganized for people evaluating keycensus for an organization: a contents list, why it
   exists, an at-a-glance table, the demo, deployment modes, supported sources with their test stage, CI exit
   codes, the security model, compliance evidence, and the documentation grouped by audience. The long

@@ -25,7 +25,10 @@ or wrapper libraries, and it reads the working tree, not git history (use gitlea
 that).
 
 A line containing `keycensus:ignore` (or the line before it) is skipped, for the MD5 that only
-computes a cache key.
+computes a cache key. Text after the marker is the reason (`# keycensus:ignore cache key, not security`).
+Every skipped line is listed with its reason in the source's coverage and the report. With the policy rule
+`ignore-without-reason` enabled, a marker with no reason does not skip the line: it is reported as usual,
+with a finding that names the line.
 """
 
 from __future__ import annotations
@@ -65,6 +68,54 @@ TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|testdata|test-data|fixtures
                        r"|(_test\.go|Test\.java|Tests?\.cs|\.test\.[jt]sx?|\.spec\.[jt]sx?)$|(^|/)test_[^/]*\.py$")  # fmt: skip
 COMMENT = re.compile(r"^\s*(#|//|\*|/\*|--)")
 IGNORE = "keycensus:ignore"
+_IGNORE_REASON = re.compile(r"keycensus:ignore\b[ \t:=\-(]*(.*)")
+_COMMENT_END = re.compile(r"(\*/|-->|\)|\s)+$")
+
+
+CODEOWNERS_PATHS = ("CODEOWNERS", ".github/CODEOWNERS", ".gitlab/CODEOWNERS", "docs/CODEOWNERS")
+
+
+def read_codeowners(root: Path) -> list[tuple[re.Pattern, list[str]]]:
+    """CODEOWNERS rules in file order (the last match wins), as (regex, owners). GitHub's syntax: a leading /
+    anchors to the root, a trailing / matches a directory, * stays within a directory, ** crosses them."""
+    for name in CODEOWNERS_PATHS:
+        path = root / name
+        if path.is_file():
+            break
+    else:
+        return []
+    rules = []
+    for raw in path.read_text(errors="replace").splitlines():
+        line = raw.split(" #", 1)[0].strip()
+        if not line or line.startswith("#"):
+            continue
+        pattern, *owners = line.split()
+        anchored = pattern.startswith("/") or "/" in pattern.rstrip("/")
+        pat = pattern.strip("/")
+        rx = re.escape(pat).replace(r"\*\*", "\0").replace(r"\*", "[^/]*").replace(r"\?", "[^/]").replace("\0", ".*")
+        rx = ("^" if anchored else "(^|.*/)") + rx + ("(/.*)?$" if not pattern.endswith("*") else "$")
+        rules.append((re.compile(rx), owners))
+    return rules
+
+
+def owners_of(rules: list[tuple[re.Pattern, list[str]]], rel: str) -> list[str]:
+    found: list[str] = []
+    for rx, owners in rules:
+        if rx.match(rel):
+            found = owners  # the last matching line wins, even with no owners (an explicit "nobody")
+    return found
+
+
+def ignore_marker(lines: list[str], i: int) -> tuple[bool, str | None]:
+    """Whether line i is ignored (a marker on it or on the line before), and the reason after the marker."""
+    for text in (lines[i], lines[i - 1] if i else ""):
+        if IGNORE in text:
+            m = _IGNORE_REASON.search(text)
+            reason = _COMMENT_END.sub("", m[1]).strip(" \"'#/*;>-") if m else ""
+            return True, reason or None
+    return False, None
+
+
 PRIVATE_PEM = re.compile(r"-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----(.*?)-----END \1-----", re.DOTALL)
 _CONCAT = re.compile(r"[\"'`]\s*[+,]?\s*(?:\\\s*)?\n?\s*[\"'`]")
 
@@ -401,6 +452,7 @@ class Hit:
     test: bool
     scheme: str | None = None  # RSA padding: OAEP, PSS, PKCS1
     hash: str | None = None  # the hash an RSA/ECDSA signature or OAEP uses
+    unreasoned_ignore: bool = False  # marked keycensus:ignore with no reason, and the policy wants one
 
 
 @dataclass
@@ -413,28 +465,62 @@ def _norm(d: dict, api: str, rel: str, line: int, lang: str, test: bool) -> Hit:
                line, api, lang, test, d.get("scheme"), d.get("hash"))  # fmt: skip
 
 
-def scan_api(text: str, lang: str, rel: str, test: bool) -> list[Hit]:
+def scan_api(
+    text: str, lang: str, rel: str, test: bool, ignored: list[dict] | None = None, require_reason: bool = False
+) -> list[Hit]:
+    """API call sites in one file. Lines marked keycensus:ignore go to `ignored` (file, line, reason, what)
+    instead, unless the marker has no reason and `require_reason` is set: then they are hits like any other."""
     lines = text.splitlines()
     hits: list[Hit] = []
     for i, line in enumerate(lines):
-        if IGNORE in line or (i and IGNORE in lines[i - 1]) or COMMENT.match(line):
+        if COMMENT.match(line):
             continue
-        for p in PATTERNS.get(lang, []):
-            for m in p.regex.finditer(line):
-                try:
-                    res = p.handler(m, lines, i)
-                except (ValueError, TypeError, IndexError):
-                    res = None
-                for d in [res] if isinstance(res, dict) else (res or []):
-                    if d and d.get("algorithm"):
-                        hits.append(_norm(d, p.api, rel, i + 1, lang, test))
-        rx = STANDALONE_MODE.get(lang)
-        if rx and (m := rx.search(line)):
-            # `aes.Mode = CipherMode.ECB;` -- attach to the last block cipher created above, in this file
-            prior = [h for h in hits if h.line > i + 1 - 30 and h.algorithm not in STREAM and h.purpose == "encrypt"
-                     and h.algorithm in set(_BLOCK.values())]  # fmt: skip
-            if prior and prior[-1].mode is None:
-                prior[-1].mode = m[1].upper()
+        marked, reason = ignore_marker(lines, i)
+        if marked:
+            found = len(hits)
+            hits = _line_hits(hits, lines, i, lang, rel, test, modes=False)
+            new = hits[found:]
+            if new and (reason or not require_reason):
+                if ignored is not None:
+                    ignored.append({"file": rel, "line": i + 1, "reason": reason,
+                                    "what": ", ".join(sorted({_label(h) for h in new}))})  # fmt: skip
+                del hits[found:]
+            else:
+                for h in new:
+                    h.unreasoned_ignore = True
+            continue
+        hits = _line_hits(hits, lines, i, lang, rel, test)
+    return hits
+
+
+def _label(h: Hit) -> str:
+    return (
+        h.algorithm
+        + (f"-{h.curve}" if h.curve else f"-{h.key_size}" if h.key_size else "")
+        + (f"/{h.mode}" if h.mode else "")
+    )
+
+
+def _line_hits(
+    hits: list[Hit], lines: list[str], i: int, lang: str, rel: str, test: bool, modes: bool = True
+) -> list[Hit]:
+    line = lines[i]
+    for p in PATTERNS.get(lang, []):
+        for m in p.regex.finditer(line):
+            try:
+                res = p.handler(m, lines, i)
+            except (ValueError, TypeError, IndexError):
+                res = None
+            for d in [res] if isinstance(res, dict) else (res or []):
+                if d and d.get("algorithm"):
+                    hits.append(_norm(d, p.api, rel, i + 1, lang, test))
+    rx = STANDALONE_MODE.get(lang) if modes else None
+    if rx and (m := rx.search(line)):
+        # `aes.Mode = CipherMode.ECB;` -- attach to the last block cipher created above, in this file
+        prior = [h for h in hits if h.line > i + 1 - 30 and h.algorithm not in STREAM and h.purpose == "encrypt"
+                 and h.algorithm in set(_BLOCK.values())]  # fmt: skip
+        if prior and prior[-1].mode is None:
+            prior[-1].mode = m[1].upper()
     return hits
 
 
@@ -478,12 +564,16 @@ class CodeCollector(Collector):
         self.skip_tests = bool(self.opt.get("skip_tests", False))
         self.passwords = keystore_passwords(self.opt, self.name)
         do_keys, do_api = bool(self.opt.get("hardcoded_keys", True)), bool(self.opt.get("api_usage", True))
+        self.require_reason = bool(self.opt.get("require_ignore_reason", False))
+        self.ignored: list[dict] = []
         assets: list[CryptoAsset] = []
         for root in paths:
             root = Path(root).expanduser().resolve()
             if not root.is_dir():
                 raise CollectorError(f"[{self.name}] {root} is not a directory")
             hits: list[Hit] = []
+            self.codeowners = read_codeowners(root)
+            first = len(assets)
             for path, rel in self._walk(root):
                 test = bool(TEST_PATH.search(rel))
                 if test and self.skip_tests:
@@ -497,8 +587,19 @@ class CodeCollector(Collector):
                     assets += self._hardcoded(root, path, rel, data, test)
                 lang = LANGUAGES.get(path.suffix.lower())
                 if do_api and lang and b"\x00" not in data[:8192]:
-                    hits += scan_api(data.decode("utf-8", "replace"), lang, rel, test)
+                    found: list[dict] = []
+                    hits += scan_api(data.decode("utf-8", "replace"), lang, rel, test, found, self.require_reason)
+                    self.ignored += found
+            for row in self.ignored:
+                row.setdefault("repository", str(root))
             assets += self._group(root, hits)
+            if self.codeowners:
+                for a in assets[first:]:
+                    files = [o["file"] for o in a.extra.get("occurrences") or []] or [a.extra.get("file")]
+                    who = sorted({w for f in files if f for w in owners_of(self.codeowners, f)})
+                    if who:
+                        a.extra["codeowners"] = who
+        self.coverage.ignored = self.ignored
         return assets
 
     def _walk(self, root: Path):
@@ -518,10 +619,10 @@ class CodeCollector(Collector):
 
     # ---------------------------------------------------- hard-coded keys
     def _hardcoded(self, root: Path, path: Path, rel: str, data: bytes, test: bool) -> list[CryptoAsset]:
-        found: list[tuple[keyfiles.Entry, int]] = []
+        found: list[tuple[keyfiles.Entry, int, bool]] = []
         if path.suffix.lower() in KEYSTORE_FILES or (b"\x00" in data[:8192] and keyfiles.looks_like_key_material(data)):
             try:
-                found += [(e, 1) for e in keyfiles.parse(data, path.name, self.passwords)]
+                found += [(e, 1, False) for e in keyfiles.parse(data, path.name, self.passwords)]
             except (keyfiles.KeyfileError, ValueError):
                 pass
         elif b"PRIVATE KEY-----" in data:
@@ -530,8 +631,15 @@ class CodeCollector(Collector):
                 line = text.count("\n", 0, m.start()) + 1
                 line_start = text.rfind("\n", 0, m.start()) + 1
                 prev_start = text.rfind("\n", 0, max(line_start - 1, 0)) + 1
-                if IGNORE in text[prev_start : m.start()]:  # on this line or the one before
-                    continue
+                marker = text[prev_start : m.start()]
+                unreasoned = False
+                if IGNORE in marker:  # on this line or the one before
+                    mk = _IGNORE_REASON.search(marker)
+                    reason = (_COMMENT_END.sub("", mk[1]).strip(" \"'#/*;>-") if mk else "") or None
+                    if reason or not self.require_reason:
+                        self.ignored.append({"file": rel, "line": line, "reason": reason, "what": "private key"})
+                        continue
+                    unreasoned = True
                 pem = normalise_pem_literal(m[1], m[2])
                 if pem is None:
                     continue
@@ -539,9 +647,9 @@ class CodeCollector(Collector):
                     entries = keyfiles.parse(pem, path.name, self.passwords)
                 except (keyfiles.KeyfileError, ValueError):
                     continue
-                found += [(e, line) for e in entries]
+                found += [(e, line, unreasoned) for e in entries]
         out: list[CryptoAsset] = []
-        for e, line in found:
+        for e, line, unreasoned in found:
             if e.fields.get("kind") != KIND_KEY or e.fields.get("key_type") not in ("private-key", "secret-key"):
                 continue  # certificates and public keys in a repo are not secrets
             f = dict(e.fields)
@@ -549,6 +657,8 @@ class CodeCollector(Collector):
                           "test_path": test}  # fmt: skip
             if e.weak_protection:
                 f["extra"]["keystore_weak_protection"] = e.weak_protection
+            if unreasoned:
+                f["extra"]["ignore_without_reason"] = [{"file": rel, "line": line}]
             f["name"] = f"{rel}:{line}" if not f.get("name") or f["name"] == path.name else f"{rel}:{f['name']}"
             out.append(self.asset(native_id=f"code:{root}:{rel}:{line}#{e.sub}", location=f"{root}/{rel}:{line}",
                                   **f))  # fmt: skip
@@ -574,6 +684,9 @@ class CodeCollector(Collector):
                 location=str(root), state="active",
                 extra={"mode": mode, "scheme": scheme, "hash": hsh, "occurrences": occ, "occurrence_count": len(hs),
                        "files": len({h.file for h in hs}), "languages": sorted({h.language for h in hs}),
-                       "only_in_tests": all(h.test for h in hs), "repository": str(root)},
+                       "only_in_tests": all(h.test for h in hs), "repository": str(root),
+                       **({"ignore_without_reason": [{"file": h.file, "line": h.line} for h in hs
+                                                     if h.unreasoned_ignore]}
+                          if any(h.unreasoned_ignore for h in hs) else {})},
             ))  # fmt: skip
         return out

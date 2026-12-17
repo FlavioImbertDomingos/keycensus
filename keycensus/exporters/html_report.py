@@ -9,7 +9,7 @@ from jinja2 import Environment
 from .. import __version__
 from ..analysis import strength
 from ..analysis.controls import describe
-from ..linking import impact
+from ..linking import impact, link_entry, unowned
 from ..model import KIND_ALGORITHM, KIND_PROTOCOL, Inventory, iso
 
 _Q_CSS = {
@@ -25,6 +25,14 @@ _Q_CSS = {
 def _env() -> Environment:
     env = Environment(autoescape=True)  # the report is HTML; never render unescaped
     return env
+
+
+def _pci(inv: Inventory) -> dict | None:
+    from ..analysis.pci_scope import compute  # noqa: PLC0415
+
+    return compute({"assets": [a.to_dict() for a in inv.assets],
+                    "applications": [x.to_dict() for x in inv.applications],
+                    "findings": [f.to_dict() for f in inv.findings]})  # fmt: skip
 
 
 def render(inv: Inventory) -> str:
@@ -89,6 +97,13 @@ def render(inv: Inventory) -> str:
             }
             for s in inv.sources
         ],
+        ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
+        pci=_pci(inv),
+        cmdb=inv.cmdb,
+        unowned=[
+            {"id": a.id, "name": a.name, "kind": a.kind, "source": a.source, "template": link_entry(a)}
+            for a in unowned(inv)
+        ],  # fmt: skip
         scan_status=inv.status,
         pqc=pqc,
         executive=inv.executive(),

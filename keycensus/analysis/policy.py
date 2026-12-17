@@ -643,6 +643,15 @@ def rule_tls(p: Policy, a: CryptoAsset):
                  f"{a.name} negotiates deprecated protocol versions.",
                  "Disable everything below TLS 1.2 on the server / load balancer.",
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+    not_tested = (a.extra or {}).get("versions_not_tested") or []
+    if not_tested:
+        yield _f(p, "tls-versions-not-tested", a,
+                 f"{', '.join(not_tested)} not tested",
+                 f"The OpenSSL on the scanning host will not offer {', '.join(not_tested)}, so keycensus could not "
+                 f"ask {a.name} whether it still accepts them. This is not evidence that it refuses them.",
+                 "Run the scan from a host whose OpenSSL can offer old versions (for example an image with "
+                 "`MinProtocol = TLSv1` and `@SECLEVEL=0` in openssl.cnf), or test these versions another way.",
+                 ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="info")  # fmt: skip
     weak_ciphers = [c for c in a.cipher_suites if any(m in c for m in WEAK_CIPHER_MARKERS)]
     if weak_ciphers:
         yield _f(p, "tls-weak-cipher", a,
@@ -852,6 +861,20 @@ def rule_working_key_not_reconciled(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:3.6.1", "PCI-DSS-4.0:3.7.5"], default_sev="high")  # fmt: skip
 
 
+def rule_ignore_without_reason(p: Policy, a: CryptoAsset):
+    lines = (a.extra or {}).get("ignore_without_reason") or []
+    if lines:
+        where = ", ".join(f"{x['file']}:{x['line']}" for x in lines[:5]) + (
+            f" and {len(lines) - 5} more" if len(lines) > 5 else ""
+        )
+        yield _f(p, "ignore-without-reason", a,
+                 f"keycensus:ignore with no reason ({len(lines)} line{'s' if len(lines) != 1 else ''})",
+                 f"{where} carr{'ies' if len(lines) == 1 else 'y'} a keycensus:ignore marker with no reason. The "
+                 "policy asks for one, so these lines are reported as usual.",
+                 "Write why after the marker (`# keycensus:ignore cache key, not security`), or fix the line.",
+                 ["PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
+
+
 RULES: dict[str, Rule] = {
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
@@ -884,6 +907,7 @@ RULES: dict[str, Rule] = {
     "hsm-pending-mfk": rule_hsm_pending_mfk,
     "hsm-self-test-failed": rule_hsm_self_test_failed,
     "working-key-not-reconciled": rule_working_key_not_reconciled,
+    "ignore-without-reason": rule_ignore_without_reason,
 }
 
 

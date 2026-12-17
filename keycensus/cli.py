@@ -175,6 +175,26 @@ def scan(
     click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
     pack = inv.policy_pack or {}
     click.echo(f"policy: {pack.get('ref', inv.policy_name)}")
+    if inv.cmdb:
+        if inv.cmdb.get("error"):
+            click.echo(f"cmdb:     {inv.cmdb['error']}")
+        else:
+            click.echo(
+                f"cmdb:     {inv.cmdb['rows']} applications; {inv.cmdb['matched']} assets matched, "
+                f"{inv.cmdb['ambiguous']} ambiguous (not picked), {inv.cmdb['unmatched']} unmatched"
+            )
+    from .analysis.pci_scope import compute as pci_compute
+
+    pci = pci_compute({"assets": [a.to_dict() for a in inv.assets],
+                       "applications": [x.to_dict() for x in inv.applications],
+                       "findings": [f.to_dict() for f in inv.findings]})  # fmt: skip
+    if pci:
+        gap = (f"; {pci['untagged_endpoints']} endpoint(s) not tagged in or out, so the scope is not complete"
+               if pci["untagged_endpoints"] else "; every endpoint is tagged")  # fmt: skip
+        click.echo(
+            f"pci:      {pci['in_scope']} assets in PCI scope ({len(pci['keys_and_certificates'])} keys and "
+            f"certificates, {len(pci['protocols_and_algorithms'])} protocols and algorithms){gap}"
+        )
     if pack.get("review_overdue"):
         click.echo(f"warning: the policy pack was due for review on {pack.get('review_by')}", err=True)
     ex = inv.executive()
@@ -794,9 +814,15 @@ def link(config_path, inventory_path, output_dir, formats, policy_path, sboms, c
         policy = Policy.load(policy_path or config.policy)
         inv = Inventory.from_dict(load_inventory_dict(inventory_path))
         entries = list(config.applications) + [{"sbom": p} for p in sboms]
-        if not entries:
-            raise click.ClickException("nothing to link: add applications: to the config or pass --sbom")
+        if not entries and not config.cmdb:
+            raise click.ClickException("nothing to link: add applications: or cmdb: to the config, or pass --sbom")
         apply(inv, entries, policy, base_dir=config.base_dir, auto_match=config.auto_match)
+        if config.cmdb:
+            from .cmdb import apply as cmdb_apply
+            from .linking import unlinked_findings
+
+            inv.cmdb = cmdb_apply(inv, config.cmdb, base_dir=config.base_dir)
+            inv.findings = [f for f in inv.findings if f.rule_id != "unlinked-asset"] + unlinked_findings(inv, policy)
     except (ConfigError, LinkingError, ValueError, FileNotFoundError) as exc:
         raise click.ClickException(str(exc)) from exc
     out = Path(output_dir)
@@ -922,6 +948,49 @@ def _seconds(text: str) -> float:
     if text[-1] in mult:
         return float(text[:-1]) * mult[text[-1]]
     return float(text)
+
+
+@main.command()
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
+@click.option("--asset", "asset_ids", multiple=True, help="Plan for this asset id (kc-...). Repeatable.")
+@click.option(
+    "--min-severity",
+    default="high",
+    show_default=True,
+    type=click.Choice(list(SEVERITIES)),
+    help="Without --asset: plan for every asset with a finding at or above this severity.",
+)
+@click.option("--top", default=10, show_default=True, help="Without --asset: at most this many plans.")
+@click.option("-f", "--format", "fmt", default="markdown", show_default=True, type=click.Choice(["markdown", "json"]))
+@click.option("-o", "--output", default=None, help="Write here instead of stdout.")
+def triage(inventory_path, asset_ids, min_severity, top, fmt, output):
+    """Remediation plans and draft tickets from a scan: owner, blast radius, due date, steps. Read-only;
+    no model, no network. See docs/TRIAGE.md."""
+    import json as _json
+
+    from .triage import TriageError, plan_for, queue, render_markdown
+
+    try:
+        d = _json.loads(Path(inventory_path).read_text())
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
+    try:
+        plans = [plan_for(d, a) for a in asset_ids] if asset_ids else queue(d, min_severity, top)
+    except TriageError as exc:
+        raise click.ClickException(str(exc)) from exc
+    text = _json.dumps(plans, indent=2, default=str) + "\n" if fmt == "json" else render_markdown(plans)
+    if output:
+        Path(output).write_text(text)
+        click.echo(f"wrote {len(plans)} plan(s) to {output}", err=True)
+    else:
+        click.echo(text.rstrip())
 
 
 @main.command()

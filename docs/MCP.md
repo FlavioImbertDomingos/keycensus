@@ -1,6 +1,6 @@
 # AI agents: the inventory as MCP tools
 
-<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the eight read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the nine read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to the inventory a scan wrote, over the Model Context
 Protocol (MCP). With it, any assistant or agent framework that speaks MCP (desktop assistants, coding agents,
@@ -62,7 +62,7 @@ terminal):
 
 | Tool | What it answers |
 |---|---|
-| `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status |
+| `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
 | `search_assets` | Keys, certificates and endpoints by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings, most severe first, with remediation and the PCI DSS / NIST controls, filtered by severity, rule or source |
@@ -70,6 +70,7 @@ terminal):
 | `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
 | `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it |
 | `changes` | What changed since the previous scan, classified page, digest or ignore |
+| `triage` | A remediation plan and draft ticket for one asset, or for the assets that need work first: owner, blast radius, due date, related findings, steps ([TRIAGE.md](TRIAGE.md)) |
 
 Every tool is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
 hundred rows) so one question cannot flood the model's context.
@@ -99,9 +100,10 @@ into. This server answers them this way:
 
 ## What it does not do yet
 
-It reads; it does not act. Triage (owners, blast radius, a remediation plan) and actions after approval
-(renew a certificate, open a pull request or a change ticket) are the next steps on the
-[roadmap](ROADMAP.md#ai-agent), each with its own identity, an allow-list of actions and the audit log.
+It reads and drafts; it does not act. The `triage` tool writes a plan and a ticket for a person to review,
+and files nothing. Actions after approval (renew a certificate, open a pull request or a change ticket) are
+the next step on the [roadmap](ROADMAP.md#ai-agent), with their own identity, an allow-list of actions and
+the audit log.
 
 ## Protocol
 

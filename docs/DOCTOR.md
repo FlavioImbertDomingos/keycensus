@@ -108,7 +108,7 @@ whose policy lacks one PKI path, and checks that it names that mount and the Vau
 | `f5-bigip` | certificates, keys (each listing); optional client SSL and server SSL profiles, virtual servers |
 | `netscaler` | certkeys; optional virtual server bindings, certificate files (`show system file`) |
 | `files`, `pem` | paths, files |
-| `ct` | domains |
+| `ct` | domains. With no Cert Spotter API key, a rate limit (HTTP 429) fails the source at once and the fix names `api_key_env` |
 
 The other sources (`tls`, `ssh`, `network`, `code`, `voltage`) are complete or failed. A failure still
 gets a remedy.

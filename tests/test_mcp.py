@@ -74,7 +74,7 @@ def test_every_tool_is_read_only_and_strict_about_arguments(scanned):
     s = Server(InventoryStore(scanned))
     tools = rpc(s, "tools/list")["result"]["tools"]
     assert [t["name"] for t in tools] == ["summary", "search_assets", "get_asset", "list_findings", "explain_rule",
-                                         "coverage", "pqc_plan", "changes"]  # fmt: skip
+                                         "coverage", "pqc_plan", "changes", "triage"]  # fmt: skip
     for t in tools:
         a = t["annotations"]
         assert a["readOnlyHint"] and not a["destructiveHint"] and not a["openWorldHint"]

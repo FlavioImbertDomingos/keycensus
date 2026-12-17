@@ -23,7 +23,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | CA certificates counted apart | implemented | The headline share covers your own keys and certificates; CA certificates are counted next to it and stay in the dated rows. |
 | Certificate lifetimes by issue date | implemented | `cert-long-validity` uses the CA/B Forum limit in force on the day a certificate was issued (398, 200, 100, 47 days). |
 | Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
-| AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as eight read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
+| AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as nine read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes, triage). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
+| Triage and remediation plans | implemented | `keycensus triage` and the MCP `triage` tool: from an asset's findings to a plan with the owner (linked applications, CODEOWNERS), the blast radius (applications, `used_by`, audit-log callers, copies, relationships, code locations), the due date and why, related findings to fix together, steps, a done-when check and a draft ticket. Read-only, and built from inventory.json alone with no model, so the same scan always gives the same plan. See [TRIAGE.md](TRIAGE.md). |
+| PCI scope for 4.2.1.1 and 12.3.3 | implemented | Sources, endpoints (`pci_scope_endpoints`) and applications tagged with `pci_scope` get their own report section: the keys and certificates (4.2.1.1) and the protocols, cipher suites and algorithms (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted and named, and the section says the scope is not complete until each is tagged in or out. See [PCI-SCOPE.md](PCI-SCOPE.md). |
+| Owners from the CMDB | implemented | A ServiceNow CMDB export (CSV or JSON) read as applications with owners, matched to assets by hostname, application id or tag, and cloud account. The report counts matched, ambiguous and unmatched assets and lists the last two; an ambiguous match is never picked. See [LINKING.md](LINKING.md#owners-from-the-cmdb). |
+| Link helper in the report | implemented | On an unlinked key or certificate in `report.html`, type an application and an owner and copy the `applications:` entry. A test loads the generated entry and checks that the `unlinked-asset` finding clears. The page changes nothing. |
+| Old TLS versions: refused, or not tested | implemented | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector lists them as not tested, with an info finding, instead of reporting them as not accepted. |
+| Certificate Transparency rate limits | implemented | With no Cert Spotter API key, the first 429 ends the source, and the error and `doctor` both name the key setting. |
+| A reason for every ignored line | implemented | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and the `ignore-without-reason` rule makes a missing reason a finding. |
+| 3D map with every source | implemented | The map and the README animation show all nineteen sources, PCI DSS scope, triage and the MCP output. |
 | PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
 
 ## Now: 0.26.0, Atalla payment HSMs
@@ -133,43 +141,28 @@ Voltage reads export files and stays complete-or-failed.
 
 ## Next
 
-### Owners: who uses this key
-
-Linking a key to its application means editing `applications:` in the config. That works for engineers and
-for a few dozen keys. These two items come before the web UI because they need no server.
-
-| Item | Stage | Acceptance criterion |
-|---|---|---|
-| Link helper in the report | planned | On an unlinked asset in `report.html`, type an application and an owner and copy the `applications:` entry to paste. A test loads the generated entry and checks that the `unlinked-asset` finding clears. The page itself changes nothing. |
-| Owners from the CMDB | planned | A ServiceNow CMDB export (CSV or JSON) read as applications with owners, matched to assets by hostname, application id, cloud account or tag. The report counts matched, ambiguous and unmatched assets and lists the last two; an ambiguous match is never picked for you. |
-
 ### Collectors
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
 | Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
-| Old TLS versions: refused, or not tested | planned | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector says those versions were not tested. Today it reports them as not accepted. |
-| Certificate Transparency rate limits | planned | When Cert Spotter answers 429 and no API key is set, the `ct` source stops early, and the error and `doctor` both name the key setting. Today it retries for several minutes first. |
 
 ### Findings
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
-| PCI scope for 4.2.1.1 and 12.3.3 | planned | Sources and endpoints tagged as carrying PAN get their own section: the keys and certificates (4.2.1.1) and the protocols and cipher suites (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted, so the scope is never assumed complete. |
-| A reason for every ignored line | planned | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and a policy setting makes a missing reason a finding. |
 
 ### AI agent
 
-Step one, read-only access over MCP, is in the next release. The next two steps let an agent do more than
-read, and only these need write access, so each keeps the scanner deterministic and adds the controls an
+Read-only access over MCP and triage plans are in the next release. The next step lets an agent do more than
+read and draft, and only it needs write access, so it keeps the scanner deterministic and adds the controls an
 agent acting on real systems needs: its own identity, short-lived and narrow credentials, a fixed list of
 allowed actions enforced outside the model, one approval per write, and every step in the audit log.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Triage and remediation plans | planned | From a finding to a plan: the owner (applications, `used_by`, CODEOWNERS), the blast radius (everything that uses the key or certificate), related findings grouped, and a draft ticket or plan written for a person. Still read-only: it writes text, never changes a system. Works with no model at all from the same data, so the plan can be checked. |
 | Actions after approval | planned | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
 
 ### Collector qualification
@@ -210,11 +203,6 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Risk-based PQC migration plan | planned | Per application: data sensitivity, how long it must stay confidential, exposure, owner, replacement support and effort, and why it ranks where it does. Absorbs the earlier "migration plan per quantum-vulnerable key" item. |
 | Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
 
-### Documentation
-
-| Item | Stage | Acceptance criterion |
-|---|---|---|
-| 3D map with every source | planned | The map and the README animation show all nineteen sources. F5, NetScaler and Atalla are missing today. |
 
 ## Language
 

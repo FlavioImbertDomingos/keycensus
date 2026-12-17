@@ -50,6 +50,7 @@ sources:
 applications:
   - sbom: /app/demo/sboms/payments-api.cdx.json
     owner: payments-team
+    pci_scope: true          # its keys protect PAN: the report's PCI DSS scope section (docs/PCI-SCOPE.md)
     uses:
       - {source: softhsm, name: "payments-*"}
       - {source: fake-aws, tag: {app: payments}}

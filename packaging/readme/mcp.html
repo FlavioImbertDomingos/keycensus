@@ -32,6 +32,7 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tool{background:#fff;border:2px solid var(--b);border-radius:12px;padding:10px 14px}
 .tool code{font-size:15px;font-weight:500;color:#1e3a8a}
+.tool:last-child:nth-child(odd){grid-column:span 2}
 .tool div{font-size:13.5px;color:#4b5563;margin-top:2px}
 .hints{margin-top:14px;background:var(--chip);border-radius:12px;padding:10px 14px;font-size:13.5px;text-align:center;color:#1e3a8a}
 .json{font-size:13.5px;white-space:pre;background:#fbfaff;line-height:1.5;overflow:hidden}
@@ -60,7 +61,7 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
   <div class="head">
     <div>
       <h1>An AI agent reads the inventory</h1>
-      <div class="sub">keycensus mcp: eight read-only tools over the Model Context Protocol. The agent asks; it never touches a key store.</div>
+      <div class="sub">keycensus mcp: nine read-only tools over the Model Context Protocol. The agent asks; it never touches a key store.</div>
     </div>
     <div class="pill">keycensus mcp</div>
   </div>
@@ -92,10 +93,10 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
       <div class="lab" style="margin-top:20px">Other questions, other tools</div>
       <div class="asks">
         <div>Which certificates expire this month?<code>search_assets</code></div>
-        <div>Where else is this key?<code>get_asset</code></div>
         <div>Why is this flagged, and under which control?<code>explain_rule</code></div>
         <div>What did the scan not reach, and how do I fix it?<code>coverage</code></div>
         <div>What got worse since the last scan?<code>changes</code></div>
+        <div>What do we fix first, and who owns it?<code>triage</code></div>
       </div>
     </div>
   </div>
@@ -116,8 +117,8 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
 
   <div class="next">
     <div><div class="lab">Next on the roadmap</div></div>
-    <div><b>Triage and remediation plans</b><p>The agent ranks findings and drafts the fix for each, for a person to review.</p></div>
-    <div><b>Actions after approval</b><p>Its own Vault role and short-lived credentials, an allow-list enforced outside the model, one approval per write, and a kill switch.</p></div>
+    <div><b>Actions after approval</b><p>Renew a certificate, open a pull request or a change ticket. Its own Vault role and short-lived credentials, an allow-list enforced outside the model, one approval per write, and a kill switch.</p></div>
+    <div><b>Tickets in Jira and ServiceNow</b><p>One ticket per finding from the triage drafts, closed only when a complete scan shows the fix.</p></div>
   </div>
 
   <div class="foot">THE SCANNER STAYS DETERMINISTIC. THE AGENT READS WHAT IT FOUND.</div>

@@ -53,6 +53,8 @@
   .brief.tone-bad strong { color:var(--bad) } .brief.tone-good strong { color:var(--ok) } .brief.tone-attention strong { color:#8a5a00 }
   .due.past td:first-child { font-weight:600 }
   .num { text-align:right; white-space:nowrap }
+  .linker { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 }
+  .linker pre { flex-basis:100%; background:var(--bg); padding:10px; border-radius:6px; white-space:pre-wrap }
   .coverage { margin:0 0 12px; padding:8px 12px; border-radius:6px; background:var(--bg) }
   .coverage.partial, .coverage.failed { border-left:4px solid var(--warn) }
   .coverage.complete { border-left:4px solid var(--ok) }
@@ -164,6 +166,36 @@
     {% for r in ex.top_sources %}<span class="pill vuln">{{ r.source }} {{ r.vulnerable }}/{{ r.total }}</span>{% endfor %}
   </p>
   {% endif %}
+
+{% if pci %}
+<h2 id="pci-scope">PCI DSS scope</h2>
+<p class="coverage {{ 'complete' if pci.complete else 'partial' }}">
+  {{ pci.in_scope }} asset(s) tagged as carrying PAN{% if pci.applications_in_scope %} (applications: {{ pci.applications_in_scope|join(', ') }}){% endif %}, {{ pci.out_of_scope }} tagged out.
+  {% if pci.untagged_endpoints %}<strong>{{ pci.untagged_endpoints }} endpoint(s) are not tagged in or out, so this scope is not complete:</strong> {{ pci.untagged_endpoint_names|join(', ') }}.{% else %}Every endpoint is tagged.{% endif %}
+  {{ pci.untagged }} asset(s) in all are untagged.
+</p>
+<h3>4.2.1.1 Trusted keys and certificates ({{ pci.keys_and_certificates|length }})</h3>
+<table>
+  <thead><tr><th>Name</th><th>Algorithm</th><th>Purpose</th><th>Where</th><th>Applications</th><th>Expires</th><th>Worst finding</th></tr></thead>
+  <tbody>
+  {% for r in pci.keys_and_certificates %}
+  <tr><td>{{ r.name }}<div class="small muted">{{ r.source }}</div></td><td>{{ r.algorithm or '—' }}</td><td>{{ r.purpose }}</td><td class="small"><code>{{ r.where }}</code></td>
+      <td>{{ r.applications|join(', ') or '—' }}</td><td class="small">{{ (r.expires or '—')[:10] }}</td><td>{{ r.worst_finding or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h3>12.3.3 Protocols, cipher suites and algorithms in use ({{ pci.protocols_and_algorithms|length }})</h3>
+<table>
+  <thead><tr><th>Where</th><th>Purpose</th><th>Version</th><th>Cipher suites / algorithm</th><th>Key exchange</th><th>Also accepts</th><th>Worst finding</th></tr></thead>
+  <tbody>
+  {% for r in pci.protocols_and_algorithms %}
+  <tr><td><code>{{ r.where }}</code><div class="small muted">{{ r.source }}</div></td><td>{{ r.purpose }}</td><td>{{ r.protocol_version or '—' }}</td>
+      <td class="small">{{ r.algorithm or (r.cipher_suites|join(', ')) or '—' }}</td><td>{{ r.key_exchange or '—' }}</td><td>{{ r.weak_versions_accepted|join(', ') or '—' }}</td><td>{{ r.worst_finding or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if pci.algorithms_in_scope %}<p class="small muted">Key and certificate algorithms in scope: {% for k, v in pci.algorithms_in_scope.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% endif %}
 
 <h2>Findings ({{ findings|length }})</h2>
 {% if findings %}
@@ -325,6 +357,54 @@
 {% if summary.assets_unlinked %}<p class="small muted">{{ summary.assets_unlinked }} asset(s) are not linked to any application (see <code>unlinked-asset</code> findings).</p>{% endif %}
 {% endif %}
 
+{% if cmdb %}
+<h2 id="cmdb">Owners from the CMDB</h2>
+{% if cmdb.error %}<p class="coverage failed">{{ cmdb.error }}</p>{% else %}
+<p class="muted">{{ cmdb.rows }} application(s) in <code>{{ cmdb.file }}</code>. {{ cmdb.matched }} asset(s) matched one application; {{ cmdb.ambiguous }} matched more than one and were left for you to choose; {{ cmdb.unmatched }} matched none and no <code>applications:</code> entry claims them.</p>
+{% if cmdb.ambiguous_assets %}
+<h3>Ambiguous: not linked ({{ cmdb.ambiguous }})</h3>
+<table>
+  <thead><tr><th>Asset</th><th>Candidates, and why each matched</th></tr></thead>
+  <tbody>
+  {% for x in cmdb.ambiguous_assets %}
+  <tr><td>{{ x.name }}<div class="small muted">{{ x.source }} · <code>{{ x.asset_id }}</code></div></td>
+      <td class="small">{% for c in x.candidates %}<div><b>{{ c.application }}</b>{% if c.owner %} ({{ c.owner }}){% endif %}: {{ c.why|join(', ') }}</div>{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if cmdb.unmatched_assets %}
+<details><summary>Unmatched ({{ cmdb.unmatched }})</summary>
+<table>
+  <thead><tr><th>Asset</th><th>Kind</th><th>Source</th></tr></thead>
+  <tbody>{% for x in cmdb.unmatched_assets %}<tr><td>{{ x.name }} <span class="small muted"><code>{{ x.asset_id }}</code></span></td><td>{{ x.kind }}</td><td>{{ x.source }}</td></tr>{% endfor %}</tbody>
+</table>
+</details>
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if unowned %}
+<h2 id="link-helper">Link an asset to its application ({{ unowned|length }})</h2>
+<p class="small muted">Keys and certificates no application claims. Pick one, type its application and owner, and copy the <code>applications:</code> entry into your config; the next scan links it. This page only writes text: it changes nothing.</p>
+<div class="linker">
+  <label>Application <input id="lk-app" placeholder="payments-api" oninput="linkEntry()"></label>
+  <label>Owner <input id="lk-owner" placeholder="payments-team" oninput="linkEntry()"></label>
+  <button type="button" onclick="copyEntry()">Copy</button> <span id="lk-copied" class="small muted"></span>
+  <pre id="lk-out" class="small">Choose an asset below.</pre>
+</div>
+<details><summary>Unlinked keys and certificates</summary>
+<table id="unowned">
+  <thead><tr><th></th><th>Name</th><th>Kind</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for x in unowned %}
+  <tr><td><input type="radio" name="lk-asset" data-template="{{ x.template }}" onchange="linkEntry()"></td><td>{{ x.name }} <span class="small muted"><code>{{ x.id }}</code></span></td><td>{{ x.kind }}</td><td>{{ x.source }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</details>
+{% endif %}
+
 <h2>Sources</h2>
 <table>
   <thead><tr><th>Name</th><th>Type</th><th>Assets</th><th>Status</th><th>Coverage</th><th>Time</th></tr></thead>
@@ -338,9 +418,36 @@
   </tbody>
 </table>
 
+{% if ignored %}
+<h2>Ignored lines ({{ ignored|length }})</h2>
+<p class="small muted">Lines marked <code>keycensus:ignore</code> in code. They are not in the inventory; each is listed here with the reason written next to it.</p>
+<table>
+  <thead><tr><th>Source</th><th>Where</th><th>Skipped</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for r in ignored %}
+  <tr><td>{{ r.source }}</td><td><code>{{ r.file }}:{{ r.line }}</code></td><td>{{ r.what }}</td>
+      <td>{% if r.reason %}{{ r.reason }}{% else %}<span class="bad">no reason given</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 <p class="small muted" style="margin-top:32px">keycensus {{ version }} · Apache-2.0 · Control text is paraphrased; consult the standards. Not legal or QSA advice.</p>
 </main>
 <script>
+function linkEntry(){
+  const pick=document.querySelector('input[name="lk-asset"]:checked');
+  if(!pick) return;
+  const app=document.getElementById('lk-app').value.trim()||'my-application';
+  const owner=document.getElementById('lk-owner').value.trim()||'my-team';
+  document.getElementById('lk-out').textContent=pick.dataset.template
+    .replace('__APP__',JSON.stringify(app)).replace('__OWNER__',JSON.stringify(owner));
+}
+function copyEntry(){
+  const t=document.getElementById('lk-out').textContent;
+  try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('lk-copied').textContent='copied';});}
+  catch(e){document.getElementById('lk-copied').textContent='select the text and copy it';}
+}
 function filterRows(){
   const q=document.getElementById('q').value.toLowerCase();
   for(const tr of document.querySelectorAll('#assets tbody tr')){
