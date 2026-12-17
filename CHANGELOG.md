@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Ed25519, Ed448, DSA, ML-DSA and SLH-DSA keys are never counted as key-establishment keys. A Vault transit
+  Ed25519 key was listed under the 2030 post-quantum key-establishment date, counted as harvest-now-decrypt-later
+  and flagged `quantum-vulnerable-encryption`, because Vault reports `supports_derivation` for it and the collector
+  turned that into a "derive" purpose. Vault's derivation is per-context derived keys, not key agreement: the
+  collector now records it as `extra.context_derivation` instead, and these algorithms fall due at the 2031
+  signatures date whatever purposes a source reports. In the demo the 2030 row goes from 7 assets to 6.
 - `keycensus mcp`: the inventory as read-only tools for an AI agent, over the Model Context Protocol. Any MCP
   client (a desktop assistant, a coding agent, an agent framework) can ask for a summary, search keys and certificates, open one asset
   with its findings and the other places it was found, list findings, explain a rule, see what the scan could
@@ -10,6 +16,11 @@
   stripped of control characters and cut to 300 characters. `--redact-paths` hides file paths and
   `--audit-log` records every tool call in a hash-chained log. No new dependency; the tests run a session
   through the official MCP Python SDK. See docs/MCP.md.
+- `pqc_plan` in `keycensus mcp` gives each endpoint's `key_exchange`, since an endpoint falls due for its key
+  exchange and its `display_algorithm` says nothing about it.
+- README and docs/MCP.md have a diagram of an agent using `keycensus mcp` (docs/img/ai-agent-mcp.png), built by
+  `packaging/readme/make_images.py` from a real tool call against the sample estate. The 3D map has the MCP
+  output and the Atalla, F5 BIG-IP and NetScaler sources (19 kinds of source).
 - `python -m keycensus.cli keygen`, `verify` and `mcp` work: `cli.py` ran the command line before those
   commands were defined, so started that way they were missing. The `keycensus` command was not affected.
 - The executive summary is in plain words: what to fix now, what to plan, what is already done and what was

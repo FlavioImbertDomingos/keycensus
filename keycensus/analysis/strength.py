@@ -252,7 +252,9 @@ def primitive_for(asset: CryptoAsset) -> str:
         return "mac"
     if alg in (ALG_RSA,):
         return "pke" if "encrypt" in asset.purposes and "sign" not in asset.purposes else "signature"
-    if alg in (ALG_EC, ALG_ED25519, ALG_ED448, ALG_DSA, ALG_ML_DSA, ALG_SLH_DSA):
+    if alg in (ALG_ED25519, ALG_ED448, ALG_DSA, ALG_ML_DSA, ALG_SLH_DSA):
+        return "signature"
+    if alg == ALG_EC:
         return "signature" if "derive" not in asset.purposes else "key-agree"
     if alg in (ALG_X25519, ALG_DH):
         return "key-agree"

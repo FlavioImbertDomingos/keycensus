@@ -9,7 +9,7 @@
 <style>
 /* VOICE work: a technical map shown to colleagues and auditors
    IDEA a metro map stood up in three dimensions: four stacked levels, one line per stage, data riding up
-   PICTURE the 3D tower itself: 16 sources on the ground ring, inventory, analysis, outputs above, clickable
+   PICTURE the 3D tower itself: 19 sources on the ground ring, inventory, analysis, outputs above, clickable
    COLOUR white / night #0e1116, metro blue #0a5cff, green #00a05a, amber #ffb400, red #e6261f, black ink
    TYPE Figtree 800 for titles, Figtree for text
    LAYOUT laptop: title row, scene left (2/3) with detail card right; phone: title, scene, card, then the full list */
@@ -74,7 +74,7 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
   <div class="top">
     <div>
       <h1>keycensus, level by level</h1>
-      <p class="lede">From 16 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
+      <p class="lede">From 19 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
     </div>
     <div class="levels" id="levels"></div>
   </div>
@@ -90,7 +90,7 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
 <div class="band" style="padding-top:0"><div class="wrap">
   <h2 class="sec">Every stop on the map</h2>
   <div class="list" id="list"></div>
-  <p class="note">keycensus 0.24.0. Each stop links to its page in the repository's docs folder.</p>
+  <p class="note">Each stop links to its page in the repository's docs folder.</p>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -114,6 +114,9 @@ const N = [
   S("ciphertrust", "CipherTrust", "Thales CipherTrust Manager keys over REST, with application and owner."),
   S("keysafe5", "KeySafe 5", "Entrust nShield Security World keys over REST."),
   S("voltage", "Voltage", "OpenText Voltage SecureData key inventory export."),
+  S("atalla", "Atalla payment HSMs", "Utimaco Atalla: the master file key on every unit, fleet consistency, self test and the AKB key inventory."),
+  S("f5-bigip", "F5 BIG-IP", "Certificates and keys over iControl REST, with the virtual servers that serve each one."),
+  S("netscaler", "NetScaler", "Certificate-key pairs over NITRO, with the SSL virtual servers bound to each."),
   S("adcs", "AD CS", "CA certificates and templates from Active Directory, issued certificates from certutil exports."),
   S("kubernetes", "Kubernetes", "TLS and Opaque secrets, cert-manager Certificates, and the pods and ingresses that use them."),
   S("pem", "Files", "PEM and DER certificates and keys, PKCS#12 and Java keystores, SSH keys (also called files)."),
@@ -138,13 +141,14 @@ const N = [
   {id: "metrics", lvl: "out", name: "Prometheus and alerts", doc: "ALERTING.md", desc: "Gauges for findings, coverage and use, and change alerts that page or go to a digest.", facts: ["Alert rules and a Grafana dashboard ship with it"]},
   {id: "diff", lvl: "out", name: "Diff", doc: "DIFF.md", desc: "What changed between two scans, and whether the asset, the policy or the date caused it.", facts: ["<code>keycensus diff</code>"]},
   {id: "serve", lvl: "out", name: "serve", doc: "PERMISSIONS.md", desc: "Long-running mode with token or OIDC login, TLS, an audit log and signed manifests for every rescan.", facts: ["Helm chart and compose demo"]},
+  {id: "mcp", lvl: "out", name: "AI agent (MCP)", doc: "MCP.md", desc: "The inventory as eight read-only tools for any MCP client: summary, search, one asset, findings, a rule explained, coverage, the post-quantum plan and what changed.", facts: ["<code>keycensus mcp</code>", "No tool scans, connects to a source or changes anything", "Text from scanned systems is marked untrusted; every call can go to the audit log"]},
   {id: "dtrack", lvl: "out", name: "Dependency-Track", doc: "DEPENDENCY-TRACK.md", desc: "Upload the CBOM and see the dependency graph next to your SBOMs.", facts: ["5.1 and later; 4.x cannot import a CBOM"]}
 ];
 const E = [];
 N.filter(n => n.lvl === "src").forEach(n => E.push([n.id, "assets"]));
 [["assets","doctor"],["assets","identity"],["identity","rels"],["assets","policy"],["rels","chrome"],["assets","linking"],["assets","pqc"],["assets","observed"],
  ["policy","hub"],["chrome","hub"],["linking","hub"],["observed","hub"],["pqc","hub"],
- ["hub","cbom"],["hub","report"],["hub","sarif"],["hub","metrics"],["hub","diff"],["hub","serve"],["cbom","dtrack"]].forEach(e => E.push(e));
+ ["hub","cbom"],["hub","report"],["hub","sarif"],["hub","metrics"],["hub","diff"],["hub","serve"],["hub","mcp"],["cbom","dtrack"]].forEach(e => E.push(e));
 ["aws-kms","vault","azure-keyvault","gcp-kms"].forEach(s => E.push([s, "observed", "log"]));
 const byId = Object.fromEntries(N.map(n => [n.id, n]));
 const lvl = Object.fromEntries(LEVELS.map(l => [l.id, l]));

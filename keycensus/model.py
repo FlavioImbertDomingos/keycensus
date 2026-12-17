@@ -42,6 +42,11 @@ ALG_ML_DSA = "ML-DSA"
 ALG_SLH_DSA = "SLH-DSA"
 ALG_UNKNOWN = "unknown"
 
+# Signature algorithms with no key-agreement or encryption mode. A "derive" purpose on one of these
+# (Vault transit reports supports_derivation for Ed25519, meaning per-context derived signing keys)
+# never makes it a key-establishment key.
+SIGNATURE_ONLY_ALGORITHMS = frozenset({ALG_ED25519, ALG_ED448, ALG_DSA, ALG_ML_DSA, ALG_SLH_DSA})
+
 STATE_ACTIVE = "active"
 STATE_PRE_ACTIVATION = "pre-activation"
 STATE_SUSPENDED = "suspended"

@@ -186,8 +186,8 @@ class VaultCollector(Collector):
             purposes += ["encrypt", "decrypt"]
         if d.get("supports_signing"):
             purposes += ["sign", "verify"]
-        if d.get("supports_derivation"):
-            purposes.append("derive")
+        # supports_derivation is Vault's per-context derived keys (HKDF from the key and a context),
+        # not key agreement, so it is recorded in extra rather than as a "derive" purpose.
         if ktype == "hmac":
             purposes.append("mac")
         auto = d.get("auto_rotate_period")
@@ -216,6 +216,7 @@ class VaultCollector(Collector):
                 "auto_rotate_period_seconds": auto,
                 "deletion_allowed": d.get("deletion_allowed"),
                 "versions": len(versions),
+                "context_derivation": bool(d.get("supports_derivation")),
             },
         )
 

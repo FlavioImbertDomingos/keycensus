@@ -74,6 +74,24 @@ def test_shares_and_milestones():
     assert "1 of 2 probed endpoints still use classical key exchange (1 hybrid" in ex["headline"]
 
 
+def test_signature_only_keys_never_fall_due_as_key_establishment():
+    # Vault transit reports supports_derivation for Ed25519: per-context derived signing keys, not key agreement.
+    assets = [
+        make_asset(name="ssh-ed25519", native_id="e1", algorithm="Ed25519", key_size=256, key_type="private-key",
+                   purposes=["sign", "verify", "derive"]),
+        make_asset(name="ecdh-p256", native_id="e2", algorithm="EC", curve="P-256", key_size=256,
+                   key_type="private-key", purposes=["derive"]),
+    ]  # fmt: skip
+    inv = _inv(assets)
+    s = summarize(inv, TODAY)
+    rows = {m["id"]: set(m["asset_ids"]) for m in s["milestones"]}
+    assert rows["key-establishment-2030"] == {assets[1].id}
+    assert rows["signatures-2031"] == {assets[0].id}
+    assert s["harvest_now_decrypt_later"] == 1
+    enc = {f.asset_id for f in inv.findings if f.rule_id == "quantum-vulnerable-encryption"}
+    assert enc == {assets[1].id}
+
+
 def test_classically_weak_ciphers_are_due_now_not_in_the_pqc_rows():
     weak = [make_asset(name=alg, native_id=alg, algorithm=alg, key_type="secret-key", purposes=["encrypt", "decrypt"])
             for alg in ("3DES", "DES", "RC4", "Blowfish")]  # fmt: skip

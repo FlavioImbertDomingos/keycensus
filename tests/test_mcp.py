@@ -219,3 +219,13 @@ def test_the_official_mcp_client_can_use_it(scanned):
     assert init.protocol_version in PROTOCOL_VERSIONS and init.server_info.name == "keycensus"
     assert len(tools.tools) == len(TOOLS) and all(t.annotations.read_only_hint for t in tools.tools)
     assert not res.is_error and json.loads(res.content[0].text)["total"] == 2
+
+
+def test_pqc_plan_rows_give_an_endpoints_key_exchange():
+    from keycensus.mcp_server import _plan_row
+
+    ep = _plan_row({"id": "e", "name": "portal:443", "kind": "protocol", "display_algorithm": "unknown",
+                    "key_exchange": "x25519", "source": "edge"})  # fmt: skip
+    key = _plan_row({"id": "k", "name": "kek", "kind": "key", "display_algorithm": "RSA-4096", "key_exchange": None})
+    assert ep["key_exchange"] == "x25519"
+    assert "key_exchange" not in key

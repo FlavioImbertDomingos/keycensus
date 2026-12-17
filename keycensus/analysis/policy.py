@@ -26,6 +26,7 @@ from ..model import (
     KIND_CERTIFICATE,
     KIND_KEY,
     KIND_PROTOCOL,
+    SIGNATURE_ONLY_ALGORITHMS,
     STATE_ACTIVE,
     STATE_UNKNOWN,
     CryptoAsset,
@@ -534,8 +535,8 @@ def rule_quantum(p: Policy, a: CryptoAsset):
     s = strength.assess(a)
     if s.quantum_class == strength.QUANTUM_VULNERABLE and a.algorithm not in WEAK_ALGORITHMS:
         # Certificates only carry public keys: the exposure is signature forgery, not decryption.
-        encrypts = a.kind in (KIND_KEY, KIND_ALGORITHM) and bool({"encrypt", "decrypt", "wrap", "unwrap", "derive"}
-                                                                  & set(a.purposes))  # fmt: skip
+        encrypts = (a.kind in (KIND_KEY, KIND_ALGORITHM) and a.algorithm not in SIGNATURE_ONLY_ALGORITHMS
+                    and bool({"encrypt", "decrypt", "wrap", "unwrap", "derive"} & set(a.purposes)))  # fmt: skip
         if encrypts:
             yield _f(p, "quantum-vulnerable-encryption", a,
                      f"{a.display_algorithm} protects confidentiality and is quantum-vulnerable",

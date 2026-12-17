@@ -7,7 +7,7 @@
 
 **A census of every cryptographic key, certificate and TLS endpoint you own — and what's wrong with them.**
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 16 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use), and the outputs on top (CBOM, report, SARIF, metrics, diff)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use), and the outputs on top (CBOM, report, SARIF, metrics, diff, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it yourself and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -23,6 +23,10 @@ It answers three questions, not one: **what do we have** — a standards-based C
 report a human can read, Prometheus metrics. **What just got worse** — every rescan is diffed and classified,
 so a key that became exportable pages someone instead of waiting for an audit. **What breaks if this key is
 revoked** — your SBOMs joined to the keys each application actually uses.
+
+An AI agent can ask the same questions. `keycensus mcp` serves the inventory as read-only tools over the
+Model Context Protocol, so any MCP client answers "what must move before 2030?" from your scan, not from
+memory ([AI agents](#ai-agents-mcp)).
 
 <img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
@@ -304,6 +308,7 @@ Copy it, change the numbers, pass `--policy`. Full list: [docs/POLICY.md](docs/P
 | `manifest.json` + `.sig` + `.mldsa.sig` (+ `.tsr`) | Assessors, evidence | With `signing:`: the SHA-256 of every output, an Ed25519 and an ML-DSA-65 (post-quantum) signature over them, and with `signing.timestamp` an RFC 3161 timestamp on the signature; `keycensus verify` checks them |
 | `audit.jsonl` | Security, assessors | With `audit:`: every scan, config change, report read (by token name), refused request and webhook, hash-chained |
 | Applications (in all of the above) | Incident response, ownership | `applications:` + SBOMs → which app uses which key; CBOM gets `application` components with `dependsOn` → keys; `unlinked-asset` findings for orphans |
+| `keycensus mcp` | AI agents (any MCP client) | Eight read-only tools over the inventory: summary, search, one asset, findings, a rule explained, coverage, the post-quantum plan, changes ([docs/MCP.md](docs/MCP.md)) |
 | Observed use (in all of the above) | Least privilege, retiring keys | `usage:` + CloudTrail, Vault audit, Key Vault `AuditEvent` or Google Cloud Audit Logs → who called each key, apart from who may; `key-not-used` findings |
 
 ```bash
@@ -468,6 +473,36 @@ Every collector's test stage, what it was tested against and its known limits ar
 - keycensus never states a FIPS 140 level it cannot back with a CMVP certificate number.
 - Control text is paraphrased. keycensus is evidence for *your* assessment, not a QSA.
 - Cryptoperiod defaults are opinions (365 d symmetric, 730 d asymmetric). Change them.
+
+## AI agents (MCP)
+
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; eight read-only tools; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; triage plans and actions after approval are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+
+`keycensus mcp` lets an AI agent read what a scan found. It speaks the Model Context Protocol over stdio,
+so a desktop assistant, a coding agent or your own agent framework starts it as a local server and calls
+its tools. The tool call in the picture is real: it is what the server returned for the sample estate.
+
+```bash
+keycensus mcp --inventory out/inventory.json --redact-paths --audit-log mcp-audit.jsonl
+```
+
+```json
+{
+  "mcpServers": {
+    "keycensus": {
+      "command": "keycensus",
+      "args": ["mcp", "--inventory", "/path/to/out/inventory.json", "--redact-paths"]
+    }
+  }
+}
+```
+
+Every tool is read-only: none scans, connects to a source or changes anything, so the agent can only report
+what the scanner already found. Text copied from scanned systems (certificate subjects, key labels) is
+marked as untrusted, stripped of control characters and cut to 300 characters, because a certificate
+subject is a place an attacker can write instructions. The inventory holds no key material. Triage plans
+and actions after approval come next, each with its own guardrails
+([docs/ROADMAP.md](docs/ROADMAP.md#ai-agent)). Details: **[docs/MCP.md](docs/MCP.md)**.
 
 ## Roadmap
 
