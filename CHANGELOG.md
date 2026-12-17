@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.27.0 — 2026-12-17
+
+AI agent access, triage, PCI DSS scope and owners from the CMDB.
+
 - Owners from the CMDB: `cmdb: {file: ...}` reads a ServiceNow export (CSV or JSON, display values
   included) as applications with owners and links assets to them by hostname (endpoints, certificate SANs
   and CN), cloud account (in ARNs and resource ids) or tag. An asset two rows claim is ambiguous and never

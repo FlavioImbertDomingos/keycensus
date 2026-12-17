@@ -15,7 +15,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Merged, in the next release
+## Now: 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -34,7 +34,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | 3D map with every source | implemented | The map and the README animation show all nineteen sources, PCI DSS scope, triage and the MCP output. |
 | PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
 
-## Now: 0.26.0, Atalla payment HSMs
+## Shipped in 0.26.0, Atalla payment HSMs
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -156,7 +156,7 @@ Voltage reads export files and stays complete-or-failed.
 
 ### AI agent
 
-Read-only access over MCP and triage plans are in the next release. The next step lets an agent do more than
+Read-only access over MCP and triage plans shipped in 0.27.0. The next step lets an agent do more than
 read and draft, and only it needs write access, so it keeps the scanner deterministic and adds the controls an
 agent acting on real systems needs: its own identity, short-lived and narrow credentials, a fixed list of
 allowed actions enforced outside the model, one approval per write, and every step in the audit log.
