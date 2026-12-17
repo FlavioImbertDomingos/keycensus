@@ -53,6 +53,8 @@
   .brief.tone-bad strong { color:var(--bad) } .brief.tone-good strong { color:var(--ok) } .brief.tone-attention strong { color:#8a5a00 }
   .due.past td:first-child { font-weight:600 }
   .num { text-align:right; white-space:nowrap }
+  .linker { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 }
+  .linker pre { flex-basis:100%; background:var(--bg); padding:10px; border-radius:6px; white-space:pre-wrap }
   .coverage { margin:0 0 12px; padding:8px 12px; border-radius:6px; background:var(--bg) }
   .coverage.partial, .coverage.failed { border-left:4px solid var(--warn) }
   .coverage.complete { border-left:4px solid var(--ok) }
@@ -355,6 +357,54 @@
 {% if summary.assets_unlinked %}<p class="small muted">{{ summary.assets_unlinked }} asset(s) are not linked to any application (see <code>unlinked-asset</code> findings).</p>{% endif %}
 {% endif %}
 
+{% if cmdb %}
+<h2 id="cmdb">Owners from the CMDB</h2>
+{% if cmdb.error %}<p class="coverage failed">{{ cmdb.error }}</p>{% else %}
+<p class="muted">{{ cmdb.rows }} application(s) in <code>{{ cmdb.file }}</code>. {{ cmdb.matched }} asset(s) matched one application; {{ cmdb.ambiguous }} matched more than one and were left for you to choose; {{ cmdb.unmatched }} matched none and no <code>applications:</code> entry claims them.</p>
+{% if cmdb.ambiguous_assets %}
+<h3>Ambiguous: not linked ({{ cmdb.ambiguous }})</h3>
+<table>
+  <thead><tr><th>Asset</th><th>Candidates, and why each matched</th></tr></thead>
+  <tbody>
+  {% for x in cmdb.ambiguous_assets %}
+  <tr><td>{{ x.name }}<div class="small muted">{{ x.source }} · <code>{{ x.asset_id }}</code></div></td>
+      <td class="small">{% for c in x.candidates %}<div><b>{{ c.application }}</b>{% if c.owner %} ({{ c.owner }}){% endif %}: {{ c.why|join(', ') }}</div>{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if cmdb.unmatched_assets %}
+<details><summary>Unmatched ({{ cmdb.unmatched }})</summary>
+<table>
+  <thead><tr><th>Asset</th><th>Kind</th><th>Source</th></tr></thead>
+  <tbody>{% for x in cmdb.unmatched_assets %}<tr><td>{{ x.name }} <span class="small muted"><code>{{ x.asset_id }}</code></span></td><td>{{ x.kind }}</td><td>{{ x.source }}</td></tr>{% endfor %}</tbody>
+</table>
+</details>
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if unowned %}
+<h2 id="link-helper">Link an asset to its application ({{ unowned|length }})</h2>
+<p class="small muted">Keys and certificates no application claims. Pick one, type its application and owner, and copy the <code>applications:</code> entry into your config; the next scan links it. This page only writes text: it changes nothing.</p>
+<div class="linker">
+  <label>Application <input id="lk-app" placeholder="payments-api" oninput="linkEntry()"></label>
+  <label>Owner <input id="lk-owner" placeholder="payments-team" oninput="linkEntry()"></label>
+  <button type="button" onclick="copyEntry()">Copy</button> <span id="lk-copied" class="small muted"></span>
+  <pre id="lk-out" class="small">Choose an asset below.</pre>
+</div>
+<details><summary>Unlinked keys and certificates</summary>
+<table id="unowned">
+  <thead><tr><th></th><th>Name</th><th>Kind</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for x in unowned %}
+  <tr><td><input type="radio" name="lk-asset" data-template="{{ x.template }}" onchange="linkEntry()"></td><td>{{ x.name }} <span class="small muted"><code>{{ x.id }}</code></span></td><td>{{ x.kind }}</td><td>{{ x.source }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</details>
+{% endif %}
+
 <h2>Sources</h2>
 <table>
   <thead><tr><th>Name</th><th>Type</th><th>Assets</th><th>Status</th><th>Coverage</th><th>Time</th></tr></thead>
@@ -385,6 +435,19 @@
 <p class="small muted" style="margin-top:32px">keycensus {{ version }} · Apache-2.0 · Control text is paraphrased; consult the standards. Not legal or QSA advice.</p>
 </main>
 <script>
+function linkEntry(){
+  const pick=document.querySelector('input[name="lk-asset"]:checked');
+  if(!pick) return;
+  const app=document.getElementById('lk-app').value.trim()||'my-application';
+  const owner=document.getElementById('lk-owner').value.trim()||'my-team';
+  document.getElementById('lk-out').textContent=pick.dataset.template
+    .replace('__APP__',JSON.stringify(app)).replace('__OWNER__',JSON.stringify(owner));
+}
+function copyEntry(){
+  const t=document.getElementById('lk-out').textContent;
+  try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('lk-copied').textContent='copied';});}
+  catch(e){document.getElementById('lk-copied').textContent='select the text and copy it';}
+}
 function filterRows(){
   const q=document.getElementById('q').value.toLowerCase();
   for(const tr of document.querySelectorAll('#assets tbody tr')){

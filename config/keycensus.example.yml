@@ -224,3 +224,8 @@ sources:
   #   type: code
   #   paths: [/src/payments-api]
   #   exclude: ["docs/**"]
+
+# ---- Owners from the CMDB: a ServiceNow export, matched to assets by hostname, cloud account or tag
+#      (docs/LINKING.md#owners-from-the-cmdb). Ambiguous matches are listed in the report, never picked.
+# cmdb:
+#   file: exports/cmdb_ci_business_app.csv

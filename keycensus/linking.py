@@ -304,6 +304,21 @@ def apply(inv: Inventory, entries: list[dict] | None, policy: Policy, base_dir=N
     inv.findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))
 
 
+def link_entry(asset: CryptoAsset, app: str = "__APP__", owner: str = "__OWNER__") -> str:
+    """The `applications:` entry that links one asset, as the report's link helper copies it. With the
+    defaults it is a template: the page puts the application and owner the reader types, JSON-quoted,
+    in place of __APP__ and __OWNER__ (JSON strings are YAML strings)."""
+    label = " ".join(f"{asset.name} in {asset.source}".split())[:120]
+    return f"applications:\n  - name: {app}\n    owner: {owner}\n    uses:\n      - {{id: {asset.id}}}  # {label}\n"
+
+
+def unowned(inv: Inventory, cap: int = 200) -> list[CryptoAsset]:
+    """Keys and certificates no application claims (the link helper's list), worst-first by name."""
+    out = [a for a in inv.assets if not a.applications and a.kind in ("key", "certificate")
+           and not (a.kind == "key" and a.key_type == "public-key")]  # fmt: skip
+    return sorted(out, key=lambda a: (a.source, a.name))[:cap]
+
+
 # ------------------------------------------------------------------ views
 def impact(inv: Inventory) -> list[dict[str, Any]]:
     """Per application: assets, worst finding severity, counts -- the 'blast radius' table."""

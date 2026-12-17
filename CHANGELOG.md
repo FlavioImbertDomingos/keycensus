@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Owners from the CMDB: `cmdb: {file: ...}` reads a ServiceNow export (CSV or JSON, display values
+  included) as applications with owners and links assets to them by hostname (endpoints, certificate SANs
+  and CN), cloud account (in ARNs and resource ids) or tag. An asset two rows claim is ambiguous and never
+  picked; the report's "Owners from the CMDB" section counts matched, ambiguous and unmatched assets and lists
+  the last two. Also in inventory.json (`cmdb`), the scan summary and `keycensus link`.
+- The report has a link helper: for any key or certificate no application claims, type an application and an
+  owner and copy the `applications:` entry it writes. The page only writes text.
+
 - PCI DSS scope. Tag what carries PAN with `pci_scope: true` on a source or an application, or
   `pci_scope_endpoints` patterns on a source, and `pci_scope: false` for what you reviewed and left out. The
   report gets a "PCI DSS scope" section with the 4.2.1.1 table (keys and certificates: purpose, where, the

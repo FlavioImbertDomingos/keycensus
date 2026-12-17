@@ -87,6 +87,20 @@ def scan(config: Config, policy: Policy | None = None, max_workers: int = 8, bas
         from .linking import apply as link_apply
 
         link_apply(inv, config.applications, policy, base_dir=config.base_dir, auto_match=config.auto_match)
+    if config.cmdb:
+        from .cmdb import CmdbError
+        from .cmdb import apply as cmdb_apply
+        from .linking import unlinked_findings
+
+        try:
+            inv.cmdb = cmdb_apply(inv, config.cmdb, base_dir=config.base_dir)
+        except CmdbError as exc:  # a bad export must not cost the scan; the report says what happened
+            log.error("%s", exc)
+            inv.cmdb = {"file": str(config.cmdb.get("file")), "error": str(exc)}
+        else:
+            inv.findings = [f for f in inv.findings if f.rule_id != "unlinked-asset"] + unlinked_findings(inv, policy)
+            order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+            inv.findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))
     if config.usage_logs:
         from .usage import UsageError
         from .usage import apply as usage_apply

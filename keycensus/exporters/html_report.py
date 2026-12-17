@@ -9,7 +9,7 @@ from jinja2 import Environment
 from .. import __version__
 from ..analysis import strength
 from ..analysis.controls import describe
-from ..linking import impact
+from ..linking import impact, link_entry, unowned
 from ..model import KIND_ALGORITHM, KIND_PROTOCOL, Inventory, iso
 
 _Q_CSS = {
@@ -99,6 +99,11 @@ def render(inv: Inventory) -> str:
         ],
         ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
         pci=_pci(inv),
+        cmdb=inv.cmdb,
+        unowned=[
+            {"id": a.id, "name": a.name, "kind": a.kind, "source": a.source, "template": link_entry(a)}
+            for a in unowned(inv)
+        ],  # fmt: skip
         scan_status=inv.status,
         pqc=pqc,
         executive=inv.executive(),

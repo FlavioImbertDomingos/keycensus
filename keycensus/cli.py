@@ -175,6 +175,14 @@ def scan(
     click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
     pack = inv.policy_pack or {}
     click.echo(f"policy: {pack.get('ref', inv.policy_name)}")
+    if inv.cmdb:
+        if inv.cmdb.get("error"):
+            click.echo(f"cmdb:     {inv.cmdb['error']}")
+        else:
+            click.echo(
+                f"cmdb:     {inv.cmdb['rows']} applications; {inv.cmdb['matched']} assets matched, "
+                f"{inv.cmdb['ambiguous']} ambiguous (not picked), {inv.cmdb['unmatched']} unmatched"
+            )
     from .analysis.pci_scope import compute as pci_compute
 
     pci = pci_compute({"assets": [a.to_dict() for a in inv.assets],
@@ -806,9 +814,15 @@ def link(config_path, inventory_path, output_dir, formats, policy_path, sboms, c
         policy = Policy.load(policy_path or config.policy)
         inv = Inventory.from_dict(load_inventory_dict(inventory_path))
         entries = list(config.applications) + [{"sbom": p} for p in sboms]
-        if not entries:
-            raise click.ClickException("nothing to link: add applications: to the config or pass --sbom")
+        if not entries and not config.cmdb:
+            raise click.ClickException("nothing to link: add applications: or cmdb: to the config, or pass --sbom")
         apply(inv, entries, policy, base_dir=config.base_dir, auto_match=config.auto_match)
+        if config.cmdb:
+            from .cmdb import apply as cmdb_apply
+            from .linking import unlinked_findings
+
+            inv.cmdb = cmdb_apply(inv, config.cmdb, base_dir=config.base_dir)
+            inv.findings = [f for f in inv.findings if f.rule_id != "unlinked-asset"] + unlinked_findings(inv, policy)
     except (ConfigError, LinkingError, ValueError, FileNotFoundError) as exc:
         raise click.ClickException(str(exc)) from exc
     out = Path(output_dir)

@@ -73,6 +73,54 @@ compared with `used_by`. See [OBSERVED-USE.md](OBSERVED-USE.md).
 * A finding, `unlinked-asset` (info by default), for every key/certificate no declared application
   claims — the orphan-key list an audit asks for. Only evaluated when `applications:` exist.
 
+## Owners from the CMDB
+
+Most organizations already record applications and their owners in a CMDB. keycensus reads a ServiceNow
+export (CSV, or the JSON a table API call returns) and links each asset to the application it belongs to:
+
+```yaml
+cmdb:
+  file: exports/cmdb_ci_business_app.csv
+  tag_keys: [app, application, app_id]    # asset tags that name the application (the default list is longer)
+  fields:                                 # only to change the column names it looks for
+    owner: [owned_by, support_group]
+```
+
+| Field | Columns read by default (the first with a value) |
+|---|---|
+| name | `name`, `u_application_name`, `display_name` |
+| owner | `owned_by`, `managed_by`, `u_owner`, `owner`, `support_group`, `assignment_group` |
+| ids | `number`, `u_application_id`, `app_id`, `correlation_id`, `sys_id` (all of them) |
+| hostnames | `host_name`, `fqdn`, `u_hosts`, `hosts`, `hostnames`, `ip_address`, `url` (all; lists split on commas, semicolons, spaces) |
+| cloud accounts | `u_cloud_account`, `cloud_accounts`, `account_id`, `u_aws_account`, `u_azure_subscription`, `subscription_id`, `u_gcp_project`, `project_id` |
+
+An asset matches a row by hostname (endpoint `host:port`, certificate SANs and CN), by cloud account (the
+account, subscription or project in its ARN or resource id), or by tag (an asset tag in `tag_keys` equal to
+the row's name or an id). One matching row links it, with the CMDB owner. Two or more is ambiguous, and
+keycensus does not pick: the report lists each ambiguous asset with every candidate and why it matched.
+Assets nothing matches, and no `applications:` entry claims, are listed as unmatched.
+
+The report's "Owners from the CMDB" section has the three counts and both lists; `inventory.json` has
+them under `cmdb`, and the scan summary prints one line. Matched assets carry the application like any
+other link, so triage plans name the CMDB owner ([TRIAGE.md](TRIAGE.md)). A missing or unreadable export
+does not fail the scan: the section says what went wrong.
+
+## Link helper in the report
+
+The report lists the keys and certificates no application claims under "Link an asset to its
+application". Pick one, type the application and owner, and copy the entry it writes:
+
+```yaml
+applications:
+  - name: "payments-api"
+    owner: "payments-team"
+    uses:
+      - {id: kc-7e00240af963}  # legacy.batch in app-certs
+```
+
+Paste it into the config (merging with an application you already have) and the next scan, or
+`keycensus link`, links the asset and clears its `unlinked-asset` finding. The page only writes text.
+
 ## Commands
 
 ```bash

@@ -416,6 +416,7 @@ class Inventory:
     applications: list[Application] = field(default_factory=list)
     policy_pack: dict[str, Any] | None = None  # Policy.describe(): version, digest, dates, upcoming changes
     usage: dict[str, Any] | None = None  # the audit logs read for observed use (keycensus.usage), if any
+    cmdb: dict[str, Any] | None = None  # owners from a CMDB export: matched, ambiguous, unmatched (keycensus.cmdb)
 
     @property
     def assets(self) -> list[CryptoAsset]:
@@ -440,6 +441,7 @@ class Inventory:
             policy_name=str(d.get("policy", "default")),
             policy_pack=d.get("policy_pack"),
             usage=d.get("usage"),
+            cmdb=d.get("cmdb"),
         )
         fnames = {f.name for f in Finding.__dataclass_fields__.values()}
         inv.findings = [Finding(**{k: v for k, v in f.items() if k in fnames}) for f in d.get("findings") or []]
@@ -529,6 +531,7 @@ class Inventory:
             ],
             "applications": [a.to_dict() for a in self.applications],
             "usage": self.usage,
+            **({"cmdb": self.cmdb} if self.cmdb is not None else {}),
             "assets": [a.to_dict() | {"identity": idx[a.id]} for a in self.assets],
             # identities with more than one record; every asset above names its identity
             "identities": [i.to_dict() for i in idents if len(i.asset_ids) > 1],

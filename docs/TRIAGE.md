@@ -19,7 +19,7 @@ The same plans are available to an AI agent as the `triage` tool of [`keycensus 
 |---|---|
 | Priority | The worst finding: critical is P1, high P2, medium P3, the rest P4 |
 | Due date and why | The earliest of: the scan date for a critical or high finding, the certificate's expiry for an expiring certificate, 2027-03-15 for Chrome's P-256 CA distrust, and the post-quantum date the asset falls under (from the executive summary's milestones) |
-| Owner | The owner of each application linked to the asset (`applications:`, SBOM linking), then CODEOWNERS for code findings. With neither, the plan says the owner is unknown and suggests who to ask: the principals the key store authorises or the audit log saw |
+| Owner | The owner of each application linked to the asset (`applications:`, SBOM linking, the CMDB), then CODEOWNERS for code findings. With neither, the plan says the owner is unknown and suggests who to ask: the principals the key store authorises or the audit log saw |
 | Blast radius | Linked applications, authorised consumers (`used_by`), callers seen in audit logs (a caller that was only refused is left out), other copies of the same key or certificate, related assets (issuer, signed-by) and the places in code |
 | Findings | Every finding on the asset, most severe first, with its controls |
 | Same problem elsewhere | Each non-informational rule that also fires on other assets, with a count and examples: fix them in the same change |

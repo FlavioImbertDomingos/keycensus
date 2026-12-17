@@ -385,7 +385,7 @@ it from three kinds of evidence.
 | Evidence | Where it comes from | What it tells you |
 |---|---|---|
 | Inferred | Key store grants and policies (AWS, GCP, Azure, Vault, CipherTrust), AD CS enrollment, Kubernetes mounts, F5 and NetScaler virtual servers, Atalla key owners | Who may use the key |
-| Declared | Your SBOMs (CycloneDX, SPDX 2.2 and 2.3) and the `applications:` block | Which application says it uses the key |
+| Declared | Your SBOMs (CycloneDX, SPDX 2.2 and 2.3), the `applications:` block, and a ServiceNow CMDB export matched by hostname, cloud account or tag | Which application owns the key, and who owns the application |
 | Observed | CloudTrail, the Vault audit device, Key Vault `AuditEvent`, Google Cloud Audit Logs | Who actually called the key, and when |
 
 ```
@@ -400,7 +400,8 @@ A key nothing claims gets an `unlinked-asset` finding: either it is dead weight 
 depends on it. The CBOM gets application components with `dependsOn` edges, so Dependency-Track 5.1 and
 later can draw the graph. Authorization is not use, and scope differs by platform (Azure authorizes per
 vault, not per key); [docs/LINKING.md](docs/LINKING.md) and [docs/OBSERVED-USE.md](docs/OBSERVED-USE.md)
-explain how to read each.
+explain how to read each. Ambiguous CMDB matches are listed, never picked, and the report's link helper
+writes the `applications:` entry for any key nobody claims.
 
 <img width="1100" alt="Observed use in the report: CloudTrail and Vault audit logs with their windows, each key's callers with operations, refused calls, last call and whether the key store authorises them, and the authorised consumers that never called" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/observed-use.png" />
 
