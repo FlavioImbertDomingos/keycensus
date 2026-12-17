@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The README is reorganized for people evaluating keycensus for an organization: a contents list, why it
+  exists, an at-a-glance table, the demo, deployment modes, supported sources with their test stage, CI exit
+  codes, the security model, compliance evidence, and the documentation grouped by audience. The long
+  configuration example and the demo details fold away.
 - Ed25519, Ed448, DSA, ML-DSA and SLH-DSA keys are never counted as key-establishment keys. A Vault transit
   Ed25519 key was listed under the 2030 post-quantum key-establishment date, counted as harvest-now-decrypt-later
   and flagged `quantum-vulnerable-encryption`, because Vault reports `supports_derivation` for it and the collector
