@@ -99,10 +99,30 @@ def _variants(path: str, cwd: Path | None = None) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def _pairs(mapping: dict[str, str]) -> list[tuple[str, str]]:
+    """Every spelling of every path with its surrogate, longest first, so a file is replaced before its folder."""
+    return sorted(((v, s) for p, s in mapping.items() for v in _variants(p)), key=lambda vs: -len(vs[0]))
+
+
+def _replace(text: str, pairs: list[tuple[str, str]]) -> tuple[str, int]:
+    total = 0
+    for variant, sur in pairs:
+        n = text.count(variant)
+        if n:
+            text = text.replace(variant, sur)
+            total += n
+    return text, total
+
+
+def redact_text(text: str, mapping: dict[str, str]) -> str:
+    """One string, such as a JSON answer `keycensus mcp` is about to send."""
+    return _replace(text, _pairs(mapping))[0]
+
+
 def apply(out_dir: str | Path, names: list[str], mapping: dict[str, str]) -> int:
     """Rewrite the named output files in place. Returns how many replacements were made."""
     out = Path(out_dir)
-    pairs = sorted(((v, s) for p, s in mapping.items() for v in _variants(p)), key=lambda vs: -len(vs[0]))
+    pairs = _pairs(mapping)
     total = 0
     for name in names:
         f = out / name
@@ -112,11 +132,8 @@ def apply(out_dir: str | Path, names: list[str], mapping: dict[str, str]) -> int
             text = f.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for variant, sur in pairs:
-            n = text.count(variant)
-            if n:
-                text = text.replace(variant, sur)
-                total += n
+        text, n = _replace(text, pairs)
+        total += n
         f.write_text(text, encoding="utf-8")
     return total
 

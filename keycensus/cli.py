@@ -924,8 +924,24 @@ def _seconds(text: str) -> float:
     return float(text)
 
 
-if __name__ == "__main__":
-    main()
+@main.command()
+@click.option("-i", "--inventory", "inventory_path", default="out/inventory.json", show_default=True,
+              type=click.Path(dir_okay=False),
+              help="The inventory.json a scan wrote; re-read when it changes.")  # fmt: skip
+@click.option("--redact-paths", is_flag=True,
+              help="Replace file paths with path:<hash> surrogates before anything reaches the model.")  # fmt: skip
+@click.option("--audit-log", "audit_path", default=None, type=click.Path(dir_okay=False),
+              help="Append every tool call to this hash-chained audit log (audit verify).")  # fmt: skip
+def mcp(inventory_path, redact_paths, audit_path):
+    """Serve the inventory to an AI agent as read-only MCP tools, over stdin and stdout. See docs/MCP.md."""
+    from .audit import AuditLog
+    from .mcp_server import InventoryStore, Server, serve
+
+    logging.basicConfig(level=logging.WARNING, stream=sys.stderr)  # stdout carries the protocol only
+    if not Path(inventory_path).is_file():
+        click.echo(f"warning: {inventory_path} does not exist yet; tools answer once a scan writes it", err=True)
+    audit = AuditLog(audit_path) if audit_path else None
+    serve(Server(InventoryStore(inventory_path, redact_paths=redact_paths), audit))
 
 
 @main.command()
@@ -996,3 +1012,7 @@ def audit_verify(path, hmac_key_env, hmac_key_file):
     click.echo(msg)
     if not ok:
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

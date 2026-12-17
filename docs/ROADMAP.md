@@ -23,6 +23,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | CA certificates counted apart | implemented | The headline share covers your own keys and certificates; CA certificates are counted next to it and stay in the dated rows. |
 | Certificate lifetimes by issue date | implemented | `cert-long-validity` uses the CA/B Forum limit in force on the day a certificate was issued (398, 200, 100, 47 days). |
 | Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
+| AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as eight read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
 | PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
 
 ## Now: 0.26.0, Atalla payment HSMs
@@ -158,6 +159,18 @@ for a few dozen keys. These two items come before the web UI because they need n
 | Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
 | PCI scope for 4.2.1.1 and 12.3.3 | planned | Sources and endpoints tagged as carrying PAN get their own section: the keys and certificates (4.2.1.1) and the protocols and cipher suites (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted, so the scope is never assumed complete. |
 | A reason for every ignored line | planned | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and a policy setting makes a missing reason a finding. |
+
+### AI agent
+
+Step one, read-only access over MCP, is in the next release. The next two steps let an agent do more than
+read, and only these need write access, so each keeps the scanner deterministic and adds the controls an
+agent acting on real systems needs: its own identity, short-lived and narrow credentials, a fixed list of
+allowed actions enforced outside the model, one approval per write, and every step in the audit log.
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Triage and remediation plans | planned | From a finding to a plan: the owner (applications, `used_by`, CODEOWNERS), the blast radius (everything that uses the key or certificate), related findings grouped, and a draft ticket or plan written for a person. Still read-only: it writes text, never changes a system. Works with no model at all from the same data, so the plan can be checked. |
+| Actions after approval | planned | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
 
 ### Collector qualification
 

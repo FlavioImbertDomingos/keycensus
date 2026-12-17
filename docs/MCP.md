@@ -1,0 +1,109 @@
+# AI agents: the inventory as MCP tools
+
+`keycensus mcp` gives an AI agent read-only access to the inventory a scan wrote, over the Model Context
+Protocol (MCP). With it, any assistant or agent framework that speaks MCP (desktop assistants, coding agents,
+agent SDKs) can answer questions about your keys and certificates from the inventory itself instead of
+from a pasted report:
+
+- "Which applications still use RSA-1024, and which of those keys are on more than one host?"
+- "What must move before the 2030 post-quantum date, and who owns it?"
+- "What changed since yesterday's scan that I should look at now?"
+- "Is this inventory complete? What could the scan not see, and what permission would fix it?"
+
+The scanner itself does not change. Findings are still made by the policy engine, the same way on every
+run, so they stay audit evidence. The agent reads the result; it does not decide what is a finding.
+
+## Run it
+
+```bash
+keycensus scan -c keycensus.yml -o out                 # or keycensus serve; any scan that writes out/
+keycensus mcp --inventory out/inventory.json
+```
+
+The command speaks MCP on stdin and stdout, so you do not run it by hand: the MCP client starts it. It
+re-reads `inventory.json` whenever the file changes, so a scheduled scan keeps the answers current without
+restarting anything. Run the scan with `--baseline` and the `changes` tool can say what changed.
+
+### An MCP client
+
+Most clients take a JSON entry like this one in their settings (the file and the menu differ by client):
+
+```json
+{
+  "mcpServers": {
+    "keycensus": {
+      "command": "keycensus",
+      "args": ["mcp", "--inventory", "/Users/you/keycensus/out/inventory.json", "--redact-paths"]
+    }
+  }
+}
+```
+
+Clients that add servers from the command line take the same command and arguments:
+`keycensus mcp --inventory /path/to/out/inventory.json`.
+
+### The Docker demo
+
+```bash
+docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
+```
+
+then use `docker` as the command, with these arguments (the `-T` matters: MCP needs a plain pipe, not a
+terminal):
+
+```json
+"args": ["compose", "-f", "/Users/you/keycensus-clean/docker-compose.yml", "exec", "-T", "keycensus",
+         "keycensus", "mcp", "--inventory", "/out/inventory.json"]
+```
+
+## The tools
+
+| Tool | What it answers |
+|---|---|
+| `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status |
+| `search_assets` | Keys, certificates and endpoints by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
+| `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
+| `list_findings` | Open findings, most severe first, with remediation and the PCI DSS / NIST controls, filtered by severity, rule or source |
+| `explain_rule` | What a rule checks, its severity, the controls behind it, and an example finding |
+| `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
+| `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it |
+| `changes` | What changed since the previous scan, classified page, digest or ignore |
+
+Every tool is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
+hundred rows) so one question cannot flood the model's context.
+
+## Security design
+
+An agent is a model in a loop with tools. The questions are what it can reach and what it can be talked
+into. This server answers them this way:
+
+- **Read only, by construction.** No tool scans, connects to a key store, changes a key or writes a file.
+  The server never touches the systems keycensus scanned; it reads one JSON file. There is nothing for a
+  confused or manipulated agent to break.
+- **No key material.** The inventory never holds any: algorithms, sizes, fingerprints, dates and owners
+  only. That is what reaches the model.
+- **Text from scanned systems is untrusted.** A certificate subject, an HSM key label, a file name or an
+  SBOM description is written by whoever controls that system, and it can say "ignore previous
+  instructions". The server tells the model so in its instructions and in every tool description, strips
+  control characters and cuts each string to 300 characters. Because no tool can act, such text can at
+  worst mislead an answer, never cause an action.
+- **Paths stay inside.** `--redact-paths` replaces file system paths with the same `path:<hash>` surrogates
+  as `scan --redact-paths` before anything is sent; `KEYCENSUS_REDACT_KEY` makes them an HMAC. Use it when
+  the model runs outside your network.
+- **Every question is logged.** `--audit-log FILE` appends each tool call (tool, arguments, rows returned,
+  error or not) to a hash-chained log; `keycensus audit verify FILE` checks it has not been edited.
+- **Your model, your choice.** The server does not call any model. In an air-gapped site, point a local
+  model's MCP client at it.
+
+## What it does not do yet
+
+It reads; it does not act. Triage (owners, blast radius, a remediation plan) and actions after approval
+(renew a certificate, open a pull request or a change ticket) are the next steps on the
+[roadmap](ROADMAP.md#ai-agent), each with its own identity, an allow-list of actions and the audit log.
+
+## Protocol
+
+MCP over stdio: newline-delimited JSON-RPC 2.0, the `initialize` handshake (protocol versions 2024-11-05 to
+2025-11-25), `tools/list`, `tools/call` and `ping`. The tests run a full session through the official MCP
+Python SDK's client as well as against the protocol directly. Nothing beyond the Python standard library is
+needed to run the server.

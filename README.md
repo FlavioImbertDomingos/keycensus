@@ -311,6 +311,7 @@ keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-page       # exit 5 if the estate got worse
 keycensus keygen --out keycensus-signing && keycensus verify out --public-key keycensus-signing.pub.pem   # signed scans
 keycensus scan --offline -c keycensus.yml -o out --redact-paths                            # air-gapped host, paths hidden
+keycensus mcp --inventory out/inventory.json                                                # read-only tools for an AI agent (MCP)
 keycensus audit verify /var/log/keycensus/audit.jsonl                                       # check the audit chain
 keycensus diff last/inventory.json out/inventory.json -f markdown                           # or text / json
 keycensus link -c keycensus.yml -i out/inventory.json --sbom sboms/payments-api.cdx.json -o out   # SBOM ↔ CBOM
@@ -426,6 +427,7 @@ Prometheus. Urgency is re-mappable per estate (`changes.urgency` in the config),
 - [docs/INTEGRATION-TESTS.md](docs/INTEGRATION-TESTS.md) — live tests against real Azure / GCP accounts via OIDC (harness ready, not yet run)
 - [docs/QUALIFICATION.md](docs/QUALIFICATION.md) — what each collector was tested against, and its known limits
 - [docs/DOCTOR.md](docs/DOCTOR.md) — `keycensus doctor`: what each source reached, what it missed, and the grant that fixes it
+- [docs/MCP.md](docs/MCP.md) — `keycensus mcp`: the inventory as read-only tools for an AI agent (any MCP client), and how it handles untrusted text
 - [docs/SECRETS.md](docs/SECRETS.md) — keycensus's own credentials from Vault (AppRole, Kubernetes, Agent), cloud secret stores, files or env vars, never the config file
 - [docs/OFFLINE.md](docs/OFFLINE.md) — air-gapped scans: `--offline`, the strace proof in CI, `--redact-paths`, carrying a signed result out
 - [docs/IDENTITY.md](docs/IDENTITY.md) — the same certificate or key in several places as one asset, and how assets relate
