@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Ed25519, Ed448, DSA, ML-DSA and SLH-DSA keys are never counted as key-establishment keys. A Vault transit
+  Ed25519 key was listed under the 2030 post-quantum key-establishment date, counted as harvest-now-decrypt-later
+  and flagged `quantum-vulnerable-encryption`, because Vault reports `supports_derivation` for it and the collector
+  turned that into a "derive" purpose. Vault's derivation is per-context derived keys, not key agreement: the
+  collector now records it as `extra.context_derivation` instead, and these algorithms fall due at the 2031
+  signatures date whatever purposes a source reports. In the demo the 2030 row goes from 7 assets to 6.
 - `keycensus mcp`: the inventory as read-only tools for an AI agent, over the Model Context Protocol. Any MCP
   client (a desktop assistant, a coding agent, an agent framework) can ask for a summary, search keys and certificates, open one asset
   with its findings and the other places it was found, list findings, explain a rule, see what the scan could

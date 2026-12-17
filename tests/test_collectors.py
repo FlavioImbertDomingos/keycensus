@@ -149,7 +149,7 @@ def test_vault_collector(monkeypatch):
     monkeypatch.setenv("VT", "s.token")
     responses.add(responses.GET, f"{VAULT}/v1/sys/mounts", json={"data": {
         "transit/": {"type": "transit"}, "pki/": {"type": "pki"}, "secret/": {"type": "kv"}}})  # fmt: skip
-    responses.add(responses.GET, f"{VAULT}/v1/transit/keys", json={"data": {"keys": ["dek", "rsa"]}})
+    responses.add(responses.GET, f"{VAULT}/v1/transit/keys", json={"data": {"keys": ["dek", "rsa", "ed"]}})
     responses.add(
         responses.GET,
         f"{VAULT}/v1/sys/policies/acl",
@@ -173,6 +173,9 @@ def test_vault_collector(monkeypatch):
         "type": "rsa-2048", "keys": {"1": {"creation_time": "2024-01-01T00:00:00Z", "name": "rsa-2048"}},
         "latest_version": 1, "auto_rotate_period": 0, "exportable": True,
         "supports_encryption": True, "supports_signing": True}})  # fmt: skip
+    responses.add(responses.GET, f"{VAULT}/v1/transit/keys/ed", json={"data": {
+        "type": "ed25519", "keys": {"1": 1700000000}, "latest_version": 1,
+        "supports_encryption": False, "supports_signing": True, "supports_derivation": True}})  # fmt: skip
     _, cert = make_cert("app.demo.bank", days_valid=10, issuer="Root", issuer_key=None)
     responses.add(responses.GET, f"{VAULT}/v1/pki/certs", json={"data": {"keys": ["aa-bb"]}})
     responses.add(
@@ -188,6 +191,9 @@ def test_vault_collector(monkeypatch):
     assert by["dek"].rotation_enabled is True and by["dek"].last_rotated.year == 2024
     assert by["rsa"].algorithm == "RSA" and by["rsa"].exportable and by["rsa"].rotation_enabled is False
     assert "sign" in by["rsa"].purposes and "encrypt" in by["rsa"].purposes
+    # supports_derivation is per-context key derivation, not key agreement
+    assert by["ed"].algorithm == "Ed25519" and by["ed"].purposes == ["sign", "verify"]
+    assert by["ed"].extra["context_derivation"] is True
     assert by["app.demo.bank"].kind == KIND_CERTIFICATE and by["app.demo.bank"].source_type == "vault-pki"
     # ACL policies -> consumers (ops matches every key via transit/keys/*; payments-api only dek)
     assert {u["id"] for u in by["dek"].used_by} == {"payments-api", "ops"}

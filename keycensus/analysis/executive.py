@@ -32,6 +32,7 @@ from ..model import (
     KIND_ALGORITHM,
     KIND_CERTIFICATE,
     KIND_PROTOCOL,
+    SIGNATURE_ONLY_ALGORITHMS,
     CryptoAsset,
     Inventory,
 )
@@ -118,7 +119,7 @@ def _population(inv: Inventory) -> list[CryptoAsset]:
 
 def _use(a: CryptoAsset) -> str:
     """key-establishment | signature | unknown, for a quantum-vulnerable key or certificate."""
-    if a.kind == KIND_CERTIFICATE:
+    if a.kind == KIND_CERTIFICATE or a.algorithm in SIGNATURE_ONLY_ALGORITHMS:
         return "signature"
     purposes = {p.lower() for p in a.purposes}
     if a.algorithm in (ALG_DH, ALG_X25519) or purposes & KEY_ESTABLISHMENT_PURPOSES:
