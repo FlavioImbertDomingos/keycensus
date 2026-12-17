@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>keycensus mcp</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Rendered by make_images.py into docs/img/ai-agent-mcp.png. The DATA block is filled from a real
+     keycensus mcp session against the sample estate, so the tool result shown is what the server returned. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111827;font:17px/1.45 Inter,system-ui,sans-serif}
+#page{width:1700px;padding:36px 56px 40px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:48px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.05}
+.sub{color:#374151;font-size:20px;margin-top:10px}
+.pill{background:#dcf5ea;color:#0f5b43;font-weight:700;border-radius:22px;padding:10px 26px;font-size:16px;font-family:"JetBrains Mono",monospace}
+.row{display:grid;gap:26px;margin-top:30px}
+.r1{grid-template-columns:1fr 1.05fr 1fr}
+.panel{border-radius:22px;border:2px solid var(--b);background:var(--bg);padding:24px 26px 26px 30px;position:relative}
+.panel:before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:9px;border-radius:22px 0 0 22px;background:var(--c)}
+.t{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);letter-spacing:.005em}
+.chip{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--c);background:var(--chip);border-radius:14px;padding:6px 14px;white-space:nowrap}
+.lede{color:#374151;margin:8px 0 18px;font-size:17px}
+.box{background:#fff;border:2px solid var(--b);border-radius:14px;padding:14px 18px;margin-top:12px}
+.lab{font-size:12.5px;font-weight:700;letter-spacing:.07em;color:var(--c);text-transform:uppercase;margin-bottom:6px}
+.q{font-size:19px;font-weight:600}
+.call{font-size:14.5px;color:#111827;white-space:pre-wrap}
+.ans{font-size:16px;color:#1f2937}
+.small{font-size:13.5px;color:#4b5563;margin-top:6px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{background:#fff;border:2px solid var(--b);border-radius:12px;padding:10px 14px}
+.tool code{font-size:15px;font-weight:500;color:#1e3a8a}
+.tool div{font-size:13.5px;color:#4b5563;margin-top:2px}
+.hints{margin-top:14px;background:var(--chip);border-radius:12px;padding:10px 14px;font-size:13.5px;text-align:center;color:#1e3a8a}
+.json{font-size:13.5px;white-space:pre;background:#fbfaff;line-height:1.5;overflow:hidden}
+.k{color:#6d28d9}.s{color:#0f766e}.n{color:#b45309}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files span{background:#fff;border:2px solid var(--b);border-radius:18px;padding:5px 14px;font-size:14.5px}
+.r2{grid-template-columns:1fr}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:6px}
+.card{background:#fff;border:2px solid var(--b);border-radius:14px;padding:16px 18px}
+.card b{display:block;font-size:18px;margin-bottom:6px}
+.card p{margin:0;font-size:14.5px;color:#374151}
+.card code{font-size:13.5px;color:#9a3412}
+.next{border:2px solid #e5e7eb;background:#f9fafb;border-radius:22px;padding:22px 30px;margin-top:26px;display:grid;grid-template-columns:220px 1fr 1fr;gap:30px}
+.next .lab{color:#374151}
+.next b{display:block;font-size:19px;margin-bottom:6px}
+.next p{margin:0;font-size:15px;color:#374151}
+.foot{text-align:center;font-weight:800;letter-spacing:.04em;margin-top:26px;font-size:16px}
+.asks{margin-top:12px;display:grid;gap:8px}
+.asks div{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff;border:2px solid var(--b);border-radius:12px;padding:9px 14px;font-size:15px}
+.asks code{font-size:13.5px;color:#6d28d9;text-align:right}
+.arrow{position:absolute;top:50%;right:-27px;width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid var(--c);transform:translateY(-50%);z-index:3}
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="head">
+    <div>
+      <h1>An AI agent reads the inventory</h1>
+      <div class="sub">keycensus mcp: eight read-only tools over the Model Context Protocol. The agent asks; it never touches a key store.</div>
+    </div>
+    <div class="pill">keycensus mcp</div>
+  </div>
+
+  <div class="row r1">
+    <div class="panel" style="--c:#0f766e;--b:#99e0cf;--bg:#effbf7;--chip:#d5f3ea">
+      <div class="t"><h2>1 THE AGENT</h2><span class="chip">ANY MCP CLIENT</span></div>
+      <div class="lede">A desktop assistant, a coding agent or your own agent framework, started with <code>keycensus mcp</code> as its server.</div>
+      <div class="box"><div class="lab">You ask</div><div class="q" id="question"></div></div>
+      <div class="box"><div class="lab">It calls a tool</div><div class="call mono" id="call"></div></div>
+      <div class="box"><div class="lab">It answers from the result</div><div class="ans" id="answer"></div>
+        <div class="small">Every name and number comes from the tool result, not from the model's memory.</div></div>
+      <span class="arrow"></span>
+    </div>
+
+    <div class="panel" style="--c:#1d4ed8;--b:#bcccf7;--bg:#f2f5fe;--chip:#dbe4fc">
+      <div class="t"><h2>2 KEYCENSUS MCP</h2><span class="chip">STDIO</span></div>
+      <div class="lede">One process per client, no network port, no new dependency. Arguments are checked against a strict schema.</div>
+      <div class="tools" id="tools"></div>
+      <div class="hints mono">readOnlyHint: true · destructiveHint: false · idempotentHint: true · openWorldHint: false</div>
+      <span class="arrow"></span>
+    </div>
+
+    <div class="panel" style="--c:#7c3aed;--b:#d8c8fb;--bg:#faf7ff;--chip:#ece4fe">
+      <div class="t"><h2>3 THE INVENTORY</h2><span class="chip">FILES ON DISK</span></div>
+      <div class="lede">What <code>keycensus scan</code> already wrote. The server re-reads it when the file changes, so a rescan shows up without a restart.</div>
+      <div class="files mono"><span>inventory.json</span><span>diff.json</span><span>changes.json</span></div>
+      <div class="box"><div class="lab">What came back</div><div class="json mono" id="result"></div></div>
+      <div class="lab" style="margin-top:20px">Other questions, other tools</div>
+      <div class="asks">
+        <div>Which certificates expire this month?<code>search_assets</code></div>
+        <div>Where else is this key?<code>get_asset</code></div>
+        <div>Why is this flagged, and under which control?<code>explain_rule</code></div>
+        <div>What did the scan not reach, and how do I fix it?<code>coverage</code></div>
+        <div>What got worse since the last scan?<code>changes</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row r2">
+    <div class="panel" style="--c:#c2410c;--b:#f6d79c;--bg:#fffbeb;--chip:#fdecc8">
+      <div class="t"><h2>4 GUARDRAILS</h2><span class="chip">BUILT IN, NOT LEFT TO THE MODEL</span></div>
+      <div class="lede">The server limits what reaches the agent, whatever the agent asks for.</div>
+      <div class="cards">
+        <div class="card"><b>Read-only</b><p>No tool scans, connects to a source or changes anything. Writes are a later, separate step.</p></div>
+        <div class="card"><b>Untrusted text</b><p>Names, subjects and labels come from scanned systems. They are marked as data, stripped of control characters and cut at 300 characters.</p></div>
+        <div class="card"><b>No key material</b><p>The inventory holds algorithms, sizes, dates and fingerprints. No private key ever reaches the model.</p></div>
+        <div class="card"><b>Paths hidden</b><p><code>--redact-paths</code> replaces file paths with stable surrogates in every answer.</p></div>
+        <div class="card"><b>Every call logged</b><p><code>--audit-log</code> records each tool call, its arguments and rows in a hash chain that <code>keycensus audit verify</code> checks.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next">
+    <div><div class="lab">Next on the roadmap</div></div>
+    <div><b>Triage and remediation plans</b><p>The agent ranks findings and drafts the fix for each, for a person to review.</p></div>
+    <div><b>Actions after approval</b><p>Its own Vault role and short-lived credentials, an allow-list enforced outside the model, one approval per write, and a kill switch.</p></div>
+  </div>
+
+  <div class="foot">THE SCANNER STAYS DETERMINISTIC. THE AGENT READS WHAT IT FOUND.</div>
+</div>
+<script>
+const DATA = /*DATA*/null;
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+document.getElementById("question").textContent = DATA.question;
+document.getElementById("call").textContent = DATA.call;
+document.getElementById("answer").textContent = DATA.answer;
+document.getElementById("tools").innerHTML = DATA.tools.map(t => `<div class="tool"><code>${esc(t.name)}</code><div>${esc(t.title)}</div></div>`).join("");
+document.getElementById("result").innerHTML = esc(DATA.result)
+  .replace(/("[\w-]+")(:)/g, '<span class="k">$1</span>$2')
+  .replace(/(: )("[^"]*")/g, '$1<span class="s">$2</span>')
+  .replace(/(: )(-?\d+)/g, '$1<span class="n">$2</span>');
+window.ready = true;
+</script>
+</body>
+</html>

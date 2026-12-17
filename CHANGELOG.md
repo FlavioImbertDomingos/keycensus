@@ -16,6 +16,11 @@
   stripped of control characters and cut to 300 characters. `--redact-paths` hides file paths and
   `--audit-log` records every tool call in a hash-chained log. No new dependency; the tests run a session
   through the official MCP Python SDK. See docs/MCP.md.
+- `pqc_plan` in `keycensus mcp` gives each endpoint's `key_exchange`, since an endpoint falls due for its key
+  exchange and its `display_algorithm` says nothing about it.
+- README and docs/MCP.md have a diagram of an agent using `keycensus mcp` (docs/img/ai-agent-mcp.png), built by
+  `packaging/readme/make_images.py` from a real tool call against the sample estate. The 3D map has the MCP
+  output and the Atalla, F5 BIG-IP and NetScaler sources (19 kinds of source).
 - `python -m keycensus.cli keygen`, `verify` and `mcp` work: `cli.py` ran the command line before those
   commands were defined, so started that way they were missing. The `keycensus` command was not affected.
 - The executive summary is in plain words: what to fix now, what to plan, what is already done and what was

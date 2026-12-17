@@ -3,7 +3,8 @@
     pip install playwright && python -m playwright install chromium     # once
     python packaging/readme/make_images.py
 
-Writes docs/img/report.png, findings.png, observed-use.png and keycensus-3d.gif (ffmpeg needed for the GIF).
+Writes docs/img/report.png, findings.png, observed-use.png, ai-agent-mcp.png and keycensus-3d.gif (ffmpeg needed
+for the GIF). ai-agent-mcp.png shows a real `keycensus mcp` tool call against the same estate.
 The estate is sample data: files made here with `cryptography` and read by the real `pem` and `code`
 collectors, plus key store records shaped like the cloud collectors' output, and the recorded audit logs from
 tests/fixtures/usage.
@@ -31,8 +32,9 @@ from keycensus.analysis import chrome_p256  # noqa: E402
 from keycensus.analysis.policy import Policy, evaluate  # noqa: E402
 from keycensus.collectors import build  # noqa: E402
 from keycensus.config import SourceConfig  # noqa: E402
-from keycensus.exporters import html_report  # noqa: E402
+from keycensus.exporters import html_report, json_export  # noqa: E402
 from keycensus.linking import apply as link_apply  # noqa: E402
+from keycensus.mcp_server import InventoryStore, Server  # noqa: E402
 from keycensus.model import KIND_PROTOCOL, CryptoAsset, Inventory, SourceResult, utcnow  # noqa: E402
 from keycensus.usage import apply as usage_apply  # noqa: E402
 
@@ -153,6 +155,56 @@ def estate() -> Inventory:
     return inv
 
 
+def mcp_page(inv: Inventory, work: Path) -> Path:
+    """Fill packaging/readme/mcp.html with a real pqc_plan call against the sample estate."""
+    import json  # noqa: PLC0415
+
+    path = work / "inventory.json"
+    path.write_text(json_export.render(inv))
+    server = Server(InventoryStore(path))
+    milestone = "key-establishment-2030"
+    reply = server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                           "params": {"name": "pqc_plan", "arguments": {"milestone": milestone}}})  # fmt: skip
+    m = json.loads(reply["result"]["content"][0]["text"])["milestones"][0]
+    tools = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
+
+    keys = [a for a in m["asset_list"] if a["kind"] != KIND_PROTOCOL]
+    eps = [a for a in m["asset_list"] if a["kind"] == KIND_PROTOCOL]
+
+    def plural(n, word):
+        return f"{n} {word}{'' if n == 1 else 's'}"
+
+    parts = [f"{a['name']} ({a['display_algorithm']}, "
+             + (f"used by {', '.join(a['applications'])})" if a["applications"] else "no application claims it)")
+             for a in keys]  # fmt: skip
+    parts += [f"{a['name']}, which still negotiates {a.get('key_exchange') or 'a classical'} key exchange"
+              for a in eps]  # fmt: skip
+    counts = " and ".join(x for x in (plural(len(keys), "key") if keys else "",
+                                      plural(len(eps), "endpoint") if eps else "") if x)  # fmt: skip
+    answer = f"{counts} must move to post-quantum key establishment by {m['date']}: " + "; ".join(parts) + "."
+    rows = []
+    for a in m["asset_list"]:
+        alg = a.get("key_exchange") if a["kind"] == KIND_PROTOCOL else a["display_algorithm"]
+        field = "key_exchange" if a["kind"] == KIND_PROTOCOL else "display_algorithm"
+        rows.append(f'    {{"name": "{a["name"]}", "kind": "{a["kind"]}",\n     "{field}": "{alg}", '
+                    f'"source": "{a["source"]}"}}')  # fmt: skip
+    result = (
+        f'{{"id": "{m["id"]}",\n "date": "{m["date"]}",\n "assets": {m["assets"]}, '
+        f'"endpoints": {m["endpoints"]},\n "asset_list": [\n' + ",\n".join(rows) + "\n ]}"
+    )
+    data = {
+        "question": "What has to move before the 2030 post-quantum key-establishment date?",
+        "call": json.dumps({"name": "pqc_plan", "arguments": {"milestone": milestone}}, indent=1),
+        "answer": answer,
+        "result": result,
+        "tools": [{"name": t["name"], "title": t["annotations"]["title"]} for t in tools],
+    }
+    page = work / "_mcp.html"
+    template = (ROOT / "packaging" / "readme" / "mcp.html").read_text()
+    page.write_text(template.replace("/*DATA*/null", json.dumps(data)))
+    return page
+
+
 def main() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -169,6 +221,13 @@ def main() -> None:
             box = page.locator(f"h2:text-matches('^{heading} ')").bounding_box()
             page.screenshot(path=str(OUT / name), full_page=True,
                             clip={"x": 0, "y": box["y"] - 16, "width": 1100, "height": height})  # fmt: skip
+        page = b.new_page(viewport={"width": 1700, "height": 1200}, device_scale_factor=2)
+        page.goto(mcp_page(inv, frames).as_uri())
+        page.wait_for_function("window.ready", timeout=30000)
+        page.evaluate("document.fonts.ready")
+        page.locator("#page").screenshot(path=str(OUT / "ai-agent-mcp.png"))
+        (frames / "_mcp.html").unlink()
+        (frames / "inventory.json").unlink()
         page = b.new_page(viewport={"width": 960, "height": 640}, device_scale_factor=1)
         page.goto((ROOT / "docs" / "3d" / "index.html").as_uri() + "#capture")
         page.wait_for_function("window.__kc && window.__kc.ready", timeout=30000)

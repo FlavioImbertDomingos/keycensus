@@ -145,6 +145,13 @@ def _row(a: dict, findings: list[dict], places: dict[str, int]) -> dict[str, Any
     }  # fmt: skip
 
 
+def _plan_row(a: dict) -> dict[str, Any]:
+    row = {k: a.get(k) for k in ("id", "name", "kind", "display_algorithm", "source", "applications")}
+    if a.get("kind") == "protocol":  # an endpoint is due for its key exchange, which display_algorithm does not show
+        row["key_exchange"] = a.get("key_exchange")
+    return row
+
+
 def _limit(args: dict, default: int, cap: int) -> int:
     try:
         n = int(args.get("limit", default))
@@ -310,8 +317,7 @@ def tool_pqc_plan(d: dict, args: dict, store: InventoryStore) -> dict:
         if want and m.get("id") != want:
             continue
         ids = m.get("asset_ids") or []
-        assets = [{k: by_id[i].get(k) for k in ("id", "name", "kind", "display_algorithm", "source", "applications")}
-                  for i in ids[:n] if i in by_id]  # fmt: skip
+        assets = [_plan_row(by_id[i]) for i in ids[:n] if i in by_id]
         ms.append({**{k: m.get(k) for k in ("id", "date", "title", "basis", "binding", "covers", "assets",
                                             "endpoints", "days_left", "past")},
                    "listed": len(assets), "asset_list": assets})  # fmt: skip

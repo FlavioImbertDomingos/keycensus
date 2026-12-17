@@ -1,5 +1,7 @@
 # AI agents: the inventory as MCP tools
 
+<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the eight read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
+
 `keycensus mcp` gives an AI agent read-only access to the inventory a scan wrote, over the Model Context
 Protocol (MCP). With it, any assistant or agent framework that speaks MCP (desktop assistants, coding agents,
 agent SDKs) can answer questions about your keys and certificates from the inventory itself instead of
