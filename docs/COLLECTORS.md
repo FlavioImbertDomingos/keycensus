@@ -23,6 +23,7 @@ SoftHSM ... anything with a PKCS#11 library.
   hardware_backed: true             # default true
   fips_validated: true              # optional, adds certificationLevel to the CBOM
   tags: {site: phx-dc1}
+  pci_scope: true                   # any source: its assets protect PAN (docs/PCI-SCOPE.md)
 ```
 
 | Vendor | `module` (typical) |

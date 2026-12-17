@@ -25,6 +25,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
 | AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as nine read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes, triage). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
 | Triage and remediation plans | implemented | `keycensus triage` and the MCP `triage` tool: from an asset's findings to a plan with the owner (linked applications, CODEOWNERS), the blast radius (applications, `used_by`, audit-log callers, copies, relationships, code locations), the due date and why, related findings to fix together, steps, a done-when check and a draft ticket. Read-only, and built from inventory.json alone with no model, so the same scan always gives the same plan. See [TRIAGE.md](TRIAGE.md). |
+| PCI scope for 4.2.1.1 and 12.3.3 | implemented | Sources, endpoints (`pci_scope_endpoints`) and applications tagged with `pci_scope` get their own report section: the keys and certificates (4.2.1.1) and the protocols, cipher suites and algorithms (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted and named, and the section says the scope is not complete until each is tagged in or out. See [PCI-SCOPE.md](PCI-SCOPE.md). |
 | Old TLS versions: refused, or not tested | implemented | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector lists them as not tested, with an info finding, instead of reporting them as not accepted. |
 | Certificate Transparency rate limits | implemented | With no Cert Spotter API key, the first 429 ends the source, and the error and `doctor` both name the key setting. |
 | A reason for every ignored line | implemented | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and the `ignore-without-reason` rule makes a missing reason a finding. |
@@ -160,7 +161,6 @@ for a few dozen keys. These two items come before the web UI because they need n
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
-| PCI scope for 4.2.1.1 and 12.3.3 | planned | Sources and endpoints tagged as carrying PAN get their own section: the keys and certificates (4.2.1.1) and the protocols and cipher suites (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted, so the scope is never assumed complete. |
 
 ### AI agent
 

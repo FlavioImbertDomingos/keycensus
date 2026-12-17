@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- PCI DSS scope. Tag what carries PAN with `pci_scope: true` on a source or an application, or
+  `pci_scope_endpoints` patterns on a source, and `pci_scope: false` for what you reviewed and left out. The
+  report gets a "PCI DSS scope" section with the 4.2.1.1 table (keys and certificates: purpose, where, the
+  applications that use them, expiry) and the 12.3.3 table (endpoints and algorithms in use: protocol version,
+  cipher suites, key exchange, older versions accepted). Endpoints nobody tagged are counted and named, and
+  the section says the scope is not complete until each is tagged. Also in inventory.json (`pci_scope`), the
+  scan summary and the MCP `summary` tool. See docs/PCI-SCOPE.md.
+
 - `keycensus triage`: a remediation plan and a draft ticket for each asset that needs work, or for one asset
   (`--asset`). A plan has the priority, the due date and why, the owner (from linked applications, then
   CODEOWNERS), the blast radius (applications, authorised consumers, audit-log callers, other copies, related

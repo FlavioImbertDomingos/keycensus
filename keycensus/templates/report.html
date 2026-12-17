@@ -165,6 +165,36 @@
   </p>
   {% endif %}
 
+{% if pci %}
+<h2 id="pci-scope">PCI DSS scope</h2>
+<p class="coverage {{ 'complete' if pci.complete else 'partial' }}">
+  {{ pci.in_scope }} asset(s) tagged as carrying PAN{% if pci.applications_in_scope %} (applications: {{ pci.applications_in_scope|join(', ') }}){% endif %}, {{ pci.out_of_scope }} tagged out.
+  {% if pci.untagged_endpoints %}<strong>{{ pci.untagged_endpoints }} endpoint(s) are not tagged in or out, so this scope is not complete:</strong> {{ pci.untagged_endpoint_names|join(', ') }}.{% else %}Every endpoint is tagged.{% endif %}
+  {{ pci.untagged }} asset(s) in all are untagged.
+</p>
+<h3>4.2.1.1 Trusted keys and certificates ({{ pci.keys_and_certificates|length }})</h3>
+<table>
+  <thead><tr><th>Name</th><th>Algorithm</th><th>Purpose</th><th>Where</th><th>Applications</th><th>Expires</th><th>Worst finding</th></tr></thead>
+  <tbody>
+  {% for r in pci.keys_and_certificates %}
+  <tr><td>{{ r.name }}<div class="small muted">{{ r.source }}</div></td><td>{{ r.algorithm or '—' }}</td><td>{{ r.purpose }}</td><td class="small"><code>{{ r.where }}</code></td>
+      <td>{{ r.applications|join(', ') or '—' }}</td><td class="small">{{ (r.expires or '—')[:10] }}</td><td>{{ r.worst_finding or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h3>12.3.3 Protocols, cipher suites and algorithms in use ({{ pci.protocols_and_algorithms|length }})</h3>
+<table>
+  <thead><tr><th>Where</th><th>Purpose</th><th>Version</th><th>Cipher suites / algorithm</th><th>Key exchange</th><th>Also accepts</th><th>Worst finding</th></tr></thead>
+  <tbody>
+  {% for r in pci.protocols_and_algorithms %}
+  <tr><td><code>{{ r.where }}</code><div class="small muted">{{ r.source }}</div></td><td>{{ r.purpose }}</td><td>{{ r.protocol_version or '—' }}</td>
+      <td class="small">{{ r.algorithm or (r.cipher_suites|join(', ')) or '—' }}</td><td>{{ r.key_exchange or '—' }}</td><td>{{ r.weak_versions_accepted|join(', ') or '—' }}</td><td>{{ r.worst_finding or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if pci.algorithms_in_scope %}<p class="small muted">Key and certificate algorithms in scope: {% for k, v in pci.algorithms_in_scope.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% endif %}
+
 <h2>Findings ({{ findings|length }})</h2>
 {% if findings %}
 <table>

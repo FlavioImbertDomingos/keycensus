@@ -116,4 +116,26 @@ class Collector(ABC):
                                                            "note": self.VENDOR_FIPS_NOTE}  # fmt: skip
         tags = dict(self.opt.get("tags") or {})
         tags.update(kwargs.pop("tags", {}) or {})
+        scope = self.pci_scope(kwargs)
+        if scope:
+            tags["pci_scope"] = scope
         return CryptoAsset(tags=tags, **kwargs)
+
+    def pci_scope(self, kwargs: dict) -> str | None:
+        """'in' when the source (`pci_scope: true`) or a `pci_scope_endpoints` pattern says this asset carries
+        PAN, 'out' for `pci_scope: false`, None when nobody said (docs/PCI-SCOPE.md)."""
+        import fnmatch  # noqa: PLC0415
+
+        patterns = self.opt.get("pci_scope_endpoints") or []
+        if isinstance(patterns, str):
+            patterns = [patterns]
+        if patterns:
+            where = {str(kwargs.get("location") or ""), str(kwargs.get("name") or "")}
+            if any(fnmatch.fnmatch(w, str(p)) for w in where if w for p in patterns):
+                return "in"
+        flag = self.opt.get("pci_scope")
+        if flag is True:
+            return "in"
+        if flag is False:
+            return "out"
+        return None

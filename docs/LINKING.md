@@ -27,6 +27,7 @@ Each needs one extra read permission (`kms:ListGrants` + `kms:GetKeyPolicy`, `ge
 applications:
   - sbom: sboms/payments-api.cdx.json     # CycloneDX JSON; name/version/purl/bom-ref from metadata.component
     owner: payments-team                  # else metadata.component.supplier.name
+    pci_scope: true                       # its keys protect PAN: in the PCI DSS scope section (PCI-SCOPE.md)
   - sbom: sboms/batch-reporting.spdx.json # SPDX 2.2/2.3 JSON works too; identity from the DESCRIBES package
     uses:                                 # selectors: keys AND-ed inside one entry, entries OR-ed
       - {source: luna-payments, name: "pan-*"}

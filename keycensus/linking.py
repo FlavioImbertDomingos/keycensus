@@ -68,6 +68,7 @@ def load_applications(entries: list[dict] | None, base_dir: str | Path | None = 
             owner=_str_or_none(raw.get("owner")),
             description=_str_or_none(raw.get("description")),
             uses=[u for u in (raw.get("uses") or []) if isinstance(u, dict)],
+            pci_scope=raw.get("pci_scope") if isinstance(raw.get("pci_scope"), bool) else None,
         )
         for u in app.uses:
             bad = set(u) - SELECTOR_KEYS

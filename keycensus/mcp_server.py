@@ -188,6 +188,9 @@ def tool_summary(d: dict, args: dict, store: InventoryStore) -> dict:
         "sources": [{k: x.get(k) for k in ("name", "type", "status", "assets", "error")}
                     for x in d.get("sources") or []],
         "applications": len(d.get("applications") or []),
+        "pci_scope": ({k: d["pci_scope"].get(k) for k in ("in_scope", "out_of_scope", "untagged",
+                                                          "untagged_endpoints", "complete")}
+                      if d.get("pci_scope") else "not declared: no source, endpoint or application is tagged"),
         "note": UNTRUSTED,
     }  # fmt: skip
 

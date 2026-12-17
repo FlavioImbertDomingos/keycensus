@@ -27,6 +27,14 @@ def _env() -> Environment:
     return env
 
 
+def _pci(inv: Inventory) -> dict | None:
+    from ..analysis.pci_scope import compute  # noqa: PLC0415
+
+    return compute({"assets": [a.to_dict() for a in inv.assets],
+                    "applications": [x.to_dict() for x in inv.applications],
+                    "findings": [f.to_dict() for f in inv.findings]})  # fmt: skip
+
+
 def render(inv: Inventory) -> str:
     template_text = resources.files("keycensus.templates").joinpath("report.html").read_text()
     tpl = _env().from_string(template_text)
@@ -90,6 +98,7 @@ def render(inv: Inventory) -> str:
             for s in inv.sources
         ],
         ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
+        pci=_pci(inv),
         scan_status=inv.status,
         pqc=pqc,
         executive=inv.executive(),

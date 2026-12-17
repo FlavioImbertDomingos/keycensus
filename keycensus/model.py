@@ -230,6 +230,7 @@ class Application:
     uses: list[dict[str, Any]] = field(default_factory=list)  # selectors from the config
     asset_ids: list[str] = field(default_factory=list)
     matches: dict[str, list[str]] = field(default_factory=dict)  # asset id -> why it matched
+    pci_scope: bool | None = None  # True: its keys carry PAN (PCI DSS 4.2.1.1, 12.3.3); False: reviewed, no PAN
 
     @property
     def ref(self) -> str:
@@ -506,7 +507,7 @@ class Inventory:
 
         idents = group(self.assets)
         idx = index(idents)
-        return {
+        out = {
             "tool": "keycensus",
             "generated_at": iso(self.generated_at),
             "policy": self.policy_name,
@@ -534,3 +535,9 @@ class Inventory:
             "relationships": relationships(self.assets, idents),
             "findings": [f.to_dict() for f in self.findings],
         }
+        from .analysis.pci_scope import compute  # noqa: PLC0415
+
+        scope = compute(out)
+        if scope is not None:
+            out["pci_scope"] = scope
+        return out

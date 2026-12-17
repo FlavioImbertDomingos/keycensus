@@ -57,6 +57,7 @@ sources:
     hardware_backed: true
     fips_validated: true
     tags: {site: phx-dc1, owner: crypto-team}
+    pci_scope: true                    # its keys protect PAN: listed under PCI DSS 4.2.1.1 (docs/PCI-SCOPE.md)
 
   # - name: nshield
   #   type: pkcs11

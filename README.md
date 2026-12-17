@@ -365,9 +365,9 @@ keycensus produces evidence for your assessment, not a verdict.
 
 | Standard | What keycensus gives you |
 |---|---|
-| PCI DSS 4.0.1 12.3.3 | The CBOM is the inventory of cipher suites, protocols, keys and certificates; a scheduled scan dates each review |
+| PCI DSS 4.0.1 12.3.3 | The CBOM is the inventory of cipher suites, protocols, keys and certificates; a scheduled scan dates each review. Tag what carries PAN with `pci_scope` and the report lists the in-scope protocols and cipher suites apart, counting what nobody tagged ([docs/PCI-SCOPE.md](docs/PCI-SCOPE.md)) |
 | PCI DSS 4.0.1 3.6 and 3.7 | Findings for key storage, custodians, locations, strength and cryptoperiods, with the policy that set the thresholds |
-| PCI DSS 4.0.1 4.2.1 and 4.2.1.1 | Certificates and keys protecting data in transit, with issuers, expiry and trust |
+| PCI DSS 4.0.1 4.2.1 and 4.2.1.1 | Certificates and keys protecting data in transit, with issuers, expiry and trust; the in-scope ones in their own table |
 | NIST SP 800-57 and 800-131A | Security strength per asset, cryptoperiods, disallowed algorithms and sizes |
 | NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it |
 
@@ -474,7 +474,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 |---|---|
 | Getting started | [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
-| Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
+| Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |

@@ -62,7 +62,7 @@ terminal):
 
 | Tool | What it answers |
 |---|---|
-| `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status |
+| `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
 | `search_assets` | Keys, certificates and endpoints by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings, most severe first, with remediation and the PCI DSS / NIST controls, filtered by severity, rule or source |

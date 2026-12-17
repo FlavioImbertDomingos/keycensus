@@ -175,6 +175,18 @@ def scan(
     click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
     pack = inv.policy_pack or {}
     click.echo(f"policy: {pack.get('ref', inv.policy_name)}")
+    from .analysis.pci_scope import compute as pci_compute
+
+    pci = pci_compute({"assets": [a.to_dict() for a in inv.assets],
+                       "applications": [x.to_dict() for x in inv.applications],
+                       "findings": [f.to_dict() for f in inv.findings]})  # fmt: skip
+    if pci:
+        gap = (f"; {pci['untagged_endpoints']} endpoint(s) not tagged in or out, so the scope is not complete"
+               if pci["untagged_endpoints"] else "; every endpoint is tagged")  # fmt: skip
+        click.echo(
+            f"pci:      {pci['in_scope']} assets in PCI scope ({len(pci['keys_and_certificates'])} keys and "
+            f"certificates, {len(pci['protocols_and_algorithms'])} protocols and algorithms){gap}"
+        )
     if pack.get("review_overdue"):
         click.echo(f"warning: the policy pack was due for review on {pack.get('review_by')}", err=True)
     ex = inv.executive()
