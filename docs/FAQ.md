@@ -72,6 +72,11 @@ Turn on `signing:`. Each scan writes `manifest.json` (a SHA-256 per output file)
 key or wrong signature fails it. `--require-ml-dsa` also fails when the post-quantum signature was not
 checked.
 
+**Can an AI agent use the inventory?**
+Yes, read-only: `keycensus mcp` serves it to any MCP client (a desktop assistant, a coding agent) as eight tools
+(search, findings, coverage, post-quantum dates, changes and more). No tool can change anything, and text
+from scanned systems, such as certificate subjects, is treated as untrusted. See [MCP.md](MCP.md).
+
 **Can keycensus scan an air-gapped host?**
 Yes, from files: `keycensus scan --offline` allows only local sources, refuses every network connection
 while it runs, and CI checks under `strace` in an empty network namespace that it makes none. Add

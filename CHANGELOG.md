@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `keycensus mcp`: the inventory as read-only tools for an AI agent, over the Model Context Protocol. Any MCP
+  client (a desktop assistant, a coding agent, an agent framework) can ask for a summary, search keys and certificates, open one asset
+  with its findings and the other places it was found, list findings, explain a rule, see what the scan could
+  not reach, list what must move before each post-quantum date, and see what changed since the last scan. No
+  tool can scan, connect to a source or change anything. Text from scanned systems is marked untrusted,
+  stripped of control characters and cut to 300 characters. `--redact-paths` hides file paths and
+  `--audit-log` records every tool call in a hash-chained log. No new dependency; the tests run a session
+  through the official MCP Python SDK. See docs/MCP.md.
+- `python -m keycensus.cli keygen`, `verify` and `mcp` work: `cli.py` ran the command line before those
+  commands were defined, so started that way they were missing. The `keycensus` command was not affected.
 - The executive summary is in plain words: what to fix now, what to plan, what is already done and what was
   not checked. It used to open with the share of quantum-vulnerable keys as a large red percentage, so a site
   with nothing wrong looked like an emergency. Red now means critical or high findings only, and a scan that
