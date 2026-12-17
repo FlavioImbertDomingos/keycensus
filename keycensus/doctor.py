@@ -153,6 +153,9 @@ def failure_fix(stype: str, kind: str, text: str) -> Fix | None:
     store = secret_store_fix(text)
     if store is not None:
         return store
+    if stype == "ct" and "HTTP 429" in text and "no API key" in text:
+        return Fix("set api_key_env (or api_key_file, api_key_vault) in the ct source to a Cert Spotter API key; "
+                   "without one the free tier stops after a few requests an hour")  # fmt: skip
     if kind == "dependency":
         m = _DEPENDENCY.search(text)
         return Fix(f"pip install '{m.group(1)}'" if m else "install the Python package the error names")

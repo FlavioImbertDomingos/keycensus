@@ -66,13 +66,28 @@ def test_expired_are_skipped_by_default(monkeypatch):
 
 
 @responses.activate
-def test_rate_limit_is_retried(monkeypatch):
+def test_rate_limit_is_retried_with_an_api_key(monkeypatch):
     monkeypatch.setattr("keycensus.collectors.ct.time.sleep", lambda s: None)
     responses.get(CERTSPOTTER_URL, status=429, headers={"Retry-After": "1"})
     responses.get(CERTSPOTTER_URL, json=ISSUANCES[:1])
     responses.get(CERTSPOTTER_URL, json=[])
-    r = _run(domains=["pulseai.systems"], include_expired=True)
+    r = _run(domains=["pulseai.systems"], include_expired=True, api_key="k")
     assert r.error is None and len(r.assets) == 1
+
+
+@responses.activate
+def test_rate_limit_without_a_key_stops_at_once_and_names_the_setting(monkeypatch):
+    slept = []
+    monkeypatch.setattr("keycensus.collectors.ct.time.sleep", slept.append)
+    responses.get(CERTSPOTTER_URL, status=429, headers={"Retry-After": "3600"})
+    r = _run(domains=["pulseai.systems"])
+    assert slept == [] and len(responses.calls) == 1
+    assert "HTTP 429" in r.error and "api_key_env" in r.error
+
+    from keycensus.doctor import diagnose
+
+    d = diagnose({"name": r.name, "type": r.type, "error": r.error, "status": r.status, "assets": 0})
+    assert any("Cert Spotter API key" in str(p) for p in d.problems)
 
 
 @responses.activate

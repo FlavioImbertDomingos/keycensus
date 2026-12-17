@@ -338,6 +338,20 @@
   </tbody>
 </table>
 
+{% if ignored %}
+<h2>Ignored lines ({{ ignored|length }})</h2>
+<p class="small muted">Lines marked <code>keycensus:ignore</code> in code. They are not in the inventory; each is listed here with the reason written next to it.</p>
+<table>
+  <thead><tr><th>Source</th><th>Where</th><th>Skipped</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for r in ignored %}
+  <tr><td>{{ r.source }}</td><td><code>{{ r.file }}:{{ r.line }}</code></td><td>{{ r.what }}</td>
+      <td>{% if r.reason %}{{ r.reason }}{% else %}<span class="bad">no reason given</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 <p class="small muted" style="margin-top:32px">keycensus {{ version }} · Apache-2.0 · Control text is paraphrased; consult the standards. Not legal or QSA advice.</p>
 </main>
 <script>

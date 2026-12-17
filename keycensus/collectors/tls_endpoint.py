@@ -110,15 +110,22 @@ def scan_endpoint(collector: Collector, host: str, port: int, timeout: float, pr
     cipher_name = cipher[0] if cipher else "unknown"
 
     weak_accepted: list[str] = []
+    not_tested: list[str] = []
     if probe_legacy:
         for label, ver in _LEGACY:
-            if _accepts(host, port, timeout, ver, starttls):
+            if not local_can_offer(ver):
+                not_tested.append(label)  # this machine's OpenSSL will not send that hello: no answer either way
+            elif _accepts(host, port, timeout, ver, starttls):
                 weak_accepted.append(label)
 
     kex = tls_groups.assess(host, port, timeout, starttls=starttls) if probe_pqc and version == "TLSv1.3" else None
     info = {"cipher_bits": cipher[2] if cipher else None, **(extra or {})}
     if starttls:
         info["starttls"] = starttls
+    if not_tested:
+        info["versions_not_tested"] = not_tested
+        log.info("%s:%s: %s not tested: the local OpenSSL (%s) will not offer them", host, port,
+                 ", ".join(not_tested), ssl.OPENSSL_VERSION)  # fmt: skip
     if kex is not None:
         info["key_exchange"] = kex.to_dict()
 
@@ -179,18 +186,37 @@ def _served_chain(tls: ssl.SSLSocket) -> list[bytes]:
         return []
 
 
-def _accepts(host: str, port: int, timeout: float, version: ssl.TLSVersion, starttls: str | None = None) -> bool:
+def _legacy_context(version: ssl.TLSVersion) -> ssl.SSLContext:
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)  # yes, we know TLS 1.0 is old
+        ctx.minimum_version = version
+        ctx.maximum_version = version
+    ctx.set_ciphers("ALL:@SECLEVEL=0")
+    return ctx
+
+
+def local_can_offer(version: ssl.TLSVersion) -> bool:
+    """Whether this machine's OpenSSL will send a ClientHello for `version` at all. Many builds and system
+    crypto policies refuse TLS 1.0 and 1.1 locally; then a refusal says nothing about the server."""
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)  # yes, we know TLS 1.0 is old
-            ctx.minimum_version = version
-            ctx.maximum_version = version
-        ctx.set_ciphers("ALL:@SECLEVEL=0")
+        ctx = _legacy_context(version)
+        obj = ctx.wrap_bio(ssl.MemoryBIO(), out := ssl.MemoryBIO(), server_hostname="probe.invalid")
+        obj.do_handshake()
+    except ssl.SSLWantReadError:
+        return out.pending > 0  # a hello was written and it waits for the server: the version can be offered
     except (ValueError, ssl.SSLError):
-        return False  # local OpenSSL refuses to even try -> can't tell; assume no
+        return False
+    return False
+
+
+def _accepts(host: str, port: int, timeout: float, version: ssl.TLSVersion, starttls: str | None = None) -> bool:
+    try:
+        ctx = _legacy_context(version)
+    except (ValueError, ssl.SSLError):
+        return False  # local_can_offer() is asked first; this only guards a race with a policy change
     try:
         with open_socket(host, port, timeout, starttls) as sock:
             with ctx.wrap_socket(sock, server_hostname=host):

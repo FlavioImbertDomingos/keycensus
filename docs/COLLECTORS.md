@@ -607,7 +607,9 @@ One `protocol` asset per endpoint (negotiated version, cipher suite, legacy vers
 for each CA certificate the server sends (`served_chain_of` names the leaf, `chain_position` its place).
 Those intermediates are what the `chrome-p256-ca` rule checks ([CHROME-P256.md](CHROME-P256.md)). Verification is disabled
 on purpose — we inventory, we don't trust. `probe_legacy` needs an OpenSSL that can still speak TLS 1.0
-(`@SECLEVEL=0`); if it can't, legacy versions are reported as not accepted.
+(`@SECLEVEL=0`). keycensus first checks whether the local OpenSSL will send a TLS 1.0 or 1.1 hello at
+all; if it will not, those versions go in `extra.versions_not_tested` with a `tls-versions-not-tested`
+info finding, never in the accepted list and never counted as refused.
 
 For `ldap://` endpoints every connection first sends the LDAP StartTLS extended request (RFC 4511, OID
 1.3.6.1.4.1.1466.20037), before any bind and with no credentials, then runs the same handshake, legacy and
@@ -763,7 +765,9 @@ control on the CA side.
 Cert Spotter (SSLMate) returns the certificates themselves, one entry per issuance. Without an API key its
 free allowance is a few queries an hour; with one it covers large estates. crt.sh needs no key, lists
 entries and is then asked for each certificate (`max_certificates` caps that); it is often slow or
-returning errors, which keycensus retries. Both honour `Retry-After` on HTTP 429.
+returning errors, which keycensus retries. Both honour `Retry-After` on HTTP 429, with one exception:
+Cert Spotter with no API key stops at the first 429, because the free allowance is hourly and waiting a
+minute does not lift it. The error and `keycensus doctor` both name the `api_key_env` setting.
 
 ## `code` — source code
 
@@ -802,7 +806,17 @@ site in `extra.occurrences` (file, line, API, language) and in the CBOM as Cyclo
 Findings: `weak-hash` (MD5, SHA-1), `weak-cipher-mode` (ECB), `weak-algorithm` (DES, 3DES, RC4, RC2,
 Blowfish), `weak-key-size`, and the quantum rules, so RSA and ECDH call sites land in the migration plan
 with their locations. ML-KEM call sites are inventoried as quantum-safe. A line with `keycensus:ignore` (or
-the line after it) is skipped; use it for the MD5 that computes a cache key.
+the line after it) is skipped; use it for the MD5 that computes a cache key, and write why after the
+marker:
+
+```python
+etag = hashlib.md5(body).hexdigest()  # keycensus:ignore cache key, not security
+```
+
+Every skipped line is kept in the source's coverage (`ignored`: file, line, reason, what was skipped) and
+listed in the report under "Ignored lines", so a reviewer sees what was waved through and why. Turn on the
+`ignore-without-reason` rule in a policy pack to make the reason mandatory: a marker with no reason then
+skips nothing, and the line is reported with a finding that names it.
 
 Detection reads each language's standard APIs line by line. It does not follow variables
 (`Cipher.getInstance(name)` with `name` from config is not seen), wrappers or third-party crypto libraries

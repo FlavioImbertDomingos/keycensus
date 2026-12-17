@@ -108,8 +108,11 @@ class CtCollector(Collector):
         return assets
 
     # ------------------------------------------------------------------ HTTP
-    def _get(self, url: str, params: Any = None, headers: dict | None = None) -> requests.Response:
-        """GET with retries on 429 (honouring Retry-After, up to 60 s) and 5xx."""
+    def _get(
+        self, url: str, params: Any = None, headers: dict | None = None, stop_on_429: bool = False
+    ) -> requests.Response:
+        """GET with retries on 429 (honouring Retry-After, up to 60 s) and 5xx. With `stop_on_429` (Cert Spotter
+        with no API key), a 429 ends the source at once: waiting does not lift the free tier's hourly limit."""
         last = ""
         for attempt in range(4):
             try:
@@ -118,6 +121,11 @@ class CtCollector(Collector):
                 last = f"{type(exc).__name__}: {exc}"
                 time.sleep(min(2**attempt, 8))
                 continue
+            if r.status_code == 429 and stop_on_429:
+                raise CollectorError(
+                    f"[{self.name}] {url}: rate limited (HTTP 429) and no API key is set. The free tier is "
+                    "limited per hour; set api_key_env (or api_key_file, api_key_vault) to a Cert Spotter API key"
+                )
             if r.status_code == 429 or r.status_code >= 500:
                 last = f"HTTP {r.status_code}"
                 wait = r.headers.get("Retry-After", "")
@@ -140,7 +148,7 @@ class CtCollector(Collector):
                       ("expand", "dns_names"), ("expand", "issuer"), ("expand", "cert_der")]  # fmt: skip
             if after:
                 params.append(("after", after))
-            page = self._get(url, params, headers).json()
+            page = self._get(url, params, headers, stop_on_429=not key).json()
             if not page:
                 return
             for item in page:

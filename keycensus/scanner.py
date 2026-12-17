@@ -48,7 +48,10 @@ def scan(config: Config, policy: Policy | None = None, max_workers: int = 8, bas
     policy = policy or Policy.load(config.policy)
     collectors = []
     results: list[SourceResult] = []
+    require_reason = bool(policy.rules.get("ignore-without-reason", {}).get("enabled", False))
     for src in config.sources:
+        if src.type == "code" and require_reason:
+            src.options.setdefault("require_ignore_reason", True)
         try:
             collectors.append(build(src))
         except (CollectorError, Exception) as exc:  # noqa: BLE001 - bad config for one source

@@ -268,6 +268,8 @@ class Coverage:
     scopes: dict[str, ScopeCoverage] = field(default_factory=dict)
     # optional permissions that were denied: the scan is complete, but some fields are missing
     optional_denied: dict[str, int] = field(default_factory=dict)  # "kms:ListGrants" -> how many times
+    # lines the source was told to skip (keycensus:ignore in code): file, line, reason, what was skipped
+    ignored: list[dict[str, Any]] = field(default_factory=list)
 
     def scope(self, name: str) -> ScopeCoverage:
         return self.scopes.setdefault(name, ScopeCoverage())
@@ -289,7 +291,13 @@ class Coverage:
         return {g["id"] for s in self.scopes.values() for g in s.gaps}
 
     def to_dict(self) -> dict[str, Any]:
-        return {"scopes": {k: v.to_dict() for k, v in self.scopes.items()}, "optional_denied": self.optional_denied}
+        d: dict[str, Any] = {
+            "scopes": {k: v.to_dict() for k, v in self.scopes.items()},
+            "optional_denied": self.optional_denied,
+        }
+        if self.ignored:
+            d["ignored"] = self.ignored
+        return d
 
     @classmethod
     def from_dict(cls, d: dict[str, Any] | None) -> Coverage:
@@ -297,6 +305,7 @@ class Coverage:
         for name, s in ((d or {}).get("scopes") or {}).items():
             c.scopes[name] = ScopeCoverage(s.get("expected"), int(s.get("scanned") or 0), list(s.get("gaps") or []))
         c.optional_denied = dict((d or {}).get("optional_denied") or {})
+        c.ignored = list((d or {}).get("ignored") or [])
         return c
 
     def describe(self) -> str:

@@ -24,6 +24,10 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Certificate lifetimes by issue date | implemented | `cert-long-validity` uses the CA/B Forum limit in force on the day a certificate was issued (398, 200, 100, 47 days). |
 | Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
 | AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as eight read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
+| Old TLS versions: refused, or not tested | implemented | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector lists them as not tested, with an info finding, instead of reporting them as not accepted. |
+| Certificate Transparency rate limits | implemented | With no Cert Spotter API key, the first 429 ends the source, and the error and `doctor` both name the key setting. |
+| A reason for every ignored line | implemented | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and the `ignore-without-reason` rule makes a missing reason a finding. |
+| 3D map with every source | implemented | The map and the README animation show all nineteen sources and the MCP output. |
 | PCI DSS 4.2.1.1 in the control catalogue | implemented | `ct-unexpected-issuer` cites it, and docs/COMPLIANCE.md says what evidence the inventory gives and what it cannot know. |
 
 ## Now: 0.26.0, Atalla payment HSMs
@@ -149,8 +153,6 @@ for a few dozen keys. These two items come before the web UI because they need n
 |---|---|---|
 | Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
 | Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
-| Old TLS versions: refused, or not tested | planned | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector says those versions were not tested. Today it reports them as not accepted. |
-| Certificate Transparency rate limits | planned | When Cert Spotter answers 429 and no API key is set, the `ct` source stops early, and the error and `doctor` both name the key setting. Today it retries for several minutes first. |
 
 ### Findings
 
@@ -158,7 +160,6 @@ for a few dozen keys. These two items come before the web UI because they need n
 |---|---|---|
 | Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
 | PCI scope for 4.2.1.1 and 12.3.3 | planned | Sources and endpoints tagged as carrying PAN get their own section: the keys and certificates (4.2.1.1) and the protocols and cipher suites (12.3.3) in scope, each with its purpose and where it is used. Untagged endpoints are counted, so the scope is never assumed complete. |
-| A reason for every ignored line | planned | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and a policy setting makes a missing reason a finding. |
 
 ### AI agent
 
@@ -210,11 +211,6 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Risk-based PQC migration plan | planned | Per application: data sensitivity, how long it must stay confidential, exposure, owner, replacement support and effort, and why it ranks where it does. Absorbs the earlier "migration plan per quantum-vulnerable key" item. |
 | Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
 
-### Documentation
-
-| Item | Stage | Acceptance criterion |
-|---|---|---|
-| 3D map with every source | planned | The map and the README animation show all nineteen sources. F5, NetScaler and Atalla are missing today. |
 
 ## Language
 

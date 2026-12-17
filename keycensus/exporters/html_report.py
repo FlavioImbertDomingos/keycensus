@@ -89,6 +89,7 @@ def render(inv: Inventory) -> str:
             }
             for s in inv.sources
         ],
+        ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
         scan_status=inv.status,
         pqc=pqc,
         executive=inv.executive(),

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `keycensus:ignore` takes a reason: the text after the marker (`# keycensus:ignore cache key, not security`).
+  Every skipped line is kept in the source's coverage as `ignored` (file, line, reason, what was skipped) and
+  listed in the report under "Ignored lines". A new rule, `ignore-without-reason`, off by default, makes the
+  reason mandatory: with it on, a marker with no reason skips nothing and the line gets a finding.
+- The `tls` collector no longer reports TLS 1.0 and 1.1 as "not accepted" when the scanning host's OpenSSL
+  will not offer them. It checks first, lists them in `extra.versions_not_tested`, and a new info rule,
+  `tls-versions-not-tested`, says so in the report.
+- Certificate Transparency: with no Cert Spotter API key, the first HTTP 429 ends the source at once instead
+  of retrying for minutes; the error and `keycensus doctor` both name `api_key_env`.
+- Default policy pack 2026.12.4: adds `tls-versions-not-tested` (info) and `ignore-without-reason` (off).
+
 - The README is reorganized for people evaluating keycensus for an organization: a contents list, why it
   exists, an at-a-glance table, the demo, deployment modes, supported sources with their test stage, CI exit
   codes, the security model, compliance evidence, and the documentation grouped by audience. The long
