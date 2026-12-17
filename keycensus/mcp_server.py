@@ -361,6 +361,24 @@ class Tool:
 SEV = {"type": "string", "enum": list(SEVERITY_ORDER)}
 
 
+def tool_triage(d: dict, args: dict, store: InventoryStore) -> dict:
+    from .triage import TriageError, plan_for, queue
+
+    try:
+        if args.get("asset_id"):
+            plans = [plan_for(d, str(args["asset_id"]))]
+        else:
+            sev = str(args.get("min_severity") or "high")
+            plans = queue(d, sev if sev in SEVERITY_ORDER else "high", _limit(args, 5, 25))
+    except TriageError as exc:
+        raise ToolError(f"{exc}: find ids with search_assets or list_findings") from None
+    return {"plans": plans, "count": len(plans),
+            "how": "Built from the inventory alone, the same every time: owners from linked applications and "
+                   "CODEOWNERS, blast radius from consumers, audit logs, copies and relationships. The ticket is "
+                   "a draft for a person to review; nothing was changed or filed.",
+            "note": UNTRUSTED}  # fmt: skip
+
+
 def _obj(props: dict | None = None, required: list[str] | None = None) -> dict:
     return {"type": "object", "properties": props or {}, "required": required or [], "additionalProperties": False}
 
@@ -405,6 +423,13 @@ TOOLS = [
          "ignore. Needs a scan run with --baseline.",
          _obj({"urgency": {"type": "string", "enum": ["page", "digest", "ignore"]},
                "limit": {"type": "integer", "minimum": 1, "maximum": 300}}), tool_changes),
+    Tool("triage", "Remediation plan",
+         "A remediation plan and draft ticket for one asset, or for the assets that need work first: the owner, "
+         "what uses it (blast radius), the due date and why, related findings to fix together, the steps, and "
+         "how to check it is done. Read-only: it drafts text and never files or changes anything.",
+         _obj({"asset_id": {"type": "string", "description": "kc-... id; omit for the worst assets first"},
+               "min_severity": SEV,
+               "limit": {"type": "integer", "minimum": 1, "maximum": 25}}), tool_triage),
 ]  # fmt: skip
 BY_NAME = {t.name: t for t in TOOLS}
 

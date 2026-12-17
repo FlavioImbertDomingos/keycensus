@@ -122,6 +122,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/signing.py` | signed scan manifests, Ed25519 and ML-DSA-65: keygen, sign, verify |
 | `keycensus/offline.py` | `scan --offline`: which sources may run, and the guard that refuses IP connections and DNS |
 | `keycensus/redact.py` | `--redact-paths`: path surrogates in every output file |
+| `keycensus/triage.py` | `keycensus triage` and the MCP `triage` tool: owner, blast radius, due date, steps and a draft ticket per asset, from inventory.json alone |
 | `keycensus/mcp_server.py` | `keycensus mcp`: the inventory as read-only MCP tools for an AI agent, over stdio |
 | `keycensus/timestamp.py` | RFC 3161 timestamp requests and verification (TSTInfo, CMS signature, TSA chain) |
 | `keycensus/oidc.py` | OpenID Connect for `serve`: discovery, JWKS, JWT checks, code + PKCE login, signed sessions |

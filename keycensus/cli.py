@@ -925,6 +925,49 @@ def _seconds(text: str) -> float:
 
 
 @main.command()
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
+@click.option("--asset", "asset_ids", multiple=True, help="Plan for this asset id (kc-...). Repeatable.")
+@click.option(
+    "--min-severity",
+    default="high",
+    show_default=True,
+    type=click.Choice(list(SEVERITIES)),
+    help="Without --asset: plan for every asset with a finding at or above this severity.",
+)
+@click.option("--top", default=10, show_default=True, help="Without --asset: at most this many plans.")
+@click.option("-f", "--format", "fmt", default="markdown", show_default=True, type=click.Choice(["markdown", "json"]))
+@click.option("-o", "--output", default=None, help="Write here instead of stdout.")
+def triage(inventory_path, asset_ids, min_severity, top, fmt, output):
+    """Remediation plans and draft tickets from a scan: owner, blast radius, due date, steps. Read-only;
+    no model, no network. See docs/TRIAGE.md."""
+    import json as _json
+
+    from .triage import TriageError, plan_for, queue, render_markdown
+
+    try:
+        d = _json.loads(Path(inventory_path).read_text())
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
+    try:
+        plans = [plan_for(d, a) for a in asset_ids] if asset_ids else queue(d, min_severity, top)
+    except TriageError as exc:
+        raise click.ClickException(str(exc)) from exc
+    text = _json.dumps(plans, indent=2, default=str) + "\n" if fmt == "json" else render_markdown(plans)
+    if output:
+        Path(output).write_text(text)
+        click.echo(f"wrote {len(plans)} plan(s) to {output}", err=True)
+    else:
+        click.echo(text.rstrip())
+
+
+@main.command()
 @click.option("-i", "--inventory", "inventory_path", default="out/inventory.json", show_default=True,
               type=click.Path(dir_okay=False),
               help="The inventory.json a scan wrote; re-read when it changes.")  # fmt: skip

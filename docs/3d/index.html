@@ -141,7 +141,7 @@ const N = [
   {id: "metrics", lvl: "out", name: "Prometheus and alerts", doc: "ALERTING.md", desc: "Gauges for findings, coverage and use, and change alerts that page or go to a digest.", facts: ["Alert rules and a Grafana dashboard ship with it"]},
   {id: "diff", lvl: "out", name: "Diff", doc: "DIFF.md", desc: "What changed between two scans, and whether the asset, the policy or the date caused it.", facts: ["<code>keycensus diff</code>"]},
   {id: "serve", lvl: "out", name: "serve", doc: "PERMISSIONS.md", desc: "Long-running mode with token or OIDC login, TLS, an audit log and signed manifests for every rescan.", facts: ["Helm chart and compose demo"]},
-  {id: "mcp", lvl: "out", name: "AI agent (MCP)", doc: "MCP.md", desc: "The inventory as eight read-only tools for any MCP client: summary, search, one asset, findings, a rule explained, coverage, the post-quantum plan and what changed.", facts: ["<code>keycensus mcp</code>", "No tool scans, connects to a source or changes anything", "Text from scanned systems is marked untrusted; every call can go to the audit log"]},
+  {id: "mcp", lvl: "out", name: "AI agent (MCP)", doc: "MCP.md", desc: "The inventory as nine read-only tools for any MCP client: summary, search, one asset, findings, a rule explained, coverage, the post-quantum plan, what changed, and a remediation plan per asset.", facts: ["<code>keycensus mcp</code>", "No tool scans, connects to a source or changes anything", "Text from scanned systems is marked untrusted; every call can go to the audit log"]},
   {id: "dtrack", lvl: "out", name: "Dependency-Track", doc: "DEPENDENCY-TRACK.md", desc: "Upload the CBOM and see the dependency graph next to your SBOMs.", facts: ["5.1 and later; 4.x cannot import a CBOM"]}
 ];
 const E = [];

@@ -72,6 +72,40 @@ _IGNORE_REASON = re.compile(r"keycensus:ignore\b[ \t:=\-(]*(.*)")
 _COMMENT_END = re.compile(r"(\*/|-->|\)|\s)+$")
 
 
+CODEOWNERS_PATHS = ("CODEOWNERS", ".github/CODEOWNERS", ".gitlab/CODEOWNERS", "docs/CODEOWNERS")
+
+
+def read_codeowners(root: Path) -> list[tuple[re.Pattern, list[str]]]:
+    """CODEOWNERS rules in file order (the last match wins), as (regex, owners). GitHub's syntax: a leading /
+    anchors to the root, a trailing / matches a directory, * stays within a directory, ** crosses them."""
+    for name in CODEOWNERS_PATHS:
+        path = root / name
+        if path.is_file():
+            break
+    else:
+        return []
+    rules = []
+    for raw in path.read_text(errors="replace").splitlines():
+        line = raw.split(" #", 1)[0].strip()
+        if not line or line.startswith("#"):
+            continue
+        pattern, *owners = line.split()
+        anchored = pattern.startswith("/") or "/" in pattern.rstrip("/")
+        pat = pattern.strip("/")
+        rx = re.escape(pat).replace(r"\*\*", "\0").replace(r"\*", "[^/]*").replace(r"\?", "[^/]").replace("\0", ".*")
+        rx = ("^" if anchored else "(^|.*/)") + rx + ("(/.*)?$" if not pattern.endswith("*") else "$")
+        rules.append((re.compile(rx), owners))
+    return rules
+
+
+def owners_of(rules: list[tuple[re.Pattern, list[str]]], rel: str) -> list[str]:
+    found: list[str] = []
+    for rx, owners in rules:
+        if rx.match(rel):
+            found = owners  # the last matching line wins, even with no owners (an explicit "nobody")
+    return found
+
+
 def ignore_marker(lines: list[str], i: int) -> tuple[bool, str | None]:
     """Whether line i is ignored (a marker on it or on the line before), and the reason after the marker."""
     for text in (lines[i], lines[i - 1] if i else ""):
@@ -538,6 +572,8 @@ class CodeCollector(Collector):
             if not root.is_dir():
                 raise CollectorError(f"[{self.name}] {root} is not a directory")
             hits: list[Hit] = []
+            self.codeowners = read_codeowners(root)
+            first = len(assets)
             for path, rel in self._walk(root):
                 test = bool(TEST_PATH.search(rel))
                 if test and self.skip_tests:
@@ -557,6 +593,12 @@ class CodeCollector(Collector):
             for row in self.ignored:
                 row.setdefault("repository", str(root))
             assets += self._group(root, hits)
+            if self.codeowners:
+                for a in assets[first:]:
+                    files = [o["file"] for o in a.extra.get("occurrences") or []] or [a.extra.get("file")]
+                    who = sorted({w for f in files if f for w in owners_of(self.codeowners, f)})
+                    if who:
+                        a.extra["codeowners"] = who
         self.coverage.ignored = self.ignored
         return assets
 

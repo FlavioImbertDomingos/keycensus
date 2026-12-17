@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `keycensus triage`: a remediation plan and a draft ticket for each asset that needs work, or for one asset
+  (`--asset`). A plan has the priority, the due date and why, the owner (from linked applications, then
+  CODEOWNERS), the blast radius (applications, authorised consumers, audit-log callers, other copies, related
+  assets, code locations), the same problem on other assets, the steps, and what a complete scan must show for
+  it to be done. Built from inventory.json alone, with no model and no network, so the same scan always gives
+  the same plans. Markdown or JSON. See docs/TRIAGE.md.
+- `keycensus mcp` has a ninth tool, `triage`, with the same plans for an agent. Read-only: it drafts and never
+  files or changes anything.
+- The `code` collector reads CODEOWNERS and records the owners of each finding's files in `extra.codeowners`.
+
 - `keycensus:ignore` takes a reason: the text after the marker (`# keycensus:ignore cache key, not security`).
   Every skipped line is kept in the source's coverage as `ignored` (file, line, reason, what was skipped) and
   listed in the report under "Ignored lines". A new rule, `ignore-without-reason`, off by default, makes the

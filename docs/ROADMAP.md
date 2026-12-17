@@ -23,7 +23,8 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | CA certificates counted apart | implemented | The headline share covers your own keys and certificates; CA certificates are counted next to it and stay in the dated rows. |
 | Certificate lifetimes by issue date | implemented | `cert-long-validity` uses the CA/B Forum limit in force on the day a certificate was issued (398, 200, 100, 47 days). |
 | Weak today, apart from quantum | implemented | 3DES, DES, RC4 and the other old ciphers have their own class and are due now; they no longer count in the post-quantum figures. |
-| AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as eight read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
+| AI agent access over MCP, read-only | integration-tested (a session through the official MCP Python SDK client) | `keycensus mcp` serves the inventory as nine read-only tools (summary, search, one asset, findings, rule, coverage, PQC dates, changes, triage). No tool can scan, connect to a source or change anything; text from scanned systems is marked untrusted, stripped of control characters and cut to 300 characters; `--redact-paths` and `--audit-log` work as they do for scans. See [MCP.md](MCP.md). |
+| Triage and remediation plans | implemented | `keycensus triage` and the MCP `triage` tool: from an asset's findings to a plan with the owner (linked applications, CODEOWNERS), the blast radius (applications, `used_by`, audit-log callers, copies, relationships, code locations), the due date and why, related findings to fix together, steps, a done-when check and a draft ticket. Read-only, and built from inventory.json alone with no model, so the same scan always gives the same plan. See [TRIAGE.md](TRIAGE.md). |
 | Old TLS versions: refused, or not tested | implemented | When the local OpenSSL will not offer TLS 1.0 or 1.1, the `tls` collector lists them as not tested, with an info finding, instead of reporting them as not accepted. |
 | Certificate Transparency rate limits | implemented | With no Cert Spotter API key, the first 429 ends the source, and the error and `doctor` both name the key setting. |
 | A reason for every ignored line | implemented | `keycensus:ignore` takes a reason, the report lists every ignored line with it, and the `ignore-without-reason` rule makes a missing reason a finding. |
@@ -163,14 +164,13 @@ for a few dozen keys. These two items come before the web UI because they need n
 
 ### AI agent
 
-Step one, read-only access over MCP, is in the next release. The next two steps let an agent do more than
-read, and only these need write access, so each keeps the scanner deterministic and adds the controls an
+Read-only access over MCP and triage plans are in the next release. The next step lets an agent do more than
+read and draft, and only it needs write access, so it keeps the scanner deterministic and adds the controls an
 agent acting on real systems needs: its own identity, short-lived and narrow credentials, a fixed list of
 allowed actions enforced outside the model, one approval per write, and every step in the audit log.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Triage and remediation plans | planned | From a finding to a plan: the owner (applications, `used_by`, CODEOWNERS), the blast radius (everything that uses the key or certificate), related findings grouped, and a draft ticket or plan written for a person. Still read-only: it writes text, never changes a system. Works with no model at all from the same data, so the plan can be checked. |
 | Actions after approval | planned | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
 
 ### Collector qualification

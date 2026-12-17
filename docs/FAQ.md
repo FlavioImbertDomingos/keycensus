@@ -73,8 +73,8 @@ key or wrong signature fails it. `--require-ml-dsa` also fails when the post-qua
 checked.
 
 **Can an AI agent use the inventory?**
-Yes, read-only: `keycensus mcp` serves it to any MCP client (a desktop assistant, a coding agent) as eight tools
-(search, findings, coverage, post-quantum dates, changes and more). No tool can change anything, and text
+Yes, read-only: `keycensus mcp` serves it to any MCP client (a desktop assistant, a coding agent) as nine tools
+(search, findings, coverage, post-quantum dates, changes, a remediation plan and more). No tool can change anything, and text
 from scanned systems, such as certificate subjects, is treated as untrusted. See [MCP.md](MCP.md).
 
 **Can keycensus scan an air-gapped host?**

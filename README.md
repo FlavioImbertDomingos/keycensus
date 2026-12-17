@@ -316,7 +316,8 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `audit.jsonl` | Security, assessors | Every scan, config change, report read and refused request, hash-chained |
 | Dependency-Track | Software composition teams | `keycensus upload dtrack` ([docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md)) |
 | Webhooks | Slack, Teams | Page-worthy changes, for teams without Prometheus |
-| `keycensus mcp` | AI agents | Eight read-only tools over the inventory ([docs/MCP.md](docs/MCP.md)) |
+| `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
+| `keycensus mcp` | AI agents | Nine read-only tools over the inventory, triage included ([docs/MCP.md](docs/MCP.md)) |
 
 ## CI/CD
 
@@ -429,7 +430,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; eight read-only tools; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; triage plans and actions after approval are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval and tickets are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:
@@ -445,7 +446,9 @@ Any MCP client (a desktop assistant, a coding agent, your own agent framework) s
 }
 ```
 
-No tool scans, connects to a source or changes anything. Text copied from scanned systems, such as
+Besides answering questions, the `triage` tool drafts a remediation plan for an asset: who owns it,
+what uses it, when it is due and what to do, built from the inventory alone so it can be checked
+([docs/TRIAGE.md](docs/TRIAGE.md)). No tool scans, connects to a source, files a ticket or changes anything. Text copied from scanned systems, such as
 certificate subjects and key labels, is marked as untrusted, stripped of control characters and cut to 300
 characters, because a certificate subject is a place an attacker can write instructions. The inventory
 holds no key material, and every tool call can be written to the audit log. Details:
@@ -472,7 +475,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | Getting started | [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
-| Ownership and use | [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
+| Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |
 
