@@ -6,7 +6,7 @@
       project: SEC                          # jira: project key
       issue_type: Task                      # jira
       username: svc-keycensus@example.com
-      token_env: JIRA_TOKEN                 # or token_file, token_vault, token_aws, ... (docs/SECRETS.md)
+      token_env: JIRA_TOKEN                 # or token_file, token_vault, token_aws_secret, ... (docs/SECRETS.md)
       done_transition: Done                 # jira: the transition that closes an issue
       # servicenow: table (default incident), assignment_group, close_fields
       min_severity: high                    # which findings get a ticket

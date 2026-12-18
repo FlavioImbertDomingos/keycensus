@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Docs: the README has a post-quantum migration order section, a writes row in the security model and a
+  remediation evidence row in the compliance table; COMPLIANCE.md gains "Tracking the work"; QUALIFICATION.md
+  lists how triage, fix owner, PCI scope, CMDB, migration order, tickets and the exports are tested; TRIAGE,
+  PCI-SCOPE and SECRETS point to tickets. The demo's payments-api declares a `risk:` block.
+
 - `keycensus tickets sync`: one Jira issue or ServiceNow record per finding, found again by a fingerprint
   label or correlation id so there are never two, and closed only when the finding is gone from a complete
   scan (held after a partial one). A dry run unless `--apply`; every create and close goes in the audit log.

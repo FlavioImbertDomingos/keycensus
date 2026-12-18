@@ -31,6 +31,7 @@ and SARIF. It only reads: no collector changes a key store, and no key material 
 - [Compliance evidence](#compliance-evidence)
 - [Who uses this key](#who-uses-this-key)
 - [Triage: who fixes what, by when](#triage-who-fixes-what-by-when)
+- [Post-quantum migration order](#post-quantum-migration-order)
 - [Alerting on change](#alerting-on-change)
 - [AI agents (MCP)](#ai-agents-mcp)
 - [Maturity and known limits](#maturity-and-known-limits)
@@ -66,7 +67,7 @@ full list in a format auditors and other tools can read.
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
-| Access | Read-only, least privilege per source, credentials from your secret store, never in the config file |
+| Access | Read-only toward every key store, least privilege per source, credentials from your secret store, never in the config file. The one write is tickets in Jira or ServiceNow, behind `--apply` |
 
 <img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
@@ -108,7 +109,7 @@ The code paths are real; only the backends are stand-ins.
 | `voltage` | A mock export in Voltage's inventory shape | Rotation overdue (800 days), 3DES, software-only keys |
 | `app-certs` | A folder of deliberately flawed PEM files | Expired certificate, one expiring soon, RSA-1024, an orphan private key |
 | `edges` | The mock's HTTPS port, scanned like any TLS endpoint | Self-signed, expiring, hybrid post-quantum key exchange |
-| applications | Two CycloneDX SBOMs and a declared app, linked to the keys above; `payments-api` is tagged as PCI DSS scope | The applications table, `unlinked-asset` findings for orphan keys, the PCI DSS scope section |
+| applications | Two CycloneDX SBOMs and a declared app, linked to the keys above; `payments-api` is tagged as PCI DSS scope with a `risk:` block | The applications table, `unlinked-asset` findings for orphan keys, the PCI DSS scope section, the migration order |
 
 ```
 $ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
@@ -364,6 +365,7 @@ keycensus is built to be safe to point at production key stores.
 | The service | `serve` requires a token or OIDC sign-in and can serve HTTPS; with `audit:` on, it logs who read what. |
 | Evidence integrity | Signed manifests (Ed25519 and post-quantum ML-DSA-65), RFC 3161 timestamps, a hash-chained audit log. |
 | Isolated networks | `--offline` makes no outbound connection (proven with strace in CI); `--redact-paths` hides file paths. |
+| Writes | Only `keycensus tickets sync --apply` writes anywhere: it creates and closes tickets in Jira or ServiceNow, never edits one, and each write is in the audit log. Without `--apply` it prints what it would do. The MCP server has no tool that writes. |
 | Supply chain | Release binaries carry GitHub build provenance; CI pins actions by commit. |
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -378,6 +380,7 @@ keycensus produces evidence for your assessment, not a verdict.
 | PCI DSS 4.0.1 3.6 and 3.7 | Findings for key storage, custodians, locations, strength and cryptoperiods, with the policy that set the thresholds |
 | PCI DSS 4.0.1 4.2.1 and 4.2.1.1 | Certificates and keys protecting data in transit, with issuers, expiry and trust; the in-scope ones in their own table |
 | NIST SP 800-57 and 800-131A | Security strength per asset, cryptoperiods, disallowed algorithms and sizes |
+| Remediation evidence | One Jira or ServiceNow ticket per finding, closed only after a complete scan shows the fix, and an OSCAL 1.1.2 POA&M or CSV for the GRC tool (`keycensus tickets`, [docs/TICKETS.md](docs/TICKETS.md)) |
 | NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it, and the applications ranked by Mosca's X + Y > Z (`keycensus pqc-plan`, [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 
 For an assessor: a dated `cbom.json` and `report.html` from a scheduled scan, the policy pack, the signed
@@ -449,6 +452,31 @@ finding and closes it only when a complete scan shows the fix; `keycensus ticket
 OSCAL POA&M for GRC tools. Details: [docs/TRIAGE.md](docs/TRIAGE.md), [docs/TICKETS.md](docs/TICKETS.md),
 [docs/LINKING.md](docs/LINKING.md).
 
+## Post-quantum migration order
+
+The report's post-quantum section says how many keys fall due at each NIST date. Migrations are planned per
+application, so `keycensus pqc-plan` ranks applications by Mosca's inequality: data protected by RSA or
+elliptic-curve key establishment today can be recorded now and read later, so it is at risk when the years
+it must stay confidential (X) plus the years the move takes (Y) exceed the years until a quantum computer
+(Z, the end of 2035 by default, a planning assumption).
+
+```
+$ keycensus pqc-plan -i out/inventory.json
+
+ 1. payments-api  [start now]  owner: payments-team
+    X 10 + Y 2 vs Z 9: AT RISK; 2 key-establishment, 0 signature, 1 already post-quantum
+    - harvest now, decrypt later: its data must stay confidential 10 years and the move takes 2, ...
+    - pci data
+    - internet exposure
+    - effort medium: 2 key(s), certificate(s) and endpoint(s) in 1 place(s); hardware or payment key stores (pkcs11)
+```
+
+Data classification, years confidential, exposure, post-quantum support and migration years come from each
+application's `risk:` block or the CMDB; whatever was assumed instead is named, so the order can be corrected
+rather than trusted blindly. Applications whose key-establishment move would finish after 2030, when NIST
+deprecates it, are flagged. The order is also in the report and the MCP `pqc_plan` tool. Details:
+[docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order).
+
 ## Alerting on change
 
 A finding says the estate is in a bad state. The alert people need is that it got worse an hour ago.
@@ -507,6 +535,8 @@ holds no key material, and every tool call can be written to the audit log. Deta
 - Tested against recorded or documented API responses, not yet against a live system: Azure Key Vault,
   Google Cloud KMS, CipherTrust Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, Atalla and cloud
   organization discovery. A redacted real response from any of these is the most useful issue you can open.
+- Jira and ServiceNow tickets are tested against recorded API shapes, not yet a live instance; run
+  `keycensus tickets sync` without `--apply` first to see what it would do.
 - Voltage SecureData has no public inventory API, so the `voltage` collector reads an export.
 - A source that failed or was only partly scanned is reported as such, and what it missed is carried
   forward as not observed, never as removed or resolved.
