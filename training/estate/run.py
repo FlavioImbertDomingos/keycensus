@@ -58,7 +58,7 @@ def step(title: str) -> None:
 def main() -> None:
     WORK.mkdir(exist_ok=True)
     step("legacy app folder")
-    subprocess.run([sys.executable, str(TRAINING / "estate/legacy_app.py"), str(WORK / "legacy-app")], check=True)
+    subprocess.run([sys.executable, str(TRAINING / "estate/legacy_app.py"), str(WORK / "planted")], check=True)
 
     demo = yaml.safe_load((REPO / "config/keycensus.demo.yml").read_text())
     full = {**demo, "sources": demo["sources"] + yaml.safe_load((TRAINING / "estate/hosts.yml").read_text())["sources"],

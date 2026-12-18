@@ -325,6 +325,8 @@ class Screens:
             loc = p.get_by_text(sel[5:], exact=False)
         else:
             loc = p.locator(sel)
+        if loc.count() == 0:
+            raise LookupError(f"{sel!r} is not in the report: the scan behind it found nothing to show there")
         loc = loc.first
         loc.scroll_into_view_if_needed()
         b = loc.bounding_box()
