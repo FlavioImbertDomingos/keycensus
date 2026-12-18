@@ -15,6 +15,12 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
+## Merged, in the next release
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Language-aware code analysis | implemented | Calls inside strings and comments do not count; constants (same file, `Class.NAME`, `module.NAME`, imports) and one level of wrapper functions are followed; each call site has a confidence; calls whose algorithm stays a variable are listed as unresolved in the coverage, the report, `doctor` and the MCP `coverage` tool. Precision and recall are measured on a labelled corpus in six languages, against the line-by-line patterns of 0.28, and the test suite fails if [CODE-ANALYSIS.md](CODE-ANALYSIS.md) does not show the current figures. |
+
 ## Now: 0.28.0, crypto libraries, OS certificate stores, tickets and migration order
 
 | Item | Stage | Acceptance criterion |
@@ -201,7 +207,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
+| Code analysis on real repositories | planned | A labelled sample from open-source repositories in each language, checked by hand, so the published precision and recall do not come only from a corpus written with the analysis; values copied through local variables followed. |
 
 
 ## Language

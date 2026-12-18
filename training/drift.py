@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -56,6 +57,36 @@ def doc_section(path: Path, heading: str, upto: str | None = None) -> str:
     return "\n".join(lines[start:])
 
 
+def _selector(sel: str | None) -> re.Pattern | None:
+    """Where a capture selector (h2:Findings, h3:Migration order, #theirs, .glance) sits in the report template."""
+    if not sel:
+        return None
+    if sel.startswith(("h2:", "h3:")):
+        tag, text = sel.split(":", 1)
+        return re.compile(rf"<{tag}\b[^>]*>\s*{re.escape(text)}")
+    if sel.startswith("#"):
+        return re.compile(rf'id="{re.escape(sel[1:])}"')
+    if sel.startswith("."):
+        return re.compile(rf'class="[^"]*\b{re.escape(sel[1:])}\b')
+    if sel.startswith("text:"):
+        return re.compile(re.escape(sel[5:]))
+    return None
+
+
+def template_section(path: Path, start: str, end: str | None = None) -> str:
+    """The part of the report template a screen shows: from the line with `start` to the line with `end`, or to
+    the next h2. A selector the template does not contain gives the whole template, so nothing is missed."""
+    text = Path(path).read_text()
+    lines = text.split("\n")
+    rx = _selector(start)
+    first = next((n for n, line in enumerate(lines) if rx and rx.search(line)), None)
+    if first is None:
+        return text
+    stop = _selector(end) or re.compile(r"<h2\b")
+    last = next((n for n in range(first + 1, len(lines)) if stop.search(lines[n])), len(lines))
+    return "\n".join(lines[first:last])
+
+
 def run_cmd(cmd: str, cwd: str | None) -> str:
     """A keycensus command that needs no running system, run the way the estate step ran it."""
     args = cmd.split()
@@ -80,6 +111,8 @@ def fingerprint(dep: dict) -> str:
         return sha("\n".join(rows[dep["first"] - 1 : dep["last"]]))
     if kind == "file":
         return sha((REPO / dep["file"]).read_bytes())
+    if kind == "template":
+        return sha(template_section(REPO / dep["file"], dep["start"], dep.get("end")))
     raise ValueError(f"unknown dependency kind {kind}")
 
 
@@ -87,7 +120,9 @@ def describe(dep: dict) -> str:
     return {"doc": lambda d: f"{d['file']} section {d['section'].strip('# ')!r}",
             "cmd": lambda d: f"the output of `{d['cmd']}`",
             "lines": lambda d: f"{d['file']} lines {d['first']}-{d['last']}",
-            "file": lambda d: d["file"]}[dep["kind"]](dep)  # fmt: skip
+            "file": lambda d: d["file"],
+            "template": lambda d: f"{d['file']} from {d['start']!r}" + (f" to {d['end']!r}" if d.get("end") else "")}[
+        dep["kind"]](dep)  # fmt: skip
 
 
 def check(manifest: dict | None = None) -> list[str]:

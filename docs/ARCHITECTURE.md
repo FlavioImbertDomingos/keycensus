@@ -109,7 +109,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 |---|---|
 | `keycensus/model.py` | CryptoAsset, Finding, SourceResult, Inventory |
 | `keycensus/config.py` | YAML loading, secret resolution (`*_env`, `*_file`) |
-| `keycensus/collectors/` | one module per source type (`code.py` also reads CODEOWNERS and `keycensus:ignore` reasons) + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
+| `keycensus/collectors/` | one module per source type (`code.py` also reads CODEOWNERS and `keycensus:ignore` reasons; `code_analysis.py` tells code from strings and comments and follows constants and wrappers for it, [CODE-ANALYSIS.md](CODE-ANALYSIS.md)) + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
 | `keycensus/analysis/strength.py` | security strength & quantum classification tables |
 | `keycensus/analysis/policy.py` | rules engine + policy loading/merging |
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |

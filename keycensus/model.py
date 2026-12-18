@@ -278,6 +278,8 @@ class Coverage:
     optional_denied: dict[str, int] = field(default_factory=dict)  # "kms:ListGrants" -> how many times
     # lines the source was told to skip (keycensus:ignore in code): file, line, reason, what was skipped
     ignored: list[dict[str, Any]] = field(default_factory=list)
+    # call sites whose algorithm the code collector could not read (a variable it could not follow)
+    unresolved: list[dict[str, Any]] = field(default_factory=list)
 
     def scope(self, name: str) -> ScopeCoverage:
         return self.scopes.setdefault(name, ScopeCoverage())
@@ -305,6 +307,8 @@ class Coverage:
         }
         if self.ignored:
             d["ignored"] = self.ignored
+        if self.unresolved:
+            d["unresolved"] = self.unresolved
         return d
 
     @classmethod
@@ -314,6 +318,7 @@ class Coverage:
             c.scopes[name] = ScopeCoverage(s.get("expected"), int(s.get("scanned") or 0), list(s.get("gaps") or []))
         c.optional_denied = dict((d or {}).get("optional_denied") or {})
         c.ignored = list((d or {}).get("ignored") or [])
+        c.unresolved = list((d or {}).get("unresolved") or [])
         return c
 
     def describe(self) -> str:

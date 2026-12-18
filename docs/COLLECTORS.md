@@ -801,16 +801,20 @@ with `extra.test_path` and the finding says so, because test keys sometimes are 
 inventory holds the algorithm, size and fingerprint, never the key.
 
 **API usage.** One `algorithm` asset per algorithm, size, curve and mode per repository, with every call
-site in `extra.occurrences` (file, line, API, language) and in the CBOM as CycloneDX `evidence.occurrences`.
+site in `extra.occurrences` (file, line, API, language, and for a call read through a constant or wrapper,
+its confidence and what it was read through) and in the CBOM as CycloneDX `evidence.occurrences`. Calls in
+strings and comments do not count, constants and one level of wrapper functions are followed, and calls whose
+algorithm stays a variable are listed as unresolved: [CODE-ANALYSIS.md](CODE-ANALYSIS.md) has the rules and
+the measured accuracy.
 
 | Language | Recognised |
 |---|---|
-| Python | `hashlib`, `cryptography` (hashes, ciphers and modes, RSA/EC/DSA/Ed25519/X25519 key generation), pycryptodome (`AES.new` with its mode, DES, DES3, ARC4, RSA, ECC) |
+| Python | `hashlib`, `cryptography` (hashes, ciphers and modes, RSA/EC/DSA/Ed25519/X25519 key generation), pycryptodome (`AES.new` with its mode, DES, DES3, ARC4, RSA, ECC, `MD5.new` and the other hashes) |
 | Java, Kotlin, Scala, Groovy | `Cipher.getInstance` (a bare `"AES"` is AES/ECB in SunJCE, and reported so), `MessageDigest`, `KeyPairGenerator` with the `initialize` size or curve, `KeyGenerator`, `Signature` (SHA1withRSA reports SHA-1 too), `KeyAgreement`, `KEM` (ML-KEM) |
 | Go | `crypto/md5`, `sha1`, `sha256`, `sha512`, `des`, `rc4`, `rsa.GenerateKey` size, `ecdsa`/`ecdh` curves, `ed25519`, `crypto/mlkem` |
 | JavaScript, TypeScript | Node `createHash`, `createCipheriv`/`createCipher` cipher strings, `generateKeyPair(Sync)` with modulus or curve; WebCrypto algorithm objects |
-| C# | `MD5`/`SHA1`/... `.Create()` and `*CryptoServiceProvider`, `DES`, `TripleDES`, `RC2`, `Aes`, `CipherMode.ECB` set on a cipher created just above, `RSA.Create(size)`, `ECDsa` curves |
-| C, C++ | OpenSSL `EVP_*` digests and ciphers (`EVP_aes_128_ecb` gives AES-128/ECB), `MD5`/`SHA1` calls, RSA key generation sizes, `NID_*` curves, `EVP_PKEY_CTX_new_from_name` |
+| C# | `MD5`/`SHA1`/... `.Create()` and `*CryptoServiceProvider`, `DES`, `TripleDES`, `RC2`, `Aes`, `CipherMode.ECB` set on a cipher created just above, `RSA.Create(size)`, `ECDsa` curves, `HashAlgorithm.Create` and `SymmetricAlgorithm.Create` by name |
+| C, C++ | OpenSSL `EVP_*` digests and ciphers (`EVP_aes_128_ecb` gives AES-128/ECB), `EVP_get_digestbyname`, `EVP_get_cipherbyname`, `EVP_MD_fetch` and `EVP_CIPHER_fetch` by name, `MD5`/`SHA1` calls, RSA key generation sizes, `NID_*` curves, `EVP_PKEY_CTX_new_from_name` |
 
 Findings: `weak-hash` (MD5, SHA-1), `weak-cipher-mode` (ECB), `weak-algorithm` (DES, 3DES, RC4, RC2,
 Blowfish), `weak-key-size`, and the quantum rules, so RSA and ECDH call sites land in the migration plan
@@ -832,11 +836,13 @@ records the owners of the files it was found in as `extra.codeowners`, using Git
 last matching line wins). `keycensus triage` uses them as the owner when no application claims the finding
 ([TRIAGE.md](TRIAGE.md)).
 
-Detection reads each language's standard APIs line by line. It does not follow variables
-(`Cipher.getInstance(name)` with `name` from config is not seen), wrappers or third-party crypto libraries
-beyond those listed, and it reads the working tree, not git history: pair it with gitleaks or trufflehog for
-secrets that were committed and removed. Scanning two open-source JWT libraries (node-jsonwebtoken, jjwt)
-took 0.2 and 1.1 seconds; every key found was a test key, correctly flagged as such.
+Detection covers each language's standard APIs and the libraries listed; other crypto libraries are not
+read. A call whose algorithm comes from configuration at run time (`Cipher.getInstance(name)` with `name` read
+from a settings file) cannot be read from the code: it is listed with the source's coverage as unresolved,
+shown in the report under "Calls the code scan could not read" and counted by `keycensus doctor`. The
+collector reads the working tree, not git history: pair it with gitleaks or trufflehog for secrets that were
+committed and removed. Scanning two open-source JWT libraries (node-jsonwebtoken, jjwt) took 0.2 and 1.1
+seconds; every key found was a test key, correctly flagged as such.
 
 ## `crypto-libs`: crypto libraries in programs and container images
 

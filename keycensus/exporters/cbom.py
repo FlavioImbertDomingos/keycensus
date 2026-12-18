@@ -186,13 +186,15 @@ def _code_algorithm_component(asset: CryptoAsset, v17: bool = False) -> dict:
         "name": norm.name if v17 and norm.resolved else asset.display_algorithm + (f"/{mode}" if mode else ""),
         "description": asset.name,
         "evidence": {"occurrences": [
-            {"location": o["file"], "line": int(o["line"]), "additionalContext": f"{o['api']} ({o['language']})"}
+            {"location": o["file"], "line": int(o["line"]), "additionalContext": f"{o['api']} ({o['language']})"
+             + (f", followed through {o['via']}" if o.get("via") else "")}
             for o in ex.get("occurrences") or []]},
     })  # fmt: skip
     comp["properties"] = _props(asset) + [
         {"name": "keycensus:occurrences", "value": str(ex.get("occurrence_count", 0))},
         {"name": "keycensus:repository", "value": str(ex.get("repository") or asset.location)},
-    ] + ([{"name": "keycensus:onlyInTests", "value": "true"}] if ex.get("only_in_tests") else [])  # fmt: skip
+    ] + ([{"name": "keycensus:confidence", "value": ex["confidence"]}] if ex.get("confidence") else []) \
+      + ([{"name": "keycensus:onlyInTests", "value": "true"}] if ex.get("only_in_tests") else [])  # fmt: skip
     return comp
 
 

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Code analysis that tells code from strings and comments: the `code` collector no longer reports crypto
+  API names inside string literals, docstrings or comments (`log("use hashlib.sha256( not hashlib.md5(")`),
+  and still reads the code inside Python f-strings and JavaScript template literals. It follows string and
+  integer constants (in the same file, `Class.NAME`, `module.NAME`, `package.NAME`, and imported names) and
+  one level of wrapper functions (with positional, keyword and default arguments), so
+  `Cipher.getInstance(TRANSFORMATION)` and `cipherFor("DES/ECB/PKCS5Padding")` are found. Each call site has a
+  confidence (`high` at the call, `medium` through a constant or wrapper) in the inventory and the CBOM.
+  Calls whose algorithm stays a variable are listed in the source's coverage as `unresolved`, in a new report
+  section, in `doctor` and in the MCP `coverage` tool. New patterns: C# `HashAlgorithm.Create` and
+  `SymmetricAlgorithm.Create`, OpenSSL `EVP_get_digestbyname`, `EVP_get_cipherbyname`, `EVP_MD_fetch` and
+  `EVP_CIPHER_fetch`, pycryptodome hash `.new`. Patterns now match across line breaks inside a call, so a
+  mode on the next line is read. On a labelled corpus in six languages precision went from 37% to 100% and
+  recall from 30% to 89%; docs/CODE-ANALYSIS.md has the table, how it is measured and what it still misses.
+  A scan takes about twice as long on Python code, where Python's own parser is used.
+- Training: a report screen now depends on the part of the report template it shows, not the whole file, so
+  adding a section no longer flags every report screen. Episode 6 explains how code is read and shows the new
+  report section; the sample payments repository has a call whose hash comes from configuration.
+
 ## 0.28.0 — 2026-12-18
 
 Crypto libraries in programs and images, the macOS Keychain and Windows certificate stores, tickets and the

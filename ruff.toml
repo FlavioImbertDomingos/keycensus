@@ -1,6 +1,8 @@
 # Repo-wide ruff config (exporter/ has its own in pyproject.toml, which takes precedence there).
 line-length = 120
 target-version = "py311"
+# Labelled examples the code collector's accuracy is measured on: written to be read, not run.
+extend-exclude = ["tests/fixtures/code-corpus"]
 
 [lint]
 select = ["E", "F", "I", "B", "UP", "W"]

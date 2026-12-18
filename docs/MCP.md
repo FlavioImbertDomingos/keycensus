@@ -67,7 +67,7 @@ terminal):
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |
 | `explain_rule` | What a rule checks, its severity, the controls behind it, and an example finding |
-| `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
+| `coverage` | Per source: complete, partial or failed, what it missed and why, the fix `keycensus doctor` names, and for code, the calls whose algorithm could not be read |
 | `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it; with `by: application`, the migration order per application ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
 | `changes` | What changed since the previous scan, classified page, digest or ignore |
 | `triage` | A remediation plan and draft ticket for one asset, or for the assets that need work first: owner, blast radius, due date, related findings, steps ([TRIAGE.md](TRIAGE.md)) |

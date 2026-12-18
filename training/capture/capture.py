@@ -312,9 +312,13 @@ class Screens:
         text = p.evaluate(f"""() => {{ const r = []; for (const e of document.body.querySelectorAll('h2,h3,th,td,p,li,div.n,div.l'))
             {{ const b = e.getBoundingClientRect(); const y = b.top + window.scrollY;
                if (y >= {top} && y < {bottom}) r.push(e.innerText) }} return r.join('\\n') }}""")
-        return self._shoot(
-            body, name, cls="light", content=text, deps=[{"kind": "file", "file": "keycensus/templates/report.html"}]
-        )
+        dep = {
+            "kind": "template",
+            "file": "keycensus/templates/report.html",
+            "start": start,
+            **({"end": end} if end else {}),
+        }
+        return self._shoot(body, name, cls="light", content=text, deps=[dep])
 
     @staticmethod
     def _box(p, sel: str) -> dict:

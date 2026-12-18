@@ -312,9 +312,11 @@ def tool_coverage(d: dict, args: dict, store: InventoryStore) -> dict:
     out = []
     for s in d.get("sources") or []:
         diag = diagnose(s)
+        unresolved = (s.get("coverage") or {}).get("unresolved") or []
         out.append({
             "source": diag.name, "type": diag.type, "status": diag.status, "assets": diag.assets,
             "reached": diag.reached, "carried_forward": s.get("carried"),
+            **({"unresolved_calls": len(unresolved), "unresolved_examples": unresolved[:10]} if unresolved else {}),
             "problems": [{"level": p.level, "kind": p.kind, "scope": p.scope, "detail": p.detail,
                           "effect": p.effect, "items": p.items[:10],
                           "fix": p.fix.action if p.fix else None, "fix_file": p.fix.file if p.fix else None}

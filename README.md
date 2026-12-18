@@ -276,7 +276,7 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | PKI | Microsoft AD CS (CA certificates, templates, issued certificates), Certificate Transparency logs | CT integration-tested; AD CS implemented |
 | Load balancers | F5 BIG-IP (iControl REST), NetScaler (NITRO), with the virtual servers that serve each certificate | Implemented |
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |
-| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C | Integration-tested |
+| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants and wrapper functions and skipping strings and comments ([accuracy](docs/CODE-ANALYSIS.md)) | Integration-tested |
 | Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
 | Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH; discovery across CIDR ranges | Integration-tested |
 
@@ -549,7 +549,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 
 | For | Read |
 |---|---|
-| Getting started | [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
+| Getting started | [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |

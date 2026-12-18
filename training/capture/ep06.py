@@ -41,8 +41,11 @@ S.append(
         """Second, crypto API calls, in Python, Java and other JVM languages, Go, JavaScript and TypeScript,
              C sharp, and C and C plus plus. Each algorithm, size and mode becomes one asset per repository, with
              every call site as evidence, so RSA and elliptic-curve calls land in the post-quantum plan with their
-             locations. To skip a line, such as an MD5 that only computes a cache key, put keycensus colon ignore
-             on it and write why.""",
+             locations. KeyCensus reads code the way the language does: an API name inside a string or a comment
+             is not a call, a constant is read as its value, and a small helper function that passes the
+             algorithm on is read at each place it is called. A call found through a constant or a helper has
+             medium confidence, and says which. To skip a line, such as an MD5 that only computes a cache key,
+             put keycensus colon ignore on it and write why.""",
         None,
     )
 )
@@ -86,6 +89,24 @@ S.append(
         """Every skipped line is listed under Ignored lines, with its file, line and reason, so a reviewer
              can see what was waved through and why. Turn on the ignore-without-reason rule in a policy pack to
              make the reason mandatory.""",
+        None,
+    )
+)
+
+S.append(
+    seg(
+        s.report(
+            REP,
+            "h2:Calls the code scan could not read",
+            height=320,
+            name="unresolved",
+            width=1250,
+            url="localhost:9742/report.html#unresolved",
+        ),
+        """Some code picks the algorithm at run time, from a settings file for example. No scan of the code can
+             read that, so KeyCensus does not guess: it lists the call, with the argument it could not follow,
+             under Calls the code scan could not read. Check each one by hand, or make the name a constant so
+             the next scan reads it.""",
         None,
     )
 )

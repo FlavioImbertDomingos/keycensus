@@ -36,3 +36,8 @@ def triple(key: bytes, data: bytes) -> bytes:
 
 
 DIGEST = hashes.SHA256()
+
+
+def token_digest(settings: dict, data: bytes) -> bytes:
+    # the hash is chosen in configuration, so the scan lists this call as one it could not read
+    return hashlib.new(settings["token_hash"], data).digest()
