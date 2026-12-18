@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+- Training videos in the repository: `training/` has the eleven episodes' narration, the scenarios they show
+  (run in the demo containers by `make training-estate`), the screen capture (`make training-capture`) and the
+  ElevenLabs build (`make training-video`, which skips unchanged episodes). A drift check in the test suite
+  names the episode and segment whenever a documentation section, a command's output or the report template
+  that a video shows changes; `python training/drift.py --accept` records a reviewed change. Narration no
+  longer repeats counts the screens show, and each video's description names the version it was recorded with.
+
+- Report: the severity tiles at a glance count the findings that are yours to fix, like the executive summary,
+  and show "+N for others to fix" under each; before, a scan whose only critical findings were a vendor's
+  said "nothing needs fixing" above a red critical tile. Libraries show "PQ TLS: default / supported /
+  build-dependent / no / unknown" in the quantum column and "past end of support" as their state.
+- Certificate expiry titles read "expires in 1 day" and "in less than a day" (was "1 days", "0 days").
+- `--offline` accepts `crypto-libs` (files and saved image archives), `keychain` and `windows-certstore`.
+- Docs: POLICY.md's fix owner table matches the keychain and Windows store rules; the README no longer says
+  credentials are never in the config file (an inline value is allowed as a last resort).
+
+- Certificates with a serial number of zero or below (RFC 5280 disallows them; a few old Apple roots have
+  one) no longer fill the scan output with cryptography warnings; the asset records `extra.serial_not_positive`.
+
+- `crypto-libs` collector: the OpenSSL, LibreSSL, BoringSSL, GnuTLS, NSS, wolfSSL, Mbed TLS and Go crypto/tls
+  versions that programs, folders and container images (`docker image save` tars, OCI layouts, or images
+  through the docker CLI) carry, read from the libraries' own strings. Each is a `library` asset with its
+  post-quantum hybrid support and, for OpenSSL, end of upstream support; the CBOM lists them as CycloneDX
+  library components. New rules `crypto-library-end-of-support`, `crypto-library-no-pq-hybrid` and
+  `crypto-library-pq-not-default` (policy pack 2026.12.5). Libraries the OS packages installed are the OS
+  vendor's to fix.
+
+- `keychain` collector: certificates in the macOS system, system roots and login keychains, and a key asset
+  for each certificate with a private key. `windows-certstore` collector: the Windows certificate stores, with
+  each private key's provider (TPM, smart card, HSM or software) and export policy; `from_file:` reads the
+  output of deploy/windows/certstore.ps1 run on another host. CA certificates an admin, MDM or Group Policy
+  added to the system stores are yours to fix; public CA and OS vendor roots there stay the OS vendor's.
+
+- Docs: the README has a post-quantum migration order section, a writes row in the security model and a
+  remediation evidence row in the compliance table; COMPLIANCE.md gains "Tracking the work"; QUALIFICATION.md
+  lists how triage, fix owner, PCI scope, CMDB, migration order, tickets and the exports are tested; TRIAGE,
+  PCI-SCOPE and SECRETS point to tickets. The demo's payments-api declares a `risk:` block.
+
 - `keycensus tickets sync`: one Jira issue or ServiceNow record per finding, found again by a fingerprint
   label or correlation id so there are never two, and closed only when the finding is gone from a complete
   scan (held after a partial one). A dry run unless `--apply`; every create and close goes in the audit log.

@@ -1,0 +1,7 @@
+sources:
+  - name: lb
+    type: f5-bigipp
+    url: https://bigip.example.com
+  - name: aws
+    type: aws-kms
+    region: us-east-1

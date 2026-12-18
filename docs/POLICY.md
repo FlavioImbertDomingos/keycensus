@@ -145,6 +145,9 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `hsm-self-test-failed` | `atalla`: `9A CRYPTO` did not answer PASS | critical | 3.6.1 |
 | `working-key-not-reconciled` | `atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits | high | 3.6.1, 3.7.5 |
 | `ignore-without-reason` | `code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it | low | 12.3.3 |
+| `crypto-library-end-of-support` | `crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes | high | 12.3.4, 6.3.3 |
+| `crypto-library-no-pq-hybrid` | `crypto-libs` collector: a library version that cannot offer post-quantum hybrid key exchange (OpenSSL before 3.5, Go before 1.24, NSS before 3.105, Mbed TLS) | low | IR 8547, 12.3.3 |
+| `crypto-library-pq-not-default` | `crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown | info | IR 8547, 12.3.3 |
 | `chrome-p256-ca` | a certificate whose chain includes a P-256 CA key Chrome trusts, or a publicly trusted P-256 CA certificate in a file or secret: Chrome 164 rejects them from 2027-03-15 ([CHROME-P256.md](CHROME-P256.md)) | high, critical from 2027-03-15 | 4.2.1, 12.3.3 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)
@@ -229,11 +232,12 @@ Every finding carries `fix_owner`, whose fix it is, and `fix_owner_why`:
 |---|---|---|
 | `you` | everything not recognised below: your keys, certificates and CAs (AD CS, Vault PKI and the other key stores are always yours) | fix it |
 | `public-ca` | a CA certificate whose subject names a public certification authority (DigiCert, Sectigo, Let's Encrypt, GlobalSign and the other CCADB members), found in a TLS chain, a file or the CT logs | nothing to the CA certificate; replace your certificates when the CA moves |
-| `os-vendor` | a certificate in the operating system's trust store (`/etc/ssl/certs`, `/etc/pki/ca-trust/extracted`, the macOS System keychain, the Windows root store) | keep the OS updated |
+| `os-vendor` | a certificate in the operating system's trust store (`/etc/ssl/certs`, `/etc/pki/ca-trust/extracted`, the macOS system roots, the Windows AuthRoot store), a public CA's or the OS vendor's root in the macOS System keychain or the Windows Root and CA stores, or a crypto library the OS packages installed | keep the OS updated |
 | `product-vendor` | a CA bundle shipped in a product or runtime (a JDK's `cacerts`, `certifi`, `botocore`), or a key the cloud provider manages (AWS-managed KMS keys) | upgrade the product; the provider rotates its keys |
 
 Certificates you added to a trust store yourself (`/usr/local/share/ca-certificates`,
-`/etc/pki/ca-trust/source/anchors`) stay yours. The test is narrow on purpose: anything it does not
+`/etc/pki/ca-trust/source/anchors`) stay yours, and so do CA certificates an administrator, MDM or Group
+Policy put in the macOS System keychain or the Windows Root and CA stores. The test is narrow on purpose: anything it does not
 recognise is yours.
 
 The report lists your findings first and puts the rest in "For someone else to fix", with the reason for

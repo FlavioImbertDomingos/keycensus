@@ -263,6 +263,32 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
             return Fix("the path does not exist on this host; fix it in paths:, or mount it into the container")
         return Fix("grant the account that runs keycensus read access to these paths (and execute on their "
                    "directories)")  # fmt: skip
+    if stype == "keychain":
+        if unavailable:
+            return Fix("run this source on the Mac itself (the security command is macOS only), as the user whose "
+                       "login keychain you want, or fix the path in keychains:")  # fmt: skip
+        return Fix("security could not read the keychain; for another user's login keychain run as that user, "
+                   "and give the terminal or agent Full Disk Access if macOS privacy settings block it")  # fmt: skip
+    if stype == "windows-certstore":
+        if scope == "keys":
+            return Fix("key details of LocalMachine certificates need an administrator; run keycensus elevated or "
+                       "as SYSTEM, or accept that exportable and hardware_backed stay unknown")  # fmt: skip
+        if unavailable:
+            return Fix("run this source on Windows, or run deploy/windows/certstore.ps1 on the host and point "
+                       "from_file: at its JSON output; a store name that does not exist also shows here")  # fmt: skip
+        return Fix("PowerShell failed; run deploy/windows/certstore.ps1 by hand to see the error (execution "
+                   "policy, constrained language mode)")  # fmt: skip
+    if stype == "crypto-libs":
+        if scope == "images":
+            if unavailable:
+                return Fix("docker is not installed on this host; save the image elsewhere with `docker image save "
+                           "-o api.tar <image>` and list the file under image_archives:")  # fmt: skip
+            return Fix("the image could not be saved or read; check `docker pull` works for it, or give a "
+                       "`docker image save` tar or an OCI layout tar under image_archives:")  # fmt: skip
+        if unavailable:
+            return Fix("the path does not exist on this host; fix it in paths:, or mount it into the container")
+        return Fix("grant the account that runs keycensus read access to these files (system libraries are "
+                   "world-readable; application folders may not be)")  # fmt: skip
     if stype == "ct":
         return Fix("the CT service did not answer for these domains; rerun later, or switch provider (Cert "
                    "Spotter is more reliable than crt.sh) and add an API key for higher limits")  # fmt: skip

@@ -20,6 +20,7 @@ KIND_KEY = "key"
 KIND_CERTIFICATE = "certificate"
 KIND_PROTOCOL = "protocol"
 KIND_ALGORITHM = "algorithm"  # an algorithm the code calls (code collector), with its call sites
+KIND_LIBRARY = "library"  # a crypto library a binary or image carries (crypto-libs collector), with its version
 
 # Canonical algorithm names. Collectors map vendor spellings onto these.
 ALG_RSA = "RSA"
@@ -73,7 +74,7 @@ class CryptoAsset:
 
     source: str  # name of the configured source, e.g. "prod-hsm"
     source_type: str  # collector type, e.g. "pkcs11"
-    kind: str  # key | certificate | protocol
+    kind: str  # key | certificate | protocol | algorithm | library
     name: str  # human label (key label, cert CN, host:port)
     native_id: str  # id in the source system (CKA_ID, ARN, path ...)
     algorithm: str = ALG_UNKNOWN

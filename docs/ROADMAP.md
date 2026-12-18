@@ -21,6 +21,8 @@ Every item moves through four stages. The roadmap names the stage an item has re
 |---|---|---|
 | Jira and ServiceNow tickets; GRC export | implemented | `keycensus tickets sync`: one ticket per finding with no duplicates (a fingerprint label or correlation id), closed only when the finding is resolved in a complete scan, held after a partial one; dry run unless `--apply`, every write in the audit log. `keycensus tickets export`: CSV and an OSCAL 1.1.2 POA&M. See [TICKETS.md](TICKETS.md). |
 | Risk-based PQC migration plan | implemented | `keycensus pqc-plan` ranks applications by Mosca's X + Y > Z with data classification, years confidential, exposure, post-quantum support, owner and effort, and says why each ranks where it does and which values were assumed. In the report and the MCP `pqc_plan` tool. See [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order). |
+| Crypto library versions in programs and images | implemented | The `crypto-libs` collector reads the OpenSSL, LibreSSL, BoringSSL, GnuTLS, NSS, wolfSSL, Mbed TLS and Go crypto/tls version a program, folder or container image carries, says whether it can do X25519MLKEM768 and whether OpenSSL is past its end of support. See [COLLECTORS.md](COLLECTORS.md#crypto-libs-crypto-libraries-in-programs-and-container-images). |
+| macOS Keychain and Windows certificate store | implemented | `keychain` and `windows-certstore` list the certificates and, for each private key, whether it is exportable and in hardware where the OS says; keys match certificates and copies elsewhere by public key. Enterprise roots added by an admin, MDM or Group Policy are yours to fix. |
 | Who can fix it | implemented | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, with the reason. The report, the executive summary, triage and the MCP tools put yours first, so trust-store roots do not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it). |
 
 ## Now: 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
@@ -148,13 +150,6 @@ supports each finding.
 Voltage reads export files and stays complete-or-failed.
 
 ## Next
-
-### Collectors
-
-| Item | Stage | Acceptance criterion |
-|---|---|---|
-| Crypto library versions in binaries and images | planned | The OpenSSL, BoringSSL, LibreSSL, GnuTLS, NSS, wolfSSL and mbed TLS version a program or container image carries, from its version string, and whether that version can do ML-KEM hybrids. |
-| Windows certificate store and macOS Keychain | planned | Certificates and keys in the stores the OS keeps, with the same identity matching as files. |
 
 ### Findings
 

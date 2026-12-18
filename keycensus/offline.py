@@ -25,7 +25,7 @@ from typing import Any
 
 from .config import Config
 
-LOCAL_TYPES = {"pem", "files", "code"}
+LOCAL_TYPES = {"pem", "files", "code", "keychain"}
 STORE_SUFFIXES = ("_vault", "_aws_secret", "_azure_secret", "_gcp_secret")
 
 
@@ -42,6 +42,15 @@ def problems(config: Config) -> list[str]:
             pass
         elif src.type == "voltage" and opt.get("file") and not opt.get("url"):
             pass
+        elif src.type == "crypto-libs" and not opt.get("images"):
+            pass  # files and saved image archives; `images:` asks docker, which may pull from a registry
+        elif src.type == "windows-certstore":
+            pass  # PowerShell on this host, or a from_file export
+        elif src.type == "crypto-libs":
+            out.append(
+                f"source {src.name}: crypto-libs with images: runs docker, which may contact a registry; "
+                "use image_archives: offline"
+            )
         elif src.type == "adcs" and opt.get("exports") and not opt.get("ldap_url"):
             pass
         elif src.type == "voltage":

@@ -65,5 +65,7 @@ each one in or out, and the section reads "every endpoint is tagged". The `netwo
 endpoints nobody listed, is the usual source of untagged ones; that is the point of running it.
 
 The 12.3.3 plan for deprecated protocols and algorithms is the findings on the in-scope assets, and the
-post-quantum dates in the report's "Post-quantum readiness" section. `keycensus triage` turns them into
-tickets ([TRIAGE.md](TRIAGE.md)).
+post-quantum dates in the report's "Post-quantum readiness" section, with the applications in migration
+order (`keycensus pqc-plan`, [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)). `keycensus triage` turns
+the findings into plans ([TRIAGE.md](TRIAGE.md)) and `keycensus tickets` into tracked Jira or ServiceNow
+tickets, with an OSCAL POA&M for the assessor ([TICKETS.md](TICKETS.md)).

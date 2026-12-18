@@ -28,6 +28,9 @@ Last updated for 0.27.0. Every row runs in CI on every push unless it says other
 | `network` | Local TLS, SSH and LDAP servers | integration-tested | complete or failed | A host that does not answer is not a gap: discovery cannot know it should have answered. |
 | `ct` | Cert Spotter live (once, by hand; CI replays the real response); crt.sh from recorded shapes | integration-tested (Cert Spotter), implemented (crt.sh) | domains | crt.sh is often slow or erroring. |
 | `kubernetes` | The official Python client against a local server answering in the API's shapes; CI: kind with cert-manager 1.21 and namespaced RBAC | integration-tested | namespaces, cert-manager; denied pods, ingresses and ClusterIssuers | Not run against a managed cluster (EKS, AKS, GKE) or OpenShift yet. |
+| `crypto-libs` | This host's libcrypto (OpenSSL 3.0.13), libgnutls (3.8.3), libnss3 (3.98), libmbedcrypto (2.28.8), Node.js and Python builds that embed OpenSSL 3.5, and Go programs from 1.22 to 1.26, checked by hand; CI uses synthetic ELF files, a `docker image save` tar and an OCI layout with a whiteout | implemented | paths, images | Version strings only: a library built without its banner, or stripped of it, is not seen. BoringSSL has no version. Distribution backports are not read. |
+| `keychain` | Recorded `security find-certificate -Z -p` and `find-identity` output | implemented | keychains | Not yet run on a Mac in CI. Secure Enclave keys are not told apart from software keys. |
+| `windows-certstore` | Recorded output of the shipped PowerShell script, in UTF-8 and UTF-16 | implemented | stores, keys | Not yet run on Windows in CI. Only RSA and ECDSA keys are asked for their provider. |
 | `code` | A sample repository that compiles with javac, go, node, gcc and python; two open-source JWT libraries (node-jsonwebtoken, jjwt) | integration-tested | complete or failed | Pattern-based: does not follow variables or wrappers; reads the working tree, not git history. |
 
 "Complete or failed" means the collector does not break its scope down. Its assets are still carried
@@ -56,6 +59,13 @@ forward if it fails, because a failed source never removes anything.
 | Offline scans | CI: `scan --offline` in a network namespace with no interfaces, under strace: no connect or send on an IP socket; the same trace catches a TLS scan's connection attempt. Unit tests: which sources and secret references are refused, the socket guard for TCP, UDP and DNS, local sockets still working | integration-tested |
 | Path redaction | CI and unit tests: no path left in JSON, CBOM, CSV, HTML or SARIF (including `file://` and relative URIs, a path with `&`), the same surrogates on a second scan, a redacted inventory used as the baseline, the HMAC key, the map file | implemented |
 | Ed25519 and ML-DSA-65 scan signatures | CI: both signatures verified with `--require-ml-dsa` after the offline scan. Unit tests: a wrong or missing ML-DSA-65 signature fails, an Ed25519-only public key verifies and says what it skipped, ML-DSA-65-only keys, keys and manifests from before 0.24 | implemented |
+| Triage plans | Unit tests on a built inventory: owners from applications and CODEOWNERS, blast radius, due dates from severity, expiry, Chrome and the PQC dates, the same plans twice, the MCP tool | implemented |
+| Who can fix it | Unit tests: OS trust-store paths, local anchors, JDK cacerts and certifi bundles, public and private CA certificates, AWS-managed keys; the summary, report, triage and MCP filters | implemented |
+| PCI DSS scope | Unit tests and a CLI scan with tagged and untagged sources: both tables, untagged endpoints counted, the scope marked not complete | implemented |
+| Owners from the CMDB | Unit tests on a ServiceNow-shaped CSV and a table-API JSON export with display values: hostname, account and tag matches, an ambiguous asset left unlinked | implemented |
+| PQC migration order | Unit tests: Mosca at the default and a nearer Z, declared and assumed values, the 2030 flag, the CLI, report and MCP | implemented |
+| Jira and ServiceNow tickets | Mocked HTTP in the shapes of the Jira Cloud and Server REST APIs and the ServiceNow Table API: dry run, create, no duplicates on a second run, close after a complete scan, hold after a partial one, a missing transition, the audit log. Not yet run against a live Jira or ServiceNow instance | implemented |
+| CSV and OSCAL POA&M export | Unit tests: one row, risk and item per finding, stable UUIDs | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
 
 ## FIPS 140

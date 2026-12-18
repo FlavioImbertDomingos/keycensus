@@ -36,8 +36,8 @@ jobs:
           pip install -e ".[test]"
       - name: Ruff
         run: |
-          ruff check keycensus tests demo mock-voltage grafana
-          ruff format --check keycensus tests demo mock-voltage grafana
+          ruff check keycensus tests demo mock-voltage grafana training
+          ruff format --check keycensus tests demo mock-voltage grafana training
       - name: Pytest
         env:
           KEYCENSUS_REQUIRE_SLAPD: "1"   # the StartTLS tests must run here, not skip

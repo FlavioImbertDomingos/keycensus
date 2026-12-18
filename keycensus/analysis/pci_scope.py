@@ -34,7 +34,7 @@ from typing import Any
 
 IN, OUT = "in", "out"
 KEYS_AND_CERTS = ("key", "certificate")
-IN_USE = ("protocol", "algorithm")
+IN_USE = ("protocol", "algorithm", "library")
 SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 
 

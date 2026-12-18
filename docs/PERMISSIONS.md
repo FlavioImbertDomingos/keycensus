@@ -24,6 +24,9 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `kubernetes` | `get`/`list` secrets; `list` pods and ingresses (for `used_by`); `get`/`list` cert-manager certificates, issuers, clusterissuers. RBAC cannot limit secrets to TLS ones, so this reads every value in scope: use RoleBindings per namespace to narrow it | [`deploy/kubernetes/keycensus-reader.yaml`](../deploy/kubernetes/keycensus-reader.yaml), Helm `rbac.kubernetesSource` |
 | `ct` | Outbound HTTPS to api.certspotter.com or crt.sh. An optional Cert Spotter API key | |
 | `code` | Read access to the checked-out repositories | |
+| `crypto-libs` | Read access to the folders; for `images:`, the right to run `docker image save` (membership of the docker group, which is root-equivalent: prefer `image_archives:` made by your build) | |
+| `keychain` | The user whose login keychain is read; system keychains are world-readable. No admin password | |
+| `windows-certstore` | Any user for the certificates; an administrator (or SYSTEM) to read LocalMachine key providers and export policies. Nothing is exported | [`deploy/windows/certstore.ps1`](../deploy/windows/certstore.ps1) |
 | `tls`, `ssh`, `network` | Network reach to the endpoints. No credentials. Written approval for the ranges you scan. | |
 
 ## keycensus's own credentials

@@ -31,6 +31,7 @@ from ..model import (
     ALG_X25519,
     KIND_ALGORITHM,
     KIND_CERTIFICATE,
+    KIND_LIBRARY,
     KIND_PROTOCOL,
     SIGNATURE_ONLY_ALGORITHMS,
     CryptoAsset,
@@ -108,7 +109,7 @@ def _population(inv: Inventory) -> list[CryptoAsset]:
     seen: set[str] = set()
     out = []
     for a in inv.assets:
-        if a.kind in (KIND_PROTOCOL, KIND_ALGORITHM) or a.id in skip:
+        if a.kind in (KIND_PROTOCOL, KIND_ALGORITHM, KIND_LIBRARY) or a.id in skip:
             continue
         key = identity_key(a)[0]
         if key not in seen:

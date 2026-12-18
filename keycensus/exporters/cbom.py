@@ -50,6 +50,7 @@ from ..model import (
     KIND_ALGORITHM,
     KIND_CERTIFICATE,
     KIND_KEY,
+    KIND_LIBRARY,
     KIND_PROTOCOL,
     CryptoAsset,
     Inventory,
@@ -192,6 +193,26 @@ def _code_algorithm_component(asset: CryptoAsset, v17: bool = False) -> dict:
         {"name": "keycensus:occurrences", "value": str(ex.get("occurrence_count", 0))},
         {"name": "keycensus:repository", "value": str(ex.get("repository") or asset.location)},
     ] + ([{"name": "keycensus:onlyInTests", "value": "true"}] if ex.get("only_in_tests") else [])  # fmt: skip
+    return comp
+
+
+_PURL_NAMES = {"OpenSSL": "openssl", "LibreSSL": "libressl", "BoringSSL": "boringssl", "GnuTLS": "gnutls",
+               "NSS": "nss", "wolfSSL": "wolfssl", "Mbed TLS": "mbedtls", "Go crypto/tls": "go"}  # fmt: skip
+
+
+def _library_component(asset: CryptoAsset) -> dict:
+    """A crypto library a binary or image carries: a plain CycloneDX library component, with where it was found."""
+    ex = asset.extra or {}
+    lib, ver = str(ex.get("library") or asset.algorithm), ex.get("version")
+    comp: dict = {"type": "library", "bom-ref": asset.id, "name": lib, "description": asset.name,
+                  "evidence": {"occurrences": [{"location": asset.location}]}}  # fmt: skip
+    if ver:
+        comp["version"] = str(ver)
+        comp["purl"] = f"pkg:generic/{_PURL_NAMES.get(lib, lib.lower().replace(' ', '-'))}@{ver}"
+    comp["properties"] = [
+        {"name": "keycensus:source", "value": asset.source},
+        {"name": "keycensus:pqHybridKeyExchange", "value": str(ex.get("pq_hybrid") or "unknown")},
+    ] + ([{"name": "keycensus:endOfSupport", "value": str(ex["end_of_support"])}] if ex.get("end_of_support") else [])
     return comp
 
 
@@ -391,6 +412,8 @@ def build(inv: Inventory, version: str = DEFAULT_VERSION) -> dict:
             components[a.id] = _protocol_component(a)
         elif a.kind == KIND_ALGORITHM:
             components[a.id] = _code_algorithm_component(a, v17)
+        elif a.kind == KIND_LIBRARY:
+            components[a.id] = _library_component(a)
         if a.id in components and a.source:
             # Tools such as Dependency-Track identify a component by group, name and version. Without a group,
             # a key named "Ed25519" and the shared Ed25519 algorithm component are merged into one, and so are

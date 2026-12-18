@@ -51,7 +51,7 @@ def inv():
         _f("unlinked-asset", "info", "kc-dsa", "old-dsa"),
     ]
     return {
-        "generated_at": "2026-12-17T16:00:00Z", "policy": "default@2026.12.4", "assets": assets,
+        "generated_at": "2026-12-17T16:00:00Z", "policy": "default@2026.12.5", "assets": assets,
         "findings": findings,
         "applications": [{"name": "payments-api", "owner": "payments team", "asset_ids": ["kc-kek"]}],
         "identities": [{"asset_ids": ["kc-kek", "kc-kek2"], "observations": [

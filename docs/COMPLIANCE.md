@@ -19,7 +19,8 @@ standard. Not QSA or legal advice.
 | **3.7.5** | Retire/replace weakened or compromised keys | `weak-algorithm`, `deprecated-signature-hash`, `key-not-active` |
 | **4.2.1** | Strong cryptography for PAN in transit; only trusted keys/certs | `tls-*` findings, `cert-expired`, `cert-expiring-*`, `cert-self-signed`; with the `adcs` collector, every certificate an internal CA has issued, not only the ones found on disk or on a port |
 | **4.2.1.1** | Inventory of the trusted keys and certificates that protect PAN in transit, kept current | The certificate and key assets in the CBOM, with issuer, expiry and where each was found (`tls`, `network`, `f5-bigip`, `netscaler`, `kubernetes`, `adcs`, `files`); `ct-unexpected-issuer` finds public certificates nobody recorded. keycensus does not know which endpoints carry PAN: tag those sources, endpoints and applications with `pci_scope` and the report lists the 4.2.1.1 inventory by itself, counting what nobody tagged ([PCI-SCOPE.md](PCI-SCOPE.md)) |
-| **12.3.3** | Inventory of cipher suites and protocols in use, reviewed ≥ annually, with a plan for deprecated ones | The CBOM + `quantum-*`, `tls-*`, `ssh-*` and key exchange findings; the `network` collector finds the endpoints nobody listed; run it on a schedule and keep the outputs. With `pci_scope` tags, the report lists the protocols, cipher suites and algorithms in use in scope ([PCI-SCOPE.md](PCI-SCOPE.md)) |
+| **12.3.3** | Inventory of cipher suites and protocols in use, reviewed ≥ annually, with a plan for deprecated ones | The CBOM + `quantum-*`, `tls-*`, `ssh-*` and key exchange findings; the `network` collector finds the endpoints nobody listed; `crypto-libs` adds the TLS libraries programs carry and whether they can move to post-quantum key exchange; run it on a schedule and keep the outputs. With `pci_scope` tags, the report lists the protocols, cipher suites and algorithms in use in scope ([PCI-SCOPE.md](PCI-SCOPE.md)) |
+| **12.3.4** | Hardware and software technologies in use reviewed at least annually, including whether the vendor still supports them | `crypto-library-end-of-support` names each OpenSSL past its upstream end of support, and where it is (6.3.3 too: no more security fixes) |
 
 **How to present it to an assessor:** a dated `cbom.json` + `report.html` from a scheduled scan (its
 "Post-quantum readiness" section is the answer to "how much is left, and by when"),
@@ -58,3 +59,18 @@ when the config or policy changed, and who read the inventory.
 - Check key custodian procedures, split knowledge, dual control (3.7.6–3.7.8) — process controls.
 - Assess whether a cipher suite is acceptable *for your risk* — it flags the widely-deprecated ones.
 - Replace a QSA.
+
+## Tracking the work
+
+An assessor asks for the inventory and also for evidence that problems are worked on. Three commands
+produce it from the same scan:
+
+| Need | Command | What it gives |
+|---|---|---|
+| A plan per problem | `keycensus triage` | owner, what uses the asset, due date and why, steps, and what a scan must show ([TRIAGE.md](TRIAGE.md)) |
+| Tracked remediation | `keycensus tickets sync --apply` | one Jira or ServiceNow ticket per finding, closed only after a complete scan shows the fix ([TICKETS.md](TICKETS.md)) |
+| A GRC record | `keycensus tickets export -f oscal` | an OSCAL 1.1.2 plan of action and milestones, one risk per finding with its controls and deadline; or `-f csv` |
+| The 12.3.3 migration plan | `keycensus pqc-plan` | applications in post-quantum migration order, with the reasons ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
+
+Findings someone else must fix (trust-store roots, bundled CA files, public CAs' certificates) are kept
+apart, with the reason, so the evidence shows what you own ([POLICY.md](POLICY.md#who-can-fix-it)).

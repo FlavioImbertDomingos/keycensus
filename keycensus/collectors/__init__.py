@@ -10,9 +10,11 @@ from .azure_keyvault import AzureKeyVaultCollector
 from .base import Collector, CollectorError
 from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
+from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
+from .keychain import KeychainCollector
 from .keysafe5 import KeySafe5Collector
 from .kubernetes import KubernetesCollector
 from .netscaler import NetScalerCollector
@@ -23,6 +25,7 @@ from .ssh_endpoint import SshCollector
 from .tls_endpoint import TlsCollector
 from .vault import VaultCollector
 from .voltage import VoltageCollector
+from .windows_certstore import WindowsCertStoreCollector
 
 REGISTRY: dict[str, type[Collector]] = {
     c.type_name: c
@@ -47,10 +50,16 @@ REGISTRY: dict[str, type[Collector]] = {
         F5BigIpCollector,
         AtallaCollector,
         NetScalerCollector,
+        CryptoLibsCollector,
+        KeychainCollector,
+        WindowsCertStoreCollector,
     )
 }
 
 DESCRIPTIONS = {
+    "crypto-libs": "Crypto libraries in programs and container images, their versions and post-quantum TLS support",
+    "keychain": "macOS Keychain certificates and identities (system, system roots, login)",
+    "windows-certstore": "Windows certificate stores, with each private key's provider and export policy",
     "pkcs11": "Any PKCS#11 HSM: Thales Luna, Entrust nShield, CloudHSM, Utimaco, SoftHSM",
     "vault": "HashiCorp Vault Transit keys and PKI certificates",
     "aws-kms": "AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization",

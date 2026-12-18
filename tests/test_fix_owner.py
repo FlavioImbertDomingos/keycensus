@@ -83,3 +83,15 @@ def test_summary_report_triage_and_mcp(tmp_path):
     theirs = call("list_findings", {"min_severity": "high", "fix_owner": "os-vendor"})["findings"]
     assert theirs[0]["asset_name"] == "root" and "trust store" in theirs[0]["fix_owner_why"]
     assert call("summary", {})["findings_by_fix_owner"]["os-vendor"] > 0
+
+
+def test_glance_tiles_count_yours_like_the_summary():
+    import re
+
+    from keycensus.exporters import html_report
+
+    page = html_report.render(_inv())
+    tiles = re.search(r"<h2>At a glance</h2>(.*?)</div>\s*</div>\s*\n\s*<h2", page, re.S).group(1)
+    critical = re.search(r'<div class="n">(\d+)</div><div class="l">critical(.*?)</div>', tiles, re.S)
+    assert critical.group(1) == "1"  # app.example.com's expired certificate; the root's is the OS vendor's
+    assert "+1 for others to fix" in critical.group(2)

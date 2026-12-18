@@ -13,7 +13,7 @@ tickets:
   project: SEC                       # jira: project key
   issue_type: Task                   # jira, default Task
   username: svc-keycensus@example.com
-  token_env: JIRA_TOKEN              # or token_file, token_vault, token_aws, ... (SECRETS.md)
+  token_env: JIRA_TOKEN              # or token_file, token_vault, token_aws_secret, ... (SECRETS.md)
   done_transition: Done              # jira: the transition that closes an issue
   min_severity: high                 # findings at or above this get a ticket (default high)
   fix_owner: you                     # yours only (default); or anyone (POLICY.md#who-can-fix-it)

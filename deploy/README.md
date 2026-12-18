@@ -16,6 +16,7 @@ Kubernetes secrets, whose values RBAC cannot separate from their metadata).
 | `atalla/README.md` | `atalla` | The host-port commands keycensus sends, for the security policy, and the key inventory export |
 | `f5/README.md` | `f5-bigip` | An Auditor user for iControl REST, and what each read needs |
 | `netscaler/README.md` | `netscaler` | A system user with the read-only command policy, and the one extra command for certificate files |
+| `windows/certstore.ps1` | `windows-certstore` with `from_file:` | The read-only PowerShell the collector runs, to run on hosts where keycensus does not: lists the stores and each private key's provider and export policy as JSON |
 | `kubernetes/keycensus-reader.yaml` | `kubernetes` | Service account and ClusterRole: secrets, pods, ingresses, cert-manager resources (the Helm chart has the same as `rbac.kubernetesSource`) |
 
 PKCS#11 needs a Crypto User (read) role on the partition or slot, never Crypto Officer; the

@@ -25,6 +25,7 @@ from ..model import (
     KIND_ALGORITHM,
     KIND_CERTIFICATE,
     KIND_KEY,
+    KIND_LIBRARY,
     KIND_PROTOCOL,
     SIGNATURE_ONLY_ALGORITHMS,
     STATE_ACTIVE,
@@ -467,17 +468,18 @@ def rule_cert_expiry(p: Policy, a: CryptoAsset):
     if a.kind != KIND_CERTIFICATE or a.days_until_expiry is None:
         return
     d = a.days_until_expiry
+    left = "in less than a day" if round(d) < 1 else f"in {d:.0f} day{'' if round(d) == 1 else 's'}"
     if d < 0:
         yield _f(p, "cert-expired", a, "Certificate has EXPIRED",
                  f"{a.name} expired {-d:.0f} days ago.",
                  "Renew immediately; anything validating it is failing or about to.",
                  ["PCI-DSS-4.0:4.2.1"], default_sev="critical")  # fmt: skip
     elif d < p.cert("expiring_critical_days", 7):
-        yield _f(p, "cert-expiring-critical", a, f"Certificate expires in {d:.0f} days",
+        yield _f(p, "cert-expiring-critical", a, f"Certificate expires {left}",
                  f"{a.name} expires on {a.expires:%Y-%m-%d}.", "Renew now.",
                  ["PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
     elif d < p.cert("expiring_soon_days", 30):
-        yield _f(p, "cert-expiring-soon", a, f"Certificate expires in {d:.0f} days",
+        yield _f(p, "cert-expiring-soon", a, f"Certificate expires {left}",
                  f"{a.name} expires on {a.expires:%Y-%m-%d}.", "Schedule renewal.",
                  ["PCI-DSS-4.0:4.2.1"])  # fmt: skip
 
@@ -875,6 +877,37 @@ def rule_ignore_without_reason(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
 
 
+def rule_crypto_library(p: Policy, a: CryptoAsset):
+    """A crypto library a program carries: past its end of support, or unable to offer post-quantum TLS."""
+    if a.kind != KIND_LIBRARY:
+        return
+    ex = a.extra or {}
+    where = ex.get("file") or a.location
+    eol = ex.get("end_of_support")
+    if eol and str(eol) < p.as_of.isoformat():
+        yield _f(p, "crypto-library-end-of-support", a, f"{a.name} is past its end of support",
+                 f"{a.name} in {where} reached the end of upstream support on {eol} and gets no more public "
+                 "security fixes. A distribution package may still get backported fixes under the old version "
+                 "number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+                 "Move to a supported release: OpenSSL 3.5 is supported until 2030-04-08 and also offers "
+                 "post-quantum key exchange.",
+                 ["PCI-DSS-4.0:12.3.4", "PCI-DSS-4.0:6.3.3"], default_sev="high")  # fmt: skip
+    pq, why = ex.get("pq_hybrid"), ex.get("pq_hybrid_why") or ""
+    if pq == "no":
+        yield _f(p, "crypto-library-no-pq-hybrid", a, f"{a.name} cannot offer post-quantum key exchange",
+                 f"{why}. TLS through {where} stays classical, so traffic recorded today can be read once a "
+                 "quantum computer can break X25519 and ECDH.",
+                 "Plan the upgrade: OpenSSL 3.5, Go 1.24, NSS 3.118 and later offer X25519MLKEM768 by default.",
+                 ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
+    elif pq in ("supported", "build-dependent", "unknown"):
+        yield _f(p, "crypto-library-pq-not-default", a, f"{a.name}: post-quantum key exchange is not on by default",
+                 f"{why}. Check the configuration (or, for a build-dependent library, the build) before counting "
+                 f"{where} as post-quantum ready.",
+                 "Enable X25519MLKEM768 in the TLS group list, or confirm the build includes ML-KEM, and check a "
+                 "live endpoint with the tls collector.",
+                 ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="info")  # fmt: skip
+
+
 RULES: dict[str, Rule] = {
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
@@ -908,6 +941,7 @@ RULES: dict[str, Rule] = {
     "hsm-self-test-failed": rule_hsm_self_test_failed,
     "working-key-not-reconciled": rule_working_key_not_reconciled,
     "ignore-without-reason": rule_ignore_without_reason,
+    "crypto-library": rule_crypto_library,
 }
 
 

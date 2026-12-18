@@ -838,6 +838,113 @@ beyond those listed, and it reads the working tree, not git history: pair it wit
 secrets that were committed and removed. Scanning two open-source JWT libraries (node-jsonwebtoken, jjwt)
 took 0.2 and 1.1 seconds; every key found was a test key, correctly flagged as such.
 
+## `crypto-libs`: crypto libraries in programs and container images
+
+```yaml
+- name: app-servers
+  type: crypto-libs
+  paths: [/usr/lib, /usr/local/bin, /opt/payments]   # files or folders: programs and shared libraries
+  image_archives: [/scans/api-1.4.tar]                # `docker image save` output or an OCI layout tar
+  images: [ghcr.io/acme/api:1.4]                      # saved with the local docker CLI first
+  max_file_mb: 256
+```
+
+A TLS scan shows what a server negotiates today. This shows which TLS library each program carries and
+whether that version could offer post-quantum key exchange after an upgrade or a configuration change,
+including clients and batch jobs that never listen on a port. Each library found is an asset of kind
+`library` (one per library, version and file), and the CBOM lists it as a CycloneDX `library` component
+with a `pkg:generic` purl.
+
+Versions come from strings the libraries carry; nothing is run. ELF, Mach-O and PE files are read in 8 MB
+chunks, so a 500 MB binary is not loaded whole. In an image, layers are applied in order and whiteouts
+remove files, so a library deleted in a later layer is not reported.
+
+| Library | Evidence | Post-quantum hybrid (X25519MLKEM768) |
+|---|---|---|
+| OpenSSL | `OpenSSL 3.0.13 30 Jan 2024`, with the `OPENSSLDIR:` string that only the library itself holds (a program that links OpenSSL dynamically carries the header text but not the library) | on by default from 3.5.0 |
+| Go crypto/tls | the Go version in the build info of a program that links crypto/tls | on by default from 1.24 |
+| NSS | the version inside libnss3 | can be enabled from 3.105, on by default from 3.118 |
+| LibreSSL | `LibreSSL 4.3.2` | can be enabled from 4.3.1 |
+| GnuTLS | `GnuTLS 3.8.3` in its logging banner | experimental from 3.8.8, if the build has an ML-KEM backend |
+| wolfSSL | `wolfSSL 5.8.0`, or the name only | from 5.8.0, if built with ML-KEM |
+| Mbed TLS | `Mbed TLS 3.6.1` | none |
+| BoringSSL | the name only: BoringSSL has no versions | since 2024, but an older build cannot be told apart, so `unknown` |
+
+Each asset has `extra.pq_hybrid` (`default`, `supported`, `build-dependent`, `no` or `unknown`), the reason,
+and for OpenSSL `extra.end_of_support`, the end of upstream support for that release line.
+
+Findings: `crypto-library-end-of-support` (high) once that date has passed, `crypto-library-no-pq-hybrid`
+(low) for a version that cannot offer hybrid key exchange, and `crypto-library-pq-not-default` (info) when it
+can but only if enabled or built in. A library under /usr/lib, /lib64, /usr/bin or C:\Windows\System32 is
+the OS vendor's to fix, and the finding says that distributions backport fixes under the old version number
+(Ubuntu 24.04's OpenSSL 3.0.13 still gets security fixes); a library in a container image is yours, because you
+rebuild the image.
+
+Without docker on the scanning host, `images:` is a coverage gap; save the image elsewhere and list the tar
+under `image_archives:`. Only the first platform of a multi-platform index is read.
+
+## `keychain`: macOS Keychain
+
+```yaml
+- name: mac-build-01
+  type: keychain
+  keychains: [system, system-roots, login]   # the default; or paths to .keychain / .keychain-db files
+  identities: true
+```
+
+Runs `security find-certificate -a -Z -p` on each keychain and `security find-identity` to learn which
+certificates have a private key. Neither reads a key or shows a prompt. A certificate with a private key
+gives two assets, the certificate and a `key` with the same public key hash, so they show up linked and
+the key takes part in `private-key-copied`.
+
+| Name | Keychain | Fix owner |
+|---|---|---|
+| `system-roots` | /System/Library/Keychains/SystemRootCertificates.keychain | the OS vendor (Apple) |
+| `system` | /Library/Keychains/System.keychain | yours, for certificates an admin or MDM added; a public CA's root stays the OS vendor's |
+| `login` | ~/Library/Keychains/login.keychain-db | yours |
+
+Run it on the Mac, as each user whose login keychain should be in the inventory. Keys in a smart card or
+token keychain are marked hardware-backed; for others `security` does not say, so `hardware_backed` stays
+unknown.
+
+## `windows-certstore`: Windows certificate stores
+
+```yaml
+- name: web01
+  type: windows-certstore
+  stores: [LocalMachine\My, LocalMachine\WebHosting, LocalMachine\Root, LocalMachine\CA,
+           LocalMachine\AuthRoot, CurrentUser\My]       # the default
+  # from_file: exports/web01-certstore.json         # instead of running PowerShell here
+```
+
+Runs PowerShell over the `Cert:` drive. For each certificate with a private key it asks the key's provider
+for two facts, without exporting anything: the export policy (`exportable`) and the provider name, which
+says whether the key is in hardware.
+
+| Provider | `hardware_backed` |
+|---|---|
+| Microsoft Platform Crypto Provider (TPM), Microsoft Smart Card Key Storage Provider, HSM vendors' providers (SafeNet, nCipher, Utimaco ...) | yes |
+| Microsoft Software Key Storage Provider, the classic Microsoft RSA and AES CSPs | no |
+| anything else | unknown |
+
+An exportable software key gets the usual `key-exportable` and `key-software-backed` findings, and a key
+found on several hosts gets `private-key-copied`.
+
+For hosts where keycensus does not run, run [deploy/windows/certstore.ps1](../deploy/windows/certstore.ps1)
+there (through your remote management tool, for example) and give its output to one source per host:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File certstore.ps1 > web01-certstore.json
+```
+
+Both the UTF-16 file Windows PowerShell 5.1 writes and PowerShell 7's UTF-8 are read. Key details of
+LocalMachine certificates need an administrator: without one the certificates are listed and the keys are a
+coverage gap.
+
+Fix owner: AuthRoot is Microsoft's, updated by Windows Update. Root and CA also hold what an admin or Group
+Policy added, so a CA certificate there is the OS vendor's only when a public CA or Microsoft runs it;
+your enterprise roots stay yours.
+
 ## Writing your own
 
 ```python
