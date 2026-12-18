@@ -21,7 +21,7 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "21a5793cbf0d50e1",
+     "content": "3d09e3096e2438d4",
      "deps": [
       {
        "file": "docs/3d/index.html",
@@ -95,7 +95,7 @@
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "8514cf1db41dd400",
+     "content": "775f2c2992297fda",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, what must move to post-quantum key establishment by the end of 2030, to post-quantum signatures by the end of 2031, and everything by 2035. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -110,9 +110,11 @@
      "content": "2f2cbf8ee0c53cbd",
      "deps": [
       {
+       "end": "h2:Post-quantum readiness",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "9ebea942d15864bb",
+       "start": "h2:Executive summary"
       }
      ],
      "image": "16-report-top.png",
@@ -311,12 +313,13 @@
      "text": "A few things to know. PKCS#11 is a library loaded into the process, so KeyCensus has to run on a host where the vendor's client is installed and registered with the HSM, usually a crypto operations host. Give it a Crypto User role, which can read, never a Crypto Officer. It finds objects and reads their attributes, and it never asks for a key's value, and never wraps or exports anything. One gap is in the standard itself: PKCS#11 has no mandatory creation date, so unless your HSM sets a start date, keys come back without one and get an informational no-creation-date finding. That is a real gap in your records, and worth fixing at the source."
     },
     {
-     "content": "3db8ded9ca2aa094",
+     "content": "21eb60ad477f0455",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "05-pkcs11-assets.png",
@@ -350,12 +353,13 @@
      "text": "The Vault policy KeyCensus needs ships in the deploy folder. Read on sys mounts to find the mounts. List and read on Transit keys, which returns metadata, never key material. List and read on PKI certificates, which are public anyway. And, optionally, list and read on ACL policies, so KeyCensus can say which policy grants use of which key. That is the used-by information doctor warned about in episode two."
     },
     {
-     "content": "b1e7a8b706554306",
+     "content": "90c905d1d4a14eda",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "08-vault-assets.png",
@@ -379,8 +383,9 @@
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "10-voltage-assets.png",
@@ -467,8 +472,9 @@
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "03-aws-assets.png",
@@ -606,12 +612,13 @@
      "text": "The files source, also called pem, walks folders and reads every certificate and key format you are likely to meet: PEM and DER, PKCS#12, Java keystores, OpenSSH private and public keys, authorized keys, known hosts and SSH certificates. Keystore passwords come from the same credential references as everything else; a PKCS#12 file without its password is still reported, with its protection. Java keystores store entries readably, so their contents are listed without a password. Key material is never stored."
     },
     {
-     "content": "e6949d0c9d3d9dce",
+     "content": "e37626d480bdeced",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "03-files-assets.png",
@@ -655,8 +662,9 @@
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
      "image": "07-tls-assets.png",
@@ -786,18 +794,18 @@
      "text": "The code source scans repositories for two things. First, committed private keys: PEM blocks, including ones pasted into string literals or split across concatenated strings, OpenSSH keys, and keystore files. Each becomes a key asset with the file and line, and a critical finding. Keys under test folders are reported too, with a note, because test keys sometimes are production keys. Text that only looks like a key, such as a REPLACE ME placeholder, is ignored."
     },
     {
-     "content": "c5a29c1b8e032849",
+     "content": "18bbadbb2651787b",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "**API usage.**",
-       "sha": "0eb74eddbd08f0bb",
+       "sha": "9757a61d4eb31d47",
        "upto": "When a repository has a `CODEOWNERS`"
       }
      ],
      "image": "03-code-api-doc.png",
-     "text": "Second, crypto API calls, in Python, Java and other JVM languages, Go, JavaScript and TypeScript, C sharp, and C and C plus plus. Each algorithm, size and mode becomes one asset per repository, with every call site as evidence, so RSA and elliptic-curve calls land in the post-quantum plan with their locations. To skip a line, such as an MD5 that only computes a cache key, put keycensus colon ignore on it and write why."
+     "text": "Second, crypto API calls, in Python, Java and other JVM languages, Go, JavaScript and TypeScript, C sharp, and C and C plus plus. Each algorithm, size and mode becomes one asset per repository, with every call site as evidence, so RSA and elliptic-curve calls land in the post-quantum plan with their locations. KeyCensus reads code the way the language does: an API name inside a string or a comment is not a call, a constant is read as its value, and a small helper function that passes the algorithm on is read at each place it is called. A call found through a constant or a helper has medium confidence, and says which. To skip a line, such as an MD5 that only computes a cache key, put keycensus colon ignore on it and write why."
     },
     {
      "content": "1605a9dfb1b840e1",
@@ -810,24 +818,39 @@
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "035d144dd683350b",
+       "start": "h2:Findings"
       }
      ],
      "image": "05-code-findings.png",
      "text": "In the report, each code finding has the algorithm, where it is called and what to do instead. ECB mode is high because it leaks patterns in the data; Java's Cipher.getInstance with a bare AES is ECB by default, and KeyCensus reports it so. MD5 and SHA-1 calls are medium."
     },
     {
-     "content": "b4aa7477fa97d8fa",
+     "content": "6ec9960176d12249",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "6cd191999ca3257c",
+       "start": "h2:Ignored lines"
       }
      ],
      "image": "06-ignored.png",
      "text": "Every skipped line is listed under Ignored lines, with its file, line and reason, so a reviewer can see what was waved through and why. Turn on the ignore-without-reason rule in a policy pack to make the reason mandatory."
+    },
+    {
+     "content": "dff18912829f9d92",
+     "deps": [
+      {
+       "file": "keycensus/templates/report.html",
+       "kind": "template",
+       "sha": "a0e53850e1365b1d",
+       "start": "h2:Calls the code scan could not read"
+      }
+     ],
+     "image": "07-unresolved.png",
+     "text": "Some code picks the algorithm at run time, from a settings file for example. No scan of the code can read that, so KeyCensus does not guess: it lists the call, with the argument it could not follow, under Calls the code scan could not read. Check each one by hand, or make the name a constant so the next scan reads it."
     },
     {
      "content": "d7b644eab4373d94",
@@ -839,25 +862,26 @@
        "sha": "4d3f809de6b09550"
       }
      ],
-     "image": "07-libs-doc.png",
+     "image": "08-libs-doc.png",
      "text": "Next, crypto libraries. A TLS scan shows what a server negotiates today; this shows which TLS library each program carries, and whether that version could offer post-quantum key exchange after an upgrade or a configuration change. That includes clients and batch jobs that never listen on a port. KeyCensus reads the version strings the libraries carry, and never runs the program. It reads folders, single programs, saved container images and OCI image layouts, applying each layer in order."
     },
     {
-     "content": "b3f6e53ff19b02e9",
+     "content": "cc4d747f3a15a457",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "f607a6636b8302ac",
+       "start": "#q"
       }
      ],
-     "image": "08-libs-assets.png",
+     "image": "09-libs-assets.png",
      "text": "Here are the libraries. The system's own come from the operating system's packages. The application folder has the kind of thing this source is for: a legacy OpenSSL 1.1.1 shipped inside the application, long past end of support, an agent built with an old Go that cannot offer post-quantum key exchange, and a Node.js whose OpenSSL offers it by default. For a library, the quantum column says whether it can do post-quantum TLS, and the state column says when it is past end of support."
     },
     {
      "content": "43a7434c58fd9914",
      "deps": [],
-     "image": "09-libs-findings.png",
+     "image": "10-libs-findings.png",
      "text": "Three rules use this. End of support is high: for OpenSSL, KeyCensus knows each release line's upstream end of support date. The finding adds that Linux distributions often backport fixes under the old version number, so check your distribution's support before treating it as unpatched. No hybrid means the version cannot offer X25519MLKEM768 at all. Not default means it can, but only if enabled or built in. Libraries the operating system installed are the OS vendor's to update; the same library inside a container image is yours, because you rebuild the image."
     },
     {
@@ -870,7 +894,7 @@
        "sha": "e8567b522b1924b1"
       }
      ],
-     "image": "10-keychain-doc.png",
+     "image": "11-keychain-doc.png",
      "text": "On a Mac, the keychain source reads the system roots, the System keychain and the login keychain, with Apple's security command. It also asks which certificates have a private key, without reading the key, and reports each of those as a key asset linked to its certificate. Apple's roots are the OS vendor's. Certificates an administrator or an MDM added to the System keychain are yours, unless a public CA runs them."
     },
     {
@@ -883,13 +907,13 @@
        "sha": "ed4b6ce5778a4d75"
       }
      ],
-     "image": "11-windows-doc.png",
+     "image": "12-windows-doc.png",
      "text": "On Windows, the windows-certstore source reads the machine and user certificate stores through PowerShell. For each private key it reads two facts without exporting anything: the export policy, and the provider, which tells you whether the key is in a TPM, a smart card, an HSM or software. An exportable software key gets the usual key-exportable and key-software-backed findings. For hosts where KeyCensus does not run, the same script ships in the deploy folder; run it there and point from_file at its output."
     },
     {
      "content": "25728a7ead7a43aa",
      "deps": [],
-     "image": "12-summary.png",
+     "image": "13-summary.png",
      "text": "To remember: scan repositories with the code source and give every ignored line a reason. Scan application servers and images with crypto-libs to see which programs can move to post-quantum TLS. And use the keychain and Windows sources for laptops and Windows servers. That completes the sources. Next episode: the report, section by section."
     }
    ],
@@ -907,9 +931,11 @@
      "content": "167b30102f9d6f6d",
      "deps": [
       {
+       "end": "h2:At a glance",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "6e21e8592118f564",
+       "start": "h2:Executive summary"
       }
      ],
      "image": "02-summary.png",
@@ -919,9 +945,11 @@
      "content": "825be69cb36d4be9",
      "deps": [
       {
+       "end": "h2:Post-quantum readiness",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "0bcbbfdb97935be1",
+       "start": "h2:At a glance"
       }
      ],
      "image": "03-glance.png",
@@ -931,9 +959,11 @@
      "content": "1a31f0a9f8037188",
      "deps": [
       {
+       "end": "h3:Migration order",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "764c0bb4bf861dd9",
+       "start": "h2:Post-quantum readiness"
       }
      ],
      "image": "04-pq.png",
@@ -943,33 +973,38 @@
      "content": "a51b2f80b5e1d910",
      "deps": [
       {
+       "end": "h2:PCI DSS scope",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "0210f9a2dfe59d39",
+       "start": "h3:Migration order"
       }
      ],
      "image": "05-migration.png",
      "text": "Migration order ranks applications by Mosca's inequality: how long the data must stay confidential plus how long the move takes, against the years until a quantum computer that matters. Each row says why it ranks where it does, and which values were assumed because nobody declared them. Declare them under the application's risk block and the ranking gets sharper."
     },
     {
-     "content": "2591a12fd36888e3",
+     "content": "88f91bc3b7b48c69",
      "deps": [
       {
+       "end": "h2:Findings",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "22d55a32caccc7b1",
+       "start": "h2:PCI DSS scope"
       }
      ],
      "image": "06-pci.png",
      "text": "The PCI DSS scope section answers two requirements directly. 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect card data in transit; 12.3.3, for the protocols, cipher suites and algorithms in use. Only assets tagged as in scope are listed, and the box at the top says how complete the tagging is: here, an endpoint is not tagged in or out yet, so the scope is not complete. Episode ten covers how to tag."
     },
     {
-     "content": "0926b3a8304244c4",
+     "content": "21e62ab6ae3390b9",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "035d144dd683350b",
+       "start": "h2:Findings"
       }
      ],
      "image": "07-findings.png",
@@ -980,8 +1015,9 @@
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "e9d301637a098013",
+       "start": "#theirs"
       }
      ],
      "image": "08-theirs.png",
@@ -991,21 +1027,24 @@
      "content": "d60e8ee7c52a7346",
      "deps": [
       {
+       "end": "h2:Assets",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "2755e929bf4f121b",
+       "start": "h2:Compliance controls"
       }
      ],
      "image": "09-controls.png",
      "text": "Compliance controls touched counts findings per control. It is the page an assessor asks for: which requirements have open findings, and how many. Every control has its framework and a one-line reminder of what it requires."
     },
     {
-     "content": "bdd841134863fe9c",
+     "content": "6bcc17d0395fa50e",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "d1f14eed71fcaf10",
+       "start": "h2:Assets"
       }
      ],
      "image": "10-assets.png",
@@ -1015,9 +1054,11 @@
      "content": "d98c3599557267b7",
      "deps": [
       {
+       "end": "h2:Applications",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "7d2b3faf72f22578",
+       "start": "h2:Relationships"
       }
      ],
      "image": "11-relationships.png",
@@ -1027,45 +1068,52 @@
      "content": "6af5dc28808877e2",
      "deps": [
       {
+       "end": "h2:Applications",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "a4f9342bdc8ae525",
+       "start": "h2:Observed use"
       }
      ],
      "image": "12-observed.png",
      "text": "Observed use appears when you give KeyCensus key store audit logs: CloudTrail, the Vault audit device, Key Vault logs or Google Cloud audit logs. It lists who actually called each key, how often, and when last. A caller the key store does not list as a consumer is marked not in used-by, which is worth a look. Consumers that are allowed but never called the key are candidates for removing a grant. A key no log covers is shown as unknown, never as unused. This view comes from a different sample estate, because the demo has no audit logs."
     },
     {
-     "content": "4ed9055aec272bc4",
+     "content": "f9600c784d3c2de3",
      "deps": [
       {
+       "end": "h2:Owners from the CMDB",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "0b58d5a09b435b6c",
+       "start": "h2:Applications"
       }
      ],
      "image": "13-apps.png",
      "text": "Applications lists each application with its owner, its SBOM, how many assets it uses and its worst finding. The worst finding on any key an application uses is that application's exposure. The line below counts assets no application claims."
     },
     {
-     "content": "7785cb0d900ced70",
+     "content": "ec343784747e32de",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "83db9b3e5c556ba3",
+       "start": "h2:Owners from the CMDB"
       }
      ],
      "image": "14-cmdb.png",
      "text": "Owners from the CMDB shows how the ServiceNow export matched. Here two rows both list the host voltage, so its endpoint and certificate are ambiguous, and KeyCensus lists both candidates with the reason each matched rather than guessing. A person settles it with one line under applications. Below that, the assets nothing matched."
     },
     {
-     "content": "0adea9248df81429",
+     "content": "f6d7dadb80e90cdc",
      "deps": [
       {
+       "end": "h2:Sources",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "47c008fe6a60ef74",
+       "start": "h2:Link an asset"
       }
      ],
      "image": "15-linkhelper.png",
@@ -1075,9 +1123,11 @@
      "content": "52b55195d46b225f",
      "deps": [
       {
+       "end": "h2:Ignored lines",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "d11f1202c6c26953",
+       "start": "h2:Sources"
       }
      ],
      "image": "16-sources.png",
@@ -1101,12 +1151,13 @@
      "text": "Every finding in KeyCensus comes from a rule in a policy pack. In this episode you will see what a finding contains, the rules and their severities, how to write your own pack, how to check and compare packs before rolling them out, and how to use a pack as a gate in CI."
     },
     {
-     "content": "aba188cf1695831a",
+     "content": "12381889064e3ead",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "035d144dd683350b",
+       "start": "h2:Findings"
       }
      ],
      "image": "02-finding.png",
@@ -1325,9 +1376,11 @@
      "content": "1a31f0a9f8037188",
      "deps": [
       {
+       "end": "h3:Migration order",
        "file": "keycensus/templates/report.html",
-       "kind": "file",
-       "sha": "9c6b683e3365893b"
+       "kind": "template",
+       "sha": "764c0bb4bf861dd9",
+       "start": "h2:Post-quantum readiness"
       }
      ],
      "image": "04-report-pq.png",
@@ -1494,7 +1547,7 @@
      "text": "Configure the logs under a usage block and they are read on every scan, or read them later against an existing inventory with keycensus usage. Two results matter most. Keys covered by a log but not used in the window are candidates for retirement, with a key-not-used finding. And consumers allowed to use a key that never did are candidates for removing a grant."
     },
     {
-     "content": "31344f126f34522b",
+     "content": "8409d9f959d8441a",
      "deps": [],
      "image": "08-triage.png",
      "text": "Now triage. keycensus triage writes a remediation plan for each asset with a high or critical finding: the asset, its due date, its owner, what uses it, every finding on it, where the same problem appears elsewhere, the steps, and what a scan must show for it to be done. It uses no model and no network; the same scan always gives the same plan."
@@ -1528,7 +1581,7 @@
      "text": "tickets sync is a dry run until you add apply; that flag is the approval. Each finding has a fingerprint, carried as a Jira label or a ServiceNow correlation ID, so a finding never gets two tickets however often the sync runs. A ticket closes only when its finding is gone from a complete scan; after a partial scan it is held, because the scan could not show the fix. KeyCensus creates and closes, and never edits or reassigns, so what people write in a ticket stays theirs."
     },
     {
-     "content": "15849cbad6339e8b",
+     "content": "74b408dd2ebc093b",
      "deps": [],
      "image": "11-export.png",
      "text": "For GRC tools, tickets export writes every open finding as CSV, or as an OSCAL plan of action and milestones with stable identifiers, so an assessor's tool can import the same items scan after scan."
@@ -1563,7 +1616,7 @@
      "text": "In the last episode of the series we look at everything that leaves KeyCensus: the file formats, the metrics, signed evidence for auditors, running it in CI and Kubernetes, and how an AI agent can answer questions from the inventory without being able to change anything."
     },
     {
-     "content": "e145a69d71830bbd",
+     "content": "24ee0af91e099c51",
      "deps": [],
      "image": "02-cbom.png",
      "text": "The CBOM is a CycloneDX 1.6 cryptographic bill of materials, or 1.7 if you ask. Each key, certificate, protocol and algorithm is a component with its crypto properties: here a key's type, size, state, dates, whether it is in hardware, and a reference to its algorithm component. KeyCensus properties carry what CycloneDX has no field for, such as the source and the quantum class. Findings become vulnerabilities with their controls. Dependency-Track and other CycloneDX tools read it as it is."
@@ -1597,7 +1650,7 @@
      "text": "keycensus upload dtrack sends the CBOM to OWASP Dependency-Track, where it sits next to each application's SBOM. Dependency-Track keeps the history, so you can see an application's cryptography change version by version."
     },
     {
-     "content": "7f8bc9448bf8b989",
+     "content": "94e82c4584268f17",
      "deps": [],
      "image": "05-metrics.png",
      "text": "keycensus serve rescans on an interval and serves Prometheus metrics: findings by rule, severity and source, the quantum-vulnerable ratio, days left to each post-quantum date, scan duration and failures, and changes by urgency. A Grafana dashboard ships in the repository. The report, the CBOM and the inventory are served too, but only with a token, or through your identity provider with OIDC; metrics stay public by default."
@@ -1609,7 +1662,7 @@
      "text": "For evidence, sign the scan. keycensus keygen creates a signing key pair with two algorithms in it: Ed25519, and ML-DSA-65, the post-quantum signature standard. Point signing at the private key and every scan writes a manifest with the hash of each output, signed with both. Add a timestamp authority and the manifest also gets an RFC 3161 timestamp, which proves when the scan ran."
     },
     {
-     "content": "f0307a16a5dd3654",
+     "content": "39ece5cdfccca146",
      "deps": [],
      "image": "07-verify.png",
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
@@ -1657,54 +1710,82 @@
      "text": "In Kubernetes, the Helm chart runs keycensus serve as a deployment, with the config from a ConfigMap, credentials from a Secret, a ServiceMonitor for Prometheus, and optional read-only RBAC if you want the cluster itself scanned."
     },
     {
-     "content": "7a955d6eaa2c70fd",
+     "content": "00ea9f2f1c2612c9",
      "deps": [
       {
        "file": "docs/img/ai-agent-mcp.png",
        "kind": "file",
-       "sha": "877e0ffcc8ea6d9e"
+       "sha": "dfd1322691805ff0"
       }
      ],
      "image": "11-mcp-image.png",
      "text": "Last, AI agents. keycensus mcp serves the inventory to any assistant or agent that speaks the Model Context Protocol. Here an agent asks what must move before the 2030 post-quantum date, calls the pqc plan tool, and answers from the inventory itself, not from a pasted report."
     },
     {
-     "content": "4ef8f3ecdc4fdc5e",
+     "content": "fee93b30290bcb1b",
      "deps": [
       {
        "file": "docs/MCP.md",
        "kind": "doc",
        "section": "## The tools",
-       "sha": "4ef8f3ecdc4fdc5e",
+       "sha": "fee93b30290bcb1b",
        "upto": "## Security design"
       }
      ],
      "image": "12-mcp-tools.png",
-     "text": "The tools cover a summary, search, one asset in full, findings, a rule's explanation, coverage, the post-quantum plan, changes since the last scan, and triage. Every one is read-only, and results are capped so one question cannot flood the model."
+     "text": "The tools cover a summary, search, one asset in full, findings, a rule's explanation, coverage, the post-quantum plan, changes since the last scan, and triage. Each is read-only, and results are capped so one question cannot flood the model. One more tool, propose action, appears only when you start the server with allow proposals; the next screens cover it."
     },
     {
-     "content": "accafe2061e12033",
+     "content": "f2cb062be64885ba",
      "deps": [
       {
        "file": "docs/MCP.md",
        "kind": "doc",
        "section": "## Security design",
-       "sha": "1b04fb46b31b8253",
-       "upto": "## What it does not do yet"
+       "sha": "c62844ce81dce6d8",
+       "upto": "## Proposing a fix"
       }
      ],
      "image": "13-mcp-security.png",
-     "text": "The security design is the point. No tool scans, connects to a key store or writes a file; the server reads one JSON file. The inventory holds no key material. Text from scanned systems, such as a certificate subject or a key label, is treated as untrusted, because whoever controls that system wrote it, and since no tool can act, such text can at worst mislead an answer. Paths can be redacted before anything reaches the model, and every question can be logged in a hash-chained audit log. Findings still come from the policy engine, the same way every time, so they stay evidence."
+     "text": "The security design is the point. No tool scans, connects to a key store or writes a file; the server reads one JSON file. The inventory holds no key material. Text from scanned systems, such as a certificate subject or a key label, is treated as untrusted, because whoever controls that system wrote it. Such text can at worst mislead an answer, or queue a request that a person declines. Paths can be redacted before anything reaches the model, and every question can be logged in a hash-chained audit log. Findings still come from the policy engine, the same way every time, so they stay evidence."
     },
     {
-     "content": "463aa508f83e2c29",
+     "content": "9dc49356831e755d",
+     "deps": [
+      {
+       "file": "docs/ACTIONS.md",
+       "kind": "doc",
+       "section": "# Actions after approval",
+       "sha": "d1bcdcbd1a83052a",
+       "upto": "## The actions"
+      }
+     ],
+     "image": "14-actions-steps.png",
+     "text": "A few findings have a fix that is one safe call: turning on rotation of a KMS key, or asking cert-manager to renew a certificate. KeyCensus can make those calls, in three steps. An agent or a person proposes the fix for a finding, and KeyCensus picks the action and its target from the inventory, never from text. A person approves it by signing the exact request with their own key, which the agent does not have. Then the run checks the signature, the allow-list, the scope and the expiry, reads the live state again, and makes the one call."
+    },
+    {
+     "content": "bf68068859f21660",
+     "deps": [
+      {
+       "file": "docs/ACTIONS.md",
+       "kind": "doc",
+       "section": "## Credentials of its own",
+       "sha": "253b9410c4434bdc",
+       "upto": "## Use it"
+      }
+     ],
+     "image": "15-actions-credentials.png",
+     "text": "Each action runs with credentials that belong to KeyCensus, last minutes, and can do that one thing: a Vault role issues short-lived AWS credentials or a Kubernetes token, and the lease is revoked as soon as the action is done. It never uses a person's AWS profile or kubeconfig. Every proposal, approval, refusal and run goes in the audit log, and one setting, actions enabled false, turns all of it off."
+    },
+    {
+     "content": "32fd62feb8c5caa8",
      "deps": [],
-     "image": "14-summary.png",
-     "text": "That is the whole of KeyCensus. Configure sources with credential references, and run doctor until every source is complete. Scan on a schedule, read the report top down, and tune findings with your own policy pack. Plan the post-quantum move with pqc-plan, and turn findings into owned work with triage and tickets. Prove it with signed scans, and let agents ask questions, read-only. Thank you for watching the series."
+     "image": "16-summary.png",
+     "text": "That is the whole of KeyCensus. Configure sources with credential references, and run doctor until every source is complete. Scan on a schedule, read the report top down, and tune findings with your own policy pack. Plan the post-quantum move with pqc-plan, and turn findings into owned work with triage and tickets. Prove it with signed scans. Let agents ask questions, and propose the few fixes KeyCensus can make, each one signed by a person before it runs. Thank you for watching the series."
     }
    ],
    "title": "KeyCensus training 11: Outputs, automation and AI agents"
   }
  },
- "recorded_with": "0.27.0"
+ "recorded_with": "0.28.0"
 }
