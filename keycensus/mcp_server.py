@@ -327,6 +327,12 @@ def tool_coverage(d: dict, args: dict, store: InventoryStore) -> dict:
 
 
 def tool_pqc_plan(d: dict, args: dict, store: InventoryStore) -> dict:
+    if args.get("by") == "application":
+        from .analysis.migration import plan  # noqa: PLC0415
+        from .model import Inventory  # noqa: PLC0415
+
+        inv = Inventory.from_dict(d)
+        return {**plan(inv, today=inv.generated_at.date()), "untrusted": UNTRUSTED}
     ex = d.get("executive") or {}
     want = args.get("milestone")
     by_id = {a.get("id"): a for a in d.get("assets") or []}
@@ -436,8 +442,11 @@ TOOLS = [
          _obj(), tool_coverage),
     Tool("pqc_plan", "Post-quantum dates",
          "The post-quantum and deprecation dates (NIST IR 8547, CNSA 2.0, PCI DSS) and the keys, certificates "
-         "and endpoints that must move before each, with the applications that use them.",
+         "and endpoints that must move before each, with the applications that use them. With by=application, "
+         "the migration order instead: each application ranked by Mosca's X + Y > Z, data classification, "
+         "exposure and effort, with why and which values are assumed.",
          _obj({"milestone": {"type": "string", "description": "a milestone id from summary.pqc_dates"},
+               "by": {"enum": ["milestone", "application"]},
                "limit": {"type": "integer", "minimum": 1, "maximum": 300}}), tool_pqc_plan),
     Tool("changes", "What changed since the last scan",
          "The difference from the previous scan, each change classified: page (look now), digest (weekly), "

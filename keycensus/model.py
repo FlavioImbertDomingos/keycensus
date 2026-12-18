@@ -234,6 +234,9 @@ class Application:
     asset_ids: list[str] = field(default_factory=list)
     matches: dict[str, list[str]] = field(default_factory=dict)  # asset id -> why it matched
     pci_scope: bool | None = None  # True: its keys carry PAN (PCI DSS 4.2.1.1, 12.3.3); False: reviewed, no PAN
+    # For the post-quantum migration order (analysis/migration.py): classification, confidential_years,
+    # exposure, replacement, migration_years. Declared in config or from the CMDB; empty means assumed.
+    risk: dict[str, Any] = field(default_factory=dict)
 
     @property
     def ref(self) -> str:

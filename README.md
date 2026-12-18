@@ -62,7 +62,7 @@ full list in a format auditors and other tools can read.
 |---|---|
 | Discovers | 19 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, source code, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547; every finding names its control |
-| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, who fixes each finding and by when |
+| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, ServiceNow CMDB exports, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
@@ -375,7 +375,7 @@ keycensus produces evidence for your assessment, not a verdict.
 | PCI DSS 4.0.1 3.6 and 3.7 | Findings for key storage, custodians, locations, strength and cryptoperiods, with the policy that set the thresholds |
 | PCI DSS 4.0.1 4.2.1 and 4.2.1.1 | Certificates and keys protecting data in transit, with issuers, expiry and trust; the in-scope ones in their own table |
 | NIST SP 800-57 and 800-131A | Security strength per asset, cryptoperiods, disallowed algorithms and sizes |
-| NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it |
+| NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it, and the applications ranked by Mosca's X + Y > Z (`keycensus pqc-plan`, [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 
 For an assessor: a dated `cbom.json` and `report.html` from a scheduled scan, the policy pack, the signed
 manifest and the ticket trail for the findings. The mapping, control by control, is in

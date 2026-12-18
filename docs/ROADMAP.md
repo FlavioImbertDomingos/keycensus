@@ -19,6 +19,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
+| Risk-based PQC migration plan | implemented | `keycensus pqc-plan` ranks applications by Mosca's X + Y > Z with data classification, years confidential, exposure, post-quantum support, owner and effort, and says why each ranks where it does and which values were assumed. In the report and the MCP `pqc_plan` tool. See [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order). |
 | Who can fix it | implemented | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, with the reason. The report, the executive summary, triage and the MCP tools put yours first, so trust-store roots do not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it). |
 
 ## Now: 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
@@ -205,7 +206,6 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Risk-based PQC migration plan | planned | Per application: data sensitivity, how long it must stay confidential, exposure, owner, replacement support and effort, and why it ranks where it does. Absorbs the earlier "migration plan per quantum-vulnerable key" item. |
 | Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
 
 

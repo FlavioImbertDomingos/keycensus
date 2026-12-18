@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `keycensus pqc-plan`: the post-quantum migration order per application. Mosca's inequality (X years the
+  data must stay confidential + Y years to migrate, against Z years to a quantum computer, default the end of
+  2035) with data classification, exposure, post-quantum support, owner and effort; each application gets a
+  priority, the reasons, and the list of values that were assumed rather than declared. Applications take a
+  `risk:` block (checked for typos), and the CMDB's `data_classification` fills the classification. In the
+  report and in the MCP `pqc_plan` tool (`by: application`). See docs/PQC-TIMELINE.md.
+
 - Who can fix it: each finding has `fix_owner` (`you`, `public-ca`, `os-vendor` or `product-vendor`) and
   `fix_owner_why`. OS trust stores, CA bundles shipped in products (JDK cacerts, certifi), public CAs' own
   certificates and AWS-managed keys are someone else's; anything not recognised stays yours. The report lists

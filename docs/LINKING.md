@@ -28,6 +28,7 @@ applications:
   - sbom: sboms/payments-api.cdx.json     # CycloneDX JSON; name/version/purl/bom-ref from metadata.component
     owner: payments-team                  # else metadata.component.supplier.name
     pci_scope: true                       # its keys protect PAN: in the PCI DSS scope section (PCI-SCOPE.md)
+    risk: {classification: pci, confidential_years: 10}   # for the migration order (PQC-TIMELINE.md)
   - sbom: sboms/batch-reporting.spdx.json # SPDX 2.2/2.3 JSON works too; identity from the DESCRIBES package
     uses:                                 # selectors: keys AND-ed inside one entry, entries OR-ed
       - {source: luna-payments, name: "pan-*"}
@@ -92,6 +93,7 @@ cmdb:
 | owner | `owned_by`, `managed_by`, `u_owner`, `owner`, `support_group`, `assignment_group` |
 | ids | `number`, `u_application_id`, `app_id`, `correlation_id`, `sys_id` (all of them) |
 | hostnames | `host_name`, `fqdn`, `u_hosts`, `hosts`, `hostnames`, `ip_address`, `url` (all; lists split on commas, semicolons, spaces) |
+| classification | `data_classification`, `u_data_classification`, `classification`: the application's data classification for the post-quantum migration order ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
 | cloud accounts | `u_cloud_account`, `cloud_accounts`, `account_id`, `u_aws_account`, `u_azure_subscription`, `subscription_id`, `u_gcp_project`, `project_id` |
 
 An asset matches a row by hostname (endpoint `host:port`, certificate SANs and CN), by cloud account (the

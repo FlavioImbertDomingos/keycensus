@@ -956,6 +956,45 @@ def _seconds(text: str) -> float:
     return float(text)
 
 
+@main.command("pqc-plan")
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
+@click.option(
+    "--crqc-year",
+    default=2035,
+    show_default=True,
+    type=int,
+    help="Year assumed for a cryptographically relevant quantum computer (Z in Mosca's inequality).",
+)
+@click.option("-f", "--format", "fmt", default="text", show_default=True, type=click.Choice(["text", "json"]))
+@click.option("-o", "--output", default=None, help="Write here instead of stdout.")
+def pqc_plan(inventory_path, crqc_year, fmt, output):
+    """Which application moves to post-quantum cryptography first, and why (Mosca's X + Y > Z, data
+    classification, exposure, effort). See docs/PQC-TIMELINE.md#migration-order."""
+    import json as _json
+
+    from .analysis.migration import plan, render_text
+    from .model import Inventory
+
+    try:
+        inv = Inventory.from_dict(_json.loads(Path(inventory_path).read_text()))
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
+    p = plan(inv, today=inv.generated_at.date(), crqc_year=crqc_year)
+    text = _json.dumps(p, indent=2) + "\n" if fmt == "json" else render_text(p)
+    if output:
+        Path(output).write_text(text)
+        click.echo(f"wrote the migration order for {len(p['applications'])} application(s) to {output}", err=True)
+    else:
+        click.echo(text.rstrip())
+
+
 @main.command()
 @click.option(
     "-i",
