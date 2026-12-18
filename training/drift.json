@@ -21,7 +21,7 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "ed1016c85790b2e2",
+     "content": "21a5793cbf0d50e1",
      "deps": [
       {
        "file": "docs/3d/index.html",
@@ -71,7 +71,7 @@
      "text": "This is the demo's configuration file. It names a policy pack, and then lists the sources. Each source has a name you choose, which shows on every asset it finds, a type, and options for that type. Look at the PIN for the HSM: the file holds only the name of an environment variable, pin underscore env, never the PIN itself. That pattern is the same for every credential."
     },
     {
-     "content": "3cd8d5aaa71af13a",
+     "content": "bc9fcd147dd1aeec",
      "deps": [],
      "image": "10-scan-run.png",
      "text": "Now run a scan by hand. Inside the demo container, keycensus scan takes the config file and an output folder. Each source runs on its own, so a broken one is reported and the rest still finish. Then the applications declared in the config are linked to the keys they use, and the output files are written."
@@ -89,13 +89,13 @@
      "text": "Next, the findings by severity. The policy line names the pack and its version, so every result says which rules produced it. The PCI line counts the assets tagged as being in PCI DSS scope, and warns about any endpoint not yet tagged in or out."
     },
     {
-     "content": "8456672b541f3e0b",
+     "content": "0f98ef5458d8652d",
      "deps": [],
      "image": "13-scan-brief.png",
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "485dfd5f0c6d3bea",
+     "content": "8514cf1db41dd400",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, what must move to post-quantum key establishment by the end of 2030, to post-quantum signatures by the end of 2031, and everything by 2035. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -107,7 +107,7 @@
      "text": "These files come out of every scan. The HTML report is for people. The inventory JSON file is the source of truth: every other output can be rendered from it again without rescanning. The CBOM is a CycloneDX cryptographic bill of materials that other tools, such as Dependency-Track, can read. And the CSV file has one row per asset for anyone who prefers a spreadsheet. Episode eleven covers the other outputs you can turn on."
     },
     {
-     "content": "047aafb98959c97c",
+     "content": "2f2cbf8ee0c53cbd",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
