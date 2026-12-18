@@ -436,6 +436,10 @@ jobs:
           format: spdx-json
           output-file: keycensus-image.spdx.json
           upload-artifact: true
+          # On a tag the action also tries to attach the SBOM to the GitHub release, which needs contents: write.
+          # This job keeps contents: read; the release workflow owns the release assets, and the SBOM is bound
+          # to the image as a signed attestation in the next step.
+          upload-release-assets: false
       - name: Attach the SBOM as a signed attestation
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
