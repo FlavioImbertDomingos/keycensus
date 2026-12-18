@@ -1,0 +1,18 @@
+name: acme-crypto
+version: "2027.1"
+effective: 2027-01-15
+review_by: 2027-07-15
+owner: crypto-governance@acme.example
+extends: default
+cryptoperiod_days:
+  default: 180
+  by_algorithm: {RSA: 365, EC: 365}
+  by_purpose: {wrap: 730}
+rules:
+  rotation-overdue:
+    severity: high
+    rationale: Keys protecting card data rotate twice a year under ACME-STD-12.
+  quantum-vulnerable-encryption:
+    schedule:
+      - {from: 2028-01-01, severity: high}
+  key-sofware-backed: {severity: medium}

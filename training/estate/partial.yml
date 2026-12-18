@@ -1,0 +1,6 @@
+policy: default
+sources:
+  - name: vault
+    type: vault
+    url: http://vault:8200
+    token_env: VAULT_TOKEN

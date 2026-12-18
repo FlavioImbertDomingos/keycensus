@@ -36,6 +36,13 @@ HSM_PIN=1234 VOLTAGE_PASSWORD=changeme AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_
   keycensus scan -c config/keycensus.demo.yml -o out   # adjust hostnames to localhost
 ```
 
+## Training videos
+
+The training series is made from this repository (see [training/README.md](training/README.md)). A test,
+`tests/test_training_drift.py`, fails when a change touches a documentation section, a command's output or the
+report template that an episode shows, and names the episode and segment. If the video still holds, run
+`python training/drift.py --accept` and commit `training/drift.json`; if not, say so in the pull request.
+
 ## Rules of the road
 
 - Every collector: a test with the backend mocked (or SoftHSM / moto where a real one is cheap), and a row

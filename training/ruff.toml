@@ -1,0 +1,5 @@
+# The episode scripts are mostly narration and screen markup: long lines read better than wrapped ones there.
+extend = "../ruff.toml"
+
+[lint]
+extend-ignore = ["E501", "E731", "E741"]

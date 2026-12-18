@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Training videos in the repository: `training/` has the eleven episodes' narration, the scenarios they show
+  (run in the demo containers by `make training-estate`), the screen capture (`make training-capture`) and the
+  ElevenLabs build (`make training-video`, which skips unchanged episodes). A drift check in the test suite
+  names the episode and segment whenever a documentation section, a command's output or the report template
+  that a video shows changes; `python training/drift.py --accept` records a reviewed change. Narration no
+  longer repeats counts the screens show, and each video's description names the version it was recorded with.
+
 - Report: the severity tiles at a glance count the findings that are yours to fix, like the executive summary,
   and show "+N for others to fix" under each; before, a scan whose only critical findings were a vendor's
   said "nothing needs fixing" above a red critical tile. Libraries show "PQ TLS: default / supported /

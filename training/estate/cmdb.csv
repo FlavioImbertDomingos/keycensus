@@ -1,0 +1,5 @@
+name,number,owned_by,host_name,data_classification
+Reporting,APP0031,Finance IT,,confidential
+Archive Service,APP0042,Records Team,,restricted
+Edge Gateway,APP0050,Network Team,voltage,internal
+Partner Portal,APP0057,Partner Team,voltage,internal

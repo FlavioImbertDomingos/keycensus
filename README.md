@@ -555,14 +555,14 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |
+| Training videos | [training/](training/README.md): the episodes, how they are recorded, and the check that keeps them current |
 
 ## Roadmap, contributing and license
 
 [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next, in order, with the stage each item has reached
-and the test it must pass. Planned next: application owners from a CMDB export, crypto library versions in
-binaries and images, who can fix each finding, AI agent triage and remediation plans followed by actions
-after approval, and runs against real vendor HSMs, appliances and cloud tenants. What already shipped is in
-[CHANGELOG.md](CHANGELOG.md).
+and the test it must pass. Planned next: AI agent actions after approval, runs against real vendor HSMs,
+appliances and cloud tenants, then an agent and central server and a web UI with roles. What already shipped
+is in [CHANGELOG.md](CHANGELOG.md).
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to
 [Jitendra Bhargude](https://www.linkedin.com/in/jitendrabhargude/) for suggesting alerting on change.
