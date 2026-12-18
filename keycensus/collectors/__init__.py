@@ -10,6 +10,7 @@ from .azure_keyvault import AzureKeyVaultCollector
 from .base import Collector, CollectorError
 from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
+from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
@@ -47,10 +48,12 @@ REGISTRY: dict[str, type[Collector]] = {
         F5BigIpCollector,
         AtallaCollector,
         NetScalerCollector,
+        CryptoLibsCollector,
     )
 }
 
 DESCRIPTIONS = {
+    "crypto-libs": "Crypto libraries in programs and container images, their versions and post-quantum TLS support",
     "pkcs11": "Any PKCS#11 HSM: Thales Luna, Entrust nShield, CloudHSM, Utimaco, SoftHSM",
     "vault": "HashiCorp Vault Transit keys and PKI certificates",
     "aws-kms": "AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization",

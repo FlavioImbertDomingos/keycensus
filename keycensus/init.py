@@ -53,6 +53,19 @@ QUESTIONS: dict[str, SourceType] = {
         ),  # fmt: skip
         SourceType("code", "repo", [Question("paths", "Source code folders to scan", LIST, ["."], required=True)]),
         SourceType(
+            "crypto-libs",
+            "binaries",
+            [
+                Question(
+                    "paths",
+                    "Folders of programs and libraries to scan",
+                    LIST,
+                    ["/usr/lib", "/usr/local/bin"],
+                    required=True,
+                )
+            ],
+        ),
+        SourceType(
             "tls",
             "tls-endpoints",
             [Question("endpoints", "TLS endpoints (host:port, comma separated)", LIST, required=True)],

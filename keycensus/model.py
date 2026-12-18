@@ -20,6 +20,7 @@ KIND_KEY = "key"
 KIND_CERTIFICATE = "certificate"
 KIND_PROTOCOL = "protocol"
 KIND_ALGORITHM = "algorithm"  # an algorithm the code calls (code collector), with its call sites
+KIND_LIBRARY = "library"  # a crypto library a binary or image carries (crypto-libs collector), with its version
 
 # Canonical algorithm names. Collectors map vendor spellings onto these.
 ALG_RSA = "RSA"

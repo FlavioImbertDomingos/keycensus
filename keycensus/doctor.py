@@ -263,6 +263,17 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
             return Fix("the path does not exist on this host; fix it in paths:, or mount it into the container")
         return Fix("grant the account that runs keycensus read access to these paths (and execute on their "
                    "directories)")  # fmt: skip
+    if stype == "crypto-libs":
+        if scope == "images":
+            if unavailable:
+                return Fix("docker is not installed on this host; save the image elsewhere with `docker image save "
+                           "-o api.tar <image>` and list the file under image_archives:")  # fmt: skip
+            return Fix("the image could not be saved or read; check `docker pull` works for it, or give a "
+                       "`docker image save` tar or an OCI layout tar under image_archives:")  # fmt: skip
+        if unavailable:
+            return Fix("the path does not exist on this host; fix it in paths:, or mount it into the container")
+        return Fix("grant the account that runs keycensus read access to these files (system libraries are "
+                   "world-readable; application folders may not be)")  # fmt: skip
     if stype == "ct":
         return Fix("the CT service did not answer for these domains; rerun later, or switch provider (Cert "
                    "Spotter is more reliable than crt.sh) and add an API key for higher limits")  # fmt: skip

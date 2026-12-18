@@ -8,7 +8,8 @@ keys hides what you can act on. Each finding says whose fix it is:
 - `you`: your keys, your certificates, your CAs (AD CS, Vault PKI, anything not recognised below);
 - `public-ca`: a CA certificate a public certification authority runs; it replaces its own, and you replace
   your certificates when it does;
-- `os-vendor`: a certificate in the operating system's trust store; an OS update changes it;
+- `os-vendor`: a certificate in the operating system's trust store, or a crypto library its packages
+  installed (/usr/lib, /lib64, C:\\Windows\\System32); an OS update changes it;
 - `product-vendor`: a certificate or key shipped inside a product or a runtime (a JDK's cacerts, a Python
   package's CA bundle) or managed by a cloud provider (AWS-managed KMS keys); an upgrade or the provider
   changes it.
@@ -37,6 +38,9 @@ _OS_STORES = re.compile(
     r"^/System/Library/(Keychains|Security)/|^/Library/Keychains/System|"
     r"^[a-z]:\\windows\\system32\\|^cert:\\localmachine\\root|^cert:\\localmachine\\authroot",
     re.I)  # fmt: skip
+# Crypto libraries the operating system's packages installed (crypto-libs collector, outside a container image)
+_OS_LIBS = re.compile(r"^/(usr/)?(lib|lib32|lib64|libexec|bin|sbin)/|^/System/Library/|^/usr/lib/system/|"
+                      r"^[a-z]:\\windows\\(system32|syswow64)\\", re.I)  # fmt: skip
 _PRODUCT_STORES = [
     (re.compile(r"/lib/security/cacerts$|/jre/lib/security/cacerts$", re.I), "the JDK vendor"),
     (re.compile(r"/certifi/cacert\.pem$", re.I), "the certifi package"),
@@ -75,6 +79,12 @@ def classify(a: CryptoAsset, extra_public_cas: list[str] | None = None) -> tuple
         return YOU, "added to the trust store locally"
     if a.kind == "certificate" and where and _OS_STORES.search(where):
         return OS_VENDOR, f"in the operating system's trust store ({where}); an OS update changes it"
+    if a.kind == "library":
+        ex = a.extra or {}
+        if not ex.get("image") and _OS_LIBS.search(str(ex.get("file") or where)):
+            return OS_VENDOR, ("installed by the operating system's packages; an OS update replaces it, and "
+                               "distributions often backport fixes under the old version number")  # fmt: skip
+        return YOU, ""
     for rx, who in _PRODUCT_STORES:
         if where and rx.search(where):
             return PRODUCT_VENDOR, f"shipped in a product's CA bundle ({where}); an upgrade of {who} changes it"

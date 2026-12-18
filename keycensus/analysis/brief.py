@@ -31,6 +31,7 @@ SOURCE_LABELS = {
     "azure-keyvault": "Azure Key Vault",
     "ciphertrust": "CipherTrust Manager",
     "code": "source code",
+    "crypto-libs": "crypto libraries in programs",
     "ct": "public certificate logs",
     "f5-bigip": "F5 load balancers",
     "files": "key and certificate files",

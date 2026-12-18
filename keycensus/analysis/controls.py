@@ -73,6 +73,16 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Inventory of cryptographic cipher suites and protocols, reviewed at least annually",
         "why": "Mandatory from 31 March 2025. Must identify deprecated algorithms and include a migration plan.",
     },
+    "PCI-DSS-4.0:12.3.4": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Hardware and software technologies in use are reviewed at least annually",
+        "why": "Includes confirming they still receive security fixes from the vendor and planning for end of life.",
+    },
+    "PCI-DSS-4.0:6.3.3": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "System components are protected from known vulnerabilities by installing security patches",
+        "why": "Software past its end of support gets no more public security fixes.",
+    },
     # ---- NIST ----------------------------------------------------------
     "NIST-SP-800-57": {
         "framework": "NIST SP 800-57 Part 1 Rev. 5",

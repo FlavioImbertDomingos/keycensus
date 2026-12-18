@@ -35,7 +35,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from ..model import KIND_ALGORITHM, KIND_PROTOCOL, CryptoAsset, Inventory
+from ..model import KIND_ALGORITHM, KIND_LIBRARY, KIND_PROTOCOL, CryptoAsset, Inventory
 from . import strength
 from .executive import _is_ca, _use
 
@@ -101,7 +101,9 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
     for app in inv.applications:
         assets = [by_id[i] for i in app.asset_ids if i in by_id]
         claimed |= {a.id for a in assets}
-        assessed = [(a, strength.assess(a).quantum_class) for a in assets if a.kind != KIND_ALGORITHM]
+        assessed = [
+            (a, strength.assess(a).quantum_class) for a in assets if a.kind not in (KIND_ALGORITHM, KIND_LIBRARY)
+        ]
         vuln = [a for a, q in assessed if q == strength.QUANTUM_VULNERABLE and a.kind != KIND_PROTOCOL]
         classical_eps = [a for a, q in assessed if a.kind == KIND_PROTOCOL and q == strength.QUANTUM_VULNERABLE]
         ready = [a for a, q in assessed if q in (strength.QUANTUM_HYBRID, strength.QUANTUM_SAFE)]
@@ -175,7 +177,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
     rows.sort(key=lambda r: (-r["score"], r["application"]))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
-    orphans = [a for a in inv.assets if a.id not in claimed and a.kind not in (KIND_ALGORITHM,)
+    orphans = [a for a in inv.assets if a.id not in claimed and a.kind not in (KIND_ALGORITHM, KIND_LIBRARY)
                and strength.assess(a).quantum_class == strength.QUANTUM_VULNERABLE]  # fmt: skip
     return {
         "as_of": today.isoformat(), "crqc_year": crqc_year, "z_years": z,
