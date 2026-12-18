@@ -74,7 +74,7 @@ class CryptoAsset:
 
     source: str  # name of the configured source, e.g. "prod-hsm"
     source_type: str  # collector type, e.g. "pkcs11"
-    kind: str  # key | certificate | protocol
+    kind: str  # key | certificate | protocol | algorithm | library
     name: str  # human label (key label, cert CN, host:port)
     native_id: str  # id in the source system (CKA_ID, ARN, path ...)
     algorithm: str = ALG_UNKNOWN

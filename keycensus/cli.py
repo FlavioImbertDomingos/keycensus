@@ -466,7 +466,7 @@ def init(ctx, output_path, source_types, assume_yes, force, run_first_scan, out_
 def collectors():
     """List available source types."""
     for name in sorted(REGISTRY):
-        click.echo(f"{name:15} {DESCRIPTIONS.get(name, '')}")
+        click.echo(f"{name:18} {DESCRIPTIONS.get(name, '')}")
 
 
 @main.command()

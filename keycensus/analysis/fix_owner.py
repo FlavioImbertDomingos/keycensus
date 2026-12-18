@@ -15,7 +15,9 @@ keys hides what you can act on. Each finding says whose fix it is:
   changes it.
 
 The test is deliberately narrow, so anything it does not recognise stays yours. Certificates you add to a
-trust store yourself (/usr/local/share/ca-certificates, /etc/pki/ca-trust/source/anchors) stay yours.
+trust store yourself (/usr/local/share/ca-certificates, /etc/pki/ca-trust/source/anchors) stay yours, and so
+do CA certificates in the system stores that also take your own additions (the macOS System keychain, the
+Windows LocalMachine Root and CA stores) unless a public CA or the OS vendor runs them.
 """
 
 from __future__ import annotations
@@ -36,8 +38,11 @@ _OS_STORES = re.compile(
     r"^/etc/ssl/certs/|^/etc/ssl/cert\.pem$|^/usr/share/ca-certificates/|^/etc/pki/ca-trust/extracted/|"
     r"^/etc/pki/tls/certs/ca-bundle|^/etc/ca-certificates/|^/usr/share/pki/|^/etc/ssl/ca-bundle\.pem$|"
     r"^/System/Library/(Keychains|Security)/|^/Library/Keychains/System|"
-    r"^[a-z]:\\windows\\system32\\|^cert:\\localmachine\\root|^cert:\\localmachine\\authroot",
+    r"^[a-z]:\\windows\\system32\\|^cert:\\localmachine\\(root|authroot|ca)$",
     re.I)  # fmt: skip
+# System stores that also hold what an administrator, MDM or Group Policy added: a CA certificate there is the OS
+# vendor's only if a public CA or the OS vendor runs it.
+_ADMIN_STORES = re.compile(r"^/Library/Keychains/System|^cert:\\localmachine\\(root|ca)$", re.I)
 # Crypto libraries the operating system's packages installed (crypto-libs collector, outside a container image)
 _OS_LIBS = re.compile(r"^/(usr/)?(lib|lib32|lib64|libexec|bin|sbin)/|^/System/Library/|^/usr/lib/system/|"
                       r"^[a-z]:\\windows\\(system32|syswow64)\\", re.I)  # fmt: skip
@@ -61,6 +66,7 @@ PUBLIC_CA_NAMES = (
     "ZeroSSL", "Apple Public", "emSign", "e-Tugra", "Hongkong Post", "TWCA", "Chunghwa", "NAVER", "Atos",
     "OISTE", "WISeKey", "Autoridad de Certificacion Firmaprofesional", "ACCV", "AC RAIZ FNMT",
     "Comodo", "UserTrust", "USERTrust", "AAA Certificate Services", "Trustico", "RapidSSL", "Cloudflare",
+    "Apple Inc", "Apple Root",
 )  # fmt: skip
 _PUBLIC_CA = re.compile("|".join(re.escape(n) for n in PUBLIC_CA_NAMES), re.I)
 # Sources that are your own PKI: a CA certificate found there is yours, whatever it is called.
@@ -77,6 +83,9 @@ def classify(a: CryptoAsset, extra_public_cas: list[str] | None = None) -> tuple
     where = str(a.location or "")
     if where and _LOCAL_ANCHORS.search(where):
         return YOU, "added to the trust store locally"
+    if a.kind == "certificate" and where and _ADMIN_STORES.search(where):
+        if not _PUBLIC_CA.search(_subject_names(a)):
+            return YOU, "added to the system store by an administrator, MDM or Group Policy"
     if a.kind == "certificate" and where and _OS_STORES.search(where):
         return OS_VENDOR, f"in the operating system's trust store ({where}); an OS update changes it"
     if a.kind == "library":

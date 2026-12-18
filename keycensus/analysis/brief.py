@@ -32,6 +32,8 @@ SOURCE_LABELS = {
     "ciphertrust": "CipherTrust Manager",
     "code": "source code",
     "crypto-libs": "crypto libraries in programs",
+    "keychain": "macOS keychains",
+    "windows-certstore": "Windows certificate stores",
     "ct": "public certificate logs",
     "f5-bigip": "F5 load balancers",
     "files": "key and certificate files",

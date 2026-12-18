@@ -53,6 +53,27 @@ QUESTIONS: dict[str, SourceType] = {
         ),  # fmt: skip
         SourceType("code", "repo", [Question("paths", "Source code folders to scan", LIST, ["."], required=True)]),
         SourceType(
+            "keychain",
+            "mac",
+            [
+                Question(
+                    "keychains",
+                    "Keychains (system, system-roots, login or paths)",
+                    LIST,
+                    ["system", "system-roots", "login"],
+                )
+            ],
+        ),  # fmt: skip
+        SourceType(
+            "windows-certstore",
+            "windows",
+            [
+                Question(
+                    "stores", "Certificate stores", LIST, ["LocalMachine\\My", "LocalMachine\\Root", "CurrentUser\\My"]
+                )
+            ],
+        ),  # fmt: skip
+        SourceType(
             "crypto-libs",
             "binaries",
             [

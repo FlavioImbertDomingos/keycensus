@@ -27,6 +27,8 @@ def test_registry_has_all_types():
     assert set(REGISTRY) == {
         "pkcs11",
         "crypto-libs",
+        "keychain",
+        "windows-certstore",
         "atalla",
         "f5-bigip",
         "netscaler",
