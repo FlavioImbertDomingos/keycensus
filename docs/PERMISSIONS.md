@@ -29,6 +29,16 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `windows-certstore` | Any user for the certificates; an administrator (or SYSTEM) to read LocalMachine key providers and export policies. Nothing is exported | [`deploy/windows/certstore.ps1`](../deploy/windows/certstore.ps1) |
 | `tls`, `ssh`, `network` | Network reach to the endpoints. No credentials. Written approval for the ranges you scan. | |
 
+## Actions after approval
+
+Only for [ACTIONS.md](ACTIONS.md), and kept apart from everything above: scans never hold these.
+
+| Action | Grant | File |
+|---|---|---|
+| `aws-kms-enable-rotation` | `kms:DescribeKey`, `kms:GetKeyRotationStatus`, `kms:EnableKeyRotation` on AWS-generated symmetric keys, in a role only Vault's AWS engine (or the keycensus workload) may assume | [`deploy/aws/keycensus-actions-role.yaml`](../deploy/aws/keycensus-actions-role.yaml) |
+| `cert-manager-renew` | `get` on `certificates` and `update` on `certificates/status`, per namespace | [`deploy/kubernetes/keycensus-actions.yaml`](../deploy/kubernetes/keycensus-actions.yaml) |
+| Vault, for both | `read` on `aws/creds/keycensus-actions`, `update` on `kubernetes/creds/keycensus-renew` and `sys/leases/revoke`, on an AppRole of its own | [`deploy/vault/keycensus-actions.hcl`](../deploy/vault/keycensus-actions.hcl), [`deploy/vault/keycensus-actions.sh`](../deploy/vault/keycensus-actions.sh) |
+
 ## keycensus's own credentials
 
 The credentials above should not sit in environment variables if you can avoid it. Every `*_env`

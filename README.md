@@ -327,7 +327,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
 | `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 | `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |
-| `keycensus mcp` | AI agents | Nine read-only tools over the inventory, triage included ([docs/MCP.md](docs/MCP.md)) |
+| `keycensus mcp` | AI agents | Nine read-only tools over the inventory, triage included, and on request one that proposes a fix for a person to approve ([docs/MCP.md](docs/MCP.md)) |
 
 ## CI/CD
 
@@ -367,7 +367,7 @@ keycensus is built to be safe to point at production key stores.
 | The service | `serve` requires a token or OIDC sign-in and can serve HTTPS; with `audit:` on, it logs who read what. |
 | Evidence integrity | Signed manifests (Ed25519 and post-quantum ML-DSA-65), RFC 3161 timestamps, a hash-chained audit log. |
 | Isolated networks | `--offline` makes no outbound connection (proven with strace in CI); `--redact-paths` hides file paths. |
-| Writes | Only `keycensus tickets sync --apply` writes anywhere: it creates and closes tickets in Jira or ServiceNow, never edits one, and each write is in the audit log. Without `--apply` it prints what it would do. The MCP server has no tool that writes. |
+| Writes | `keycensus tickets sync --apply` creates and closes tickets in Jira or ServiceNow, never edits one. `keycensus actions run` makes one of two allowed fixes (turn on KMS key rotation, renew a cert-manager certificate) only after a person signs that exact request with their own key, under short-lived credentials of keycensus's own, and only when `actions.enabled` is on ([docs/ACTIONS.md](docs/ACTIONS.md)). Every write is in the audit log. An agent over MCP can at most propose a fix. |
 | Supply chain | Release binaries carry GitHub build provenance; CI pins actions by commit. |
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -505,7 +505,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval and the central server are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval, where an agent proposes and a person signs each write, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:
@@ -523,7 +523,9 @@ Any MCP client (a desktop assistant, a coding agent, your own agent framework) s
 
 Besides answering questions, the `triage` tool drafts a remediation plan for an asset: who owns it,
 what uses it, when it is due and what to do, built from the inventory alone so it can be checked
-([docs/TRIAGE.md](docs/TRIAGE.md)). No tool scans, connects to a source, files a ticket or changes anything. Text copied from scanned systems, such as
+([docs/TRIAGE.md](docs/TRIAGE.md)). No tool scans, connects to a source, files a ticket or changes anything. Started with
+`--allow-proposals`, one more tool queues keycensus's fix for a finding, which runs only after a person signs it
+with their own key ([docs/ACTIONS.md](docs/ACTIONS.md)). Text copied from scanned systems, such as
 certificate subjects and key labels, is marked as untrusted, stripped of control characters and cut to 300
 characters, because a certificate subject is a place an attacker can write instructions. The inventory
 holds no key material, and every tool call can be written to the audit log. Details:
@@ -552,7 +554,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | Getting started | [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
-| Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
+| Ownership and use | [TRIAGE](docs/TRIAGE.md) · [ACTIONS](docs/ACTIONS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |
 | Training videos | [training/](training/README.md): the episodes, how they are recorded, and the check that keeps them current |

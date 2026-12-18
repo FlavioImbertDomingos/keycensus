@@ -19,6 +19,15 @@ Kubernetes secrets, whose values RBAC cannot separate from their metadata).
 | `windows/certstore.ps1` | `windows-certstore` with `from_file:` | The read-only PowerShell the collector runs, to run on hosts where keycensus does not: lists the stores and each private key's provider and export policy as JSON |
 | `kubernetes/keycensus-reader.yaml` | `kubernetes` | Service account and ClusterRole: secrets, pods, ingresses, cert-manager resources (the Helm chart has the same as `rbac.kubernetesSource`) |
 
+Actions after approval ([docs/ACTIONS.md](../docs/ACTIONS.md)) are the only writes, and have kits of their own,
+never needed for scans:
+
+| Path | For | What it is |
+|---|---|---|
+| `aws/keycensus-actions-role.yaml` | `aws-kms-enable-rotation` | CloudFormation role: describe a key, read its rotation status, turn rotation on; nothing else |
+| `kubernetes/keycensus-actions.yaml` | `cert-manager-renew` | Service account, and a Role per namespace: get Certificates, update their status |
+| `vault/keycensus-actions.hcl`, `vault/keycensus-actions.sh` | both | The AWS and Kubernetes secrets engine roles, the policy, and an AppRole of its own |
+
 PKCS#11 needs a Crypto User (read) role on the partition or slot, never Crypto Officer; the
 CipherTrust and KeySafe 5 collectors need a read-only API user. Details per source:
 [docs/COLLECTORS.md](../docs/COLLECTORS.md) and [docs/PERMISSIONS.md](../docs/PERMISSIONS.md).

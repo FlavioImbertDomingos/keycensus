@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Actions after approval (docs/ACTIONS.md): `keycensus actions propose | list | show | approve | run |
+  approver-keygen`. Two actions to start: `aws-kms-enable-rotation` for `rotation-disabled` keys, and
+  `cert-manager-renew` for certificates that are expired or expiring. keycensus picks the action and the target
+  from the finding's structured fields; a person approves each request with an Ed25519 key listed in
+  `actions.approvers`, signing its digest; `run` checks the switch, the allow-list, the scope, the signature,
+  expiry and that the request has not run (in the queue and in the audit log), reads the live state again,
+  makes one call with short-lived credentials from Vault's AWS or Kubernetes secrets engine (or the
+  workload's own identity), reads it back and revokes the lease. Off unless `actions.enabled: true`.
+  `keycensus mcp --allow-proposals CONFIG` adds a `propose_action` tool; no tool approves or runs. Least-
+  privilege kits: deploy/aws/keycensus-actions-role.yaml, deploy/kubernetes/keycensus-actions.yaml,
+  deploy/vault/keycensus-actions.hcl and keycensus-actions.sh.
+
 - Code analysis that tells code from strings and comments: the `code` collector no longer reports crypto
   API names inside string literals, docstrings or comments (`log("use hashlib.sha256( not hashlib.md5(")`),
   and still reads the code inside Python f-strings and JavaScript template literals. It follows string and
