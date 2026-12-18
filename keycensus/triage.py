@@ -166,7 +166,10 @@ def plan_for(d: dict, asset_id: str, by_asset: dict[str, list[dict]] | None = No
     due = _due(d, a, findings)
     steps = _steps(findings, owners, blast)
     rules = sorted({f.get("rule_id") for f in findings if f.get("severity") != "info"})
+    theirs = next((f for f in findings if (f.get("fix_owner") or "you") != "you"), None)
     plan = {
+        "fix_owner": (theirs or {}).get("fix_owner") or "you",
+        "fix_owner_why": (theirs or {}).get("fix_owner_why"),
         "asset": {
             k: a.get(k)
             for k in ("id", "name", "kind", "display_algorithm", "source", "source_type", "location", "expires")
@@ -194,13 +197,17 @@ def plan_for(d: dict, asset_id: str, by_asset: dict[str, list[dict]] | None = No
     return plan
 
 
-def queue(d: dict, min_severity: str = "high", limit: int = 10) -> list[dict[str, Any]]:
-    """Plans for the assets that need work first: worst finding, then how much uses them, then name."""
+def queue(d: dict, min_severity: str = "high", limit: int = 10, everyone: bool = False) -> list[dict[str, Any]]:
+    """Plans for the assets that need work first: worst finding, then how much uses them, then name. Only
+    findings that are yours to fix, unless `everyone` (trust-store roots, bundled CA files, public CAs' and
+    provider-managed certificates and keys are someone else's; see analysis/fix_owner.py)."""
     cut = SEVERITY_RANK.get(min_severity, 1)
     by_asset = _findings(d)
     assets = {x.get("id"): x for x in d.get("assets") or []}
     ranked = []
     for aid, fs in by_asset.items():
+        if not everyone:
+            fs = [f for f in fs if (f.get("fix_owner") or "you") == "you"]
         worst = _worst(fs)
         if aid not in assets or SEVERITY_RANK.get(worst, 9) > cut:
             continue
@@ -219,6 +226,9 @@ def ticket(plan: dict[str, Any], d: dict) -> dict[str, str]:
     lines.append(f"**Asset:** {a['name']} ({a.get('display_algorithm') or a.get('kind')}) in {a['source']}"
                  + (f", {a['location']}" if a.get("location") else "") + f". keycensus id `{a['id']}`.")  # fmt: skip
     lines.append(f"**Due:** {plan['due']['date'] or 'no fixed date'} ({plan['due']['why']}).")
+    if plan["fix_owner"] != "you":
+        lines.append(f"**Whose fix:** not yours: {plan['fix_owner_why'] or plan['fix_owner']}. Track it; do not "
+                     "try to change it yourself.")  # fmt: skip
     if plan["owners"]:
         lines.append("**Owner:** " + "; ".join(f"{o['owner']} (from {o['from']})" for o in plan["owners"]) + ".")
     else:

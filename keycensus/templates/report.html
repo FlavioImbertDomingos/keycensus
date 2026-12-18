@@ -197,12 +197,14 @@
 {% if pci.algorithms_in_scope %}<p class="small muted">Key and certificate algorithms in scope: {% for k, v in pci.algorithms_in_scope.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 {% endif %}
 
-<h2>Findings ({{ findings|length }})</h2>
-{% if findings %}
+{% set mine = findings|selectattr("fix_owner", "equalto", "you")|list %}
+{% set theirs = findings|rejectattr("fix_owner", "equalto", "you")|list %}
+<h2>Findings ({{ mine|length }})</h2>
+{% if mine %}
 <table>
   <thead><tr><th>Severity</th><th>Finding</th><th>Asset</th><th>Source</th><th>Controls</th></tr></thead>
   <tbody>
-  {% for f in findings %}
+  {% for f in mine %}
   <tr>
     <td><span class="sev {{ f.severity }}">{{ f.severity }}</span>{% if not f.verified %}<div><span class="pill" title="The asset could not be observed this scan; the finding stays open">not re-verified</span></div>{% endif %}</td>
     <td><strong>{{ f.title }}</strong><div class="small muted">{{ f.detail }}</div>
@@ -214,7 +216,21 @@
   {% endfor %}
   </tbody>
 </table>
-{% else %}<p class="ok">No findings. Nice.</p>{% endif %}
+{% else %}<p class="ok">No findings for you to fix.</p>{% endif %}
+{% if theirs %}
+<details id="theirs"><summary><strong>For someone else to fix ({{ theirs|length }})</strong>: certificates in the OS trust store, CA bundles shipped in products, public CAs' own certificates and provider-managed keys. You cannot change them; an update or the provider does.</summary>
+<table>
+  <thead><tr><th>Severity</th><th>Finding</th><th>Asset</th><th>Whose fix</th></tr></thead>
+  <tbody>
+  {% for f in theirs %}
+  <tr><td><span class="sev {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.title }}</td>
+      <td>{{ f.asset_name }}<div class="small muted">{{ f.source }}</div></td>
+      <td class="small"><b>{{ {"public-ca": "Public CA", "os-vendor": "OS vendor", "product-vendor": "Product vendor"}.get(f.fix_owner, f.fix_owner) }}</b><div class="muted">{{ f.fix_owner_why or "" }}</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</details>
+{% endif %}
 
 <h2>Compliance controls touched</h2>
 <table>

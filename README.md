@@ -299,6 +299,10 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
 | Payment HSMs | Units on different MFKs, an MFK that is not the ceremony record's, stored keys that do not reconcile | PCI 3.6.1, 3.7.5 |
 
+Each finding also says whose fix it is: yours, a public CA's, the OS vendor's or a product vendor's.
+Trust-store roots, bundled CA files and provider-managed keys are listed apart, so they do not bury what
+you can act on ([who can fix it](docs/POLICY.md#who-can-fix-it)).
+
 Thresholds and severities live in a versioned policy pack, and every finding records the pack and version
 that produced it. Copy the default, change the numbers, pass `--policy`. Every rule:
 [docs/POLICY.md](docs/POLICY.md).

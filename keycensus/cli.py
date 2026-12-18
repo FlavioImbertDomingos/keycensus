@@ -173,6 +173,12 @@ def scan(
         click.echo(f"unverified: {s['findings_unverified']} finding(s) on {s['assets_unobserved']} asset(s) that "
                    "could not be checked this scan; they stay open")  # fmt: skip
     click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
+    from .analysis.fix_owner import counts as fix_counts
+
+    fc = fix_counts(inv.findings)
+    if sum(fc.values()) - fc["you"]:
+        click.echo(f"fix:      {fc['you']} yours; for others: {fc['public-ca']} public CA, "
+                   f"{fc['os-vendor']} OS vendor, {fc['product-vendor']} product vendor")  # fmt: skip
     pack = inv.policy_pack or {}
     click.echo(f"policy: {pack.get('ref', inv.policy_name)}")
     if inv.cmdb:
@@ -968,9 +974,14 @@ def _seconds(text: str) -> float:
     help="Without --asset: plan for every asset with a finding at or above this severity.",
 )
 @click.option("--top", default=10, show_default=True, help="Without --asset: at most this many plans.")
+@click.option(
+    "--everyone",
+    is_flag=True,
+    help="Without --asset: also plan for findings someone else fixes (public CAs, OS and product vendors).",
+)
 @click.option("-f", "--format", "fmt", default="markdown", show_default=True, type=click.Choice(["markdown", "json"]))
 @click.option("-o", "--output", default=None, help="Write here instead of stdout.")
-def triage(inventory_path, asset_ids, min_severity, top, fmt, output):
+def triage(inventory_path, asset_ids, min_severity, top, everyone, fmt, output):
     """Remediation plans and draft tickets from a scan: owner, blast radius, due date, steps. Read-only;
     no model, no network. See docs/TRIAGE.md."""
     import json as _json
@@ -982,7 +993,7 @@ def triage(inventory_path, asset_ids, min_severity, top, fmt, output):
     except (OSError, ValueError) as exc:
         raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
     try:
-        plans = [plan_for(d, a) for a in asset_ids] if asset_ids else queue(d, min_severity, top)
+        plans = [plan_for(d, a) for a in asset_ids] if asset_ids else queue(d, min_severity, top, everyone)
     except TriageError as exc:
         raise click.ClickException(str(exc)) from exc
     text = _json.dumps(plans, indent=2, default=str) + "\n" if fmt == "json" else render_markdown(plans)

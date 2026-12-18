@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Who can fix it: each finding has `fix_owner` (`you`, `public-ca`, `os-vendor` or `product-vendor`) and
+  `fix_owner_why`. OS trust stores, CA bundles shipped in products (JDK cacerts, certifi), public CAs' own
+  certificates and AWS-managed keys are someone else's; anything not recognised stays yours. The report lists
+  yours first and the rest apart, the executive summary counts only yours as problems to fix now, triage plans
+  only yours unless `--everyone`, and the MCP `list_findings` tool filters on it. See docs/POLICY.md.
+
 ## 0.27.0 — 2026-12-17
 
 AI agent access, triage, PCI DSS scope and owners from the CMDB.

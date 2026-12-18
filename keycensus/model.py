@@ -208,6 +208,9 @@ class Finding:
     # The policy pack that produced the finding, as name@version: a ticket or an audit can say which policy
     # opened it, and a diff can tell a policy change from a change in the estate.
     policy: str | None = None
+    # Whose fix it is: you, public-ca, os-vendor or product-vendor (analysis/fix_owner.py), and why.
+    fix_owner: str = "you"
+    fix_owner_why: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

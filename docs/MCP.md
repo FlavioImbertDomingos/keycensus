@@ -65,7 +65,7 @@ terminal):
 | `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
 | `search_assets` | Keys, certificates and endpoints by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
-| `list_findings` | Open findings, most severe first, with remediation and the PCI DSS / NIST controls, filtered by severity, rule or source |
+| `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |
 | `explain_rule` | What a rule checks, its severity, the controls behind it, and an example finding |
 | `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
 | `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it |

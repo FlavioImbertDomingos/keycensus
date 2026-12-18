@@ -952,8 +952,11 @@ def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None =
     from .copies import findings as copy_findings  # noqa: PLC0415 (cross-asset: needs every key)
 
     findings += copy_findings(assets, policy, skip)
+    from .fix_owner import annotate  # noqa: PLC0415
+
+    annotate(findings, assets)
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
-    findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))
+    findings.sort(key=lambda f: (f.fix_owner != "you", order.get(f.severity, 9), f.source, f.asset_name))
     return findings
 
 
