@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Certificates with a serial number of zero or below (RFC 5280 disallows them; a few old Apple roots have
+  one) no longer fill the scan output with cryptography warnings; the asset records `extra.serial_not_positive`.
+
 - `crypto-libs` collector: the OpenSSL, LibreSSL, BoringSSL, GnuTLS, NSS, wolfSSL, Mbed TLS and Go crypto/tls
   versions that programs, folders and container images (`docker image save` tars, OCI layouts, or images
   through the docker CLI) carry, read from the libraries' own strings. Each is a `library` asset with its

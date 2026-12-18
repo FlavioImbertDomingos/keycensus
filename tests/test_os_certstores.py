@@ -188,3 +188,38 @@ def test_shipped_script_is_current():
     text = (REPO / "deploy" / "windows" / "certstore.ps1").read_text()
     assert text.endswith(script(DEFAULT_STORES))
     assert windows_certstore.SCRIPT.count("Get-ChildItem") == 1 and "Export-" not in windows_certstore.SCRIPT
+
+
+def test_serial_not_positive_is_recorded_without_warnings(tmp_path):
+    import datetime as dt
+
+    from cryptography import x509 as cx
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.x509.oid import NameOID
+
+    import keycensus  # noqa: F401  (installs the warning filter)
+    from keycensus.collectors.x509util import certificate_fields
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = cx.Name([cx.NameAttribute(NameOID.COMMON_NAME, "old root")])
+    now = dt.datetime.now(dt.UTC)
+    cert = (cx.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(1).not_valid_before(now).not_valid_after(now + dt.timedelta(days=1))
+            .sign(key, hashes.SHA256()))  # fmt: skip
+    der = bytearray(cert.public_bytes(Encoding.DER))
+    i = der.find(b"\x02\x01\x01")  # the serial INTEGER 1 -> 0
+    der[i + 2] = 0
+    zero = cx.load_der_x509_certificate(bytes(der))
+    assert certificate_fields(zero)["extra"]["serial_not_positive"] is True
+    assert "serial_not_positive" not in certificate_fields(cert)["extra"]
+    # pytest resets warning filters per test, so check the CLI's behaviour in a fresh interpreter
+    import sys
+
+    (tmp_path / "zero.der").write_bytes(bytes(der))
+    path = str(tmp_path / "zero.der")
+    code = (
+        "import keycensus\nfrom cryptography import x509\nfrom keycensus.collectors.x509util import "
+        f"certificate_fields\ncertificate_fields(x509.load_der_x509_certificate(open({path!r}, 'rb').read()))"
+    )
+    res = subprocess.run([sys.executable, "-W", "default", "-c", code], capture_output=True, text=True, check=True)
+    assert "serial number" not in res.stderr

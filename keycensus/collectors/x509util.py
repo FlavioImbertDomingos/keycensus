@@ -142,7 +142,13 @@ def certificate_fields(cert: x509.Certificate) -> dict[str, Any]:
         "self_signed": subject == issuer,
         "fingerprint_sha256": hashlib.sha256(cert.public_bytes(Encoding.DER)).hexdigest(),
         "public_key_sha256": spki_sha256(cert.public_key()),
-        "extra": {"serial": format(cert.serial_number, "x"), "sans": sans, "is_ca": is_ca, **_key_ids(cert)},
+        "extra": {
+            "serial": format(cert.serial_number, "x"),
+            "sans": sans,
+            "is_ca": is_ca,
+            **_key_ids(cert),
+            **({"serial_not_positive": True} if cert.serial_number <= 0 else {}),
+        },
     }
 
 
