@@ -45,7 +45,7 @@ training-deps: ## Install what recording the training videos needs (Playwright, 
 	python -m playwright install chromium
 
 training-estate: ## Run every scan the training videos show, in the demo containers
-	python training/estate/legacy_app.py training/.work/legacy-app
+	python training/estate/legacy_app.py training/.work/planted
 	docker compose -f docker-compose.yml -f training/compose.yml up -d --build --wait
 	python training/estate/run.py
 

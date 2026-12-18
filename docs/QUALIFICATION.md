@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.27.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.28.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 

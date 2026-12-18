@@ -31,10 +31,15 @@ def main() -> None:
     wanted = sys.argv[1:] or sorted(p.stem[2:] for p in HERE.glob("ep[0-9][0-9].py"))
     old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {"episodes": {}}
     new = {"recorded_with": keycensus.__version__, "episodes": dict(old.get("episodes", {}))}
-    changed = []
+    changed, failed = [], []
     for ep in wanted:
         print(f"episode {ep}", flush=True)
-        runpy.run_path(str(HERE / f"ep{ep}.py"), run_name="__main__")
+        try:
+            runpy.run_path(str(HERE / f"ep{ep}.py"), run_name="__main__")
+        except Exception as exc:  # one broken episode should not stop the others
+            failed.append(f"episode {ep}: {exc.__class__.__name__}: {str(exc).splitlines()[0][:300]}")
+            print(f"  failed: {failed[-1]}", flush=True)
+            continue
         path = EPISODES / ep / "episode.json"
         data = json.loads(path.read_text())
         note = f"Recorded with KeyCensus {keycensus.__version__}."
@@ -62,6 +67,9 @@ def main() -> None:
         print("\nChanged since the last capture (rebuild these episodes; the voice is only paid for changed words):")
         print("\n".join(f"  {c}" for c in changed))
     print(f"\nwrote {EPISODES.relative_to(TRAINING.parent)}/ and {MANIFEST.relative_to(TRAINING.parent)}")
+    if failed:
+        print("\nNot captured (fix and run again for these episodes):\n" + "\n".join(f"  {f}" for f in failed))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

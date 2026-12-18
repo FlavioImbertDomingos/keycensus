@@ -2,10 +2,12 @@
 #   docker compose -f docker-compose.yml -f training/compose.yml up -d --wait
 # It mounts the training estate (sample configs, a CMDB export, policy packs, a planted legacy app and the
 # sample payments repository) and a work folder for the results. Nothing here changes the demo itself.
+# The planted libraries are not programs: see training/estate/legacy_app.py.
 services:
   keycensus:
     volumes:
       - ./training/estate:/estate:ro
       - ./training/.work:/work
-      - ./training/.work/legacy-app:/opt/legacy-app:ro
+      - ./training/.work/planted/legacy-app:/opt/legacy-app:ro
+      - ./training/.work/planted/os-packages:/usr/lib/os-packages:ro
       - ./tests/fixtures/code-sample:/srv/payments-api:ro

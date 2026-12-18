@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.28.0 — 2026-12-18
+
+Crypto libraries in programs and images, the macOS Keychain and Windows certificate stores, tickets and the
+GRC export, the risk-based migration plan, who can fix each finding, and training videos.
+
 - Training videos in the repository: `training/` has the eleven episodes' narration, the scenarios they show
   (run in the demo containers by `make training-estate`), the screen capture (`make training-capture`) and the
   ElevenLabs build (`make training-video`, which skips unchanged episodes). A drift check in the test suite
