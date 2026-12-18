@@ -9,7 +9,7 @@
 <style>
 /* VOICE work: a technical map shown to colleagues and auditors
    IDEA a metro map stood up in three dimensions: four stacked levels, one line per stage, data riding up
-   PICTURE the 3D tower itself: 19 sources on the ground ring, inventory, analysis, outputs above, clickable
+   PICTURE the 3D tower itself: 22 sources on the ground ring, inventory, analysis, outputs above, clickable
    COLOUR white / night #0e1116, metro blue #0a5cff, green #00a05a, amber #ffb400, red #e6261f, black ink
    TYPE Figtree 800 for titles, Figtree for text
    LAYOUT laptop: title row, scene left (2/3) with detail card right; phone: title, scene, card, then the full list */
@@ -74,7 +74,7 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
   <div class="top">
     <div>
       <h1>keycensus, level by level</h1>
-      <p class="lede">From 19 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
+      <p class="lede">From 22 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
     </div>
     <div class="levels" id="levels"></div>
   </div>
@@ -121,6 +121,9 @@ const N = [
   S("kubernetes", "Kubernetes", "TLS and Opaque secrets, cert-manager Certificates, and the pods and ingresses that use them."),
   S("pem", "Files", "PEM and DER certificates and keys, PKCS#12 and Java keystores, SSH keys (also called files)."),
   S("code", "Source code", "Hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C# and C."),
+  S("crypto-libs", "Crypto libraries", "OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images, and whether each can do post-quantum key exchange."),
+  S("keychain", "macOS Keychain", "Certificates in the system and login keychains, and which have a private key."),
+  S("windows-certstore", "Windows cert store", "Machine and user certificate stores, with each private key's provider (TPM, smart card, software) and export policy."),
   S("tls", "TLS endpoints", "Protocol, cipher, key exchange (classical, hybrid, ML-KEM), the certificate and the chain the server sends."),
   S("ssh", "SSH servers", "Offered key exchange including post-quantum hybrids, host key, ciphers and MACs."),
   S("network", "Network discovery", "Scans CIDR ranges for TLS, LDAP and SSH, then probes each endpoint."),

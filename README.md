@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 22 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -61,7 +61,7 @@ full list in a format auditors and other tools can read.
 
 | Capability | Details |
 |---|---|
-| Discovers | 19 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, source code, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
+| Discovers | 22 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
@@ -277,6 +277,7 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | Load balancers | F5 BIG-IP (iControl REST), NetScaler (NITRO), with the virtual servers that serve each certificate | Implemented |
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |
 | Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C | Integration-tested |
+| Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
 | Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH; discovery across CIDR ranges | Integration-tested |
 
 "Integration-tested" means run in CI against a real implementation or an emulator; "implemented" means
@@ -298,6 +299,7 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange; hybrids noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
 | PKI and platforms | AD CS templates that allow weak keys, cert-manager reusing private keys | PCI 3.7.1, 3.7.4 |
 | Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
+| Crypto libraries | OpenSSL past its end of support; library versions that cannot offer post-quantum key exchange, or only if enabled | PCI 12.3.4, 6.3.3, 12.3.3; NIST IR 8547 |
 | Payment HSMs | Units on different MFKs, an MFK that is not the ceremony record's, stored keys that do not reconcile | PCI 3.6.1, 3.7.5 |
 
 Each finding also says whose fix it is: yours, a public CA's, the OS vendor's or a product vendor's.
@@ -533,8 +535,8 @@ holds no key material, and every tool call can be written to the audit log. Deta
   Organizations (moto), files and keystores, TLS and StartTLS, SSH, network discovery, Certificate
   Transparency, Kubernetes (kind with cert-manager) and code scanning.
 - Tested against recorded or documented API responses, not yet against a live system: Azure Key Vault,
-  Google Cloud KMS, CipherTrust Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, Atalla and cloud
-  organization discovery. A redacted real response from any of these is the most useful issue you can open.
+  Google Cloud KMS, CipherTrust Manager, KeySafe 5, AD CS, F5 BIG-IP, NetScaler, Atalla, the macOS Keychain,
+  the Windows certificate store and cloud organization discovery. A redacted real response from any of these is the most useful issue you can open.
 - Jira and ServiceNow tickets are tested against recorded API shapes, not yet a live instance; run
   `keycensus tickets sync` without `--apply` first to see what it would do.
 - Voltage SecureData has no public inventory API, so the `voltage` collector reads an export.

@@ -384,6 +384,7 @@ class Tool:
 
 
 SEV = {"type": "string", "enum": list(SEVERITY_ORDER)}
+KIND = {"type": "string", "enum": ["key", "certificate", "protocol", "algorithm", "library"]}
 
 
 def tool_triage(d: dict, args: dict, store: InventoryStore) -> dict:
@@ -414,10 +415,10 @@ TOOLS = [
          "findings by severity, the post-quantum headline and dates, and each source's status.",
          _obj(), tool_summary),
     Tool("search_assets", "Search keys and certificates",
-         "Find keys, certificates and endpoints. Filter by text (name, subject, issuer, location, SAN), kind, "
-         "algorithm (e.g. RSA-1024, 3DES, P-256), source, worst finding severity, or certificates expiring "
-         "within N days. Worst findings first.",
-         _obj({"query": {"type": "string"}, "kind": {"type": "string", "enum": ["key", "certificate", "protocol"]},
+         "Find keys, certificates, endpoints and crypto libraries. Filter by text (name, subject, issuer, "
+         "location, SAN), kind, algorithm (e.g. RSA-1024, 3DES, P-256, OpenSSL), source, worst finding severity, "
+         "or certificates expiring within N days. Worst findings first.",
+         _obj({"query": {"type": "string"}, "kind": KIND,
                "algorithm": {"type": "string"}, "source": {"type": "string"}, "min_severity": SEV,
                "expires_within_days": {"type": "number"},
                "limit": {"type": "integer", "minimum": 1, "maximum": 200}}), tool_search_assets),

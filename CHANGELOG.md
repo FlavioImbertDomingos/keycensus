@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `crypto-libs` collector: the OpenSSL, LibreSSL, BoringSSL, GnuTLS, NSS, wolfSSL, Mbed TLS and Go crypto/tls
+  versions that programs, folders and container images (`docker image save` tars, OCI layouts, or images
+  through the docker CLI) carry, read from the libraries' own strings. Each is a `library` asset with its
+  post-quantum hybrid support and, for OpenSSL, end of upstream support; the CBOM lists them as CycloneDX
+  library components. New rules `crypto-library-end-of-support`, `crypto-library-no-pq-hybrid` and
+  `crypto-library-pq-not-default` (policy pack 2026.12.5). Libraries the OS packages installed are the OS
+  vendor's to fix.
+
+- `keychain` collector: certificates in the macOS system, system roots and login keychains, and a key asset
+  for each certificate with a private key. `windows-certstore` collector: the Windows certificate stores, with
+  each private key's provider (TPM, smart card, HSM or software) and export policy; `from_file:` reads the
+  output of deploy/windows/certstore.ps1 run on another host. CA certificates an admin, MDM or Group Policy
+  added to the system stores are yours to fix; public CA and OS vendor roots there stay the OS vendor's.
+
 - Docs: the README has a post-quantum migration order section, a writes row in the security model and a
   remediation evidence row in the compliance table; COMPLIANCE.md gains "Tracking the work"; QUALIFICATION.md
   lists how triage, fix owner, PCI scope, CMDB, migration order, tickets and the exports are tested; TRIAGE,
