@@ -58,3 +58,18 @@ when the config or policy changed, and who read the inventory.
 - Check key custodian procedures, split knowledge, dual control (3.7.6–3.7.8) — process controls.
 - Assess whether a cipher suite is acceptable *for your risk* — it flags the widely-deprecated ones.
 - Replace a QSA.
+
+## Tracking the work
+
+An assessor asks for the inventory and also for evidence that problems are worked on. Three commands
+produce it from the same scan:
+
+| Need | Command | What it gives |
+|---|---|---|
+| A plan per problem | `keycensus triage` | owner, what uses the asset, due date and why, steps, and what a scan must show ([TRIAGE.md](TRIAGE.md)) |
+| Tracked remediation | `keycensus tickets sync --apply` | one Jira or ServiceNow ticket per finding, closed only after a complete scan shows the fix ([TICKETS.md](TICKETS.md)) |
+| A GRC record | `keycensus tickets export -f oscal` | an OSCAL 1.1.2 plan of action and milestones, one risk per finding with its controls and deadline; or `-f csv` |
+| The 12.3.3 migration plan | `keycensus pqc-plan` | applications in post-quantum migration order, with the reasons ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
+
+Findings someone else must fix (trust-store roots, bundled CA files, public CAs' certificates) are kept
+apart, with the reason, so the evidence shows what you own ([POLICY.md](POLICY.md#who-can-fix-it)).

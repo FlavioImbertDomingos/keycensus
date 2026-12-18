@@ -112,6 +112,11 @@ secrets:
   cache_seconds: 300
 ```
 
+## Beyond sources
+
+The same options work wherever keycensus needs a credential of its own: `token_*` or `password_*` in the
+`tickets:` block for Jira or ServiceNow ([TICKETS.md](TICKETS.md)), and the `serve:` and `signing:` blocks.
+
 ## What keycensus checks when it loads the config
 
 * `auth` is `token`, `approle` or `kubernetes`.

@@ -38,8 +38,9 @@ they have, then by name.
 Triage reads `inventory.json` and nothing else: no network, no key store, no model. The same inventory always
 gives the same plans, so a plan can be checked against the scan it came from, and an agent that presents a
 plan cannot have invented the owner or the blast radius. Nothing is filed: the ticket is a draft for a person.
-Filing tickets and acting on systems are later steps on the [roadmap](ROADMAP.md#ai-agent), each behind an
-approval.
+To file and track them, `keycensus tickets sync --apply` keeps one Jira or ServiceNow ticket per finding and
+closes it when a complete scan shows the fix ([TICKETS.md](TICKETS.md)). Acting on systems is a later step
+on the [roadmap](ROADMAP.md#ai-agent), behind an approval.
 
 ## CODEOWNERS
 

@@ -56,6 +56,13 @@ forward if it fails, because a failed source never removes anything.
 | Offline scans | CI: `scan --offline` in a network namespace with no interfaces, under strace: no connect or send on an IP socket; the same trace catches a TLS scan's connection attempt. Unit tests: which sources and secret references are refused, the socket guard for TCP, UDP and DNS, local sockets still working | integration-tested |
 | Path redaction | CI and unit tests: no path left in JSON, CBOM, CSV, HTML or SARIF (including `file://` and relative URIs, a path with `&`), the same surrogates on a second scan, a redacted inventory used as the baseline, the HMAC key, the map file | implemented |
 | Ed25519 and ML-DSA-65 scan signatures | CI: both signatures verified with `--require-ml-dsa` after the offline scan. Unit tests: a wrong or missing ML-DSA-65 signature fails, an Ed25519-only public key verifies and says what it skipped, ML-DSA-65-only keys, keys and manifests from before 0.24 | implemented |
+| Triage plans | Unit tests on a built inventory: owners from applications and CODEOWNERS, blast radius, due dates from severity, expiry, Chrome and the PQC dates, the same plans twice, the MCP tool | implemented |
+| Who can fix it | Unit tests: OS trust-store paths, local anchors, JDK cacerts and certifi bundles, public and private CA certificates, AWS-managed keys; the summary, report, triage and MCP filters | implemented |
+| PCI DSS scope | Unit tests and a CLI scan with tagged and untagged sources: both tables, untagged endpoints counted, the scope marked not complete | implemented |
+| Owners from the CMDB | Unit tests on a ServiceNow-shaped CSV and a table-API JSON export with display values: hostname, account and tag matches, an ambiguous asset left unlinked | implemented |
+| PQC migration order | Unit tests: Mosca at the default and a nearer Z, declared and assumed values, the 2030 flag, the CLI, report and MCP | implemented |
+| Jira and ServiceNow tickets | Mocked HTTP in the shapes of the Jira Cloud and Server REST APIs and the ServiceNow Table API: dry run, create, no duplicates on a second run, close after a complete scan, hold after a partial one, a missing transition, the audit log. Not yet run against a live Jira or ServiceNow instance | implemented |
+| CSV and OSCAL POA&M export | Unit tests: one row, risk and item per finding, stable UUIDs | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
 
 ## FIPS 140
