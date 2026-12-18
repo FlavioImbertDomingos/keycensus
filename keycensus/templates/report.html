@@ -103,7 +103,7 @@
 <div class="tiles">
   <div class="tile"><div class="n">{{ summary.assets_distinct }}</div><div class="l">distinct assets{% if summary.assets_distinct != summary.assets %} ({{ summary.assets }} records){% endif %}</div></div>
   {% for sev in ["critical","high","medium","low","info"] %}
-  <div class="tile {{ sev if summary.findings_by_severity[sev] else 'zero' }}"><div class="n">{{ summary.findings_by_severity[sev] }}</div><div class="l">{{ sev }}</div></div>
+  <div class="tile {{ sev if severity_yours[sev] else 'zero' }}"><div class="n">{{ severity_yours[sev] }}</div><div class="l">{{ sev }}{% if severity_others[sev] %}<br><a href="#theirs" class="muted">+{{ severity_others[sev] }} for others to fix</a>{% endif %}</div></div>
   {% endfor %}
   <div class="tile"><div class="n">{{ pqc.vulnerable }}</div><div class="l">quantum-vulnerable</div></div>
   <div class="tile"><div class="n {{ 'ok' if scan_status == 'complete' else 'warn' }}">{{ sources|selectattr("status", "eq", "complete")|list|length }}/{{ summary.sources }}</div><div class="l">sources complete</div></div>

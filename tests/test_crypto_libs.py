@@ -273,3 +273,26 @@ def test_cbom_library_component(tmp_path, cdx_validator):  # noqa: F811
     assert c["purl"] == "pkg:generic/openssl@3.0.13"
     props = {p["name"]: p["value"] for p in c["properties"]}
     assert props["keycensus:pqHybridKeyExchange"] == "no" and props["keycensus:endOfSupport"] == "2026-09-07"
+
+
+def test_report_shows_pq_tls_for_libraries(tmp_path):
+    from keycensus.exporters import html_report
+
+    page = html_report.render(_inv(_assets(tmp_path)))
+    assert "PQ TLS: no" in page and "PQ TLS: default" in page and "PQ TLS: unknown" in page
+    assert "past end of support" in page
+
+
+def test_expiry_titles_read_well():
+    from datetime import UTC, datetime, timedelta
+
+    from keycensus.model import CryptoAsset
+
+    def cert(days):
+        return CryptoAsset(source="x", source_type="pem", kind="certificate", name="c", native_id="c",
+                           expires=datetime.now(UTC) + timedelta(days=days, hours=1))  # fmt: skip
+
+    titles = {d: [f.title for f in evaluate([cert(d)], Policy.load(None)) if f.rule_id.startswith("cert-exp")]
+              for d in (0, 1, 5)}  # fmt: skip
+    assert titles == {0: ["Certificate expires in less than a day"], 1: ["Certificate expires in 1 day"],
+                      5: ["Certificate expires in 5 days"]}  # fmt: skip

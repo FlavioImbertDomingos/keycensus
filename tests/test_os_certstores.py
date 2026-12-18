@@ -223,3 +223,19 @@ def test_serial_not_positive_is_recorded_without_warnings(tmp_path):
     )
     res = subprocess.run([sys.executable, "-W", "default", "-c", code], capture_output=True, text=True, check=True)
     assert "serial number" not in res.stderr
+
+
+def test_offline_allows_local_host_sources():
+    from keycensus.config import Config, SourceConfig
+    from keycensus.offline import problems
+
+    ok = Config(
+        sources=[
+            SourceConfig("k", "keychain"),
+            SourceConfig("w", "windows-certstore", {"from_file": "x"}),
+            SourceConfig("l", "crypto-libs", {"paths": ["/usr/lib"], "image_archives": ["a.tar"]}),
+        ]
+    )
+    assert problems(ok) == []
+    bad = Config(sources=[SourceConfig("l", "crypto-libs", {"images": ["ghcr.io/acme/api:1"]})])
+    assert "image_archives" in problems(bad)[0]

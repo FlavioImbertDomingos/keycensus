@@ -232,11 +232,12 @@ Every finding carries `fix_owner`, whose fix it is, and `fix_owner_why`:
 |---|---|---|
 | `you` | everything not recognised below: your keys, certificates and CAs (AD CS, Vault PKI and the other key stores are always yours) | fix it |
 | `public-ca` | a CA certificate whose subject names a public certification authority (DigiCert, Sectigo, Let's Encrypt, GlobalSign and the other CCADB members), found in a TLS chain, a file or the CT logs | nothing to the CA certificate; replace your certificates when the CA moves |
-| `os-vendor` | a certificate in the operating system's trust store (`/etc/ssl/certs`, `/etc/pki/ca-trust/extracted`, the macOS System keychain, the Windows root store) | keep the OS updated |
+| `os-vendor` | a certificate in the operating system's trust store (`/etc/ssl/certs`, `/etc/pki/ca-trust/extracted`, the macOS system roots, the Windows AuthRoot store), a public CA's or the OS vendor's root in the macOS System keychain or the Windows Root and CA stores, or a crypto library the OS packages installed | keep the OS updated |
 | `product-vendor` | a CA bundle shipped in a product or runtime (a JDK's `cacerts`, `certifi`, `botocore`), or a key the cloud provider manages (AWS-managed KMS keys) | upgrade the product; the provider rotates its keys |
 
 Certificates you added to a trust store yourself (`/usr/local/share/ca-certificates`,
-`/etc/pki/ca-trust/source/anchors`) stay yours. The test is narrow on purpose: anything it does not
+`/etc/pki/ca-trust/source/anchors`) stay yours, and so do CA certificates an administrator, MDM or Group
+Policy put in the macOS System keychain or the Windows Root and CA stores. The test is narrow on purpose: anything it does not
 recognise is yours.
 
 The report lists your findings first and puts the rest in "For someone else to fix", with the reason for

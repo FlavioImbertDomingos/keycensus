@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Report: the severity tiles at a glance count the findings that are yours to fix, like the executive summary,
+  and show "+N for others to fix" under each; before, a scan whose only critical findings were a vendor's
+  said "nothing needs fixing" above a red critical tile. Libraries show "PQ TLS: default / supported /
+  build-dependent / no / unknown" in the quantum column and "past end of support" as their state.
+- Certificate expiry titles read "expires in 1 day" and "in less than a day" (was "1 days", "0 days").
+- `--offline` accepts `crypto-libs` (files and saved image archives), `keychain` and `windows-certstore`.
+- Docs: POLICY.md's fix owner table matches the keychain and Windows store rules; the README no longer says
+  credentials are never in the config file (an inline value is allowed as a last resort).
+
 - Certificates with a serial number of zero or below (RFC 5280 disallows them; a few old Apple roots have
   one) no longer fill the scan output with cryptography warnings; the asset records `extra.serial_not_positive`.
 

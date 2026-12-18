@@ -20,6 +20,8 @@ Only sources that read local files:
 | `code` | yes |
 | `voltage` | with `file:`, not `url:` |
 | `adcs` | with `exports:` only (the `certutil -view` CSVs), no `ldap_url` |
+| `crypto-libs` | with `paths:` and `image_archives:`, not `images:` (docker may contact a registry) |
+| `keychain`, `windows-certstore` | yes (the local `security` command or PowerShell, or a `from_file:` export) |
 | everything else (`pkcs11`, `vault`, cloud KMS, `kubernetes`, `tls`, `ssh`, `network`, `ct`, `ciphertrust`, `keysafe5`, `f5-bigip`, `netscaler`, `atalla`) | no |
 
 `pkcs11` is refused even though it loads a local library: a network HSM's client library (Luna, nShield

@@ -67,7 +67,7 @@ full list in a format auditors and other tools can read.
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
-| Access | Read-only toward every key store, least privilege per source, credentials from your secret store, never in the config file. The one write is tickets in Jira or ServiceNow, behind `--apply` |
+| Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). The one write is tickets in Jira or ServiceNow, behind `--apply` |
 
 <img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 

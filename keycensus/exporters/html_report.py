@@ -57,6 +57,14 @@ def render(inv: Inventory) -> str:
         probed = a.kind != KIND_PROTOCOL or a.key_exchange
         d["quantum_class"] = s.quantum_class if probed else "n/a"
         d["q_css"] = _Q_CSS.get(s.quantum_class, "") if probed else ""
+        if a.kind == KIND_LIBRARY:  # a library has no key: show whether it can offer post-quantum TLS
+            pq = str((a.extra or {}).get("pq_hybrid") or "unknown")
+            d["quantum_class"] = f"PQ TLS: {pq}"
+            d["q_css"] = _Q_CSS.get({"default": strength.QUANTUM_SAFE, "supported": strength.QUANTUM_HYBRID,
+                                     "build-dependent": strength.QUANTUM_HYBRID,
+                                     "no": strength.QUANTUM_VULNERABLE}.get(pq, ""), "")  # fmt: skip
+            eol = str((a.extra or {}).get("end_of_support") or "")
+            d["state"] = "past end of support" if eol and eol < (iso(inv.generated_at) or "")[:10] else "—"
         if a.kind == KIND_PROTOCOL:
             kex[{strength.QUANTUM_VULNERABLE: "classical", strength.QUANTUM_HYBRID: "hybrid",
                  strength.QUANTUM_SAFE: "pqc"}.get(s.quantum_class, "unprobed")] += 1  # fmt: skip
@@ -85,7 +93,16 @@ def render(inv: Inventory) -> str:
     ]
     control_titles = {cid: describe(cid)["title"] for cid in control_counts}
 
+    # the severity tiles count what is yours to fix, like the executive summary; the rest is shown as "+N"
+    yours = {k: 0 for k in ("critical", "high", "medium", "low", "info")}
+    others = dict(yours)
+    for f in inv.findings:
+        (yours if (f.fix_owner or "you") == "you" else others)[f.severity] = (
+            yours if (f.fix_owner or "you") == "you" else others
+        ).get(f.severity, 0) + 1
     return tpl.render(
+        severity_yours=yours,
+        severity_others=others,
         generated_at=iso(inv.generated_at),
         policy=(inv.policy_pack or {}).get("ref") or inv.policy_name,
         policy_pack=inv.policy_pack or {},

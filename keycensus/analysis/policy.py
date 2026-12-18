@@ -468,17 +468,18 @@ def rule_cert_expiry(p: Policy, a: CryptoAsset):
     if a.kind != KIND_CERTIFICATE or a.days_until_expiry is None:
         return
     d = a.days_until_expiry
+    left = "in less than a day" if round(d) < 1 else f"in {d:.0f} day{'' if round(d) == 1 else 's'}"
     if d < 0:
         yield _f(p, "cert-expired", a, "Certificate has EXPIRED",
                  f"{a.name} expired {-d:.0f} days ago.",
                  "Renew immediately; anything validating it is failing or about to.",
                  ["PCI-DSS-4.0:4.2.1"], default_sev="critical")  # fmt: skip
     elif d < p.cert("expiring_critical_days", 7):
-        yield _f(p, "cert-expiring-critical", a, f"Certificate expires in {d:.0f} days",
+        yield _f(p, "cert-expiring-critical", a, f"Certificate expires {left}",
                  f"{a.name} expires on {a.expires:%Y-%m-%d}.", "Renew now.",
                  ["PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
     elif d < p.cert("expiring_soon_days", 30):
-        yield _f(p, "cert-expiring-soon", a, f"Certificate expires in {d:.0f} days",
+        yield _f(p, "cert-expiring-soon", a, f"Certificate expires {left}",
                  f"{a.name} expires on {a.expires:%Y-%m-%d}.", "Schedule renewal.",
                  ["PCI-DSS-4.0:4.2.1"])  # fmt: skip
 
