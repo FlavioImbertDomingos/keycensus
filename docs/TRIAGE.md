@@ -9,6 +9,7 @@ keycensus triage -i out/inventory.json                      # the assets that ne
 keycensus triage -i out/inventory.json --min-severity medium --top 25
 keycensus triage -i out/inventory.json --asset kc-7e00240af963
 keycensus triage -i out/inventory.json -f json -o plans.json
+keycensus triage -i out/inventory.json --everyone            # also findings a public CA or a vendor fixes
 ```
 
 The same plans are available to an AI agent as the `triage` tool of [`keycensus mcp`](MCP.md).
@@ -27,7 +28,9 @@ The same plans are available to an AI agent as the `triage` tool of [`keycensus 
 | Done when | The rules that must stop firing on this asset id in a complete scan |
 | Ticket | A title and a Markdown body for Jira, ServiceNow or a pull request, ready to review |
 
-The queue (no `--asset`) ranks assets by worst finding, then by how much uses them, then by how many findings
+The queue (no `--asset`) covers findings that are yours to fix ([who can fix it](POLICY.md#who-can-fix-it));
+`--everyone` adds those a public CA, the OS vendor or a product vendor fixes, and their plans say so. It ranks
+assets by worst finding, then by how much uses them, then by how many findings
 they have, then by name.
 
 ## Read-only and repeatable

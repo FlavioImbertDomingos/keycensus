@@ -171,6 +171,8 @@ def _min_severity(args: dict, default: str | None) -> int:
 
 # ------------------------------------------------------------------ tools
 def tool_summary(d: dict, args: dict, store: InventoryStore) -> dict:
+    from .analysis.fix_owner import counts as fix_counts  # noqa: PLC0415
+
     s = d.get("summary") or {}
     ex = d.get("executive") or {}
     pack = d.get("policy_pack") or {}
@@ -182,6 +184,7 @@ def tool_summary(d: dict, args: dict, store: InventoryStore) -> dict:
         "assets": s.get("assets"), "assets_distinct": s.get("assets_distinct"),
         "assets_by_kind": s.get("assets_by_kind"),
         "findings_by_severity": s.get("findings_by_severity"),
+        "findings_by_fix_owner": fix_counts(d.get("findings") or []),
         "quantum": ex.get("headline"),
         "pqc_dates": [{k: m.get(k) for k in ("id", "date", "title", "assets", "endpoints", "days_left")}
                       for m in ex.get("milestones") or []],
@@ -249,10 +252,11 @@ def tool_get_asset(d: dict, args: dict, store: InventoryStore) -> dict:
 
 def tool_list_findings(d: dict, args: dict, store: InventoryStore) -> dict:
     min_sev = _min_severity(args, "medium")
-    rule, src = args.get("rule"), args.get("source")
+    rule, src, who = args.get("rule"), args.get("source"), args.get("fix_owner") or "you"
     found = [f for f in d.get("findings") or []
              if SEVERITY_ORDER.get(f.get("severity"), 0) >= min_sev
-             and (not rule or f.get("rule_id") == rule) and (not src or f.get("source") == src)]  # fmt: skip
+             and (not rule or f.get("rule_id") == rule) and (not src or f.get("source") == src)
+             and (who == "anyone" or (f.get("fix_owner") or "you") == who)]  # fmt: skip
     found.sort(
         key=lambda f: (-SEVERITY_ORDER.get(f.get("severity"), 0), f.get("rule_id") or "", f.get("asset_name") or "")
     )
@@ -260,7 +264,19 @@ def tool_list_findings(d: dict, args: dict, store: InventoryStore) -> dict:
     for f in found:
         by_rule[f.get("rule_id")] = by_rule.get(f.get("rule_id"), 0) + 1
     n = _limit(args, 50, 300)
-    keep = ("severity", "rule_id", "title", "asset_id", "asset_name", "source", "detail", "remediation", "controls")
+    keep = (
+        "severity",
+        "rule_id",
+        "title",
+        "asset_id",
+        "asset_name",
+        "source",
+        "detail",
+        "remediation",
+        "controls",
+        "fix_owner",
+        "fix_owner_why",
+    )
     return {"total": len(found), "by_rule": dict(sorted(by_rule.items(), key=lambda kv: -kv[1])),
             "returned": min(n, len(found)), "findings": [{k: f.get(k) for k in keep} for f in found[:n]],
             "note": UNTRUSTED}  # fmt: skip
@@ -311,6 +327,12 @@ def tool_coverage(d: dict, args: dict, store: InventoryStore) -> dict:
 
 
 def tool_pqc_plan(d: dict, args: dict, store: InventoryStore) -> dict:
+    if args.get("by") == "application":
+        from .analysis.migration import plan  # noqa: PLC0415
+        from .model import Inventory  # noqa: PLC0415
+
+        inv = Inventory.from_dict(d)
+        return {**plan(inv, today=inv.generated_at.date()), "untrusted": UNTRUSTED}
     ex = d.get("executive") or {}
     want = args.get("milestone")
     by_id = {a.get("id"): a for a in d.get("assets") or []}
@@ -406,8 +428,10 @@ TOOLS = [
               ["asset_id"]), tool_get_asset),
     Tool("list_findings", "Open findings",
          "Open findings, most severe first, with what is wrong, how to fix it and the compliance controls it "
-         "maps to. Defaults to medium and above.",
+         "maps to. Defaults to medium and above, and to findings that are yours to fix; fix_owner selects those a "
+         "public CA, the OS vendor or a product vendor fixes, or anyone.",
          _obj({"min_severity": SEV, "rule": {"type": "string"}, "source": {"type": "string"},
+               "fix_owner": {"enum": ["you", "public-ca", "os-vendor", "product-vendor", "anyone"]},
                "limit": {"type": "integer", "minimum": 1, "maximum": 300}}), tool_list_findings),
     Tool("explain_rule", "Explain a rule",
          "What a policy rule checks, its severity, the PCI DSS / NIST controls behind it, and an example finding.",
@@ -418,8 +442,11 @@ TOOLS = [
          _obj(), tool_coverage),
     Tool("pqc_plan", "Post-quantum dates",
          "The post-quantum and deprecation dates (NIST IR 8547, CNSA 2.0, PCI DSS) and the keys, certificates "
-         "and endpoints that must move before each, with the applications that use them.",
+         "and endpoints that must move before each, with the applications that use them. With by=application, "
+         "the migration order instead: each application ranked by Mosca's X + Y > Z, data classification, "
+         "exposure and effort, with why and which values are assumed.",
          _obj({"milestone": {"type": "string", "description": "a milestone id from summary.pqc_dates"},
+               "by": {"enum": ["milestone", "application"]},
                "limit": {"type": "integer", "minimum": 1, "maximum": 300}}), tool_pqc_plan),
     Tool("changes", "What changed since the last scan",
          "The difference from the previous scan, each change classified: page (look now), digest (weekly), "

@@ -65,10 +65,10 @@ terminal):
 | `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
 | `search_assets` | Keys, certificates and endpoints by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
-| `list_findings` | Open findings, most severe first, with remediation and the PCI DSS / NIST controls, filtered by severity, rule or source |
+| `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |
 | `explain_rule` | What a rule checks, its severity, the controls behind it, and an example finding |
 | `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
-| `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it |
+| `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it; with `by: application`, the migration order per application ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
 | `changes` | What changed since the previous scan, classified page, digest or ignore |
 | `triage` | A remediation plan and draft ticket for one asset, or for the assets that need work first: owner, blast radius, due date, related findings, steps ([TRIAGE.md](TRIAGE.md)) |
 
@@ -101,7 +101,8 @@ into. This server answers them this way:
 ## What it does not do yet
 
 It reads and drafts; it does not act. The `triage` tool writes a plan and a ticket for a person to review,
-and files nothing. Actions after approval (renew a certificate, open a pull request or a change ticket) are
+and files nothing; filing is `keycensus tickets sync --apply`, run by a person or a reviewed pipeline
+([TICKETS.md](TICKETS.md)). Actions after approval (renew a certificate, open a pull request or a change ticket) are
 the next step on the [roadmap](ROADMAP.md#ai-agent), with their own identity, an allow-list of actions and
 the audit log.
 

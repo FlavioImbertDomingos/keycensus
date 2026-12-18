@@ -54,6 +54,28 @@ class LinkingError(Exception):
 
 
 # ------------------------------------------------------------------ config -> applications
+RISK_KEYS = {"classification", "confidential_years", "exposure", "replacement", "migration_years"}
+
+
+def _risk(raw: Any) -> dict[str, Any]:
+    """An application's `risk:` block, checked: a typo would silently fall back to an assumed value."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise LinkingError(f"risk must be a mapping of {', '.join(sorted(RISK_KEYS))}: {raw!r}")
+    unknown = set(raw) - RISK_KEYS
+    if unknown:
+        raise LinkingError(f"risk: unknown key(s) {', '.join(sorted(unknown))} (known: {', '.join(sorted(RISK_KEYS))})")
+    out = dict(raw)
+    for k in ("confidential_years", "migration_years"):
+        if k in out:
+            try:
+                out[k] = float(out[k])
+            except (TypeError, ValueError):
+                raise LinkingError(f"risk.{k} must be a number of years: {out[k]!r}") from None
+    return out
+
+
 def load_applications(entries: list[dict] | None, base_dir: str | Path | None = None) -> list[Application]:
     apps: list[Application] = []
     seen = set()
@@ -69,6 +91,7 @@ def load_applications(entries: list[dict] | None, base_dir: str | Path | None = 
             description=_str_or_none(raw.get("description")),
             uses=[u for u in (raw.get("uses") or []) if isinstance(u, dict)],
             pci_scope=raw.get("pci_scope") if isinstance(raw.get("pci_scope"), bool) else None,
+            risk=_risk(raw.get("risk")),
         )
         for u in app.uses:
             bad = set(u) - SELECTOR_KEYS

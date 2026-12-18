@@ -208,6 +208,9 @@ class Finding:
     # The policy pack that produced the finding, as name@version: a ticket or an audit can say which policy
     # opened it, and a diff can tell a policy change from a change in the estate.
     policy: str | None = None
+    # Whose fix it is: you, public-ca, os-vendor or product-vendor (analysis/fix_owner.py), and why.
+    fix_owner: str = "you"
+    fix_owner_why: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -231,6 +234,9 @@ class Application:
     asset_ids: list[str] = field(default_factory=list)
     matches: dict[str, list[str]] = field(default_factory=dict)  # asset id -> why it matched
     pci_scope: bool | None = None  # True: its keys carry PAN (PCI DSS 4.2.1.1, 12.3.3); False: reviewed, no PAN
+    # For the post-quantum migration order (analysis/migration.py): classification, confidential_years,
+    # exposure, replacement, migration_years. Declared in config or from the CMDB; empty means assumed.
+    risk: dict[str, Any] = field(default_factory=dict)
 
     @property
     def ref(self) -> str:

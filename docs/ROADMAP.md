@@ -15,6 +15,14 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
+## Merged, in the next release
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Jira and ServiceNow tickets; GRC export | implemented | `keycensus tickets sync`: one ticket per finding with no duplicates (a fingerprint label or correlation id), closed only when the finding is resolved in a complete scan, held after a partial one; dry run unless `--apply`, every write in the audit log. `keycensus tickets export`: CSV and an OSCAL 1.1.2 POA&M. See [TICKETS.md](TICKETS.md). |
+| Risk-based PQC migration plan | implemented | `keycensus pqc-plan` ranks applications by Mosca's X + Y > Z with data classification, years confidential, exposure, post-quantum support, owner and effort, and says why each ranks where it does and which values were assumed. In the report and the MCP `pqc_plan` tool. See [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order). |
+| Who can fix it | implemented | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, with the reason. The report, the executive summary, triage and the MCP tools put yours first, so trust-store roots do not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it). |
+
 ## Now: 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
 
 | Item | Stage | Acceptance criterion |
@@ -152,7 +160,6 @@ Voltage reads export files and stays complete-or-failed.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Who can fix it | planned | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, so trust-store roots do not bury what you can act on. |
 
 ### AI agent
 
@@ -163,7 +170,7 @@ allowed actions enforced outside the model, one approval per write, and every st
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Actions after approval | planned | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
+| Actions after approval | planned (tickets are the first write, behind `--apply`) | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
 
 ### Collector qualification
 
@@ -193,14 +200,12 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 |---|---|---|
 | Agent and server | planned | One agent per network zone sends Ed25519-signed results to a central server, which accepts only registered agent keys. |
 | Web UI with roles | planned | Assign an owner to an unclaimed key or mark it for retirement; findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. Every change is in the audit log. The UI changes keycensus's own records only and never a key store: retiring a key opens a ticket for its owner. |
-| Jira and ServiceNow tickets; GRC export | planned | One ticket per finding with no duplicates, closed only when the finding is resolved in a complete scan; a CSV and an OSCAL POA&M export. |
 | Operational requirements | planned | Written and tested before release: agent enrollment and revocation, replay protection, offline buffering and retry, retention, backup and restore, and a tested scale limit. |
 
 ## Later
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Risk-based PQC migration plan | planned | Per application: data sensitivity, how long it must stay confidential, exposure, owner, replacement support and effort, and why it ranks where it does. Absorbs the earlier "migration plan per quantum-vulnerable key" item. |
 | Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
 
 

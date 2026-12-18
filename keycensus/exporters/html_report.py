@@ -27,6 +27,15 @@ def _env() -> Environment:
     return env
 
 
+def _migration(inv: Inventory) -> dict | None:
+    if not inv.applications:
+        return None
+    from ..analysis.migration import plan  # noqa: PLC0415
+
+    day = inv.generated_at.date() if hasattr(inv.generated_at, "date") else None
+    return plan(inv, today=day)
+
+
 def _pci(inv: Inventory) -> dict | None:
     from ..analysis.pci_scope import compute  # noqa: PLC0415
 
@@ -99,6 +108,7 @@ def render(inv: Inventory) -> str:
         ],
         ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
         pci=_pci(inv),
+        migration=_migration(inv),
         cmdb=inv.cmdb,
         unowned=[
             {"id": a.id, "name": a.name, "kind": a.kind, "source": a.source, "template": link_entry(a)}

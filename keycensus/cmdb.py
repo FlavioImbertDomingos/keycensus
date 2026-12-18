@@ -41,6 +41,7 @@ DEFAULT_FIELDS: dict[str, list[str]] = {
     "owner": ["owned_by", "managed_by", "u_owner", "owner", "support_group", "assignment_group"],
     "ids": ["number", "u_application_id", "app_id", "correlation_id", "sys_id"],
     "hosts": ["host_name", "fqdn", "u_hosts", "hosts", "hostnames", "ip_address", "url"],
+    "classification": ["data_classification", "u_data_classification", "classification"],
     "accounts": ["u_cloud_account", "cloud_accounts", "account_id", "u_aws_account", "u_azure_subscription",
                  "subscription_id", "u_gcp_project", "project_id"],
 }  # fmt: skip
@@ -61,6 +62,7 @@ class Row:
     ids: list[str] = field(default_factory=list)
     hosts: list[str] = field(default_factory=list)
     accounts: list[str] = field(default_factory=list)
+    classification: str | None = None
 
 
 def _cell(v: Any) -> str:
@@ -126,7 +128,8 @@ def read(path: str | Path, fields: dict[str, list[str]] | None = None) -> list[R
             continue
         rows.append(Row(name=name, owner=_first(rec, cols["owner"]) or None, ids=_all(rec, cols["ids"]),
                         hosts=[_host(h) for h in _all(rec, cols["hosts"])],
-                        accounts=[a for a in _all(rec, cols["accounts"]) if len(a) >= 6]))  # fmt: skip
+                        accounts=[a for a in _all(rec, cols["accounts"]) if len(a) >= 6],
+                        classification=_first(rec, cols["classification"]).lower() or None))  # fmt: skip
     return rows
 
 
@@ -186,6 +189,8 @@ def apply(inv: Inventory, block: dict[str, Any], base_dir: str | Path | None = N
                 inv.applications.append(app)
             elif not app.owner and row.owner:
                 app.owner = row.owner
+            if row.classification and "classification" not in app.risk:
+                app.risk["classification"] = row.classification
             if a.id not in app.asset_ids:
                 app.asset_ids.append(a.id)
             app.matches.setdefault(a.id, []).extend(f"cmdb:{w}" for w in why)

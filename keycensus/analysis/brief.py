@@ -73,15 +73,27 @@ def _top(findings: list[Finding]) -> str:
     return "; ".join(parts)
 
 
+def _others(inv: Inventory) -> str:
+    """The critical and high findings someone else fixes, said once so they do not bury yours."""
+    theirs = [f for f in inv.findings if f.severity in ("critical", "high") and f.fix_owner != "you"]
+    if not theirs:
+        return ""
+    return (f" {_n(len(theirs), 'more is', 'more are')} for a public CA, the OS vendor or a product vendor to fix "
+            "(trust-store roots, bundled CA files, provider-managed keys); they are listed apart.")  # fmt: skip
+
+
 def _now(inv: Inventory) -> dict[str, str]:
-    urgent = [f for f in inv.findings if f.severity in ("critical", "high")]
-    medium = [f for f in inv.findings if f.severity == "medium" and f.rule_id not in QUANTUM_RULES]
-    low = [f for f in inv.findings if f.severity == "low" and f.rule_id not in QUANTUM_RULES]
+    mine = [f for f in inv.findings if f.fix_owner == "you"]
+    urgent = [f for f in mine if f.severity in ("critical", "high")]
+    medium = [f for f in mine if f.severity == "medium" and f.rule_id not in QUANTUM_RULES]
+    low = [f for f in mine if f.severity == "low" and f.rule_id not in QUANTUM_RULES]
+    others = _others(inv)
     if urgent:
         crit = sum(1 for f in urgent if f.severity == "critical")
         counts = " and ".join(x for x in (f"{crit} critical" if crit else "",
                                           f"{len(urgent) - crit} high" if len(urgent) > crit else "") if x)  # fmt: skip
-        return _line("now", BAD, f"{_n(len(urgent), 'problem')} to fix now", f"{counts}. Most serious: {_top(urgent)}.")
+        return _line("now", BAD, f"{_n(len(urgent), 'problem')} to fix now",
+                     f"{counts}. Most serious: {_top(urgent)}.{others}")  # fmt: skip
     if inv.status == SCAN_FAILED and inv.sources:
         rest = " What follows is from an earlier scan." if inv.assets else ""
         return _line("now", ATTENTION, "Nothing could be checked",
@@ -91,13 +103,13 @@ def _now(inv: Inventory) -> dict[str, str]:
         return _line("now", ATTENTION, "Nothing was found", f"No keys, certificates or connections{scope}.")
     if medium:
         return _line("now", ATTENTION, f"Nothing urgent{scope}",
-                     f"{_n(len(medium), 'medium problem')} to schedule. First: {_top(medium)}.")  # fmt: skip
-    quantum = any(f.severity == "medium" for f in inv.findings)
+                     f"{_n(len(medium), 'medium problem')} to schedule. First: {_top(medium)}.{others}")  # fmt: skip
+    quantum = any(f.severity == "medium" for f in mine)
     besides = ", apart from the quantum planning below" if quantum else ""
     minor = f" {_n(len(low), 'low-priority item is', 'low-priority items are')} in the findings list." if low else ""
     tone = GOOD if inv.status == SCAN_COMPLETE else NEUTRAL
     return _line("now", tone, f"Nothing needs fixing today{scope}",
-                 f"No critical, high or medium problems were found{besides}.{minor}")  # fmt: skip
+                 f"No critical, high or medium problems were found{besides}.{minor}{others}")  # fmt: skip
 
 
 def _plan(ex: dict[str, Any]) -> dict[str, str] | None:

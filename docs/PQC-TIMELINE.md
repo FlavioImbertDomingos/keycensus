@@ -84,6 +84,60 @@ SecP256r1MLKEM768, SecP384r1MLKEM1024, mlkem768x25519-sha256, sntrup761x25519-sh
 on the plan. Classical key exchange is `quantum-vulnerable-key-exchange` (medium). Details in
 [COLLECTORS.md](COLLECTORS.md#key-exchange-classical-hybrid-or-ml-kem).
 
+## Migration order
+
+The dates say what must move by when. `keycensus pqc-plan` says which application moves first, and why:
+
+```bash
+keycensus pqc-plan -i out/inventory.json                 # text; -f json for tools
+keycensus pqc-plan -i out/inventory.json --crqc-year 2032
+```
+
+```
+ 1. payments-api  [start now]  owner: payments-team
+    X 10 + Y 2 vs Z 9: AT RISK; 2 key-establishment, 0 signature, 1 already post-quantum
+    - harvest now, decrypt later: its data must stay confidential 10 years and the move takes 2, 12 in all,
+      past the 9 years assumed until a quantum computer
+    - pci data
+    - internet exposure
+    - effort medium: 2 key(s), certificate(s) and endpoint(s) in 1 place(s); hardware or payment key stores (pkcs11)
+```
+
+It applies Mosca's inequality per application. Data protected today by RSA or elliptic-curve key
+establishment can be recorded now and read later, so it is at risk when X (how long it must stay
+confidential) + Y (how long the migration takes) is more than Z (years until a quantum computer can break
+it). Signatures cannot be forged after the fact, so signing keys only need to move before Z.
+
+| Input | Declared under the application's `risk:` | Otherwise |
+|---|---|---|
+| Data classification | `classification`: public, internal, confidential, restricted or pci | `pci` for an application tagged `pci_scope`, then the CMDB's `data_classification`, else unknown |
+| X, years confidential | `confidential_years` | public 0, internal 2, confidential 5, restricted 10, pci 7, unknown 5 |
+| Exposure | `exposure`: internet, partner or internal | internet when the scan saw it in the CT logs, internal for an endpoint it reached, else unknown |
+| Post-quantum support | `replacement`: supported, planned or unsupported | supported when the application already has a hybrid or ML-KEM endpoint, else unknown |
+| Y, migration years | `migration_years` | from the effort: 1 year small (3 or fewer keys, certificates and endpoints), 2 medium (up to 10), 3 large; one size up for HSMs, payment HSMs, key managers and CAs |
+| Z | `--crqc-year` (default 2035, when IR 8547 disallows these algorithms) | |
+
+```yaml
+applications:
+  - name: payments-api
+    owner: payments-team
+    pci_scope: true
+    risk:
+      classification: pci
+      confidential_years: 10
+      exposure: internet
+      replacement: planned
+```
+
+Each application gets a priority: start now (X + Y > Z, or its key-establishment move would finish after
+2030, when IR 8547 deprecates it), next (two years of margin or less, sensitive data with key establishment,
+or a high score), later, or nothing to move. The reasons are listed with it, and every value that was
+assumed rather than declared is named, so the plan can be corrected rather than trusted blindly. Keys no
+application claims are counted and not ranked; link them first ([LINKING.md](LINKING.md)).
+
+Z is a planning assumption, not a prediction. The order is in the report under "Post-quantum readiness",
+and the MCP `pqc_plan` tool returns it with `by: application`.
+
 ## What keycensus does not cover yet
 
 - The NIST and CISA CBOM guidance called for by EO 14412 is not published yet. The CBOM is

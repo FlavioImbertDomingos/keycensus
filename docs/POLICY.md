@@ -220,3 +220,23 @@ rules:
 ```bash
 keycensus scan -c config.yml --fail-on high     # exit 1 if any high/critical finding
 ```
+
+## Who can fix it
+
+Every finding carries `fix_owner`, whose fix it is, and `fix_owner_why`:
+
+| `fix_owner` | When | What you do |
+|---|---|---|
+| `you` | everything not recognised below: your keys, certificates and CAs (AD CS, Vault PKI and the other key stores are always yours) | fix it |
+| `public-ca` | a CA certificate whose subject names a public certification authority (DigiCert, Sectigo, Let's Encrypt, GlobalSign and the other CCADB members), found in a TLS chain, a file or the CT logs | nothing to the CA certificate; replace your certificates when the CA moves |
+| `os-vendor` | a certificate in the operating system's trust store (`/etc/ssl/certs`, `/etc/pki/ca-trust/extracted`, the macOS System keychain, the Windows root store) | keep the OS updated |
+| `product-vendor` | a CA bundle shipped in a product or runtime (a JDK's `cacerts`, `certifi`, `botocore`), or a key the cloud provider manages (AWS-managed KMS keys) | upgrade the product; the provider rotates its keys |
+
+Certificates you added to a trust store yourself (`/usr/local/share/ca-certificates`,
+`/etc/pki/ca-trust/source/anchors`) stay yours. The test is narrow on purpose: anything it does not
+recognise is yours.
+
+The report lists your findings first and puts the rest in "For someone else to fix", with the reason for
+each. The executive summary counts only yours as problems to fix now and says in one sentence how many
+more belong to someone else. `keycensus triage` plans only yours unless you pass `--everyone`, and the MCP
+`list_findings` tool returns only yours unless asked for `fix_owner`. The scan summary prints the split.

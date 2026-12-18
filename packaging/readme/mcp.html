@@ -49,6 +49,7 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
 .next .lab{color:#374151}
 .next b{display:block;font-size:19px;margin-bottom:6px}
 .next p{margin:0;font-size:15px;color:#374151}
+.next code{white-space:nowrap}
 .foot{text-align:center;font-weight:800;letter-spacing:.04em;margin-top:26px;font-size:16px}
 .asks{margin-top:12px;display:grid;gap:8px}
 .asks div{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff;border:2px solid var(--b);border-radius:12px;padding:9px 14px;font-size:15px}
@@ -118,7 +119,7 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
   <div class="next">
     <div><div class="lab">Next on the roadmap</div></div>
     <div><b>Actions after approval</b><p>Renew a certificate, open a pull request or a change ticket. Its own Vault role and short-lived credentials, an allow-list enforced outside the model, one approval per write, and a kill switch.</p></div>
-    <div><b>Tickets in Jira and ServiceNow</b><p>One ticket per finding from the triage drafts, closed only when a complete scan shows the fix.</p></div>
+    <div><b>Agent and central server</b><p>One agent per network zone sends signed results to a central server with roles, owners and risk exceptions. Tickets already go to Jira and ServiceNow, behind <code>--apply</code>.</p></div>
   </div>
 
   <div class="foot">THE SCANNER STAYS DETERMINISTIC. THE AGENT READS WHAT IT FOUND.</div>

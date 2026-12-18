@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 19 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -62,9 +62,9 @@ full list in a format auditors and other tools can read.
 |---|---|
 | Discovers | 19 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, source code, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547; every finding names its control |
-| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, who fixes each finding and by when |
+| Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
-| Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, ServiceNow CMDB exports, CODEOWNERS, AI agents over MCP |
+| Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
 | Access | Read-only, least privilege per source, credentials from your secret store, never in the config file |
 
@@ -299,6 +299,10 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
 | Payment HSMs | Units on different MFKs, an MFK that is not the ceremony record's, stored keys that do not reconcile | PCI 3.6.1, 3.7.5 |
 
+Each finding also says whose fix it is: yours, a public CA's, the OS vendor's or a product vendor's.
+Trust-store roots, bundled CA files and provider-managed keys are listed apart, so they do not bury what
+you can act on ([who can fix it](docs/POLICY.md#who-can-fix-it)).
+
 Thresholds and severities live in a versioned policy pack, and every finding records the pack and version
 that produced it. Copy the default, change the numbers, pass `--policy`. Every rule:
 [docs/POLICY.md](docs/POLICY.md).
@@ -318,6 +322,8 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | Dependency-Track | Software composition teams | `keycensus upload dtrack` ([docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md)) |
 | Webhooks | Slack, Teams | Page-worthy changes, for teams without Prometheus |
 | `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
+| `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
+| `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |
 | `keycensus mcp` | AI agents | Nine read-only tools over the inventory, triage included ([docs/MCP.md](docs/MCP.md)) |
 
 ## CI/CD
@@ -342,7 +348,8 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 | 6 | The scan was not complete (`--require-complete`) |
 
 Add `keycensus triage -i out/inventory.json -o out/plans.md` to the job to keep a draft ticket per
-problem with each run. Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
+problem with each run, or `keycensus tickets sync --apply` to keep one Jira or ServiceNow ticket per
+finding, closed when a complete scan shows the fix ([docs/TICKETS.md](docs/TICKETS.md)). Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
 `cbom.json` to Dependency-Track to keep a CBOM next to each SBOM.
 
 ## Security model
@@ -371,7 +378,7 @@ keycensus produces evidence for your assessment, not a verdict.
 | PCI DSS 4.0.1 3.6 and 3.7 | Findings for key storage, custodians, locations, strength and cryptoperiods, with the policy that set the thresholds |
 | PCI DSS 4.0.1 4.2.1 and 4.2.1.1 | Certificates and keys protecting data in transit, with issuers, expiry and trust; the in-scope ones in their own table |
 | NIST SP 800-57 and 800-131A | Security strength per asset, cryptoperiods, disallowed algorithms and sizes |
-| NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it |
+| NIST IR 8547, EO 14412 | Every quantum-vulnerable asset, sorted by the date it must move, with the applications that use it, and the applications ranked by Mosca's X + Y > Z (`keycensus pqc-plan`, [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 
 For an assessor: a dated `cbom.json` and `report.html` from a scheduled scan, the policy pack, the signed
 manifest and the ticket trail for the findings. The mapping, control by control, is in
@@ -437,7 +444,10 @@ Owners come from linked applications, a ServiceNow CMDB export (matched by hostn
 ambiguous matches are listed, never picked) and CODEOWNERS. For keys nobody claims, the report's link
 helper writes the `applications:` entry to paste. Plans are built from the inventory alone, with no model
 and no network, so the same scan always gives the same plan; an AI agent gets the same plans through the
-MCP `triage` tool. Details: [docs/TRIAGE.md](docs/TRIAGE.md), [docs/LINKING.md](docs/LINKING.md).
+MCP `triage` tool. To track the work, `keycensus tickets sync` files one Jira issue or ServiceNow record per
+finding and closes it only when a complete scan shows the fix; `keycensus tickets export` writes CSV or an
+OSCAL POA&M for GRC tools. Details: [docs/TRIAGE.md](docs/TRIAGE.md), [docs/TICKETS.md](docs/TICKETS.md),
+[docs/LINKING.md](docs/LINKING.md).
 
 ## Alerting on change
 
@@ -465,7 +475,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval and tickets are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval and the central server are next on the roadmap" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:
@@ -511,7 +521,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
-| Integrations | [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
+| Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |
 
 ## Roadmap, contributing and license
