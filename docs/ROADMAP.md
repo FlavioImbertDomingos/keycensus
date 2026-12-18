@@ -15,7 +15,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
-## Merged, in the next release
+## Now: 0.28.0, crypto libraries, OS certificate stores, tickets and migration order
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -25,7 +25,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | macOS Keychain and Windows certificate store | implemented | `keychain` and `windows-certstore` list the certificates and, for each private key, whether it is exportable and in hardware where the OS says; keys match certificates and copies elsewhere by public key. Enterprise roots added by an admin, MDM or Group Policy are yours to fix. |
 | Who can fix it | implemented | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, with the reason. The report, the executive summary, triage and the MCP tools put yours first, so trust-store roots do not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it). |
 
-## Now: 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
+## Shipped in 0.27.0, AI agent access, triage, PCI DSS scope and CMDB owners
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
