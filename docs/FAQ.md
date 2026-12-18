@@ -83,6 +83,21 @@ change anything, and text from scanned systems, such as certificate subjects, is
 CMDB or CODEOWNERS), what uses it, the due date and why, the steps, and a ticket to paste. It reads only the
 inventory, so the same scan always gives the same plan. See [TRIAGE.md](TRIAGE.md).
 
+**Can it open tickets in Jira or ServiceNow?**
+Yes: `keycensus tickets sync` keeps one ticket per finding and closes it only when a complete scan no longer
+reports the finding. It is a dry run until you add `--apply`. `keycensus tickets export` writes CSV or an
+OSCAL POA&M for GRC tools. See [TICKETS.md](TICKETS.md).
+
+**Which application should move to post-quantum cryptography first?**
+`keycensus pqc-plan` ranks applications by Mosca's inequality (how long the data must stay confidential plus
+how long the move takes, against the years to a quantum computer), with data classification, exposure and
+effort, and names every value it had to assume. See [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order).
+
+**Why are some findings listed as someone else's?**
+A root in the OS trust store, a CA file shipped inside a JDK or a Python package, a public CA's intermediate
+or an AWS-managed key is not yours to change. Those findings are listed apart, with the reason, so they do
+not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it).
+
 **Most of my keys say "owner unknown". How do I fix that?**
 Three ways, which combine: declare `applications:` (with SBOMs if you have them), point `cmdb:` at a
 ServiceNow export, or use the link helper in the report, which writes the `applications:` entry for any key

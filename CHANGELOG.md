@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `keycensus tickets sync`: one Jira issue or ServiceNow record per finding, found again by a fingerprint
+  label or correlation id so there are never two, and closed only when the finding is gone from a complete
+  scan (held after a partial one). A dry run unless `--apply`; every create and close goes in the audit log.
+  The ticket text is the triage plan. `keycensus tickets export`: every open finding as CSV or as an OSCAL
+  1.1.2 plan of action and milestones with stable UUIDs. See docs/TICKETS.md.
+
 - `keycensus pqc-plan`: the post-quantum migration order per application. Mosca's inequality (X years the
   data must stay confidential + Y years to migrate, against Z years to a quantum computer, default the end of
   2035) with data classification, exposure, post-quantum support, owner and effort; each application gets a

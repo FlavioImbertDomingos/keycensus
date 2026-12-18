@@ -69,6 +69,7 @@ class Config:
     usage_logs: list[dict[str, Any]] = field(default_factory=list)  # `usage: {logs: [...]}`; see keycensus.usage
     usage_window_days: int | None = None
     cmdb: dict[str, Any] | None = None  # `cmdb: {file: ...}`; see keycensus.cmdb
+    tickets: dict[str, Any] | None = None  # `tickets: {system: jira | servicenow, ...}`; see keycensus.tickets
 
 
 def load(path: str | Path) -> Config:
@@ -105,7 +106,7 @@ def load(path: str | Path) -> Config:
     cbom_version = str(cbom_block.get("version", "1.6"))
     if cbom_version not in ("1.6", "1.7"):
         raise ConfigError(f"{path}: cbom.version is {cbom_version!r}; expected 1.6 or 1.7")
-    for block in ("serve", "audit", "signing", "secrets", "cmdb"):
+    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets"):
         if raw.get(block) is not None and not isinstance(raw.get(block), dict):
             raise ConfigError(f"{path}: '{block}' must be a mapping")
     usage = raw.get("usage") or {}
@@ -150,6 +151,7 @@ def load(path: str | Path) -> Config:
         audit=raw.get("audit"),
         signing=raw.get("signing"),
         cmdb=raw.get("cmdb"),
+        tickets=raw.get("tickets"),
         config_sha256=hashlib.sha256(data).hexdigest(),
         cbom_version=cbom_version,
         usage_logs=usage_logs,

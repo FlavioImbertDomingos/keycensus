@@ -28,8 +28,9 @@
         exporters/  json · csv · cbom (CycloneDX 1.6 / 1.7) · sarif · html_report · prometheus
                   │
                   ▼
-        read the saved inventory:  diff / changes (what changed) · triage (plans and tickets)
-                                   mcp (read-only tools for an AI agent) · upload dtrack
+        read the saved inventory:  diff / changes (what changed) · triage (plans) · pqc-plan (order)
+                                   tickets (Jira, ServiceNow, CSV, OSCAL) · mcp (read-only tools for an
+                                   AI agent) · upload dtrack
         cli.py, doctor.py (the grant or option that fixes each source), serve.py (rescan loop + HTTP)
 ```
 
@@ -117,6 +118,9 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/analysis/brief.py` | the executive summary in plain words, from the figures below |
 | `keycensus/analysis/executive.py` | executive summary: quantum-vulnerable share and milestones from docs/PQC-TIMELINE.md |
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
+| `keycensus/analysis/fix_owner.py` | whose fix each finding is: yours, a public CA's, the OS vendor's or a product vendor's |
+| `keycensus/analysis/migration.py` | `keycensus pqc-plan`: applications in post-quantum migration order by Mosca's X + Y > Z |
+| `keycensus/tickets.py` | `keycensus tickets`: one Jira or ServiceNow ticket per finding, closed after a complete scan; CSV and OSCAL POA&M exports |
 | `keycensus/linking.py` | applications from `applications:` and SBOMs, `used_by` matching, `unlinked-asset`, the report's link helper entries |
 | `keycensus/cmdb.py` | owners from a ServiceNow CMDB export: matched by hostname, cloud account or tag; ambiguous matches listed, never picked |
 | `keycensus/analysis/pci_scope.py` | the PCI DSS scope section: in-scope keys and certificates (4.2.1.1), protocols and algorithms (12.3.3), untagged endpoints |

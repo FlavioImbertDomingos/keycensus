@@ -101,7 +101,8 @@ into. This server answers them this way:
 ## What it does not do yet
 
 It reads and drafts; it does not act. The `triage` tool writes a plan and a ticket for a person to review,
-and files nothing. Actions after approval (renew a certificate, open a pull request or a change ticket) are
+and files nothing; filing is `keycensus tickets sync --apply`, run by a person or a reviewed pipeline
+([TICKETS.md](TICKETS.md)). Actions after approval (renew a certificate, open a pull request or a change ticket) are
 the next step on the [roadmap](ROADMAP.md#ai-agent), with their own identity, an allow-list of actions and
 the audit log.
 

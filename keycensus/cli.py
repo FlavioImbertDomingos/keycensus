@@ -956,6 +956,102 @@ def _seconds(text: str) -> float:
     return float(text)
 
 
+@main.group()
+def tickets():
+    """Jira or ServiceNow tickets for findings, and CSV / OSCAL POA&M exports. See docs/TICKETS.md."""
+
+
+@tickets.command("sync")
+@click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
+@click.option("--apply", is_flag=True, help="Create and close tickets. Without it, only print what would happen.")
+@click.option("-f", "--format", "fmt", default="text", show_default=True, type=click.Choice(["text", "json"]))
+def tickets_sync(config_path, inventory_path, apply, fmt):
+    """One ticket per finding: create the missing ones, close those whose finding is gone from a complete scan.
+    Dry run unless --apply."""
+    import json as _json
+
+    from .audit import AuditLog
+    from .secrets import SecretError
+    from .tickets import TicketError, sync
+
+    try:
+        config = load(config_path)
+        if not config.tickets:
+            raise click.ClickException(f"{config_path} has no tickets: block (docs/TICKETS.md)")
+        d = _json.loads(Path(inventory_path).read_text())
+        audit = AuditLog.from_config(config.audit) if config.audit else None
+        res = sync(d, config.tickets, apply=apply, audit=audit)
+    except (ConfigError, TicketError, SecretError, OSError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if fmt == "json":
+        click.echo(_json.dumps(res, indent=2))
+    else:
+        verb = "" if apply else "would "
+        click.echo(f"{res['system']}: {verb}create {len(res['create'])}, {verb}close {len(res['close'])}, "
+                   f"hold {len(res['held'])}, leave {res['unchanged']} open as they are")  # fmt: skip
+        for f in res["create"]:
+            click.echo(f"  + [{f['severity']}] {f['asset']}: {f['rule_id']}  ({f['fingerprint']})")
+        for t in res["close"]:
+            click.echo(f"  - {t['key']}  ({t['fingerprint']}): resolved in a complete scan")
+        for t in res["held"]:
+            click.echo(f"  = {t['key']}  ({t['fingerprint']}): held, {t['why']}")
+        for k in res["created"]:
+            click.echo(f"created {k['key']}")
+        for k in res["closed"]:
+            click.echo(f"closed {k['key']}")
+        if not apply and (res["create"] or res["close"]):
+            click.echo("dry run: nothing was changed. Run again with --apply to do it.")
+    if res["errors"]:
+        for e in res["errors"]:
+            click.echo(f"error: {e}", err=True)
+        sys.exit(1)
+
+
+@tickets.command("export")
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
+@click.option("-f", "--format", "fmt", default="csv", show_default=True, type=click.Choice(["csv", "oscal"]))
+@click.option("--min-severity", default="low", show_default=True, type=click.Choice(list(SEVERITIES)))
+@click.option(
+    "--fix-owner",
+    default="anyone",
+    show_default=True,
+    type=click.Choice(["anyone", "you", "public-ca", "os-vendor", "product-vendor"]),
+)
+@click.option("-o", "--output", default=None, help="Write here instead of stdout.")
+def tickets_export(inventory_path, fmt, min_severity, fix_owner, output):
+    """Every open finding as CSV, or as an OSCAL 1.1.2 plan of action and milestones (POA&M), for GRC tools."""
+    import json as _json
+
+    from .tickets import dumps_oscal, export_csv, export_oscal
+
+    try:
+        d = _json.loads(Path(inventory_path).read_text())
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
+    text = (export_csv(d, min_severity, fix_owner) if fmt == "csv"
+            else dumps_oscal(export_oscal(d, min_severity, fix_owner)))  # fmt: skip
+    if output:
+        Path(output).write_text(text)
+        click.echo(f"wrote {output}", err=True)
+    else:
+        click.echo(text.rstrip())
+
+
 @main.command("pqc-plan")
 @click.option(
     "-i",

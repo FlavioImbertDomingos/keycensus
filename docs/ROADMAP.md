@@ -19,6 +19,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
+| Jira and ServiceNow tickets; GRC export | implemented | `keycensus tickets sync`: one ticket per finding with no duplicates (a fingerprint label or correlation id), closed only when the finding is resolved in a complete scan, held after a partial one; dry run unless `--apply`, every write in the audit log. `keycensus tickets export`: CSV and an OSCAL 1.1.2 POA&M. See [TICKETS.md](TICKETS.md). |
 | Risk-based PQC migration plan | implemented | `keycensus pqc-plan` ranks applications by Mosca's X + Y > Z with data classification, years confidential, exposure, post-quantum support, owner and effort, and says why each ranks where it does and which values were assumed. In the report and the MCP `pqc_plan` tool. See [PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order). |
 | Who can fix it | implemented | Each finding says whether the fix is yours, a public CA's, the OS vendor's or a product vendor's, with the reason. The report, the executive summary, triage and the MCP tools put yours first, so trust-store roots do not bury what you can act on. See [POLICY.md](POLICY.md#who-can-fix-it). |
 
@@ -169,7 +170,7 @@ allowed actions enforced outside the model, one approval per write, and every st
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Actions after approval | planned | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
+| Actions after approval | planned (tickets are the first write, behind `--apply`) | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
 
 ### Collector qualification
 
@@ -199,7 +200,6 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 |---|---|---|
 | Agent and server | planned | One agent per network zone sends Ed25519-signed results to a central server, which accepts only registered agent keys. |
 | Web UI with roles | planned | Assign an owner to an unclaimed key or mark it for retirement; findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. Every change is in the audit log. The UI changes keycensus's own records only and never a key store: retiring a key opens a ticket for its owner. |
-| Jira and ServiceNow tickets; GRC export | planned | One ticket per finding with no duplicates, closed only when the finding is resolved in a complete scan; a CSV and an OSCAL POA&M export. |
 | Operational requirements | planned | Written and tested before release: agent enrollment and revocation, replay protection, offline buffering and retry, retention, backup and restore, and a tested scale limit. |
 
 ## Later

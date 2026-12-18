@@ -229,3 +229,13 @@ sources:
 #      (docs/LINKING.md#owners-from-the-cmdb). Ambiguous matches are listed in the report, never picked.
 # cmdb:
 #   file: exports/cmdb_ci_business_app.csv
+
+# ---- Tickets: one Jira issue or ServiceNow record per finding (docs/TICKETS.md). keycensus tickets sync
+#      is a dry run until --apply; tickets close only when a complete scan shows the fix.
+# tickets:
+#   system: jira
+#   url: https://example.atlassian.net
+#   project: SEC
+#   username: svc-keycensus@example.com
+#   token_env: JIRA_TOKEN
+#   min_severity: high
