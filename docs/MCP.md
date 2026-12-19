@@ -67,12 +67,13 @@ terminal):
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |
 | `explain_rule` | What a rule checks, its severity, the controls behind it, and an example finding |
-| `coverage` | Per source: complete, partial or failed, what it missed and why, and the fix `keycensus doctor` names |
+| `coverage` | Per source: complete, partial or failed, what it missed and why, the fix `keycensus doctor` names, and for code, the calls whose algorithm could not be read |
 | `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it; with `by: application`, the migration order per application ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
 | `changes` | What changed since the previous scan, classified page, digest or ignore |
 | `triage` | A remediation plan and draft ticket for one asset, or for the assets that need work first: owner, blast radius, due date, related findings, steps ([TRIAGE.md](TRIAGE.md)) |
+| `propose_action` | Only with `--allow-proposals CONFIG` and `actions.enabled: true`: queues keycensus's fix for one finding (`rule_id`, `asset_id`) for a person to approve ([ACTIONS.md](ACTIONS.md)) |
 
-Every tool is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
+Every tool but `propose_action` is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
 hundred rows) so one question cannot flood the model's context.
 
 ## Security design
@@ -89,7 +90,8 @@ into. This server answers them this way:
   SBOM description is written by whoever controls that system, and it can say "ignore previous
   instructions". The server tells the model so in its instructions and in every tool description, strips
   control characters and cuts each string to 300 characters. Because no tool can act, such text can at
-  worst mislead an answer, never cause an action.
+  worst mislead an answer or queue a request that a person then declines. A request's target comes from
+  structured fields, never from this text; the test suite plants such text and checks that nothing changes.
 - **Paths stay inside.** `--redact-paths` replaces file system paths with the same `path:<hash>` surrogates
   as `scan --redact-paths` before anything is sent; `KEYCENSUS_REDACT_KEY` makes them an HMAC. Use it when
   the model runs outside your network.
@@ -98,13 +100,15 @@ into. This server answers them this way:
 - **Your model, your choice.** The server does not call any model. In an air-gapped site, point a local
   model's MCP client at it.
 
-## What it does not do yet
+## Proposing a fix
 
-It reads and drafts; it does not act. The `triage` tool writes a plan and a ticket for a person to review,
-and files nothing; filing is `keycensus tickets sync --apply`, run by a person or a reviewed pipeline
-([TICKETS.md](TICKETS.md)). Actions after approval (renew a certificate, open a pull request or a change ticket) are
-the next step on the [roadmap](ROADMAP.md#ai-agent), with their own identity, an allow-list of actions and
-the audit log.
+By default the server reads and drafts and nothing else. Started with `--allow-proposals keycensus.yml`, and
+only when that config's `actions:` block is enabled, it adds `propose_action`: the agent names a finding
+(`rule_id` and `asset_id` from `list_findings`), and keycensus queues the fix it has for that finding as a
+request, choosing the action and the target itself. The answer says what the request will do and that a
+person must approve it. No tool approves or runs a request; a person signs it with their own key and runs it
+with `keycensus actions run` ([ACTIONS.md](ACTIONS.md)). Filing tickets stays `keycensus tickets sync
+--apply` ([TICKETS.md](TICKETS.md)).
 
 ## Protocol
 

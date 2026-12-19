@@ -15,6 +15,13 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | integration-tested | Tested against a real implementation of the system it talks to: a real Vault, SoftHSM, OpenLDAP, files made by `keytool` or `ssh-keygen`, a certified OIDC provider, or a vendor emulator where the table says so. |
 | field-validated | Run against a real production estate by someone other than the author, with the result reported back. |
 
+## Merged, in the next release
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Actions after approval | implemented (two actions; integration-tested against moto, a fake Vault and a fake Kubernetes API) | `aws-kms-enable-rotation` and `cert-manager-renew`, each with its own scope. keycensus picks the action and the target from a finding's structured fields; an agent can only propose, over MCP `propose_action`, when started with `--allow-proposals`. Each write needs a person's Ed25519 signature over the exact request, from a key in `actions.approvers`, runs once, re-reads the live state first, and uses short-lived credentials from Vault's AWS and Kubernetes secrets engines (or the workload's own identity, never a person's). `actions.enabled: false` turns it all off. Every step is in the audit log. A planted certificate subject and key description that tell the model to act change nothing. See [ACTIONS.md](ACTIONS.md). |
+| Language-aware code analysis | implemented | Calls inside strings and comments do not count; constants (same file, `Class.NAME`, `module.NAME`, imports) and one level of wrapper functions are followed; each call site has a confidence; calls whose algorithm stays a variable are listed as unresolved in the coverage, the report, `doctor` and the MCP `coverage` tool. Precision and recall are measured on a labelled corpus in six languages, against the line-by-line patterns of 0.28, and the test suite fails if [CODE-ANALYSIS.md](CODE-ANALYSIS.md) does not show the current figures. |
+
 ## Now: 0.28.0, crypto libraries, OS certificate stores, tickets and migration order
 
 | Item | Stage | Acceptance criterion |
@@ -158,14 +165,14 @@ Voltage reads export files and stays complete-or-failed.
 
 ### AI agent
 
-Read-only access over MCP and triage plans shipped in 0.27.0. The next step lets an agent do more than
-read and draft, and only it needs write access, so it keeps the scanner deterministic and adds the controls an
-agent acting on real systems needs: its own identity, short-lived and narrow credentials, a fixed list of
-allowed actions enforced outside the model, one approval per write, and every step in the audit log.
+Read-only access over MCP and triage plans shipped in 0.27.0, and the first two actions after approval are
+merged for the next release ([ACTIONS.md](ACTIONS.md)). What is left adds actions on the same controls: its
+own identity, short-lived and narrow credentials, a fixed list of allowed actions enforced outside the model,
+one signed approval per write, and every step in the audit log.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Actions after approval | planned (tickets are the first write, behind `--apply`) | A short allow-list of actions, each with its own scope, such as renew a certificate through cert-manager or ACME, open a pull request that fixes a weak crypto call or turns on KMS rotation, or open a ServiceNow change. The agent acts under its own Vault role with short-lived tokens, never a person's credentials; a policy outside the model refuses anything not on the list; each write waits for one approval and goes in the audit log; one setting turns all actions off. Tested against a planted certificate subject that tells the model to act, which must change nothing. |
+| More actions | planned | On the controls the first two use: renew through ACME outside cert-manager, open a pull request that fixes a weak crypto call (on a branch, for a person to merge), turn on Azure Key Vault and Google Cloud KMS rotation, open a ServiceNow change. Each with its own scope, credentials of its own and a test that planted text changes nothing. |
 
 ### Collector qualification
 
@@ -201,7 +208,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Deeper code analysis | planned | Language-aware analysis: follows variables and wrappers (`Cipher.getInstance(name)` is missed today) and skips text inside strings (`"hashlib.sha1("` in a message is flagged today), a confidence per result, and accuracy measured on a labelled sample corpus. (SARIF output shipped in 0.20.0.) |
+| Code analysis on real repositories | planned | A labelled sample from open-source repositories in each language, checked by hand, so the published precision and recall do not come only from a corpus written with the analysis; values copied through local variables followed. |
 
 
 ## Language

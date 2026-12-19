@@ -111,7 +111,9 @@ whose policy lacks one PKI path, and checks that it names that mount and the Vau
 | `ct` | domains. With no Cert Spotter API key, a rate limit (HTTP 429) fails the source at once and the fix names `api_key_env` |
 
 The other sources (`tls`, `ssh`, `network`, `code`, `voltage`) are complete or failed. A failure still
-gets a remedy.
+gets a remedy. For `code`, the reached lines also count the crypto calls whose algorithm could not be read
+from the code (a name from configuration or built at run time); the report lists them, and
+[CODE-ANALYSIS.md](CODE-ANALYSIS.md#calls-the-scan-could-not-read) says which APIs are checked.
 
 ## What it does not do
 

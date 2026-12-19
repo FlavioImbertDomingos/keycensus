@@ -109,7 +109,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 |---|---|
 | `keycensus/model.py` | CryptoAsset, Finding, SourceResult, Inventory |
 | `keycensus/config.py` | YAML loading, secret resolution (`*_env`, `*_file`) |
-| `keycensus/collectors/` | one module per source type (`code.py` also reads CODEOWNERS and `keycensus:ignore` reasons) + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
+| `keycensus/collectors/` | one module per source type (`code.py` also reads CODEOWNERS and `keycensus:ignore` reasons; `code_analysis.py` tells code from strings and comments and follows constants and wrappers for it, [CODE-ANALYSIS.md](CODE-ANALYSIS.md)) + `x509util.py` shared cert parsing, `tls_groups.py` (TLS 1.3 key exchange probe: hand-built ClientHello, ServerHello parsing), `ssh_probe.py` (SSH banner and KEXINIT), `starttls.py` (LDAP StartTLS upgrade) and `keyfiles.py` (PEM, DER, PKCS#12, JKS/JCEKS and OpenSSH parsing, shared by `files`, `kubernetes` and `code`) |
 | `keycensus/analysis/strength.py` | security strength & quantum classification tables |
 | `keycensus/analysis/policy.py` | rules engine + policy loading/merging |
 | `keycensus/analysis/controls.py` | control catalogue (PCI, NIST) |
@@ -120,6 +120,7 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/exporters/` | json, csv, cbom, sarif, html_report (+ `templates/report.html`), prometheus |
 | `keycensus/analysis/fix_owner.py` | whose fix each finding is: yours, a public CA's, the OS vendor's or a product vendor's |
 | `keycensus/analysis/migration.py` | `keycensus pqc-plan`: applications in post-quantum migration order by Mosca's X + Y > Z |
+| `keycensus/actions.py` | `keycensus actions` and the MCP `propose_action` tool: requests built from findings, approvals signed with an approver's Ed25519 key, and the run that checks the allow-list, scope, signature and expiry, takes short-lived credentials from Vault and makes one write ([ACTIONS.md](ACTIONS.md)) |
 | `keycensus/tickets.py` | `keycensus tickets`: one Jira or ServiceNow ticket per finding, closed after a complete scan; CSV and OSCAL POA&M exports |
 | `keycensus/linking.py` | applications from `applications:` and SBOMs, `used_by` matching, `unlinked-asset`, the report's link helper entries |
 | `keycensus/cmdb.py` | owners from a ServiceNow CMDB export: matched by hostname, cloud account or tag; ambiguous matches listed, never picked |

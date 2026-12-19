@@ -426,6 +426,10 @@ def diagnose(record: dict[str, Any]) -> Diagnosis:
         problems.append(Problem(OPTIONAL, GAP_DENIED, perm, f"denied {n} time(s)", effect.capitalize() + ".",
                                 fix=fix))  # fmt: skip
     reached = [line for line in cov.describe().split("; ") if line]
+    if cov.unresolved:
+        n = len(cov.unresolved)
+        reached.append(f"{n} crypto call{'s' if n != 1 else ''} whose algorithm could not be read from the code "
+                       "(listed in the report)")  # fmt: skip
     assets = record.get("assets")
     return Diagnosis(
         name=str(record.get("name")),

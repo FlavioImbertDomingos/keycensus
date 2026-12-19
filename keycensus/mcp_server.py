@@ -13,6 +13,10 @@ What it can do, by design:
   with --baseline wrote them). No tool scans, connects to a source, changes a key, or writes anything
   except the optional audit log. The file is re-read when it changes, so `keycensus serve` or a
   scheduled scan keeps the answers current.
+* One exception, off unless asked for: started with --allow-proposals and a config whose actions: block is
+  enabled, the server adds `propose_action`, which queues a fix for one finding as a request file. keycensus
+  chooses the action and its target from the finding; a person approves it with a key the agent does not
+  hold, and running it is a separate command. No tool approves or runs anything (keycensus.actions).
 * No key material, because the inventory holds none: algorithms, sizes, fingerprints, dates, owners.
 * Untrusted text stays data. Names, subjects, issuers, labels, paths and SBOM fields come from the
   scanned systems and can hold text someone else wrote, including text that reads like instructions to
@@ -88,6 +92,8 @@ class InventoryStore:
         self._mtime: float | None = None
         self.data: dict[str, Any] = {}
         self.mapping: dict[str, str] = {}
+        self.actions = None  # actions.Settings, when the server may propose fixes
+        self.audit = None
 
     def load(self) -> dict[str, Any]:
         try:
@@ -312,9 +318,11 @@ def tool_coverage(d: dict, args: dict, store: InventoryStore) -> dict:
     out = []
     for s in d.get("sources") or []:
         diag = diagnose(s)
+        unresolved = (s.get("coverage") or {}).get("unresolved") or []
         out.append({
             "source": diag.name, "type": diag.type, "status": diag.status, "assets": diag.assets,
             "reached": diag.reached, "carried_forward": s.get("carried"),
+            **({"unresolved_calls": len(unresolved), "unresolved_examples": unresolved[:10]} if unresolved else {}),
             "problems": [{"level": p.level, "kind": p.kind, "scope": p.scope, "detail": p.detail,
                           "effect": p.effect, "items": p.items[:10],
                           "fix": p.fix.action if p.fix else None, "fix_file": p.fix.file if p.fix else None}
@@ -375,11 +383,12 @@ class Tool:
     description: str
     schema: dict[str, Any]
     run: Callable[[dict, dict, InventoryStore], dict]
+    read_only: bool = True
 
     def describe(self) -> dict[str, Any]:
         return {"name": self.name, "title": self.title, "description": f"{self.description} {UNTRUSTED}",
                 "inputSchema": self.schema,
-                "annotations": {"title": self.title, "readOnlyHint": True, "destructiveHint": False,
+                "annotations": {"title": self.title, "readOnlyHint": self.read_only, "destructiveHint": False,
                                 "idempotentHint": True, "openWorldHint": False}}  # fmt: skip
 
 
@@ -465,11 +474,44 @@ TOOLS = [
 BY_NAME = {t.name: t for t in TOOLS}
 
 
+def tool_propose_action(d: dict, args: dict, store: InventoryStore) -> dict:
+    from .actions import ActionError, propose  # noqa: PLC0415
+
+    try:
+        req = propose(d, store.actions, str(args["rule_id"]), str(args["asset_id"]), proposed_by="mcp",
+                      audit=store.audit)  # fmt: skip
+    except ActionError as exc:
+        raise ToolError(str(exc)) from None
+    return {"request_id": req["id"], "status": req["status"], "already_proposed": req["existing"],
+            "action": req["action"], "will": req["will"], "expires": req["expires"],
+            "next": f"Nothing has changed. A person must approve it with their own key "
+                    f"(`keycensus actions approve {req['id']} --key ...`), then `keycensus actions run {req['id']}` "
+                    "carries it out. Tell the user the request id and what it will do.",
+            "note": UNTRUSTED}  # fmt: skip
+
+
+PROPOSE = Tool(
+    "propose_action", "Propose a fix",
+    "Queue the fix keycensus has for one finding of yours, for a person to approve. keycensus picks the action "
+    "and its target from the finding; you only name the finding (rule_id and asset_id from list_findings). "
+    "This changes nothing: a person approves with a key you do not have, and the run is a separate step. "
+    "Actions keycensus can propose: turn on AWS KMS key rotation (rotation-disabled), renew a cert-manager "
+    "certificate (cert-expired, cert-expiring-critical, cert-expiring-soon).",
+    _obj({"rule_id": {"type": "string"}, "asset_id": {"type": "string", "description": "kc-... id"}},
+         ["rule_id", "asset_id"]),
+    tool_propose_action, read_only=False)  # fmt: skip
+
+
 # ------------------------------------------------------------------ JSON-RPC
 class Server:
-    def __init__(self, store: InventoryStore, audit=None):
+    def __init__(self, store: InventoryStore, audit=None, actions=None):
+        """`actions`: an actions.Settings with actions enabled adds the propose_action tool, and nothing else."""
         self.store = store
         self.audit = audit
+        store.audit = audit
+        store.actions = actions
+        self.tools = TOOLS + ([PROPOSE] if actions is not None and actions.enabled else [])
+        self.by_name = {t.name: t for t in self.tools}
 
     def handle(self, msg: Any) -> dict | list | None:
         if isinstance(msg, list):  # batches (2025-03-26); answered as a batch
@@ -486,7 +528,7 @@ class Server:
             if method == "ping":
                 return _result(mid, {})
             if method == "tools/list":
-                return _result(mid, {"tools": [t.describe() for t in TOOLS]})
+                return _result(mid, {"tools": [t.describe() for t in self.tools]})
             if method == "tools/call":
                 return self.call(mid, params)
             return _error(mid, -32601, f"method not found: {method}")
@@ -504,7 +546,7 @@ class Server:
 
     def call(self, mid: Any, params: dict) -> dict:
         name, args = params.get("name"), params.get("arguments") or {}
-        tool = BY_NAME.get(name)
+        tool = self.by_name.get(name)
         if tool is None:
             return _error(mid, -32602, f"unknown tool: {name}")
         if not isinstance(args, dict):

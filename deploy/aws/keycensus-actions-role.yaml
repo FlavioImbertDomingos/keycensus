@@ -1,0 +1,60 @@
+# CloudFormation: the role keycensus's `aws-kms-enable-rotation` action uses, and nothing else.
+#
+# It may only read a key's metadata and rotation status and turn rotation on. It cannot turn rotation off,
+# schedule deletion, change a key policy, or use a key. Keep it apart from the read-only scanning role:
+# scans never need it.
+#
+# Give keycensus short-lived credentials for it in one of two ways (docs/ACTIONS.md):
+#   - Vault's AWS secrets engine with credential_type=assumed_role and role_arns set to this role
+#     (deploy/vault/keycensus-actions.sh); the config names it in credentials_vault.
+#   - role_arn in the config, when keycensus runs as a workload whose own role is the only principal
+#     in ActionsPrincipalArn.
+#
+#   aws cloudformation deploy --stack-name keycensus-actions --template-file keycensus-actions-role.yaml \
+#     --parameter-overrides ActionsPrincipalArn=arn:aws:iam::111111111111:role/vault-aws-engine \
+#     --capabilities CAPABILITY_NAMED_IAM
+AWSTemplateFormatVersion: "2010-09-09"
+Description: keycensus actions role (turn on KMS key rotation only)
+
+Parameters:
+  ActionsPrincipalArn:
+    Type: String
+    Description: The one principal that may assume this role (Vault's AWS engine, or the keycensus workload)
+  RoleName:
+    Type: String
+    Default: KeycensusActions
+  KeyArnPattern:
+    Type: String
+    Default: "arn:aws:kms:*:*:key/*"
+    Description: Narrow to the keys keycensus may act on, for example one account and region
+
+Resources:
+  KeycensusActions:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !Ref ActionsPrincipalArn}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: keycensus-enable-key-rotation
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: TurnOnRotationOnly
+                Effect: Allow
+                Action:
+                  - kms:DescribeKey
+                  - kms:GetKeyRotationStatus
+                  - kms:EnableKeyRotation
+                Resource: !Ref KeyArnPattern
+                Condition:
+                  StringEquals: {"kms:KeyOrigin": AWS_KMS, "kms:KeySpec": SYMMETRIC_DEFAULT}
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt KeycensusActions.Arn

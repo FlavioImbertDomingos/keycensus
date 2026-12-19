@@ -20,9 +20,11 @@ and public-key fingerprint, so the inventory does not become a second copy of th
 API usage: one `algorithm` asset per algorithm (and size, curve and mode) per root, with every call
 site in `extra.occurrences` and in the CBOM as CycloneDX evidence occurrences. That is what a PQC
 migration plan needs from code: where RSA and ECDH are used, where MD5, SHA-1, DES or ECB mode still
-are. Detection is pattern-based on the standard APIs of each language; it does not follow variables
-or wrapper libraries, and it reads the working tree, not git history (use gitleaks or trufflehog for
-that).
+are. Patterns match the standard APIs of each language, on a view of the code that code_analysis.py
+builds: strings and comments are told apart from code, constants and one level of wrapper functions are
+followed, and each call site has a confidence. Calls whose algorithm stays a variable are listed in the
+source's coverage as unresolved. It reads the working tree, not git history (use gitleaks or trufflehog
+for that).
 
 A line containing `keycensus:ignore` (or the line before it) is skipped, for the MD5 that only
 computes a cache key. Text after the marker is the reason (`# keycensus:ignore cache key, not security`).
@@ -43,6 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..model import KIND_KEY, CryptoAsset
+from . import code_analysis as ca
 from . import keyfiles
 from .base import Collector, CollectorError
 from .pem_files import keystore_passwords
@@ -348,6 +351,7 @@ PATTERNS: dict[str, list[Pattern]] = {
         P("cryptography PSS", r"\bpadding\.PSS\(", lambda m, L, i: dict(_pk("RSA"), scheme="PSS")),
         P("pycryptodome ECC", r"\bECC\.generate\(\s*curve\s*=\s*['\"]([\w-]+)['\"]",
           lambda m, L, i: _pk("EC", curve=curve_name(m[1]))),
+        P("pycryptodome hash", r"\b(MD5|SHA1|SHA256|SHA384|SHA512)\.new\(", lambda m, L, i: _hash(m[1])),
     ],
     "java": [
         P("Cipher.getInstance", r"\bCipher\.getInstance\(\s*\"([^\"]+)\"",
@@ -415,6 +419,9 @@ PATTERNS: dict[str, list[Pattern]] = {
         P("RSAEncryptionPadding", r"\bRSAEncryptionPadding\.(Oaep(SHA\d+|SHA3_\d+)?|Pkcs1)\b",
           lambda m, L, i: dict(_pk("RSA", purpose="encrypt"), scheme="PKCS1" if m[1] == "Pkcs1" else "OAEP",
                                hash=hash_name(m[2]) if m[2] else ("SHA-1" if m[1] == "Oaep" else None))),
+        P("HashAlgorithm.Create", r"\bHashAlgorithm\.Create\(\s*\"(\w+)\"", lambda m, L, i: _hash(m[1])),
+        P("SymmetricAlgorithm.Create", r"\bSymmetricAlgorithm\.Create\(\s*\"(\w+)\"",
+          lambda m, L, i: cipher_spec(m[1])),
         P("RSASignaturePadding", r"\bRSASignaturePadding\.(Pss|Pkcs1)\b",
           lambda m, L, i: dict(_pk("RSA"), scheme="PSS" if m[1] == "Pss" else "PKCS1")),
     ],
@@ -427,6 +434,10 @@ PATTERNS: dict[str, list[Pattern]] = {
           r"(\d{3,5})", lambda m, L, i: _pk("RSA", int(m[1]))),
         P("OpenSSL EC curve", r"\bNID_(X9_62_prime256v1|secp384r1|secp521r1|secp256k1)\b",
           lambda m, L, i: _pk("EC", curve=curve_name(m[1]))),
+        P("OpenSSL digest by name", r"\b(?:EVP_get_digestbyname\(|EVP_MD_fetch\([^,()]+,)\s*\"([\w-]+)\"",
+          lambda m, L, i: _hash(m[1])),
+        P("OpenSSL cipher by name", r"\b(?:EVP_get_cipherbyname\(|EVP_CIPHER_fetch\([^,()]+,)\s*\"([\w-]+)\"",
+          lambda m, L, i: cipher_spec(m[1])),
         P("OpenSSL keygen by name", r"\bEVP_PKEY_(?:CTX_new_from_name|Q_keygen)\([^\"]*\"(RSA|EC|ED25519|X25519|DH|"
           r"ML-KEM-\d+|ML-DSA-\d+)\"", lambda m, L, i: _java_kpg(m[1], L, i)),
     ],
@@ -453,6 +464,9 @@ class Hit:
     scheme: str | None = None  # RSA padding: OAEP, PSS, PKCS1
     hash: str | None = None  # the hash an RSA/ECDSA signature or OAEP uses
     unreasoned_ignore: bool = False  # marked keycensus:ignore with no reason, and the policy wants one
+    # high: the algorithm is written at the call; medium: followed through a constant or a wrapper
+    confidence: str = "high"
+    via: str | None = None  # the constant or wrapper it was followed through
 
 
 @dataclass
@@ -466,31 +480,58 @@ def _norm(d: dict, api: str, rel: str, line: int, lang: str, test: bool) -> Hit:
 
 
 def scan_api(
-    text: str, lang: str, rel: str, test: bool, ignored: list[dict] | None = None, require_reason: bool = False
+    text: str,
+    lang: str,
+    rel: str,
+    test: bool,
+    ignored: list[dict] | None = None,
+    require_reason: bool = False,
+    unresolved: list[dict] | None = None,
+    analysis: str = "aware",
 ) -> list[Hit]:
     """API call sites in one file. Lines marked keycensus:ignore go to `ignored` (file, line, reason, what)
-    instead, unless the marker has no reason and `require_reason` is set: then they are hits like any other."""
+    instead, unless the marker has no reason and `require_reason` is set: then they are hits like any other.
+    `analysis="patterns"` is the line-by-line matching keycensus used before 0.29, kept to measure against."""
+    if analysis == "patterns":
+        return _scan_patterns(text, lang, rel, test, ignored, require_reason)
+    an = Analysis(require_reason)
+    an.add(rel, lang, test, lambda: text)
+    hits, ign, unres = an.run()
+    if ignored is not None:
+        ignored += ign
+    if unresolved is not None:
+        unresolved += unres
+    return hits
+
+
+def _scan_patterns(
+    text: str, lang: str, rel: str, test: bool, ignored: list[dict] | None, require_reason: bool
+) -> list[Hit]:
     lines = text.splitlines()
     hits: list[Hit] = []
     for i, line in enumerate(lines):
         if COMMENT.match(line):
             continue
-        marked, reason = ignore_marker(lines, i)
-        if marked:
-            found = len(hits)
-            hits = _line_hits(hits, lines, i, lang, rel, test, modes=False)
-            new = hits[found:]
-            if new and (reason or not require_reason):
-                if ignored is not None:
-                    ignored.append({"file": rel, "line": i + 1, "reason": reason,
-                                    "what": ", ".join(sorted({_label(h) for h in new}))})  # fmt: skip
-                del hits[found:]
-            else:
-                for h in new:
-                    h.unreasoned_ignore = True
-            continue
-        hits = _line_hits(hits, lines, i, lang, rel, test)
+        new = _line_hits(lines, i, lang, rel, test, hits)
+        _keep(hits, new, lines, i, rel, ignored, require_reason)
     return hits
+
+
+def _keep(
+    hits: list[Hit], new: list[Hit], orig: list[str], i: int, rel: str, ignored: list[dict] | None, require_reason: bool
+) -> None:
+    """Add a line's hits, unless the line is marked keycensus:ignore (with a reason, if one is required)."""
+    if not new:
+        return
+    marked, reason = ignore_marker(orig, i) if i < len(orig) else (False, None)
+    if marked and (reason or not require_reason):
+        if ignored is not None:
+            ignored.append({"file": rel, "line": i + 1, "reason": reason,
+                            "what": ", ".join(sorted({_label(h) for h in new}))})  # fmt: skip
+        return
+    for h in new:
+        h.unreasoned_ignore = marked
+    hits += new
 
 
 def _label(h: Hit) -> str:
@@ -501,27 +542,240 @@ def _label(h: Hit) -> str:
     )
 
 
-def _line_hits(
-    hits: list[Hit], lines: list[str], i: int, lang: str, rel: str, test: bool, modes: bool = True
-) -> list[Hit]:
-    line = lines[i]
-    for p in PATTERNS.get(lang, []):
-        for m in p.regex.finditer(line):
-            try:
-                res = p.handler(m, lines, i)
-            except (ValueError, TypeError, IndexError):
-                res = None
-            for d in [res] if isinstance(res, dict) else (res or []):
-                if d and d.get("algorithm"):
-                    hits.append(_norm(d, p.api, rel, i + 1, lang, test))
-    rx = STANDALONE_MODE.get(lang) if modes else None
-    if rx and (m := rx.search(line)):
-        # `aes.Mode = CipherMode.ECB;` -- attach to the last block cipher created above, in this file
-        prior = [h for h in hits if h.line > i + 1 - 30 and h.algorithm not in STREAM and h.purpose == "encrypt"
+def _match_hits(p: Pattern, m: re.Match, lines: list[str], i: int, lang: str, rel: str, test: bool) -> list[Hit]:
+    try:
+        res = p.handler(m, lines, i)
+    except (ValueError, TypeError, IndexError):
+        res = None
+    return [_norm(d, p.api, rel, i + 1, lang, test) for d in ([res] if isinstance(res, dict) else (res or []))
+            if d and d.get("algorithm")]  # fmt: skip
+
+
+def _standalone_mode(lines: list[str], i: int, lang: str, prior_hits: list[Hit]) -> None:
+    # `aes.Mode = CipherMode.ECB;` -- attach to the last block cipher created above, in this file
+    rx = STANDALONE_MODE.get(lang)
+    if rx and (m := rx.search(lines[i])):
+        prior = [h for h in prior_hits if h.line > i + 1 - 30 and h.algorithm not in STREAM and h.purpose == "encrypt"
                  and h.algorithm in set(_BLOCK.values())]  # fmt: skip
         if prior and prior[-1].mode is None:
             prior[-1].mode = m[1].upper()
-    return hits
+
+
+def _line_hits(lines: list[str], i: int, lang: str, rel: str, test: bool, prior: list[Hit]) -> list[Hit]:
+    new: list[Hit] = []
+    for p in PATTERNS.get(lang, []):
+        for m in p.regex.finditer(lines[i]):
+            new += _match_hits(p, m, lines, i, lang, rel, test)
+    _standalone_mode(lines, i, lang, prior + new)
+    return new
+
+
+# ----------------------------------------------------------------- language-aware analysis
+@dataclass
+class _File:
+    rel: str
+    lang: str
+    test: bool
+    load: Callable[[], str]
+    funcs: list[ca.Function] = field(default_factory=list)
+    consts: ca.Constants = field(default_factory=ca.Constants)
+
+
+@dataclass
+class _Wrapper:
+    name: str
+    lang: str
+    params: list[str]
+    defaults: dict[int, str]
+    algorithm_params: set[int]  # the parameters that end up in the algorithm name
+    pattern: Pattern
+    template: str
+    file: str
+    line: int  # where the function is defined
+
+
+class Analysis:
+    """All the code files of one root, read together so constants and wrappers are followed across files."""
+
+    MAX_UNRESOLVED = 500
+
+    def __init__(self, require_reason: bool = False) -> None:
+        self.require_reason = require_reason
+        self.files: list[_File] = []
+
+    def add(self, rel: str, lang: str, test: bool, load: Callable[[], str]) -> None:
+        self.files.append(_File(rel, lang, test, load))
+
+    # ------------------------------------------------------------ pass 1: names
+    def _index(self) -> None:
+        self.qualified: dict[str, dict[str, set]] = {}
+        self.bare: dict[str, dict[str, set]] = {}
+        self.bare_dirty: dict[str, set[str]] = {}
+        self.defs: dict[str, dict[str, int]] = {}
+        for f in self.files:
+            text = f.load()
+            if f.lang == "python":
+                f.funcs, f.consts = ca.python_info(text, Path(f.rel).stem)
+            else:
+                toks = ca.tokens(text, f.lang)
+                f.funcs = ca.functions(text, f.lang, ca.blanked(text, toks, strings=True))
+                f.consts = ca.constants(text, f.lang, ca.blanked(text, toks, strings=False), Path(f.rel).stem)
+            for k, v in f.consts.qualified.items():
+                self.qualified.setdefault(f.lang, {}).setdefault(k, set()).update(v)
+            for k, v in f.consts.local.items():
+                self.bare.setdefault(f.lang, {}).setdefault(k, set()).update(v)
+            self.bare_dirty.setdefault(f.lang, set()).update(f.consts.dirty)
+            for fn in f.funcs:
+                d = self.defs.setdefault(f.lang, {})
+                d[fn.name] = d.get(fn.name, 0) + 1
+
+    def _resolver(self, f: _File, params: bool) -> ca.Resolver:
+        qualified = self.qualified.get(f.lang, {})
+        bare, dirty = self.bare.get(f.lang, {}), self.bare_dirty.get(f.lang, set())
+
+        def resolve(ident: str, off: int) -> tuple[str | int, str] | None:
+            if "." not in ident:
+                inside = [fn for fn in f.funcs if fn.start <= off < fn.end and ident in fn.params]
+                if inside:  # a parameter hides a constant of the same name
+                    fn = min(inside, key=lambda x: x.end - x.start)
+                    idx = fn.params.index(ident)
+                    return (f"{ca.PARAM}{idx}", f"param:{fn.name}:{idx}") if params else None
+            name = ident.removeprefix("this.").removeprefix("self.")
+            if "." not in name:
+                if name in f.consts.local:
+                    v = f.consts.get(name)
+                    return (v, f"constant {name}") if v is not None else None
+                vals = bare.get(name)
+                if vals and len(vals) == 1 and name not in dirty:
+                    return next(iter(vals)), f"constant {name}"
+                return None
+            vals = qualified.get(name)
+            if vals and len(vals) == 1:
+                return next(iter(vals)), f"constant {name}"
+            return None
+
+        return resolve
+
+    # ------------------------------------------------------------ passes 2 and 3
+    def run(self) -> tuple[list[Hit], list[dict], list[dict]]:
+        self._index()
+        hits: list[Hit] = []
+        ignored: list[dict] = []
+        unresolved: list[dict] = []
+        wrappers: dict[str, dict[str, _Wrapper]] = {}
+        self.wrapper_sites: set[tuple[str, int]] = set()
+        views = []
+        for f in self.files:
+            text = f.load()
+            toks = ca.tokens(text, f.lang)
+            view = ca.build_view(text, toks, self._resolver(f, params=False))
+            unres = ca.unresolved_calls(view, f.lang)
+            if unres and any(fn.params for fn in f.funcs):  # an algorithm-by-name call with a variable: a wrapper?
+                pview = ca.build_view(text, toks, self._resolver(f, params=True))
+                self._find_wrappers(f, pview, wrappers)
+            orig = text.split("\n")
+            views.append((f, view, orig))
+            # each pattern runs over the whole file once; its matches are then taken line by line, in order
+            by_line: dict[int, list[Hit]] = {}
+            for p in PATTERNS.get(f.lang, []):
+                for m in p.regex.finditer(view.text):
+                    if view.in_string(m.start()):
+                        continue
+                    i = view.line_of(m.start())
+                    found = _match_hits(p, m, view.lines, i, f.lang, f.rel, f.test)
+                    consts = [
+                        h.split(" ", 1)[1] for h in view.overlaps(m.start(), m.end()) if h.startswith("constant ")
+                    ]
+                    for h in found if consts else []:
+                        h.confidence, h.via = "medium", ", ".join(consts)
+                    by_line.setdefault(i, []).extend(found)
+            mode_rx = STANDALONE_MODE.get(f.lang)
+            mode_lines = {view.line_of(m.start()) for m in mode_rx.finditer(view.text)} if mode_rx else set()
+            file_hits: list[Hit] = []
+            for i in sorted(set(by_line) | mode_lines):
+                new = by_line.get(i, [])
+                _standalone_mode(view.lines, i, f.lang, file_hits + new)
+                before = len(hits)
+                _keep(hits, new, orig, i, f.rel, ignored, self.require_reason)
+                file_hits += hits[before:]
+            for i, api, arg in unres:
+                if (f.rel, i) in self.wrapper_sites:
+                    continue  # read at each call of the wrapper instead
+                if i >= len(orig) or not ignore_marker(orig, i)[0]:
+                    unresolved.append({"file": f.rel, "line": i + 1, "api": api, "argument": arg})
+        for f, view, orig in views:
+            hits += self._wrapper_calls(f, view, orig, wrappers.get(f.lang, {}), ignored, unresolved)
+        unresolved.sort(key=lambda r: (r["file"], r["line"]))
+        return hits, ignored, unresolved[: self.MAX_UNRESOLVED]
+
+    def _find_wrappers(self, f: _File, pview: ca.View, wrappers: dict[str, dict[str, _Wrapper]]) -> None:
+        """A function whose parameter is the algorithm of a crypto API call is a wrapper for that call."""
+        for i, line in enumerate(pview.lines):
+            if ca.PARAM not in line:
+                continue
+            for p in PATTERNS.get(f.lang, []):
+                for m in p.regex.finditer(line):
+                    start, end = pview.starts[i] + m.start(), pview.starts[i] + m.end()
+                    params = [h for h in pview.overlaps(start, end) if h.startswith("param:")]
+                    if not params or pview.in_string(start) or _match_hits(p, m, pview.lines, i, f.lang, f.rel, f.test):
+                        continue
+                    _, fname, _ = params[0].split(":")
+                    fn = next((x for x in f.funcs if x.name == fname), None)
+                    if fn and self.defs.get(f.lang, {}).get(fname) == 1:
+                        self.wrapper_sites.add((f.rel, i))
+                        span = m.span(1) if m.re.groups else m.span()
+                        algo = {int(x.group(1)) for x in re.finditer(ca.PARAM + r"(\d+)", line)
+                                if span[0] <= x.start() < span[1]} or {int(params[0].split(":")[2])}  # fmt: skip
+                        wrappers.setdefault(f.lang, {})[fname] = _Wrapper(fname, f.lang, fn.params, fn.defaults, algo,
+                                                                          p, line, f.rel, fn.line)  # fmt: skip
+
+    def _wrapper_calls(self, f: _File, view: ca.View, orig: list[str], wrappers: dict[str, _Wrapper],
+                       ignored: list[dict], unresolved: list[dict]) -> list[Hit]:  # fmt: skip
+        if not wrappers:
+            return []
+        rx = re.compile(r"(?<![\w$])(?:[A-Za-z_$][\w$]*\.)*(" + "|".join(map(re.escape, wrappers)) + r")\s*\(")
+        out: list[Hit] = []
+        for i, line in enumerate(view.lines):
+            for m in rx.finditer(line):
+                w = wrappers[m.group(1)]
+                if (w.file == f.rel and w.line == i + 1) or view.in_string(view.starts[i] + m.start()):
+                    continue
+                if re.search(r"\b(?:def|function|func|fun)\s+$|\b[\w<>\[\]]+\s+$", line[: m.start()]) and \
+                        re.search(r"\)\s*(?:throws[^{]*)?[{:]\s*$", line):  # fmt: skip
+                    continue  # another definition with this name, as in an interface
+                args = ca.call_args(view, i, m.end() - 1)
+                if args is None:
+                    continue
+                bound: dict[int, str] = {}
+                for n, a in enumerate(args):
+                    kw = re.match(r"^(\w+)\s*=(?!=)\s*(.*)$", a, re.S)
+                    if kw and kw.group(1) in w.params:
+                        bound[w.params.index(kw.group(1))] = kw.group(2).strip()
+                    else:
+                        bound[n] = a
+                synth, missing = w.template, None
+                for idx in sorted(set(int(x) for x in re.findall(ca.PARAM + r"(\d+)", w.template))):
+                    arg = bound.get(idx, w.defaults.get(idx))
+                    if arg is None:
+                        missing = missing or ("(not passed)" if idx in w.algorithm_params else None)
+                        continue
+                    if idx in w.algorithm_params and (ca._literal(arg) is None or ca.PARAM in arg):
+                        missing = missing or arg
+                    synth = synth.replace(f'"{ca.PARAM}{idx}"', arg)
+                new: list[Hit] = []
+                for pm in w.pattern.regex.finditer(synth):
+                    found = _match_hits(w.pattern, pm, [synth], 0, f.lang, f.rel, f.test)
+                    for h in found:
+                        h.line, h.api = i + 1, f"{w.pattern.api} via {w.name}()"
+                        h.confidence, h.via = "medium", f"{w.name}() at {w.file}:{w.line}"
+                    new += found
+                if not new and missing:
+                    if not (ignore_marker(orig, i)[0] if i < len(orig) else False):
+                        unresolved.append({"file": f.rel, "line": i + 1, "api": f"{w.pattern.api} via {w.name}()",
+                                           "argument": missing[:120]})  # fmt: skip
+                    continue
+                _keep(out, new, orig, i, f.rel, ignored, self.require_reason)
+        return out
 
 
 def normalise_pem_literal(label: str, body: str) -> bytes | None:
@@ -566,12 +820,13 @@ class CodeCollector(Collector):
         do_keys, do_api = bool(self.opt.get("hardcoded_keys", True)), bool(self.opt.get("api_usage", True))
         self.require_reason = bool(self.opt.get("require_ignore_reason", False))
         self.ignored: list[dict] = []
+        self.unresolved: list[dict] = []
         assets: list[CryptoAsset] = []
         for root in paths:
             root = Path(root).expanduser().resolve()
             if not root.is_dir():
                 raise CollectorError(f"[{self.name}] {root} is not a directory")
-            hits: list[Hit] = []
+            analysis = Analysis(self.require_reason)
             self.codeowners = read_codeowners(root)
             first = len(assets)
             for path, rel in self._walk(root):
@@ -587,10 +842,12 @@ class CodeCollector(Collector):
                     assets += self._hardcoded(root, path, rel, data, test)
                 lang = LANGUAGES.get(path.suffix.lower())
                 if do_api and lang and b"\x00" not in data[:8192]:
-                    found: list[dict] = []
-                    hits += scan_api(data.decode("utf-8", "replace"), lang, rel, test, found, self.require_reason)
-                    self.ignored += found
-            for row in self.ignored:
+                    analysis.add(rel, lang, test, lambda p=path: p.read_bytes().decode("utf-8", "replace"))
+                del data
+            hits, found, unresolved = analysis.run()
+            self.ignored += found
+            self.unresolved += unresolved
+            for row in self.ignored + self.unresolved:
                 row.setdefault("repository", str(root))
             assets += self._group(root, hits)
             if self.codeowners:
@@ -600,6 +857,7 @@ class CodeCollector(Collector):
                     if who:
                         a.extra["codeowners"] = who
         self.coverage.ignored = self.ignored
+        self.coverage.unresolved = self.unresolved
         return assets
 
     def _walk(self, root: Path):
@@ -675,8 +933,10 @@ class CodeCollector(Collector):
             if scheme or hsh:
                 label += f" ({', '.join(x for x in (scheme, hsh) if x)})"
             purposes = sorted({h.purpose for h in hs})
-            occ = [{"file": h.file, "line": h.line, "api": h.api, "language": h.language, **({"test": True} if h.test
-                    else {})} for h in hs[:200]]  # fmt: skip
+            occ = [{"file": h.file, "line": h.line, "api": h.api, "language": h.language,
+                    **({"test": True} if h.test else {}),
+                    **({"confidence": h.confidence, "via": h.via} if h.confidence != "high" else {})}
+                   for h in hs[:200]]  # fmt: skip
             out.append(self.asset(
                 kind="algorithm", name=f"{label} in {root.name}", native_id=f"code:{root}:{label}",
                 algorithm=alg, key_size=size, curve=curve, key_type="algorithm",
@@ -685,6 +945,7 @@ class CodeCollector(Collector):
                 extra={"mode": mode, "scheme": scheme, "hash": hsh, "occurrences": occ, "occurrence_count": len(hs),
                        "files": len({h.file for h in hs}), "languages": sorted({h.language for h in hs}),
                        "only_in_tests": all(h.test for h in hs), "repository": str(root),
+                       "confidence": "high" if any(h.confidence == "high" for h in hs) else "medium",
                        **({"ignore_without_reason": [{"file": h.file, "line": h.line} for h in hs
                                                      if h.unreasoned_ignore]}
                           if any(h.unreasoned_ignore for h in hs) else {})},

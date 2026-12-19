@@ -43,8 +43,9 @@ an `.srt` to upload as subtitles, and a `-youtube.txt` with the description and 
 
 The test suite runs `training/drift.py`. Each segment of each episode records what its screen shows: a
 documentation section, the output of a command that needs no running systems (`keycensus rules`, `policy diff`,
-`validate`, `collectors`), lines of a repository file, or the report template. When a pull request changes one
-of those, the test fails and names the episode and segment:
+`validate`, `collectors`), lines of a repository file, or the part of the report template between the headings
+the screen shows, so a new report section elsewhere flags nothing. When a pull request changes one of those,
+the test fails and names the episode and segment:
 
 ```
 episode 08 (KeyCensus training 8: Findings and policy packs), segment 3 03-rules.png: the output of `keycensus rules` changed

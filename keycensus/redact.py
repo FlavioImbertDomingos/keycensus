@@ -61,6 +61,9 @@ def collect_paths(inv: Inventory, config=None) -> set[str]:
                 paths.add(value)
     for s in inv.sources:
         if s.name in local:
+            for row in s.coverage.ignored + s.coverage.unresolved:
+                if row.get("file"):
+                    paths.add(str(row["file"]))
             for gap_id in s.coverage.gap_ids:
                 _, _, target = gap_id.partition(":")
                 if "/" in target or "\\" in target:

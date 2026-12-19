@@ -124,6 +124,7 @@ def render(inv: Inventory) -> str:
             for s in inv.sources
         ],
         ignored=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.ignored],
+        unresolved=[{**row, "source": s.name} for s in inv.sources for row in s.coverage.unresolved],
         pci=_pci(inv),
         migration=_migration(inv),
         cmdb=inv.cmdb,

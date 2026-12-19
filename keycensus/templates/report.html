@@ -466,6 +466,20 @@
 </table>
 {% endif %}
 
+{% if unresolved %}
+<h2 id="unresolved">Calls the code scan could not read ({{ unresolved|length }})</h2>
+<p class="small muted">Crypto calls that take the algorithm by name, where the name is a variable keycensus could not follow to a literal: a setting read at run time, a value built in code, or a parameter passed through more than one function. They are not in the inventory. Check each one by hand, or make the name a constant.</p>
+<table>
+  <thead><tr><th>Source</th><th>Where</th><th>Call</th><th>Argument</th></tr></thead>
+  <tbody>
+  {% for r in unresolved %}
+  <tr><td>{{ r.source }}</td><td><code>{{ r.file }}:{{ r.line }}</code></td><td><code>{{ r.api }}</code></td>
+      <td><code>{{ r.argument }}</code></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 <p class="small muted" style="margin-top:32px">keycensus {{ version }} · Apache-2.0 · Control text is paraphrased; consult the standards. Not legal or QSA advice.</p>
 </main>
 <script>
