@@ -1,0 +1,18 @@
+KeyCensus training 5: Certificates, network and platforms
+
+Files and keystores, live TLS endpoints and post-quantum key exchange probing, SSH, network discovery, Certificate Transparency, Microsoft AD CS, F5 BIG-IP, NetScaler and Kubernetes with cert-manager.
+
+Chapters
+0:00 Welcome
+0:24 Files and keystores
+2:06 TLS endpoints
+3:41 SSH
+4:14 Network discovery
+4:51 Certificate Transparency
+5:16 AD CS
+5:52 Load balancers
+6:49 Kubernetes
+7:28 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+Collectors: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md

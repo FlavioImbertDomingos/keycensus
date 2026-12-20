@@ -1,0 +1,352 @@
+1
+00:00:00,350 --> 00:00:03,499
+Some cryptography never shows up in a key store.
+
+2
+00:00:03,499 --> 00:00:08,223
+It is written into source code, compiled into programs as a TLS library,
+
+3
+00:00:08,223 --> 00:00:12,488
+or kept in the certificate store of a laptop or a Windows server.
+
+4
+00:00:12,488 --> 00:00:15,768
+This episode covers the four sources that find it.
+
+5
+00:00:16,768 --> 00:00:20,309
+The code source scans repositories for two things.
+
+6
+00:00:20,309 --> 00:00:22,434
+First, committed private keys:
+
+7
+00:00:22,434 --> 00:00:28,313
+PEM blocks, including ones pasted into string literals or split across concatenated
+
+8
+00:00:28,313 --> 00:00:31,288
+strings, OpenSSH keys, and keystore files.
+
+9
+00:00:31,288 --> 00:00:36,388
+Each becomes a key asset with the file and line, and a critical finding.
+
+10
+00:00:36,388 --> 00:00:40,212
+Keys under test folders are reported too, with a note,
+
+11
+00:00:40,212 --> 00:00:43,612
+because test keys sometimes are production keys.
+
+12
+00:00:43,612 --> 00:00:49,137
+Text that only looks like a key, such as a REPLACE ME placeholder, is ignored.
+
+13
+00:00:50,137 --> 00:00:55,466
+Second, crypto API calls, in Python, Java and other JVM languages, Go,
+
+14
+00:00:55,466 --> 00:00:59,882
+JavaScript and TypeScript, C sharp, and C and C plus plus.
+
+15
+00:00:59,882 --> 00:01:04,678
+Each algorithm, size and mode becomes one asset per repository,
+
+16
+00:01:04,678 --> 00:01:07,191
+with every call site as evidence,
+
+17
+00:01:07,191 --> 00:01:13,510
+so RSA and elliptic-curve calls land in the post-quantum plan with their locations.
+
+18
+00:01:13,510 --> 00:01:18,230
+To skip a line, such as an MD5 that only computes a cache key,
+
+19
+00:01:18,230 --> 00:01:21,809
+put keycensus colon ignore on it and write why.
+
+20
+00:01:22,809 --> 00:01:26,176
+Here is a scan of a sample payments repository,
+
+21
+00:01:26,176 --> 00:01:29,974
+together with the libraries on an application server.
+
+22
+00:01:29,974 --> 00:01:33,198
+Nineteen algorithm assets come from the code.
+
+23
+00:01:33,198 --> 00:01:36,709
+The fix line counts findings by who can fix them:
+
+24
+00:01:36,709 --> 00:01:41,582
+seventeen are yours, and five belong to the operating system vendor,
+
+25
+00:01:41,582 --> 00:01:45,165
+because they are about libraries the OS installed.
+
+26
+00:01:45,165 --> 00:01:47,028
+The brief names the worst:
+
+27
+00:01:47,028 --> 00:01:51,183
+3DES, AES in ECB mode, and RSA-1024, each in payments-api.
+
+28
+00:01:52,183 --> 00:01:56,131
+In the report, each code finding has the algorithm,
+
+29
+00:01:56,131 --> 00:01:59,382
+where it is called and what to do instead.
+
+30
+00:01:59,382 --> 00:02:03,639
+ECB mode is high because it leaks patterns in the data;
+
+31
+00:02:03,639 --> 00:02:08,283
+Java's Cipher.getInstance with a bare AES is ECB by default,
+
+32
+00:02:08,283 --> 00:02:10,450
+and KeyCensus reports it so.
+
+33
+00:02:10,450 --> 00:02:12,849
+MD5 and SHA-1 calls are medium.
+
+34
+00:02:13,849 --> 00:02:18,508
+Every skipped line is listed under Ignored lines, with its file, line and reason,
+
+35
+00:02:18,508 --> 00:02:21,557
+so a reviewer can see what was waved through and why.
+
+36
+00:02:21,557 --> 00:02:25,813
+Turn on the ignore-without-reason rule in a policy pack to make the reason
+
+37
+00:02:25,813 --> 00:02:26,388
+mandatory.
+
+38
+00:02:27,388 --> 00:02:28,997
+Next, crypto libraries.
+
+39
+00:02:28,997 --> 00:02:32,354
+A TLS scan shows what a server negotiates today;
+
+40
+00:02:32,354 --> 00:02:35,852
+this shows which TLS library each program carries,
+
+41
+00:02:35,852 --> 00:02:41,587
+and whether that version could offer post-quantum key exchange after an upgrade or
+
+42
+00:02:41,587 --> 00:02:43,196
+a configuration change.
+
+43
+00:02:43,196 --> 00:02:47,743
+That includes clients and batch jobs that never listen on a port.
+
+44
+00:02:47,743 --> 00:02:53,618
+KeyCensus reads the version strings the libraries carry, and never runs the program.
+
+45
+00:02:53,618 --> 00:02:59,214
+It reads folders, single programs, saved container images and OCI image layouts,
+
+46
+00:02:59,214 --> 00:03:01,243
+applying each layer in order.
+
+47
+00:03:02,243 --> 00:03:09,331
+On this application server it found OpenSSL 3.0.13 in the system libcrypto, GnuTLS,
+
+48
+00:03:09,331 --> 00:03:13,174
+NSS and Mbed TLS, OpenSSL 3.5 inside Node.js,
+
+49
+00:03:13,174 --> 00:03:16,505
+and Go 1.26 inside a command-line tool.
+
+50
+00:03:16,505 --> 00:03:21,203
+The system OpenSSL is past its upstream end of support,
+
+51
+00:03:21,203 --> 00:03:27,693
+and none of the system libraries can offer hybrid post-quantum key exchange,
+
+52
+00:03:27,693 --> 00:03:33,501
+while the OpenSSL in Node.js and the Go program offer it by default.
+
+53
+00:03:33,501 --> 00:03:39,821
+For a library, the quantum column says whether it can do post-quantum TLS,
+
+54
+00:03:39,821 --> 00:03:44,689
+and the state column says when it is past end of support.
+
+55
+00:03:45,689 --> 00:03:47,267
+Three rules use this.
+
+56
+00:03:47,267 --> 00:03:48,996
+End of support is high:
+
+57
+00:03:48,996 --> 00:03:52,078
+OpenSSL 3.0 reached it in September 2026.
+
+58
+00:03:52,078 --> 00:03:57,790
+The finding adds that Linux distributions often backport fixes under the old
+
+59
+00:03:57,790 --> 00:04:03,352
+version number, so check your distribution's support before treating it as
+
+60
+00:04:03,352 --> 00:04:04,104
+unpatched.
+
+61
+00:04:04,104 --> 00:04:08,839
+No hybrid means the version cannot offer X25519MLKEM768 at all.
+
+62
+00:04:08,839 --> 00:04:13,198
+Not default means it can, but only if enabled or built in.
+
+63
+00:04:13,198 --> 00:04:18,535
+Libraries the operating system installed are the OS vendor's to update;
+
+64
+00:04:18,535 --> 00:04:24,698
+the same library inside a container image is yours, because you rebuild the image.
+
+65
+00:04:25,698 --> 00:04:29,151
+On a Mac, the keychain source reads the system roots,
+
+66
+00:04:29,151 --> 00:04:33,972
+the System keychain and the login keychain, with Apple's security command.
+
+67
+00:04:33,972 --> 00:04:38,924
+It also asks which certificates have a private key, without reading the key,
+
+68
+00:04:38,924 --> 00:04:43,289
+and reports each of those as a key asset linked to its certificate.
+
+69
+00:04:43,289 --> 00:04:45,504
+Apple's roots are the OS vendor's.
+
+70
+00:04:45,504 --> 00:04:50,651
+Certificates an administrator or an MDM added to the System keychain are yours,
+
+71
+00:04:50,651 --> 00:04:52,541
+unless a public CA runs them.
+
+72
+00:04:53,541 --> 00:04:59,331
+On Windows, the windows-certstore source reads the machine and user certificate
+
+73
+00:04:59,331 --> 00:05:01,236
+stores through PowerShell.
+
+74
+00:05:01,236 --> 00:05:06,147
+For each private key it reads two facts without exporting anything:
+
+75
+00:05:06,147 --> 00:05:12,084
+the export policy, and the provider, which tells you whether the key is in a TPM,
+
+76
+00:05:12,084 --> 00:05:14,502
+a smart card, an HSM or software.
+
+77
+00:05:14,502 --> 00:05:20,366
+An exportable software key gets the usual key-exportable and key-software-backed
+
+78
+00:05:20,366 --> 00:05:21,025
+findings.
+
+79
+00:05:21,025 --> 00:05:27,108
+For hosts where KeyCensus does not run, the same script ships in the deploy folder;
+
+80
+00:05:27,108 --> 00:05:30,553
+run it there and point from_file at its output.
+
+81
+00:05:31,553 --> 00:05:32,365
+To remember:
+
+82
+00:05:32,365 --> 00:05:37,506
+scan repositories with the code source and give every ignored line a reason.
+
+83
+00:05:37,506 --> 00:05:43,121
+Scan application servers and images with crypto-libs to see which programs can move
+
+84
+00:05:43,121 --> 00:05:44,474
+to post-quantum TLS.
+
+85
+00:05:44,474 --> 00:05:49,413
+And use the keychain and Windows sources for laptops and Windows servers.
+
+86
+00:05:49,413 --> 00:05:51,239
+That completes the sources.
+
+87
+00:05:51,239 --> 00:05:52,119
+Next episode:
+
+88
+00:05:52,119 --> 00:05:54,216
+the report, section by section.
+

@@ -1,0 +1,444 @@
+1
+00:00:00,350 --> 00:00:03,930
+The HTML report is the output most people will see.
+
+2
+00:00:03,930 --> 00:00:07,160
+In this episode we read it from top to bottom,
+
+3
+00:00:07,160 --> 00:00:10,810
+using the demo estate plus a source code repository,
+
+4
+00:00:10,810 --> 00:00:14,461
+an application server's libraries and a CMDB export,
+
+5
+00:00:14,461 --> 00:00:17,058
+so every section has something in it.
+
+6
+00:00:17,058 --> 00:00:19,164
+It is one self-contained file:
+
+7
+00:00:19,164 --> 00:00:24,359
+you can email it, archive it as evidence, or open it from keycensus serve.
+
+8
+00:00:25,359 --> 00:00:30,680
+At the top, the executive summary, written for someone who will read only this.
+
+9
+00:00:30,680 --> 00:00:32,768
+First, the problems to fix now:
+
+10
+00:00:32,768 --> 00:00:37,820
+the critical and high findings that are yours to fix, with the worst named.
+
+11
+00:00:37,820 --> 00:00:40,447
+Plan ahead, the post-quantum paragraph.
+
+12
+00:00:40,447 --> 00:00:42,872
+Already done, what is in good shape.
+
+13
+00:00:42,872 --> 00:00:47,250
+And Checked, which says whether every source was scanned in full.
+
+14
+00:00:47,250 --> 00:00:50,550
+If one was not, it says so here in the first box,
+
+15
+00:00:50,550 --> 00:00:53,177
+and the report calls itself incomplete.
+
+16
+00:00:54,177 --> 00:00:56,110
+At a glance gives the counts:
+
+17
+00:00:56,110 --> 00:01:01,443
+distinct assets, findings by severity, quantum-vulnerable keys and certificates,
+
+18
+00:01:01,443 --> 00:01:03,509
+and how many sources completed.
+
+19
+00:01:03,509 --> 00:01:08,175
+The severity tiles count what is yours to fix, like the summary above.
+
+20
+00:01:08,175 --> 00:01:13,108
+Findings that belong to someone else, such as the operating system vendor,
+
+21
+00:01:13,108 --> 00:01:17,307
+are shown under the tile as plus some number for others to fix,
+
+22
+00:01:17,307 --> 00:01:19,440
+and they link to their own list.
+
+23
+00:01:20,440 --> 00:01:23,019
+Post-quantum readiness starts with a bar:
+
+24
+00:01:23,019 --> 00:01:27,548
+quantum-vulnerable, classically weak, reduced, quantum-safe and unknown,
+
+25
+00:01:27,548 --> 00:01:30,504
+for the keys and certificates in the inventory.
+
+26
+00:01:30,504 --> 00:01:33,334
+Below it, the key exchange of every endpoint.
+
+27
+00:01:33,334 --> 00:01:35,033
+Then the dates to plan for:
+
+28
+00:01:35,033 --> 00:01:38,366
+what must have moved by each deadline, how many keys,
+
+29
+00:01:38,366 --> 00:01:43,209
+certificates and endpoints that is, how many will still be valid on the date,
+
+30
+00:01:43,209 --> 00:01:46,040
+and the basis for each date and who it binds.
+
+31
+00:01:46,040 --> 00:01:48,304
+Episode nine is all about this part.
+
+32
+00:01:49,304 --> 00:01:52,981
+Migration order ranks applications by Mosca's inequality:
+
+33
+00:01:52,981 --> 00:01:57,496
+how long the data must stay confidential plus how long the move takes,
+
+34
+00:01:57,496 --> 00:02:01,108
+against the years until a quantum computer that matters.
+
+35
+00:02:01,108 --> 00:02:03,752
+Each row says why it ranks where it does,
+
+36
+00:02:03,752 --> 00:02:07,558
+and which values were assumed because nobody declared them.
+
+37
+00:02:07,558 --> 00:02:12,524
+Declare them under the application's risk block and the ranking gets sharper.
+
+38
+00:02:13,524 --> 00:02:18,177
+The PCI DSS scope section answers two requirements directly.
+
+39
+00:02:18,177 --> 00:02:24,303
+4.2.1.1 asks for an inventory of the trusted keys and certificates that protect
+
+40
+00:02:24,303 --> 00:02:25,931
+card data in transit;
+
+41
+00:02:25,931 --> 00:02:30,817
+12.3.3, for the protocols, cipher suites and algorithms in use.
+
+42
+00:02:30,817 --> 00:02:34,074
+Only assets tagged as in scope are listed,
+
+43
+00:02:34,074 --> 00:02:38,416
+and the box at the top says how complete the tagging is:
+
+44
+00:02:38,416 --> 00:02:44,077
+here, one endpoint is not tagged in or out, so the scope is not complete.
+
+45
+00:02:44,077 --> 00:02:46,404
+Episode ten covers how to tag.
+
+46
+00:02:47,404 --> 00:02:49,775
+Findings are ranked by severity.
+
+47
+00:02:49,775 --> 00:02:53,925
+Each one says what is wrong, why it matters, what to do,
+
+48
+00:02:53,925 --> 00:02:56,148
+and which controls it maps to:
+
+49
+00:02:56,148 --> 00:03:01,632
+PCI DSS requirements, NIST publications, the post-quantum executive order.
+
+50
+00:03:01,632 --> 00:03:05,411
+The asset column carries a short stable identifier,
+
+51
+00:03:05,411 --> 00:03:10,006
+so the same finding keeps the same identity from scan to scan,
+
+52
+00:03:10,006 --> 00:03:11,785
+in tickets and in diffs.
+
+53
+00:03:12,785 --> 00:03:17,588
+Below your findings, a folded list holds the ones for someone else to fix:
+
+54
+00:03:17,588 --> 00:03:20,703
+certificates in an operating system trust store,
+
+55
+00:03:20,703 --> 00:03:24,922
+CA bundles shipped inside products, public CAs' own certificates,
+
+56
+00:03:24,922 --> 00:03:29,725
+provider-managed keys, and here, libraries the operating system installed.
+
+57
+00:03:29,725 --> 00:03:32,191
+Each one says whose fix it is and why.
+
+58
+00:03:32,191 --> 00:03:34,268
+You cannot change them yourself;
+
+59
+00:03:34,268 --> 00:03:36,280
+an update or the provider does.
+
+60
+00:03:36,280 --> 00:03:40,045
+Keeping them apart stops them burying what you can act on.
+
+61
+00:03:41,045 --> 00:03:44,615
+Compliance controls touched counts findings per control.
+
+62
+00:03:44,615 --> 00:03:46,910
+It is the page an assessor asks for:
+
+63
+00:03:46,910 --> 00:03:50,225
+which requirements have open findings, and how many.
+
+64
+00:03:50,225 --> 00:03:55,070
+Every control has its framework and a one-line reminder of what it requires.
+
+65
+00:03:56,070 --> 00:03:59,035
+The asset table is the inventory itself:
+
+66
+00:03:59,035 --> 00:04:03,854
+every key, certificate, protocol endpoint, algorithm and library.
+
+67
+00:04:03,854 --> 00:04:08,228
+The search box filters by name, algorithm, source or state,
+
+68
+00:04:08,228 --> 00:04:10,823
+as you saw in the earlier episodes.
+
+69
+00:04:10,823 --> 00:04:16,828
+Flags show software, exportable and rotation, and used-by shows the applications.
+
+70
+00:04:17,828 --> 00:04:19,862
+Relationships connect assets:
+
+71
+00:04:19,862 --> 00:04:24,419
+which key a certificate certifies, which CA issued a certificate,
+
+72
+00:04:24,419 --> 00:04:29,397
+matched by key identifier, and which Key Vault key backs a certificate.
+
+73
+00:04:29,397 --> 00:04:33,815
+They are what lets the Chrome check walk a certificate's chain,
+
+74
+00:04:33,815 --> 00:04:35,708
+which episode eight covers.
+
+75
+00:04:36,708 --> 00:04:41,245
+Observed use appears when you give KeyCensus key store audit logs:
+
+76
+00:04:41,245 --> 00:04:46,607
+CloudTrail, the Vault audit device, Key Vault logs or Google Cloud audit logs.
+
+77
+00:04:46,607 --> 00:04:51,007
+It lists who actually called each key, how often, and when last.
+
+78
+00:04:51,007 --> 00:04:56,231
+A caller the key store does not list as a consumer is marked not in used-by,
+
+79
+00:04:56,231 --> 00:04:57,744
+which is worth a look.
+
+80
+00:04:57,744 --> 00:05:03,312
+Consumers that are allowed but never called the key are candidates for removing a
+
+81
+00:05:03,312 --> 00:05:03,724
+grant.
+
+82
+00:05:03,724 --> 00:05:07,643
+A key no log covers is shown as unknown, never as unused.
+
+83
+00:05:07,643 --> 00:05:13,349
+This view comes from a different sample estate, because the demo has no audit logs.
+
+84
+00:05:14,349 --> 00:05:18,586
+Applications lists each application with its owner, its SBOM,
+
+85
+00:05:18,586 --> 00:05:21,781
+how many assets it uses and its worst finding.
+
+86
+00:05:21,781 --> 00:05:27,339
+The worst finding on any key an application uses is that application's exposure.
+
+87
+00:05:27,339 --> 00:05:30,881
+The line below counts assets no application claims.
+
+88
+00:05:31,881 --> 00:05:36,144
+Owners from the CMDB shows how the ServiceNow export matched.
+
+89
+00:05:36,144 --> 00:05:39,009
+Here two rows both list the host voltage,
+
+90
+00:05:39,009 --> 00:05:42,223
+so its endpoint and certificate are ambiguous,
+
+91
+00:05:42,223 --> 00:05:47,533
+and KeyCensus lists both candidates with the reason each matched rather than
+
+92
+00:05:47,533 --> 00:05:48,162
+guessing.
+
+93
+00:05:48,162 --> 00:05:51,865
+A person settles it with one line under applications.
+
+94
+00:05:51,865 --> 00:05:54,590
+Below that, the assets nothing matched.
+
+95
+00:05:55,590 --> 00:05:58,741
+The link helper is for those unclaimed assets.
+
+96
+00:05:58,741 --> 00:06:01,892
+Pick an asset, type its application and owner,
+
+97
+00:06:01,892 --> 00:06:05,933
+and copy the applications entry it writes into your config;
+
+98
+00:06:05,933 --> 00:06:07,508
+the next scan links it.
+
+99
+00:06:07,508 --> 00:06:09,289
+The page only writes text;
+
+100
+00:06:09,289 --> 00:06:10,591
+it changes nothing.
+
+101
+00:06:11,591 --> 00:06:14,848
+Sources closes the report with what was reached:
+
+102
+00:06:14,848 --> 00:06:18,444
+each source's type, asset count, status and coverage,
+
+103
+00:06:18,444 --> 00:06:22,380
+such as mounts expected and scanned, and how long it took.
+
+104
+00:06:22,380 --> 00:06:27,334
+If anything here is not complete, the summary at the top already said so.
+
+105
+00:06:28,334 --> 00:06:29,125
+To remember:
+
+106
+00:06:29,125 --> 00:06:34,074
+read it top down, the summary first, then the findings, then the inventory.
+
+107
+00:06:34,074 --> 00:06:36,515
+Severity counts are what you can fix;
+
+108
+00:06:36,515 --> 00:06:39,022
+other people's fixes are listed apart.
+
+109
+00:06:39,022 --> 00:06:42,915
+And a report that is not complete says so in its first box.
+
+110
+00:06:42,915 --> 00:06:43,772
+Next episode:
+
+111
+00:06:43,772 --> 00:06:48,721
+where findings come from, and how to change them with your own policy pack.
+

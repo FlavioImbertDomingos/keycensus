@@ -1,0 +1,13 @@
+KeyCensus training 6: Code, libraries and host certificate stores
+
+Committed private keys and crypto API calls in source code, OpenSSL and other TLS library versions in programs and container images, and the macOS Keychain and Windows certificate stores.
+
+Chapters
+0:00 Welcome
+0:16 Source code
+2:27 Crypto libraries
+4:25 Host certificate stores
+5:31 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+Collectors: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md

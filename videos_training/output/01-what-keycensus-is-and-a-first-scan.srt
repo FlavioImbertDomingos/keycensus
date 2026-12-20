@@ -1,0 +1,508 @@
+1
+00:00:00,350 --> 00:00:03,035
+Welcome to the KeyCensus training series.
+
+2
+00:00:03,035 --> 00:00:06,767
+In this first episode you will see what KeyCensus is for,
+
+3
+00:00:06,767 --> 00:00:10,499
+run it against a demo estate, and read what it tells you.
+
+4
+00:00:10,499 --> 00:00:14,886
+Every later episode goes deeper into one part of what you see here.
+
+5
+00:00:15,886 --> 00:00:17,415
+Here is the problem.
+
+6
+00:00:17,415 --> 00:00:22,462
+Keys and certificates are spread across hardware security modules,
+
+7
+00:00:22,462 --> 00:00:26,821
+cloud key services, Vault, files on servers, source code,
+
+8
+00:00:26,821 --> 00:00:29,115
+load balancers and Kubernetes.
+
+9
+00:00:29,115 --> 00:00:34,086
+Most organizations cannot say how many they have, where they are,
+
+10
+00:00:34,086 --> 00:00:38,215
+or which application breaks if one of them is revoked.
+
+11
+00:00:38,215 --> 00:00:40,586
+Two deadlines make that urgent.
+
+12
+00:00:40,586 --> 00:00:46,627
+PCI DSS 4.0.1 requirement 12.3.3 asks for an inventory of the cipher suites and
+
+13
+00:00:46,627 --> 00:00:50,297
+protocols in use, reviewed at least once a year,
+
+14
+00:00:50,297 --> 00:00:53,509
+and it has been in force since March 2025.
+
+15
+00:00:53,509 --> 00:00:55,956
+And NIST IR 8547 deprecates RSA,
+
+16
+00:00:55,956 --> 00:01:02,074
+elliptic-curve and Diffie-Hellman cryptography after 2030 and disallows it after
+
+17
+00:01:02,074 --> 00:01:06,203
+2035, because a large quantum computer could break it.
+
+18
+00:01:06,203 --> 00:01:10,638
+You cannot plan a migration for keys you have not counted.
+
+19
+00:01:11,638 --> 00:01:13,784
+KeyCensus works in four steps.
+
+20
+00:01:13,784 --> 00:01:17,216
+It reads from sources, twenty-two kinds of them,
+
+21
+00:01:17,216 --> 00:01:22,222
+from HSMs and cloud key services to files, code and network endpoints.
+
+22
+00:01:22,222 --> 00:01:27,299
+It turns everything it finds into one inventory, with a record per key,
+
+23
+00:01:27,299 --> 00:01:29,659
+certificate, protocol or library,
+
+24
+00:01:29,659 --> 00:01:34,379
+and it keeps track of how much of each source it actually reached.
+
+25
+00:01:34,379 --> 00:01:40,314
+It analyses that inventory against a versioned policy pack, the post-quantum dates,
+
+26
+00:01:40,314 --> 00:01:41,887
+and who uses each key.
+
+27
+00:01:41,887 --> 00:01:44,605
+Then it writes the outputs people use:
+
+28
+00:01:44,605 --> 00:01:50,469
+an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export,
+
+29
+00:01:50,469 --> 00:01:51,112
+and more.
+
+30
+00:01:52,112 --> 00:01:56,785
+This is the same picture as a 3D map, which ships with the documentation.
+
+31
+00:01:56,785 --> 00:02:00,497
+Sources sit on the ground floor, the inventory above them,
+
+32
+00:02:00,497 --> 00:02:04,018
+then evidence and analysis, and the outputs at the top.
+
+33
+00:02:04,018 --> 00:02:09,202
+You can open it from the README, turn it, and click any stop to see what it does.
+
+34
+00:02:10,202 --> 00:02:13,989
+A tool that touches every key store has to be safe to run.
+
+35
+00:02:13,989 --> 00:02:16,731
+KeyCensus is read-only toward all of them:
+
+36
+00:02:16,731 --> 00:02:22,214
+it lists keys and reads their metadata, and it never uses, exports or changes a key.
+
+37
+00:02:22,214 --> 00:02:25,870
+Each source has a least-privilege grant ready to deploy,
+
+38
+00:02:25,870 --> 00:02:28,416
+in the deploy folder of the repository.
+
+39
+00:02:28,416 --> 00:02:31,028
+Credentials stay out of the config file:
+
+40
+00:02:31,028 --> 00:02:34,618
+each one can come from an environment variable, a file,
+
+41
+00:02:34,618 --> 00:02:38,209
+or a secret store such as Vault or AWS Secrets Manager,
+
+42
+00:02:38,209 --> 00:02:40,951
+and an inline value is only a last resort.
+
+43
+00:02:40,951 --> 00:02:45,455
+The only thing KeyCensus can write is a ticket in Jira or ServiceNow,
+
+44
+00:02:45,455 --> 00:02:48,654
+and only when you ask for it with the apply flag.
+
+45
+00:02:49,654 --> 00:02:53,609
+To install it on a Mac or on Linux, use the Homebrew tap,
+
+46
+00:02:53,609 --> 00:02:55,968
+or pipx with Python 3.11 or later.
+
+47
+00:02:55,968 --> 00:03:01,240
+The extras in brackets pull in the client libraries for each kind of source;
+
+48
+00:03:01,240 --> 00:03:06,929
+all takes every one, or you can name only the ones you need, such as vault or aws.
+
+49
+00:03:06,929 --> 00:03:12,202
+There are also single-file binaries on the releases page, a container image,
+
+50
+00:03:12,202 --> 00:03:14,422
+and a Helm chart for Kubernetes.
+
+51
+00:03:14,422 --> 00:03:18,169
+Episode two covers configuration and the guided setup.
+
+52
+00:03:19,169 --> 00:03:22,483
+The fastest way to see it working is the demo.
+
+53
+00:03:22,483 --> 00:03:25,869
+Clone the repository and run docker compose up.
+
+54
+00:03:25,869 --> 00:03:27,454
+You need nothing else:
+
+55
+00:03:27,454 --> 00:03:30,336
+no HSM, no cloud account and no licence.
+
+56
+00:03:30,336 --> 00:03:34,587
+After about a minute, the report is at localhost port 9742.
+
+57
+00:03:35,587 --> 00:03:39,505
+The demo uses real code paths with stand-in backends.
+
+58
+00:03:39,505 --> 00:03:43,941
+A real PKCS#11 token, using SoftHSM, seeded with eight keys.
+
+59
+00:03:43,941 --> 00:03:48,229
+A real Vault dev server with Transit keys and a PKI mount.
+
+60
+00:03:48,229 --> 00:03:54,143
+An AWS emulator called moto, which the real AWS client library cannot tell apart
+
+61
+00:03:54,143 --> 00:03:54,809
+from AWS.
+
+62
+00:03:54,809 --> 00:03:56,435
+A mock Voltage export.
+
+63
+00:03:56,435 --> 00:04:00,132
+A folder of deliberately flawed certificate files.
+
+64
+00:04:00,132 --> 00:04:01,832
+And one HTTPS endpoint.
+
+65
+00:04:01,832 --> 00:04:06,933
+Each one is planted with problems, so every kind of finding shows up.
+
+66
+00:04:07,933 --> 00:04:10,472
+This is the demo's configuration file.
+
+67
+00:04:10,472 --> 00:04:13,878
+It names a policy pack, and then lists the sources.
+
+68
+00:04:13,878 --> 00:04:19,155
+Each source has a name you choose, which shows on every asset it finds, a type,
+
+69
+00:04:19,155 --> 00:04:20,892
+and options for that type.
+
+70
+00:04:20,892 --> 00:04:22,762
+Look at the PIN for the HSM:
+
+71
+00:04:22,762 --> 00:04:27,839
+the file holds only the name of an environment variable, pin underscore env,
+
+72
+00:04:27,839 --> 00:04:29,242
+never the PIN itself.
+
+73
+00:04:29,242 --> 00:04:32,314
+That pattern is the same for every credential.
+
+74
+00:04:33,314 --> 00:04:34,928
+Now run a scan by hand.
+
+75
+00:04:34,928 --> 00:04:40,328
+Inside the demo container, keycensus scan takes the config file and an output
+
+76
+00:04:40,328 --> 00:04:40,819
+folder.
+
+77
+00:04:40,819 --> 00:04:46,640
+Each source runs on its own, so a broken one is reported and the rest still finish.
+
+78
+00:04:46,640 --> 00:04:52,040
+Then the applications declared in the config are linked to the keys they use,
+
+79
+00:04:52,040 --> 00:04:53,934
+and four files are written.
+
+80
+00:04:54,934 --> 00:04:57,034
+The summary starts with counts.
+
+81
+00:04:57,034 --> 00:04:58,186
+Forty-six assets:
+
+82
+00:04:58,186 --> 00:05:02,522
+thirty-four keys, eleven certificates and one protocol endpoint.
+
+83
+00:05:02,522 --> 00:05:05,909
+Three applications are linked to fourteen of them,
+
+84
+00:05:05,909 --> 00:05:09,568
+and thirty-two are not claimed by any application yet.
+
+85
+00:05:09,568 --> 00:05:11,872
+All six sources completed in full.
+
+86
+00:05:11,872 --> 00:05:14,378
+That line matters more than it looks:
+
+87
+00:05:14,378 --> 00:05:20,002
+if a source were only partly reached, because a permission was missing for example,
+
+88
+00:05:20,002 --> 00:05:24,609
+it would say partial here, and the report would say what was missed.
+
+89
+00:05:25,609 --> 00:05:27,898
+Next, the findings by severity:
+
+90
+00:05:27,898 --> 00:05:33,436
+one critical, six high, eighteen medium, forty low and fifty informational.
+
+91
+00:05:33,436 --> 00:05:38,532
+The policy line names the pack and its version, default at 2026.12.5,
+
+92
+00:05:38,532 --> 00:05:41,855
+so every result says which rules produced it.
+
+93
+00:05:41,855 --> 00:05:46,876
+And the PCI line counts the assets tagged as being in PCI DSS scope,
+
+94
+00:05:46,876 --> 00:05:51,011
+and warns that one endpoint is not tagged in or out yet.
+
+95
+00:05:52,011 --> 00:05:57,108
+Then comes a plain-language brief for people who do not read finding lists.
+
+96
+00:05:57,108 --> 00:06:00,845
+Seven problems to fix now, with the most serious named:
+
+97
+00:06:00,845 --> 00:06:03,699
+an expired certificate, two RSA-1024 keys,
+
+98
+00:06:03,699 --> 00:06:07,639
+and a private key file every account on the host can read.
+
+99
+00:06:07,639 --> 00:06:11,920
+Plan ahead explains the post-quantum position in one paragraph,
+
+100
+00:06:11,920 --> 00:06:15,114
+and starts with the six keys that encrypt data,
+
+101
+00:06:15,114 --> 00:06:18,579
+because data copied today could be decrypted later.
+
+102
+00:06:18,579 --> 00:06:21,501
+Already done, and checked, close the brief.
+
+103
+00:06:22,501 --> 00:06:26,122
+The quantum block counts what has to move by each date.
+
+104
+00:06:26,122 --> 00:06:28,689
+Four assets already fail today's rules.
+
+105
+00:06:28,689 --> 00:06:33,100
+Six must move to post-quantum key establishment by the end of 2030,
+
+106
+00:06:33,100 --> 00:06:38,498
+seventeen to post-quantum signatures by the end of 2031, and twenty-three by 2035.
+
+107
+00:06:38,498 --> 00:06:43,897
+Below it, the worst findings come first, each with the asset and a one-line title.
+
+108
+00:06:43,897 --> 00:06:45,674
+The rest are in the report.
+
+109
+00:06:46,674 --> 00:06:48,973
+Four files come out of every scan.
+
+110
+00:06:48,973 --> 00:06:51,001
+The HTML report is for people.
+
+111
+00:06:51,001 --> 00:06:54,179
+The inventory JSON file is the source of truth:
+
+112
+00:06:54,179 --> 00:06:58,776
+every other output can be rendered from it again without rescanning.
+
+113
+00:06:58,776 --> 00:07:03,712
+The CBOM is a CycloneDX cryptographic bill of materials that other tools,
+
+114
+00:07:03,712 --> 00:07:06,078
+such as Dependency-Track, can read.
+
+115
+00:07:06,078 --> 00:07:11,217
+And the CSV file has one row per asset for anyone who prefers a spreadsheet.
+
+116
+00:07:11,217 --> 00:07:15,003
+Episode eleven covers the other outputs you can turn on.
+
+117
+00:07:16,003 --> 00:07:17,928
+Here is the top of the report.
+
+118
+00:07:17,928 --> 00:07:20,496
+The executive summary repeats the brief,
+
+119
+00:07:20,496 --> 00:07:23,770
+and the boxes below it give the counts at a glance.
+
+120
+00:07:23,770 --> 00:07:28,263
+Episode seven walks through every section of this page, one at a time.
+
+121
+00:07:29,263 --> 00:07:30,758
+That is the whole loop:
+
+122
+00:07:30,758 --> 00:07:33,682
+configure sources, scan, and read the result.
+
+123
+00:07:33,682 --> 00:07:36,737
+The rest of the series takes each part in turn:
+
+124
+00:07:36,737 --> 00:07:42,131
+configuration, then the sources in three episodes, the report, findings and policy,
+
+125
+00:07:42,131 --> 00:07:46,680
+post-quantum planning, acting on the results, and finally the outputs,
+
+126
+00:07:46,680 --> 00:07:48,695
+automation and AI agent access.
+
+127
+00:07:48,695 --> 00:07:52,529
+In the next episode, we write a configuration from scratch.
+

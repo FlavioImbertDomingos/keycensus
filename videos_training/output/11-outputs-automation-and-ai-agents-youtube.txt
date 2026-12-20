@@ -1,0 +1,15 @@
+KeyCensus training 11: Outputs, automation and AI agents
+
+The CycloneDX CBOM, SARIF and Dependency-Track, Prometheus metrics and keycensus serve, signed scan evidence with Ed25519 and ML-DSA-65, offline scans, CI exit codes, the Helm chart, and read-only MCP access for AI agents.
+
+Chapters
+0:00 Welcome
+0:17 File formats
+1:25 Metrics and serve
+1:55 Signed evidence
+3:15 CI and Kubernetes
+3:51 AI agents
+5:12 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+MCP: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/MCP.md

@@ -1,0 +1,344 @@
+1
+00:00:00,350 --> 00:00:02,720
+A list of findings is not a plan.
+
+2
+00:00:02,720 --> 00:00:05,807
+This episode covers what turns it into one:
+
+3
+00:00:05,807 --> 00:00:11,192
+who owns each key, which ones are in PCI DSS scope, who actually uses them,
+
+4
+00:00:11,192 --> 00:00:15,500
+a remediation plan per asset, tickets in Jira or ServiceNow,
+
+5
+00:00:15,500 --> 00:00:19,019
+and alerts when the estate changes between scans.
+
+6
+00:00:20,019 --> 00:00:23,783
+Ownership first, because every other step needs it.
+
+7
+00:00:23,783 --> 00:00:26,661
+KeyCensus uses three kinds of evidence.
+
+8
+00:00:26,661 --> 00:00:29,096
+What the key store already knows:
+
+9
+00:00:29,096 --> 00:00:33,893
+KMS grants and key policies, Google IAM bindings, Vault policies,
+
+10
+00:00:33,893 --> 00:00:38,395
+CipherTrust owners, and who requested each AD CS certificate.
+
+11
+00:00:38,395 --> 00:00:43,782
+What you declare in the applications block, optionally backed by an SBOM,
+
+12
+00:00:43,782 --> 00:00:49,612
+with automatic matching when a consumer's name contains the application's name.
+
+13
+00:00:49,612 --> 00:00:53,966
+And what the audit logs show, which we come to in a minute.
+
+14
+00:00:54,966 --> 00:01:00,324
+If your applications are already in ServiceNow, point the cmdb block at an export.
+
+15
+00:01:00,324 --> 00:01:04,962
+Each row is an application with an owner, and assets match by hostname,
+
+16
+00:01:04,962 --> 00:01:06,334
+cloud account or tag.
+
+17
+00:01:06,334 --> 00:01:10,384
+When two rows match the same asset, KeyCensus never picks one:
+
+18
+00:01:10,384 --> 00:01:13,912
+it lists both with the reason, for a person to settle.
+
+19
+00:01:13,912 --> 00:01:18,093
+The CMDB's data classification also feeds the post-quantum plan.
+
+20
+00:01:19,093 --> 00:01:23,118
+PCI DSS scope is something only you know, so you tag it.
+
+21
+00:01:23,118 --> 00:01:27,503
+pci_scope true on a source puts everything it finds in scope;
+
+22
+00:01:27,503 --> 00:01:33,468
+pci_scope_endpoints takes patterns for sources where only some endpoints carry card
+
+23
+00:01:33,468 --> 00:01:33,828
+data;
+
+24
+00:01:33,828 --> 00:01:37,781
+false records that you reviewed a source and it is out.
+
+25
+00:01:37,781 --> 00:01:42,453
+And an application tagged in scope brings every key linked to it.
+
+26
+00:01:43,453 --> 00:01:46,237
+Untagged is never treated as out of scope.
+
+27
+00:01:46,237 --> 00:01:50,479
+An assessor asks how you know a system does not carry card data,
+
+28
+00:01:50,479 --> 00:01:52,402
+and silence is not an answer.
+
+29
+00:01:52,402 --> 00:01:57,572
+So the report lists every untagged endpoint and says the scope is not complete
+
+30
+00:01:57,572 --> 00:01:59,892
+until each one is tagged in or out.
+
+31
+00:02:00,892 --> 00:02:03,388
+Next, who actually uses each key.
+
+32
+00:02:03,388 --> 00:02:06,563
+Give KeyCensus the key stores' audit logs:
+
+33
+00:02:06,563 --> 00:02:11,478
+CloudTrail, the Vault audit device, Azure Key Vault audit events,
+
+34
+00:02:11,478 --> 00:02:13,520
+or Google Cloud audit logs.
+
+35
+00:02:13,520 --> 00:02:18,888
+Only real cryptographic calls count, such as encrypt, decrypt and sign;
+
+36
+00:02:18,888 --> 00:02:23,879
+management calls are skipped, and refused calls are counted apart.
+
+37
+00:02:23,879 --> 00:02:27,735
+Each key gets its callers, how often and when last.
+
+38
+00:02:28,735 --> 00:02:33,131
+Configure the logs under a usage block and they are read on every scan,
+
+39
+00:02:33,131 --> 00:02:37,465
+or read them later against an existing inventory with keycensus usage.
+
+40
+00:02:37,465 --> 00:02:38,952
+Two results matter most.
+
+41
+00:02:38,952 --> 00:02:43,843
+Keys covered by a log but not used in the window are candidates for retirement,
+
+42
+00:02:43,843 --> 00:02:45,577
+with a key-not-used finding.
+
+43
+00:02:45,577 --> 00:02:50,469
+And consumers allowed to use a key that never did are candidates for removing a
+
+44
+00:02:50,469 --> 00:02:50,840
+grant.
+
+45
+00:02:51,840 --> 00:02:52,704
+Now triage.
+
+46
+00:02:52,704 --> 00:02:59,062
+keycensus triage writes a remediation plan for each asset with a high or critical
+
+47
+00:02:59,062 --> 00:02:59,690
+finding:
+
+48
+00:02:59,690 --> 00:03:05,184
+the asset, its due date, its owner, what uses it, every finding on it,
+
+49
+00:03:05,184 --> 00:03:09,266
+where the same problem appears elsewhere, the steps,
+
+50
+00:03:09,266 --> 00:03:12,720
+and what a scan must show for it to be done.
+
+51
+00:03:12,720 --> 00:03:15,232
+It uses no model and no network;
+
+52
+00:03:15,232 --> 00:03:18,450
+the same scan always gives the same plan.
+
+53
+00:03:19,450 --> 00:03:22,113
+Tickets turn those plans into tracked work.
+
+54
+00:03:22,113 --> 00:03:25,271
+Configure Jira or ServiceNow under a tickets block:
+
+55
+00:03:25,271 --> 00:03:30,100
+the URL, the project or table, an account with a token from your secret store,
+
+56
+00:03:30,100 --> 00:03:33,754
+and which findings get a ticket, by default high and above,
+
+57
+00:03:33,754 --> 00:03:35,797
+and only the ones that are yours.
+
+58
+00:03:36,797 --> 00:03:39,887
+tickets sync is a dry run until you add apply;
+
+59
+00:03:39,887 --> 00:03:41,634
+that flag is the approval.
+
+60
+00:03:41,634 --> 00:03:47,210
+Each finding has a fingerprint, carried as a Jira label or a ServiceNow correlation
+
+61
+00:03:47,210 --> 00:03:51,778
+ID, so a finding never gets two tickets however often the sync runs.
+
+62
+00:03:51,778 --> 00:03:56,279
+A ticket closes only when its finding is gone from a complete scan;
+
+63
+00:03:56,279 --> 00:04:01,183
+after a partial scan it is held, because the scan could not show the fix.
+
+64
+00:04:01,183 --> 00:04:05,147
+KeyCensus creates and closes, and never edits or reassigns,
+
+65
+00:04:05,147 --> 00:04:08,237
+so what people write in a ticket stays theirs.
+
+66
+00:04:09,237 --> 00:04:14,043
+For GRC tools, tickets export writes every open finding as CSV,
+
+67
+00:04:14,043 --> 00:04:19,308
+or as an OSCAL plan of action and milestones with stable identifiers,
+
+68
+00:04:19,308 --> 00:04:24,191
+so an assessor's tool can import the same items scan after scan.
+
+69
+00:04:25,191 --> 00:04:26,122
+Last, change.
+
+70
+00:04:26,122 --> 00:04:31,421
+Scan with a baseline, the previous inventory, and KeyCensus writes a diff.
+
+71
+00:04:31,421 --> 00:04:35,646
+Between these two scans someone removed a private key file,
+
+72
+00:04:35,646 --> 00:04:40,588
+added an RSA-1024 certificate for a partner, and rotated a Vault key.
+
+73
+00:04:40,588 --> 00:04:46,460
+The diff lists assets added, removed and changed, new findings, and resolved ones.
+
+74
+00:04:47,460 --> 00:04:50,129
+Then it sorts the changes by urgency.
+
+75
+00:04:50,129 --> 00:04:54,674
+A key that disappeared and a new high finding page someone now.
+
+76
+00:04:54,674 --> 00:04:59,580
+A new asset, low findings and a rotation wait for the weekly digest.
+
+77
+00:04:59,580 --> 00:05:05,135
+You can re-map any kind, post page-worthy changes to Slack or Teams through a
+
+78
+00:05:05,135 --> 00:05:10,401
+webhook, or alert on the Prometheus metrics that keycensus serve exports.
+
+79
+00:05:11,401 --> 00:05:12,273
+To remember:
+
+80
+00:05:12,273 --> 00:05:17,936
+owners come first, from your declarations, the key stores, SBOMs and the CMDB.
+
+81
+00:05:17,936 --> 00:05:22,003
+Tag PCI scope in and out, because untagged is never out.
+
+82
+00:05:22,003 --> 00:05:26,069
+Triage plans the work, tickets sync with apply files it,
+
+83
+00:05:26,069 --> 00:05:28,611
+and only a complete scan closes it.
+
+84
+00:05:28,611 --> 00:05:32,386
+And scanning with a baseline tells you what changed.
+
+85
+00:05:32,386 --> 00:05:34,056
+Next, the last episode:
+
+86
+00:05:34,056 --> 00:05:36,525
+outputs, automation and AI agents.
+
