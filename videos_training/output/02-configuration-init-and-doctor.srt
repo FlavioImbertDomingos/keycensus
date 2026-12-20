@@ -1,0 +1,492 @@
+1
+00:00:00,350 --> 00:00:03,950
+In this episode you will write a KeyCensus configuration.
+
+2
+00:00:03,950 --> 00:00:08,562
+We will look at how the file is laid out, set one up with keycensus init,
+
+3
+00:00:08,562 --> 00:00:13,741
+check it with validate, and use doctor to find out exactly what a source could not
+
+4
+00:00:13,741 --> 00:00:15,257
+reach and how to fix it.
+
+5
+00:00:16,257 --> 00:00:18,741
+The configuration is one YAML file.
+
+6
+00:00:18,741 --> 00:00:21,224
+Only the sources block is required.
+
+7
+00:00:21,224 --> 00:00:26,972
+Policy names the policy pack, which is default unless you point at your own file.
+
+8
+00:00:26,972 --> 00:00:31,513
+Secrets configures where credential references are fetched from.
+
+9
+00:00:31,513 --> 00:00:36,125
+Applications, cmdb and usage describe who owns and uses each key.
+
+10
+00:00:36,125 --> 00:00:41,376
+Serve, audit and signing set up the web server and tamper-evident records.
+
+11
+00:00:41,376 --> 00:00:47,336
+Notifications and changes control alerting, and tickets connects Jira or ServiceNow.
+
+12
+00:00:47,336 --> 00:00:51,736
+This episode covers sources, policy, secrets and applications;
+
+13
+00:00:51,736 --> 00:00:55,638
+the rest each have their own place later in the series.
+
+14
+00:00:56,638 --> 00:01:00,460
+keycensus collectors lists every source type this version knows,
+
+15
+00:01:00,460 --> 00:01:03,445
+twenty-three names for twenty-two kinds of source,
+
+16
+00:01:03,445 --> 00:01:05,774
+because files and pem are the same one.
+
+17
+00:01:05,774 --> 00:01:09,177
+The type you put in the config file must be one of these.
+
+18
+00:01:10,177 --> 00:01:13,431
+The quickest way to a working file is keycensus init.
+
+19
+00:01:13,431 --> 00:01:15,642
+It asks which source types you want,
+
+20
+00:01:15,642 --> 00:01:19,510
+then asks for each setting with a sensible default in brackets.
+
+21
+00:01:19,510 --> 00:01:22,887
+Here we set up one files source, called payments-certs,
+
+22
+00:01:22,887 --> 00:01:25,097
+that reads a folder of certificates.
+
+23
+00:01:25,097 --> 00:01:28,904
+Init writes the file and then runs doctor on it straight away,
+
+24
+00:01:28,904 --> 00:01:32,158
+so you know each source works before your first scan.
+
+25
+00:01:32,158 --> 00:01:35,719
+Without the no-scan flag it would run that first scan too.
+
+26
+00:01:36,719 --> 00:01:38,244
+This is what init wrote.
+
+27
+00:01:38,244 --> 00:01:42,311
+A comment says where to find every setting of every source type:
+
+28
+00:01:42,311 --> 00:01:45,107
+the example configuration in the repository.
+
+29
+00:01:45,107 --> 00:01:49,937
+Then the policy, and the source, with its name, its type and its one option.
+
+30
+00:01:49,937 --> 00:01:55,021
+If a source needs a credential, init writes the name of an environment variable,
+
+31
+00:01:55,021 --> 00:01:56,038
+never the value.
+
+32
+00:01:57,038 --> 00:02:02,574
+A fuller source looks like this one, a Thales Luna HSM partition over PKCS#11.
+
+33
+00:02:02,574 --> 00:02:05,058
+Every source has a name and a type.
+
+34
+00:02:05,058 --> 00:02:07,045
+The name is yours to choose;
+
+35
+00:02:07,045 --> 00:02:10,097
+it appears on every asset the source finds,
+
+36
+00:02:10,097 --> 00:02:14,711
+so pick something a colleague will recognise, like luna-payments.
+
+37
+00:02:14,711 --> 00:02:17,337
+The other options belong to the type.
+
+38
+00:02:17,337 --> 00:02:21,311
+Here, the vendor's PKCS#11 library, the partition label,
+
+39
+00:02:21,311 --> 00:02:23,369
+and where the PIN comes from.
+
+40
+00:02:24,369 --> 00:02:27,172
+Some options are facts only you know.
+
+41
+00:02:27,172 --> 00:02:33,460
+Hardware backed and FIPS validated tell KeyCensus that the keys live in a validated
+
+42
+00:02:33,460 --> 00:02:33,991
+module;
+
+43
+00:02:33,991 --> 00:02:39,445
+it will not claim a FIPS level it cannot back with a certificate number.
+
+44
+00:02:39,445 --> 00:02:42,854
+Then three options that every source accepts.
+
+45
+00:02:42,854 --> 00:02:46,415
+Tags are added to every asset the source finds;
+
+46
+00:02:46,415 --> 00:02:49,445
+use them for site, owner or environment.
+
+47
+00:02:49,445 --> 00:02:54,672
+pci_scope true says every asset from this source is in PCI DSS scope.
+
+48
+00:02:54,672 --> 00:02:57,703
+And pci_scope_endpoints, not shown here,
+
+49
+00:02:57,703 --> 00:03:03,687
+takes a list of patterns for sources where only some endpoints carry card data.
+
+50
+00:03:03,687 --> 00:03:06,490
+Episode ten covers PCI scope in full.
+
+51
+00:03:07,490 --> 00:03:11,167
+Every option that holds a credential, a PIN, a password,
+
+52
+00:03:11,167 --> 00:03:16,221
+a token or a client secret, can point somewhere instead of holding the value.
+
+53
+00:03:16,221 --> 00:03:21,145
+Add underscore file for a file, underscore env for an environment variable,
+
+54
+00:03:21,145 --> 00:03:24,361
+underscore vault for a Vault KV path, or the AWS,
+
+55
+00:03:24,361 --> 00:03:26,987
+Azure or Google secret manager suffixes.
+
+56
+00:03:26,987 --> 00:03:31,057
+They are checked in this order and the first one present wins.
+
+57
+00:03:31,057 --> 00:03:34,011
+An inline value works but is the last resort.
+
+58
+00:03:34,011 --> 00:03:38,606
+Values are never logged, and the audit log records only the reference,
+
+59
+00:03:38,606 --> 00:03:43,595
+so you can show an assessor which credential a scan used without showing the
+
+60
+00:03:43,595 --> 00:03:44,317
+credential.
+
+61
+00:03:45,317 --> 00:03:50,059
+The secret stores themselves are configured once, at the top of the file,
+
+62
+00:03:50,059 --> 00:03:53,047
+and only the ones you reference are contacted.
+
+63
+00:03:53,047 --> 00:03:57,074
+For Vault on a VM or a CI runner, AppRole is the usual choice:
+
+64
+00:03:57,074 --> 00:04:01,296
+a role ID, and a secret ID delivered as a response-wrapped token,
+
+65
+00:04:01,296 --> 00:04:06,558
+which is exchanged for a short-lived Vault token that can only read the KeyCensus
+
+66
+00:04:06,558 --> 00:04:07,077
+secrets.
+
+67
+00:04:07,077 --> 00:04:10,650
+Inside Kubernetes, use Vault's Kubernetes auth instead.
+
+68
+00:04:10,650 --> 00:04:15,132
+The SECRETS document in the repository has the one-time setup script.
+
+69
+00:04:16,132 --> 00:04:20,659
+The applications block says which application uses which key.
+
+70
+00:04:20,659 --> 00:04:25,780
+Each entry can point at the application's software bill of materials,
+
+71
+00:04:25,780 --> 00:04:29,863
+in CycloneDX or SPDX, which gives its name and version.
+
+72
+00:04:29,863 --> 00:04:31,421
+Owner names the team.
+
+73
+00:04:31,421 --> 00:04:33,648
+The uses list holds selectors:
+
+74
+00:04:33,648 --> 00:04:36,914
+by source and name pattern, by tag, by kind,
+
+75
+00:04:36,914 --> 00:04:40,699
+or by the principal that is allowed to use the key.
+
+76
+00:04:40,699 --> 00:04:46,636
+KeyCensus also links keys automatically when a KMS grant or a Vault policy names
+
+77
+00:04:46,636 --> 00:04:47,824
+the application.
+
+78
+00:04:47,824 --> 00:04:53,984
+Keys nobody claims get an unlinked-asset finding, so you can see what has no owner.
+
+79
+00:04:53,984 --> 00:04:57,695
+Episode ten goes deeper into linking and the CMDB.
+
+80
+00:04:58,695 --> 00:05:03,638
+Before a scan, validate checks the file parses and every source type is known,
+
+81
+00:05:03,638 --> 00:05:05,412
+without contacting anything.
+
+82
+00:05:05,412 --> 00:05:08,770
+It also loads the policy pack and prints its version.
+
+83
+00:05:08,770 --> 00:05:13,396
+In the second file, a typo in f5-bigip gets a question mark and an error,
+
+84
+00:05:13,396 --> 00:05:18,592
+so a CI job that runs validate on every change to the config catches it before the
+
+85
+00:05:18,592 --> 00:05:19,733
+nightly scan does.
+
+86
+00:05:20,733 --> 00:05:24,635
+Doctor is the command you will use most while setting up.
+
+87
+00:05:24,635 --> 00:05:27,648
+It runs each source and explains the result.
+
+88
+00:05:27,648 --> 00:05:31,756
+Here the Vault token can read Transit but not the PKI mount.
+
+89
+00:05:31,756 --> 00:05:33,262
+The source is partial:
+
+90
+00:05:33,262 --> 00:05:36,343
+two mounts expected, one scanned, one denied.
+
+91
+00:05:36,343 --> 00:05:39,972
+KeyCensus never reports a partial source as complete,
+
+92
+00:05:39,972 --> 00:05:43,395
+and never treats what it could not see as deleted.
+
+93
+00:05:44,395 --> 00:05:49,047
+Under denied, doctor names the mount and the exact error Vault returned.
+
+94
+00:05:49,047 --> 00:05:50,597
+It says what that means:
+
+95
+00:05:50,597 --> 00:05:53,246
+assets in that part were not inventoried,
+
+96
+00:05:53,246 --> 00:05:57,574
+and ones seen in earlier scans are carried forward as not observed,
+
+97
+00:05:57,574 --> 00:05:59,576
+with their findings still open.
+
+98
+00:05:59,576 --> 00:06:00,416
+Then the fix:
+
+99
+00:06:00,416 --> 00:06:05,584
+the capability to add, and the file in the repository that already has the right
+
+100
+00:06:05,584 --> 00:06:06,036
+policy.
+
+101
+00:06:07,036 --> 00:06:09,832
+Optional permissions are reported apart.
+
+102
+00:06:09,832 --> 00:06:14,095
+Listing Vault's ACL policies is not needed to inventory keys,
+
+103
+00:06:14,095 --> 00:06:18,708
+but without it KeyCensus cannot say which policy grants which key,
+
+104
+00:06:18,708 --> 00:06:20,874
+so the used-by column is empty.
+
+105
+00:06:20,874 --> 00:06:23,670
+Again, doctor gives the one line to add.
+
+106
+00:06:23,670 --> 00:06:28,771
+Doctor exits with code 2 when a source failed and 6 when one was partial,
+
+107
+00:06:28,771 --> 00:06:32,126
+and scan has the same check as require-complete,
+
+108
+00:06:32,126 --> 00:06:35,550
+so automation can refuse an incomplete inventory.
+
+109
+00:06:36,550 --> 00:06:38,166
+Doctor works three ways.
+
+110
+00:06:38,166 --> 00:06:41,061
+With a config file it runs the sources now.
+
+111
+00:06:41,061 --> 00:06:44,023
+With an inventory file from an earlier scan,
+
+112
+00:06:44,023 --> 00:06:47,255
+it explains that scan without touching anything,
+
+113
+00:06:47,255 --> 00:06:51,698
+which is handy when the scan ran in a pipeline or on another host.
+
+114
+00:06:51,698 --> 00:06:57,017
+And with source and json flags it checks one source and prints a result another
+
+115
+00:06:57,017 --> 00:06:57,959
+tool can read.
+
+116
+00:06:58,959 --> 00:06:59,649
+To sum up.
+
+117
+00:06:59,649 --> 00:07:02,686
+A config file lists sources, picks a policy,
+
+118
+00:07:02,686 --> 00:07:05,654
+refers to credentials without holding them,
+
+119
+00:07:05,654 --> 00:07:08,552
+and says which application uses which key.
+
+120
+00:07:08,552 --> 00:07:13,659
+Run validate on every change, and doctor until every source says complete.
+
+121
+00:07:13,659 --> 00:07:18,628
+Every setting of every source type is in the example configuration file.
+
+122
+00:07:18,628 --> 00:07:23,735
+In the next three episodes we go through the sources one family at a time,
+
+123
+00:07:23,735 --> 00:07:26,219
+starting with HSMs and key managers.
+

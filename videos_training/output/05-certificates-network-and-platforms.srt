@@ -1,0 +1,436 @@
+1
+00:00:00,350 --> 00:00:06,233
+Certificates and private keys are the part of an estate that sprawls the most.
+
+2
+00:00:06,233 --> 00:00:09,778
+This episode covers where KeyCensus finds them:
+
+3
+00:00:09,778 --> 00:00:14,229
+files and keystores on servers, live TLS and SSH endpoints,
+
+4
+00:00:14,229 --> 00:00:19,282
+network ranges nobody listed, public Certificate Transparency logs,
+
+5
+00:00:19,282 --> 00:00:24,034
+Microsoft certificate services, load balancers, and Kubernetes.
+
+6
+00:00:25,034 --> 00:00:27,473
+The files source, also called pem,
+
+7
+00:00:27,473 --> 00:00:33,212
+walks folders and reads every certificate and key format you are likely to meet:
+
+8
+00:00:33,212 --> 00:00:38,234
+PEM and DER, PKCS#12, Java keystores, OpenSSH private and public keys,
+
+9
+00:00:38,234 --> 00:00:41,821
+authorized keys, known hosts and SSH certificates.
+
+10
+00:00:41,821 --> 00:00:47,488
+Keystore passwords come from the same credential references as everything else;
+
+11
+00:00:47,488 --> 00:00:52,868
+a PKCS#12 file without its password is still reported, with its protection.
+
+12
+00:00:52,868 --> 00:00:55,594
+Java keystores store entries readably,
+
+13
+00:00:55,594 --> 00:00:59,038
+so their contents are listed without a password.
+
+14
+00:00:59,038 --> 00:01:01,118
+Key material is never stored.
+
+15
+00:01:02,118 --> 00:01:06,192
+In the demo folder you can see an expired certificate,
+
+16
+00:01:06,192 --> 00:01:11,698
+one that expires in ten days, a long-lived leaf, an RSA-1024 certificate,
+
+17
+00:01:11,698 --> 00:01:14,640
+an Ed25519 certificate, an internal CA,
+
+18
+00:01:14,640 --> 00:01:18,638
+and a private key file with no certificate beside it.
+
+19
+00:01:18,638 --> 00:01:23,466
+A private key found in a file is marked exportable and software,
+
+20
+00:01:23,466 --> 00:01:29,350
+with no creation date, because a key with no register entry is exactly what an
+
+21
+00:01:29,350 --> 00:01:31,236
+inventory should surface.
+
+22
+00:01:32,236 --> 00:01:36,939
+For each private key file, KeyCensus also records who can reach it.
+
+23
+00:01:36,939 --> 00:01:40,379
+A key every account on the host can read is high.
+
+24
+00:01:40,379 --> 00:01:45,573
+A key with no passphrase in a home folder or a git working tree is medium,
+
+25
+00:01:45,573 --> 00:01:51,119
+because any program running as that user can use it, AI coding agents included.
+
+26
+00:01:51,119 --> 00:01:56,804
+The same key found in two places gets a finding for each copy, naming the others.
+
+27
+00:01:56,804 --> 00:02:00,876
+And keystores that are JKS, use legacy PKCS#12 protection,
+
+28
+00:02:00,876 --> 00:02:05,719
+or open with changeit or another well-known password are flagged too.
+
+29
+00:02:06,719 --> 00:02:09,594
+The tls source connects to live endpoints.
+
+30
+00:02:09,594 --> 00:02:13,975
+For each one it records the negotiated version and cipher suite,
+
+31
+00:02:13,975 --> 00:02:18,767
+which legacy versions the server also accepts, the key exchange group,
+
+32
+00:02:18,767 --> 00:02:23,079
+the leaf certificate, and the CA certificates the server sends.
+
+33
+00:02:23,079 --> 00:02:25,201
+Verification is off on purpose:
+
+34
+00:02:25,201 --> 00:02:29,035
+the goal is to inventory what is there, not to trust it.
+
+35
+00:02:29,035 --> 00:02:33,484
+LDAP endpoints are upgraded with StartTLS first, before any bind.
+
+36
+00:02:33,484 --> 00:02:36,838
+If the local OpenSSL cannot send a TLS 1.0 hello,
+
+37
+00:02:36,838 --> 00:02:40,945
+those versions are reported as not tested, never as refused.
+
+38
+00:02:41,945 --> 00:02:46,903
+For TLS 1.3, KeyCensus finds out whether an endpoint uses classical,
+
+39
+00:02:46,903 --> 00:02:49,891
+hybrid or pure post-quantum key exchange.
+
+40
+00:02:49,891 --> 00:02:54,557
+It sends its own ClientHello and reads the server's first reply,
+
+41
+00:02:54,557 --> 00:02:58,639
+which names the group, and never finishes the handshake.
+
+42
+00:02:58,639 --> 00:03:04,107
+One probe offers what browsers offer, to learn what real clients get today.
+
+43
+00:03:04,107 --> 00:03:09,647
+A second offers only post-quantum groups, to learn what the server supports.
+
+44
+00:03:09,647 --> 00:03:15,334
+A server that supports X25519MLKEM768 but prefers X25519 needs a change to its
+
+45
+00:03:15,334 --> 00:03:19,562
+preference order, not an upgrade, and the finding says so.
+
+46
+00:03:20,562 --> 00:03:26,528
+The demo endpoint negotiates TLS 1.3 with the hybrid group X25519MLKEM768,
+
+47
+00:03:26,528 --> 00:03:31,608
+so it is counted as protected against future quantum computers,
+
+48
+00:03:31,608 --> 00:03:36,930
+with an informational note that hybrids are allowed but temporary.
+
+49
+00:03:36,930 --> 00:03:41,042
+Its self-signed certificate expires in twenty days.
+
+50
+00:03:42,042 --> 00:03:49,015
+SSH servers send their banner and their algorithm lists in the clear before any
+
+51
+00:03:49,015 --> 00:03:49,545
+login.
+
+52
+00:03:49,545 --> 00:03:53,517
+KeyCensus reads exactly that and disconnects:
+
+53
+00:03:53,517 --> 00:03:55,106
+no authentication.
+
+54
+00:03:55,106 --> 00:04:00,932
+It records the key exchange a current OpenSSH client would choose,
+
+55
+00:04:00,932 --> 00:04:06,670
+so a server offering mlkem768x25519 or sntrup761x25519 is hybrid,
+
+56
+00:04:06,670 --> 00:04:14,085
+and it flags SHA-1 key exchange, ssh-rsa signatures, DSA, CBC ciphers and weak MACs.
+
+57
+00:04:15,085 --> 00:04:18,576
+The network source finds endpoints nobody listed.
+
+58
+00:04:18,576 --> 00:04:24,132
+It makes a plain TCP connection to every host and port in the ranges you give,
+
+59
+00:04:24,132 --> 00:04:27,480
+then probes each open port as TLS, LDAP or SSH.
+
+60
+00:04:27,480 --> 00:04:30,044
+The defaults are deliberately small:
+
+61
+00:04:30,044 --> 00:04:34,176
+private ranges only, at most 4096 addresses and six ports.
+
+62
+00:04:34,176 --> 00:04:37,737
+Raising those limits should be a written decision,
+
+63
+00:04:37,737 --> 00:04:42,082
+and you should only scan networks you are authorized to scan.
+
+64
+00:04:42,082 --> 00:04:46,926
+An LDAP server that refuses StartTLS gets an ldap-cleartext finding,
+
+65
+00:04:46,926 --> 00:04:50,844
+because simple binds to it send passwords in the clear.
+
+66
+00:04:51,844 --> 00:04:57,291
+Certificate Transparency logs record every publicly trusted certificate issued for
+
+67
+00:04:57,291 --> 00:05:01,676
+your domains, whether or not it is installed anywhere you know of.
+
+68
+00:05:01,676 --> 00:05:06,791
+With expected issuers set, a certificate from any other CA is a high finding:
+
+69
+00:05:06,791 --> 00:05:11,176
+either a team bought one outside the process, or someone else did.
+
+70
+00:05:11,176 --> 00:05:13,833
+Cert Spotter works best with an API key;
+
+71
+00:05:13,833 --> 00:05:16,225
+crt.sh needs none but is often slow.
+
+72
+00:05:17,225 --> 00:05:21,806
+Microsoft Active Directory Certificate Services is read two ways.
+
+73
+00:05:21,806 --> 00:05:27,444
+Over LDAP, any domain user can read the forest's CA certificates and certificate
+
+74
+00:05:27,444 --> 00:05:28,148
+templates.
+
+75
+00:05:28,148 --> 00:05:32,236
+The certificates a CA has issued live in its own database,
+
+76
+00:05:32,236 --> 00:05:35,900
+so those come from certutil exports, one CSV per CA.
+
+77
+00:05:35,900 --> 00:05:40,058
+Templates that still allow weak keys get their own finding.
+
+78
+00:05:40,058 --> 00:05:43,371
+Issued certificates go through the same expiry,
+
+79
+00:05:43,371 --> 00:05:47,176
+key size and signature rules as any other certificate,
+
+80
+00:05:47,176 --> 00:05:51,405
+so the internal PKI that rarely gets audited is counted too.
+
+81
+00:05:52,405 --> 00:05:56,601
+F5 BIG-IP is read over iControl REST with GET requests only,
+
+82
+00:05:56,601 --> 00:05:58,839
+by a user with the Auditor role.
+
+83
+00:05:58,839 --> 00:06:04,084
+Every certificate and key in every partition, the key's protection, normal,
+
+84
+00:06:04,084 --> 00:06:09,819
+passphrase, FIPS or network HSM, and which virtual servers serve each certificate,
+
+85
+00:06:09,819 --> 00:06:11,707
+through their SSL profiles.
+
+86
+00:06:11,707 --> 00:06:16,883
+The certificate's fingerprint means the same certificate on the appliance,
+
+87
+00:06:16,883 --> 00:06:21,708
+on its address as seen by the tls source, and in a file is one asset.
+
+88
+00:06:22,708 --> 00:06:26,857
+NetScaler is read over NITRO, also with GET requests only.
+
+89
+00:06:26,857 --> 00:06:32,079
+Each certificate-key pair becomes a certificate and, when present, a key,
+
+90
+00:06:32,079 --> 00:06:35,012
+with the SSL virtual servers bound to it.
+
+91
+00:06:35,012 --> 00:06:39,304
+Keys in the FIPS HSM or an external HSM are hardware-backed.
+
+92
+00:06:39,304 --> 00:06:45,169
+With read certificates on, each certificate file is downloaded and parsed in full,
+
+93
+00:06:45,169 --> 00:06:49,318
+so a key copied to another appliance or a server is found.
+
+94
+00:06:50,318 --> 00:06:55,505
+In Kubernetes, KeyCensus reads TLS secrets, Opaque secrets that hold keys,
+
+95
+00:06:55,505 --> 00:07:00,342
+certificates or keystores, and cert-manager Certificates and issuers.
+
+96
+00:07:00,342 --> 00:07:03,706
+It checks that each tls.key matches its tls.crt,
+
+97
+00:07:03,706 --> 00:07:07,842
+because a mismatch breaks the workload at its next restart,
+
+98
+00:07:07,842 --> 00:07:13,590
+and flags cert-manager certificates that reuse their private key at every renewal.
+
+99
+00:07:13,590 --> 00:07:18,426
+The used-by column lists the pods and ingresses that use each secret.
+
+100
+00:07:18,426 --> 00:07:22,702
+Kubernetes RBAC cannot limit read access to TLS secrets only,
+
+101
+00:07:22,702 --> 00:07:27,749
+so scope the grant with namespaced role bindings if that matters to you.
+
+102
+00:07:28,749 --> 00:07:29,568
+To remember:
+
+103
+00:07:29,568 --> 00:07:34,755
+point the files source at certificate folders, keystores and the SSH folder.
+
+104
+00:07:34,755 --> 00:07:37,895
+Use the tls source for the endpoints you know,
+
+105
+00:07:37,895 --> 00:07:41,035
+and network discovery for the ones you do not.
+
+106
+00:07:41,035 --> 00:07:46,632
+Certificate Transparency with expected issuers catches certificates bought outside
+
+107
+00:07:46,632 --> 00:07:47,519
+your process.
+
+108
+00:07:47,519 --> 00:07:48,407
+Next episode:
+
+109
+00:07:48,407 --> 00:07:53,594
+source code, crypto libraries, and the macOS and Windows certificate stores.
+

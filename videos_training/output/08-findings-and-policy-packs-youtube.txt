@@ -1,0 +1,17 @@
+KeyCensus training 8: Findings and policy packs
+
+What a KeyCensus finding contains, every rule and its severity, writing your own versioned policy pack with cryptoperiods, dates and schedules, validating and comparing packs, Chrome's P-256 CA change, whose fix each finding is, and failing a CI job on findings.
+
+Chapters
+0:00 Welcome
+0:16 A finding
+0:41 The rules
+2:14 Your own pack
+3:18 Check, compare, preview
+4:50 Chrome's P-256 change
+5:16 Whose fix
+5:42 A CI gate
+5:59 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+Policy: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/POLICY.md

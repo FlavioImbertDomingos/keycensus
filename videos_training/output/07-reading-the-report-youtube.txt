@@ -1,0 +1,17 @@
+KeyCensus training 7: Reading the report
+
+A section-by-section tour of the KeyCensus HTML report: executive summary, counts, post-quantum readiness and migration order, PCI DSS scope, findings and whose fix each is, controls, assets, relationships, observed use, applications, CMDB owners, the link helper and coverage.
+
+Chapters
+0:00 Welcome
+0:25 Executive summary
+1:20 Post-quantum
+2:13 PCI DSS scope
+2:47 Findings
+3:40 Controls
+3:55 Assets
+4:36 Who uses what
+6:11 Sources
+6:27 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
