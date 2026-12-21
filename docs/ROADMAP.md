@@ -162,6 +162,20 @@ Voltage reads export files and stays complete-or-failed.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
+| Hybrid post-quantum SSH keys | planned | `ssh-mldsa44-ed25519` keys are recognised in `.pub`, `authorized_keys`, `known_hosts` and OpenSSH certificates, and as a server host key by the `ssh` and `network` probes, and graded as a hybrid like ML-KEM key exchange, not as quantum-vulnerable. A key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.5) gets its own finding, because GitLab and later OpenSSH releases reject it. Tested on keys made by `ssh-keygen` from OpenSSH 10.6. |
+
+### Software supply chain and CI
+
+Questions a development team asks on every merge request: which algorithms does this change add, where, which
+dependency brings them in, and does it raise or lower our quantum exposure?
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Quantum exposure gate per merge request | planned | `--fail-on-new-rule quantum-vulnerable` (any rule id) fails a scan when the change adds a finding of that rule since the baseline, whatever its severity, so a new RSA-only signature call stops a merge request even though the default pack grades it low. A short summary for the pull or merge request: algorithms added and removed, at file and line, and the net change in quantum-vulnerable call sites. The CI guide shows the baseline taken from the main branch's last scan, in GitHub Actions and GitLab CI. |
+| Commit and tag signatures | planned | A `git` source reads each repository's history and reports how commits and tags are signed: GPG key algorithm and size, SSH key type (RSA, Ed25519, ML-DSA hybrid), X.509, or unsigned, with counts over a time window and the keys in `allowed_signers`. Shows the move from RSA signing to ML-DSA per repository. Reads only; never fetches or changes refs. |
+| Developer and deploy keys on GitLab and GitHub | planned | A `gitlab` and a `github` source list user SSH keys, signing keys and deploy keys through the API, with their types, so RSA-only keys can be counted and retired. On self-managed GitLab, the SSH key restriction settings are read, and a FIPS-mode instance is noted, since it does not offer ML-DSA keys. Needs a read-only admin or organization token. |
+| Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |
+| GitLab security report | planned | `-f gitlab-sast` writes GitLab's SAST report format, so code findings show in the merge request security widget and the vulnerability report, as SARIF does on GitHub. Checked against GitLab's published schema. |
 
 ### AI agent
 
