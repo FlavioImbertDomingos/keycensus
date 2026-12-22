@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "135d3f3e99b73730"
+       "sha": "54eb4e93c0188125"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -976,7 +976,7 @@
        "end": "h2:PCI DSS scope",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "0210f9a2dfe59d39",
+       "sha": "79d2b6fa56cee6bc",
        "start": "h3:Migration order"
       }
      ],
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "8b3d665a10ede1c0"
+       "sha": "05a9ef17d7dd9998"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "9f88b6e797a1c7b9"
+       "sha": "fbf3f40fb05fe629"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "a61b1a0128446a76"
+       "sha": "9e8458aebc875a2d"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "7b039665ad5355b4"
+       "sha": "2b5c667d42675bea"
       }
      ],
      "image": "10-asof.png",
@@ -1295,7 +1295,7 @@
        "file": "docs/POLICY.md",
        "kind": "doc",
        "section": "### Built-in packs",
-       "sha": "b93e48f834bca241",
+       "sha": "15158ad531d951a7",
        "upto": "## Cryptoperiods"
       }
      ],
@@ -1427,7 +1427,7 @@
        "file": "docs/PQC-TIMELINE.md",
        "kind": "doc",
        "section": "## Migration order",
-       "sha": "a5300de3e0d25285",
+       "sha": "6454ffbb83cd3876",
        "upto": "```yaml"
       }
      ],
