@@ -8,7 +8,8 @@
 One `protocol` asset per endpoint: the banner, and the key exchange, host key, cipher and MAC
 algorithms the server offers, read from its KEXINIT before any login (see `ssh_probe.py`).
 `key_exchange` is what a current OpenSSH client would negotiate, so a server that offers
-mlkem768x25519-sha256 or sntrup761x25519-sha512 shows up as hybrid. The `network` collector
+mlkem768x25519-sha256 or sntrup761x25519-sha512 shows up as hybrid. `extra.host_key.pq_offered` lists the
+hybrid post-quantum host key algorithms it offers (ssh-mldsa44-ed25519, OpenSSH 10.6+). The `network` collector
 uses the same code for SSH ports it discovers.
 """
 
@@ -45,7 +46,9 @@ def ssh_asset(collector: Collector, host: str, port: int, info: ssh_probe.SshInf
         location=f"{host}:{port}",
         key_exchange=info.negotiated_kex,
         extra={**(extra or {}), "ssh": info.to_dict(), "weak_algorithms": info.weak,
-               "key_exchange": {"negotiated": info.negotiated_kex, "pq_supported": pq, "probe": "ssh-kexinit"}},
+               "key_exchange": {"negotiated": info.negotiated_kex, "pq_supported": pq, "probe": "ssh-kexinit"},
+               "host_key": {"pq_offered": info.pq_host_keys,
+                            "experimental": [a for a in info.pq_host_keys if a in ssh_probe.PQ_HOST_KEY_EXPERIMENTAL]}},
     )  # fmt: skip
 
 

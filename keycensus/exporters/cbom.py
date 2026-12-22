@@ -74,7 +74,8 @@ def _alg_ref(asset: CryptoAsset, v17: bool = False) -> str:
     if v17:
         norm = registry.normalise(asset)
         if norm.resolved:
-            return f"alg:{norm.name}"
+            composite = (asset.extra or {}).get("composite")
+            return f"alg:{norm.name}+{composite}" if composite else f"alg:{norm.name}"
     return f"alg:{asset.display_algorithm}"
 
 
@@ -287,6 +288,7 @@ def _props(asset: CryptoAsset) -> list[dict]:
         ("fipsModule", (asset.fips_evidence or {}).get("module")),
         ("signatureHash", asset.signature_hash),
         ("selfSigned", asset.self_signed),
+        ("composite", (asset.extra or {}).get("composite")),
     ):
         if v is not None:
             out.append(

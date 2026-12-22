@@ -157,6 +157,13 @@ def assess(asset: CryptoAsset) -> Strength:
             "Elliptic-curve: broken by Shor's algorithm; migrate to ML-KEM / ML-DSA "
             "(NIST IR 8547: deprecated 2030, disallowed 2035).",
         )
+    if alg in PQC and (asset.extra or {}).get("composite"):
+        level = {44: 2, 65: 3, 87: 5}.get(size or 0)
+        classical = asset.extra["composite"]
+        return Strength(None, QUANTUM_HYBRID, level,
+                        f"Hybrid signature key: {alg}-{size} and {classical} in one composite key; a signature needs "
+                        f"both, so it holds while either does. NIST IR 8547 allows hybrids but expects a later move "
+                        f"to {alg} alone.")  # fmt: skip
     if alg in PQC:
         level = {512: 1, 768: 3, 1024: 5, 44: 2, 65: 3, 87: 5}.get(size or 0)
         note = "NIST FIPS 203/204/205 post-quantum algorithm."

@@ -3,7 +3,8 @@
 An SSH server sends its version banner and then its SSH_MSG_KEXINIT in the clear, before any key
 exchange (RFC 4253 sections 4.2 and 7.1). This module reads exactly that and disconnects: no
 authentication, no key exchange, nothing logged in as. It cannot see the host key itself (that
-needs a completed key exchange), only which host key algorithms the server offers.
+needs a completed key exchange), only which host key algorithms the server offers, which is enough to tell
+a server with a hybrid post-quantum host key (ssh-mldsa44-ed25519) from one without.
 
 `negotiated` is what a current OpenSSH client would get: the first algorithm in OpenSSH 10's
 default client order that the server also offers, which is how SSH negotiation works
@@ -45,6 +46,11 @@ WEAK = {
     "hmac-md5", "hmac-md5-96", "hmac-sha1-96", "hmac-md5-etm@openssh.com", "hmac-md5-96-etm@openssh.com",
     "hmac-sha1-96-etm@openssh.com",
 }  # fmt: skip
+# Hybrid post-quantum host key algorithms (ML-DSA-44 + Ed25519, draft-ietf-sshm-composite-sigs), plain and
+# certificate. OpenSSH 10.6 enabled the first pair; 10.4 and 10.5 offered the experimental @openssh.com pair,
+# which 10.6 clients and GitLab no longer accept.
+PQ_HOST_KEY = {"ssh-mldsa44-ed25519", "ssh-mldsa44-ed25519-cert"}
+PQ_HOST_KEY_EXPERIMENTAL = {"ssh-mldsa44-ed25519@openssh.com", "ssh-mldsa44-ed25519-cert-v01@openssh.com"}
 # Not algorithms: extension and strict-kex markers servers put in the kex list (RFC 8308, CVE-2023-48795 fix).
 _MARKERS = ("ext-info-", "kex-strict-")
 
@@ -67,6 +73,11 @@ class SshInfo:
     def weak(self) -> list[str]:
         everything = self.kex + self.host_key_algorithms + self.ciphers + self.macs
         return sorted({a for a in everything if a in WEAK})
+
+    @property
+    def pq_host_keys(self) -> list[str]:
+        """Hybrid post-quantum host key algorithms the server offers, the experimental ones included."""
+        return [a for a in self.host_key_algorithms if a in PQ_HOST_KEY | PQ_HOST_KEY_EXPERIMENTAL]
 
     def to_dict(self) -> dict:
         return {

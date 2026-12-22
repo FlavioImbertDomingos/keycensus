@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Hybrid post-quantum SSH keys: `ssh-mldsa44-ed25519` (OpenSSH 10.6) keys and certificates are read from
+  private key files, `.pub`, `authorized_keys` and `known_hosts`, as ML-DSA-44 with an Ed25519 half
+  (`ML-DSA-44+Ed25519`, `keycensus:composite` in the CBOM), and graded `hybrid` rather than
+  quantum-vulnerable. The `ssh` and `network` probes record the hybrid host key algorithms a server offers
+  (`extra.host_key`). New rules: `quantum-vulnerable-host-key` (low; graded up in `nist-pqc` on the NIST IR
+  8547 dates) for an SSH server with no post-quantum host key, and `ssh-experimental-pq-key` (medium) for a
+  key, certificate or host key in the experimental `@openssh.com` format of OpenSSH 10.4 and 10.5, which
+  10.6 and GitLab reject. Every SSH server scanned today gets `quantum-vulnerable-host-key`, so expect it in
+  the first diff after upgrading. `id_mldsa44_ed25519` joins the `files` collector's default patterns.
+
 - Actions after approval (docs/ACTIONS.md): `keycensus actions propose | list | show | approve | run |
   approver-keygen`. Two actions to start: `aws-kms-enable-rotation` for `rotation-disabled` keys, and
   `cert-manager-renew` for certificates that are expired or expiring. keycensus picks the action and the target

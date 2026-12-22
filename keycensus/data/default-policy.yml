@@ -84,6 +84,8 @@ rules:
   quantum-vulnerable-key-exchange: {enabled: true, severity: medium}  # TLS / SSH: harvest-now-decrypt-later
   hybrid-key-exchange:       {enabled: true, severity: info}   # allowed by NIST IR 8547, but temporary
   ssh-weak-algorithm:        {enabled: true, severity: high}
+  quantum-vulnerable-host-key: {enabled: true, severity: low}    # SSH server with no ssh-mldsa44-ed25519 host key
+  ssh-experimental-pq-key:   {enabled: true, severity: medium}   # OpenSSH 10.4/10.5 hybrid key format, rejected by 10.6+
   unknown-algorithm:         {enabled: true, severity: info}
   adcs-template-weak-key-size: {enabled: true, severity: medium}  # AD CS template permits weak keys
   hardcoded-private-key:     {enabled: true, severity: critical} # code: a private key or keystore in the tree
