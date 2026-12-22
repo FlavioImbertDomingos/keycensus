@@ -163,6 +163,11 @@ Voltage reads export files and stays complete-or-failed.
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Hybrid post-quantum SSH keys | planned | `ssh-mldsa44-ed25519` keys are recognised in `.pub`, `authorized_keys`, `known_hosts` and OpenSSH certificates, and as a server host key by the `ssh` and `network` probes, and graded as a hybrid like ML-KEM key exchange, not as quantum-vulnerable. A key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.5) gets its own finding, because GitLab and later OpenSSH releases reject it. Tested on keys made by `ssh-keygen` from OpenSSH 10.6. |
+| P-256 CA distrust in Windows, Edge, Apple and Firefox | planned | The `chrome-p256-ca` finding names every client that will reject the chain and the date it starts: Windows for P-256 roots (2027-02-23, Microsoft Trusted Root Program), Edge and apps built on WebView2 (2027-03-15), Chrome (2027-03-15), and Apple and Firefox once their own announcements are checked. Which root programs trust each CA comes from CCADB, as Chrome's status does today. Severity turns critical on the earliest date that applies to the chain. The rule id stays, so existing policy packs and baselines keep working; CHROME-P256.md becomes a guide to all of them. |
+| P-256 roots in the Windows certificate store | planned | The `windows-certstore` collector flags a P-256 root in the LocalMachine Root store that Windows stops trusting on 2027-02-23, and lists the certificates in the inventory that chain to it. A root added by Group Policy or by hand that is not in Microsoft's program is reported apart, as a private root, until Microsoft says whether the change covers it. |
+| TLS 1.3 not offered | planned | `tls13-not-offered` (info by default) on a TLS endpoint whose best version is TLS 1.2. Hybrid ML-KEM key exchange needs TLS 1.3, and Microsoft's quantum-safe guidance sets TLS 1.3 as the baseline, so an endpoint without it cannot move to post-quantum key exchange. Tested against endpoints that offer 1.2 only, 1.3 only, and both. |
+
+Microsoft will publish an updated quantum-safe plan and roadmap in late January 2027, after moving its target for its own critical products and services to the end of 2027. Dates in it that change Windows, AD CS or TLS defaults will be added here.
 
 ### Software supply chain and CI
 
