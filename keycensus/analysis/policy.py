@@ -605,6 +605,11 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                    "in its group / kex preference order.")  # fmt: skip
         elif proto == "SSH":
             fix = "Enable mlkem768x25519-sha256 (OpenSSH 9.9+) and list it first in KexAlgorithms."
+        elif proto == "IKEv2":
+            fix = ("Add ML-KEM-768 as an additional key exchange (RFC 9370) to the IKE proposal, keeping the (EC)DH "
+                   "group: in strongSwan 6.0+ for example `proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768`; "
+                   "on other gateways, the vendor's post-quantum or RFC 9370 setting. Clients must support it "
+                   "too.")  # fmt: skip
         else:
             fix = ("Enable X25519MLKEM768 (OpenSSL 3.5+, BoringSSL, Go 1.24+, current load balancers and CDNs) and "
                    "prefer it.")  # fmt: skip
@@ -631,6 +636,23 @@ def rule_ssh(p: Policy, a: CryptoAsset):
                  "DSA). A client that prefers them, or an attacker in the middle, can push the session down to them.",
                  "Remove them from KexAlgorithms / HostKeyAlgorithms / Ciphers / MACs in sshd_config.",
                  ["NIST-SP-800-131A", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+
+
+def rule_ike(p: Policy, a: CryptoAsset):
+    """IKEv2 gateways that accept weak Diffie-Hellman groups, ciphers or hashes."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "IKEv2":
+        return
+    weak = (a.extra or {}).get("weak_algorithms") or []
+    if weak:
+        yield _f(p, "ike-weak-algorithm", a,
+                 f"VPN gateway accepts {', '.join(weak)}",
+                 f"{a.name} answered IKE_SA_INIT offers made only of weak transforms by accepting "
+                 f"{', '.join(weak)}. DH groups 1, 2 and 5 (768 to 1536 bits) are below the 2048-bit minimum and "
+                 "within reach of precomputation; DES and 3DES, MD5 and SHA-1 are deprecated for IKE (RFC 8247). "
+                 "A client or an attacker in the middle that offers only these gets them.",
+                 "Remove them from the gateway's IKE proposals: keep AES-GCM or AES-CBC with SHA-2, and DH groups "
+                 "14 (2048-bit MODP) and above, 19, 20, 21 or 31, then re-check that every client still connects.",
+                 ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
 
 
 def rule_ssh_host_key(p: Policy, a: CryptoAsset):
@@ -979,6 +1001,7 @@ RULES: dict[str, Rule] = {
     "tls": rule_tls,  # emits tls-*
     "key-exchange": rule_key_exchange,
     "ssh": rule_ssh,  # emits ssh-weak-algorithm
+    "ike": rule_ike,  # emits ike-weak-algorithm
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key
     "adcs-template-weak-key-size": rule_adcs_template_weak_key_size,

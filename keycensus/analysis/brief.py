@@ -45,6 +45,7 @@ SOURCE_LABELS = {
     "pem": "key and certificate files",
     "pkcs11": "HSM keys",
     "ssh": "SSH servers",
+    "ike": "VPN gateways",
     "tls": "TLS connections",
     "vault": "HashiCorp Vault",
     "voltage": "Voltage keys",

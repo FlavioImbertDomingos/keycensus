@@ -25,6 +25,7 @@ Last updated for 0.28.0. Every row runs in CI on every push unless it says other
 | `files` / `pem` | Files made by `openssl`, `keytool` (JKS, JCEKS, PKCS#12) and `ssh-keygen`; SSH fingerprints compared with `ssh-keygen -l` | integration-tested | paths, files | PKCS#12 contents need the password. |
 | `tls` | OpenSSL 3.5 and Go 1.24 TLS servers; OpenLDAP `slapd` for StartTLS | integration-tested | complete or failed | Live internet endpoints are not part of CI (the CI network intercepts TLS). |
 | `ssh` | OpenSSH 9.6 | integration-tested | complete or failed | |
+| `ike` | strongSwan 6.0.4 with and without ML-KEM (RFC 9370), weak proposals, ports 500 and 4500, cookies; a fake gateway in CI | integration-tested | complete or failed | UDP cannot tell a filtered port from a closed one. |
 | `network` | Local TLS, SSH and LDAP servers | integration-tested | complete or failed | A host that does not answer is not a gap: discovery cannot know it should have answered. |
 | `ct` | Cert Spotter live (once, by hand; CI replays the real response); crt.sh from recorded shapes | integration-tested (Cert Spotter), implemented (crt.sh) | domains | crt.sh is often slow or erroring. |
 | `kubernetes` | The official Python client against a local server answering in the API's shapes; CI: kind with cert-manager 1.21 and namespaced RBAC | integration-tested | namespaces, cert-manager; denied pods, ingresses and ClusterIssuers | Not run against a managed cluster (EKS, AKS, GKE) or OpenShift yet. |

@@ -195,6 +195,13 @@ sources:
     type: ssh
     endpoints: ["bastion.example.com", "10.0.0.7:2222"]
 
+  # ---- IPsec / IKEv2 VPN gateways (UDP 500, or 4500 with NAT traversal): what IKE_SA_INIT accepts, before
+  #      any authentication. Two more requests check weak DH groups and weak ciphers (probe_weak).
+  - name: vpn
+    type: ike
+    endpoints: ["vpn.example.com", "203.0.113.10:4500"]
+    # probe_weak: true
+
   # ---- Network discovery: TLS, LDAP (StartTLS on 389, LDAPS) and SSH endpoints nobody listed.
   #      Scan only what you may scan.
   - name: dc-east

@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "4f22bdd17f467c2b"
+       "sha": "a43f4f26154fd4f5"
       }
      ],
      "image": "03-collectors.png",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "1e7c410b74a72867"
+       "sha": "135d3f3e99b73730"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -690,7 +690,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `network`",
-       "sha": "a5555d099e067f48"
+       "sha": "e1afe168ab951559"
       }
      ],
      "image": "09-network-doc.png",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "d8985f398a6df122"
+       "sha": "8b3d665a10ede1c0"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "b4646c24aa4d72ed"
+       "sha": "9f88b6e797a1c7b9"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "e17f9b70eb379833"
+       "sha": "a61b1a0128446a76"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "a7be1880ff60936d"
+       "sha": "7b039665ad5355b4"
       }
      ],
      "image": "10-asof.png",

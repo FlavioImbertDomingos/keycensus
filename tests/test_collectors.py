@@ -32,6 +32,7 @@ def test_registry_has_all_types():
         "atalla",
         "f5-bigip",
         "netscaler",
+        "ike",
         "vault",
         "aws-kms",
         "voltage",

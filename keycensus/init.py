@@ -96,6 +96,11 @@ QUESTIONS: dict[str, SourceType] = {
             "ssh", "ssh-endpoints", [Question("endpoints", "SSH servers (host or host:port)", LIST, required=True)]
         ),  # fmt: skip
         SourceType(
+            "ike",
+            "vpn-gateways",
+            [Question("endpoints", "IPsec / IKEv2 VPN gateways (host or host:port, UDP)", LIST, required=True)],
+        ),  # fmt: skip
+        SourceType(
             "network",
             "network",
             [Question("cidrs", "CIDR ranges to discover (only ranges you may scan)", LIST, required=True)],

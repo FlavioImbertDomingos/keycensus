@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New `ike` source for IPsec / IKEv2 VPN gateways (UDP 500 or 4500), and `ike` ports in the `network`
+  collector (not in its default ports). From IKE_SA_INIT, before any authentication, it records the
+  encryption, PRF, integrity and Diffie-Hellman group a gateway picks, and whether it adds ML-KEM as an
+  additional key exchange (RFC 9370), which makes the IKE SA hybrid (`curve25519+ml-kem-768`). Three more
+  offers find weak DH groups, ciphers and hashes: new rule `ike-weak-algorithm` (high). The CBOM marks these
+  protocols `ike`. Tested against strongSwan 6.0.4. Default policy 2026.12.7.
+
 - The P-256 CA distrust now covers every client that announced it, not only Chrome: Windows removes P-256
   roots of the Microsoft Trusted Root Program on 2027-02-23; Chrome, Edge (and WebView2 apps), Firefox and
   Apple (every trust purpose) stop trusting P-256 CA keys on 2027-03-15. `chrome-p256-ca` (same id) names
