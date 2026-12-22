@@ -630,6 +630,10 @@ on purpose — we inventory, we don't trust. `probe_legacy` needs an OpenSSL tha
 all; if it will not, those versions go in `extra.versions_not_tested` with a `tls-versions-not-tested`
 info finding, never in the accepted list and never counted as refused.
 
+An endpoint that answers with TLS 1.2 gets `tls13-not-offered` (info): hybrid ML-KEM key exchange exists only
+in TLS 1.3. If the scanning host's OpenSSL cannot offer TLS 1.3, `extra.client_offered_tls13` is `false` and
+the finding is not raised, since the answer says nothing about the server.
+
 For `ldap://` endpoints every connection first sends the LDAP StartTLS extended request (RFC 4511, OID
 1.3.6.1.4.1.1466.20037), before any bind and with no credentials, then runs the same handshake, legacy and
 key exchange probes over the upgraded connection. The asset is still `protocol: TLS`, with
@@ -964,6 +968,12 @@ coverage gap.
 Fix owner: AuthRoot is Microsoft's, updated by Windows Update. Root and CA also hold what an admin or Group
 Policy added, so a CA certificate there is the OS vendor's only when a public CA or Microsoft runs it;
 your enterprise roots stay yours.
+
+P-256 roots: Windows removes trust in the P-256 roots of the Microsoft Trusted Root Program on 2027-02-23. A
+P-256 root in Root or AuthRoot that the program trusts gets `chrome-p256-ca`, titled with that date, and its
+detail counts the certificates in the inventory that chain to it. A P-256 root there that no public program
+trusts (an enterprise root pushed by Group Policy or added by hand) gets `p256-private-root` (info) instead:
+Microsoft has not said whether the change reaches it. See [CHROME-P256.md](CHROME-P256.md).
 
 ## Writing your own
 

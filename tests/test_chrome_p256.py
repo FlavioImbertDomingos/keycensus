@@ -29,7 +29,7 @@ DATA = chrome_p256.data()
 WE1 = next(e for e in DATA["p256_cas"] if e["name"] == "WE1")
 P256_ROOT = next(e for e in DATA["p256_cas"] if e["type"] == "root")
 P256_SKIS = {e["ski"] for e in DATA["p256_cas"]}
-TRUSTED_NOT_P256 = next(s for s in DATA["chrome_trusted_skis"] if s not in P256_SKIS)
+TRUSTED_NOT_P256 = next(s for s in DATA["trusted_skis"]["chrome"] if s not in P256_SKIS)
 
 
 def name(cn):
@@ -68,9 +68,11 @@ def p256():
 def test_the_list_comes_from_ccadb_and_matches_the_announcement():
     assert DATA["enforcement"] == "2027-03-15" and DATA["chrome_version"] == 164
     assert len(DATA["p256_cas"]) > 300 and {e["type"] for e in DATA["p256_cas"]} == {"root", "intermediate"}
-    assert all(len(e["ski"]) == 40 and len(e["spki_sha256"]) == 64 for e in DATA["p256_cas"])
+    assert all(len(e["ski"]) == 40 for e in DATA["p256_cas"])
+    assert all(len(e["spki_sha256"]) == 64 for e in DATA["p256_cas"] if e["key_from"] != "ccadb")
     assert WE1["owner"] == "Google Trust Services LLC" and WE1["key_from"] == "certificate"
-    assert P256_SKIS <= set(DATA["chrome_trusted_skis"])
+    for prog in DATA["programs"]:
+        assert {e["ski"] for e in DATA["p256_cas"] if prog in e["programs"]} <= set(DATA["trusted_skis"][prog])
     assert chrome_p256.listed(spki_sha256=WE1["spki_sha256"])["name"] == "WE1"
 
 
@@ -78,7 +80,7 @@ def test_a_certificate_issued_by_a_listed_p256_ca_is_found_and_graded_up_on_the_
     leaf = asset(cert("shop.example.com", p256(), p256(), aki=WE1["ski"]))
     [f] = chrome([leaf])
     assert f.severity == "high" and "WE1 (Google Trust Services LLC)" in f.detail and "2027-03-15" in f.title
-    assert f.policy == "default@2026.12.5" and DATA["announcement"] in f.references
+    assert f.policy == "default@2026.12.6" and DATA["announcement"] in f.references
     [g] = chrome([leaf], today=dt.date(2027, 3, 15))
     assert g.severity == "critical"
 
@@ -115,7 +117,7 @@ def test_a_new_public_p256_ca_not_on_the_list_is_caught_from_the_inventory():
                 aki=x509.SubjectKeyIdentifier.from_public_key(inter_key.public_key()).digest.hex())  # fmt: skip
     found = {f.asset_name: f for f in chrome([asset(inter), asset(leaf)])}
     assert set(found) == {"Brand New ECC CA", "new.example.com"}
-    assert "issued under a Chrome-trusted CA" in found["new.example.com"].detail
+    assert "issued under a publicly trusted CA" in found["new.example.com"].detail
     assert "Stop deploying this CA certificate" in found["Brand New ECC CA"].remediation
 
 
@@ -183,3 +185,106 @@ def test_without_the_served_chain_older_pythons_still_see_the_leaf(chain_server,
     res = TlsCollector(source("edge", "tls", endpoints=[f"127.0.0.1:{chain_server}"], timeout=3,
                               probe_legacy=False, probe_pqc=False)).run()  # fmt: skip
     assert [a.name for a in res.assets if a.kind == "certificate"] == ["localhost"]
+
+
+# --------------------------------------------------------------------- every root program, on a list we control
+@pytest.fixture
+def fake_list(monkeypatch):
+    """Replace the CCADB list with CAs whose root programs the test chooses."""
+
+    def install(cas, trusted):
+        d = {"as_of": "2026-12-22", "announcement": DATA["announcement"], "programs": list(chrome_p256.PROGRAMS),
+             "p256_cas": cas, "trusted_skis": trusted}  # fmt: skip
+        monkeypatch.setattr(chrome_p256, "data", lambda: d)
+        chrome_p256._index.cache_clear()
+
+    yield install
+    chrome_p256._index.cache_clear()
+
+
+def _ski(key):
+    return x509.SubjectKeyIdentifier.from_public_key(key.public_key()).digest.hex()
+
+
+def _entry(name, key, kind, programs, issuer=None):
+    return {"ski": _ski(key), "name": name, "owner": "Example Trust", "type": kind, "programs": programs,
+            "spki_sha256": None, "key_from": "certificate", "issuer_skis": [issuer] if issuer else []}  # fmt: skip
+
+
+ALL = ["chrome", "microsoft", "mozilla", "apple"]
+
+
+def test_a_p256_root_in_microsofts_program_breaks_windows_first(fake_list):
+    root = p256()
+    fake_list([_entry("Example ECC Root", root, "root", ["chrome", "microsoft"])],
+              {p: [_ski(root)] for p in ["chrome", "microsoft"]})  # fmt: skip
+    leaf = asset(cert("www.example.com", rsa.generate_private_key(65537, 2048), root, aki=_ski(root)))
+    [f] = chrome([leaf], today=dt.date(2026, 12, 22))
+    assert f.title == ("Chain no longer trusted: Windows on 2027-02-23; Chrome and Edge (and WebView2 apps) on "
+                       "2027-03-15")  # fmt: skip
+    assert f.severity == "high" and chrome_p256.EDGE_BLOG in f.references and "rebuild it" not in f.detail
+    assert chrome([leaf], today=dt.date(2027, 2, 23))[0].severity == "critical"
+
+
+def test_a_p256_intermediate_is_not_a_windows_root_problem(fake_list):
+    rsa_root, inter = rsa.generate_private_key(65537, 2048), p256()
+    fake_list([_entry("Example ECC Issuing", inter, "intermediate", ["microsoft", "mozilla", "apple"],
+                      issuer=_ski(rsa_root))],
+              {p: [_ski(rsa_root), _ski(inter)] for p in ["microsoft", "mozilla", "apple"]})  # fmt: skip
+    leaf = asset(cert("shop.example.com", p256(), inter, aki=_ski(inter)))
+    [f] = chrome([leaf], today=dt.date(2026, 12, 22))
+    assert f.title == ("Chain no longer trusted: Edge (and WebView2 apps), Firefox and Apple (Safari, iOS and macOS "
+                       "apps) on 2027-03-15")  # fmt: skip
+    assert "Windows" not in f.title and "Chrome" not in f.title
+    assert chrome([leaf], today=dt.date(2027, 2, 23))[0].severity == "high"
+
+
+def test_the_walk_continues_through_the_list_to_a_p256_root_above(fake_list):
+    root, inter = p256(), p256()
+    fake_list([_entry("Example ECC Root", root, "root", ALL),
+               _entry("Example ECC Issuing", inter, "intermediate", ["chrome"], issuer=_ski(root))],
+              {p: [_ski(root), _ski(inter)] for p in ALL})  # fmt: skip
+    leaf = asset(cert("api.example.com", p256(), inter, aki=_ski(inter)))
+    [f] = chrome([leaf], today=dt.date(2026, 12, 22))
+    assert f.title.startswith("Chain no longer trusted: Windows on 2027-02-23; Chrome, Edge")
+    assert "Example ECC Issuing (Example Trust)" in f.detail and "Above it, Example ECC Root also has" in f.detail
+
+
+def test_a_root_in_the_windows_store_counts_what_chains_to_it(fake_list):
+    root = p256()
+    fake_list([_entry("Example ECC Root", root, "root", ["microsoft"])], {"microsoft": [_ski(root)]})
+    root_cert = cert("Example ECC Root", root, root, issuer_cn="Example ECC Root", ca=True)
+    in_store = asset(root_cert, src="win", store="LocalMachine\\Root")
+    in_store.source_type = "windows-certstore"
+    leaf = asset(cert("intranet.example.com", p256(), root, aki=_ski(root)))
+    found = {f.asset_name: f for f in chrome([in_store, leaf], today=dt.date(2026, 12, 22))}
+    assert found["Example ECC Root"].title == ("P-256 root no longer trusted: Windows on 2027-02-23; Edge (and "
+                                               "WebView2 apps) on 2027-03-15")  # fmt: skip
+    assert "1 certificate(s) in this inventory chain to it" in found["Example ECC Root"].detail
+
+
+def test_a_private_p256_root_in_a_windows_root_store_is_reported_apart():
+    key = p256()
+    root_cert = cert("Corp ECC Root", key, key, issuer_cn="Corp ECC Root", ca=True)
+    in_store = asset(root_cert, src="win", store="LocalMachine\\Root")
+    in_store.source_type = "windows-certstore"
+    in_file = asset(root_cert)
+    found = [f for f in evaluate([in_store, in_file], Policy.default(), today=TODAY)
+             if f.rule_id in ("chrome-p256-ca", "p256-private-root")]  # fmt: skip
+    assert [(f.rule_id, f.severity, f.source) for f in found] == [("p256-private-root", "info", "win")]
+    assert "Group Policy" in found[0].detail
+
+
+def test_a_list_built_for_chrome_only_says_so():
+    if set(DATA["programs"]) >= set(chrome_p256.PROGRAMS):
+        pytest.skip("the list already carries every root program")
+    leaf = asset(cert("shop.example.com", p256(), p256(), aki=WE1["ski"]))
+    [f] = chrome([leaf])
+    assert "rebuild it with packaging/chrome/update_p256_cas.py" in f.detail
+
+
+def test_the_schedule_reads_as_a_sentence():
+    w, c, e = chrome_p256.CLIENTS[0], chrome_p256.CLIENTS[1], chrome_p256.CLIENTS[2]
+    assert chrome_p256.schedule([c]) == "Chrome on 2027-03-15"
+    assert chrome_p256.schedule([w, c, e]) == ("Windows on 2027-02-23; Chrome and Edge (and WebView2 apps) on "
+                                               "2027-03-15")  # fmt: skip

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The P-256 CA distrust now covers every client that announced it, not only Chrome: Windows removes P-256
+  roots of the Microsoft Trusted Root Program on 2027-02-23; Chrome, Edge (and WebView2 apps), Firefox and
+  Apple (every trust purpose) stop trusting P-256 CA keys on 2027-03-15. `chrome-p256-ca` (same id) names
+  each client that rejects the chain and its date, each only where its own root program trusts the CA, turns
+  critical on the earliest of those dates, and `triage` dates the fix by it. The P-256 CA list now records
+  which of the Chrome, Microsoft, Mozilla and Apple programs trusts each CA; rebuild it with
+  `packaging/chrome/update_p256_cas.py` (a list built before this release still works, for Chrome only, and
+  findings say so). New `p256-private-root` (info) for a private P-256 root in a Windows root store, and
+  `tls13-not-offered` (info) for a TLS endpoint whose best version is TLS 1.2, which rules out hybrid ML-KEM.
+  Default policy 2026.12.6; nist-pqc 2026.12.0, which also carries `quantum-vulnerable-host-key`.
+
 - Hybrid post-quantum SSH keys: `ssh-mldsa44-ed25519` (OpenSSH 10.6) keys and certificates are read from
   private key files, `.pub`, `authorized_keys` and `known_hosts`, as ML-DSA-44 with an Ed25519 half
   (`ML-DSA-44+Ed25519`, `keycensus:composite` in the CBOM), and graded `hybrid` rather than
