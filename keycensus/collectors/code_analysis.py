@@ -509,7 +509,9 @@ UNRESOLVED = {
     "csharp": r"\b(HashAlgorithm|SymmetricAlgorithm)\.Create\(\s*",
     "c": r"\b(EVP_get_digestbyname|EVP_get_cipherbyname)\(\s*|\b(EVP_MD_fetch|EVP_CIPHER_fetch)\(\s*[^,()]+,\s*",
 }
-_UNRESOLVED_RX = {k: re.compile("(?:" + v + r")(?P<arg>[A-Za-z_][\w.]*(?:\[[^\]\n]*\])*(?:\(\))?)\s*[,)]")
+# the argument: a name, with subscripts and at most one call with simple arguments (os.getenv("ALG", "x"))
+_UNRESOLVED_RX = {k: re.compile("(?:" + v + r")(?P<arg>[A-Za-z_][\w.]*(?:\[[^\]\n]*\])*"
+                                r"(?:\((?:[^()\n]|\([^()\n]*\))*\)(?:\.\w+|\[[^\]\n]*\])*)?)\s*[,)]")
                   for k, v in UNRESOLVED.items()}  # fmt: skip
 
 
@@ -525,4 +527,59 @@ def unresolved_calls(view: View, lang: str) -> list[tuple[int, str, str]]:
                 continue
             api = next((g for g in m.groups()[:-1] if g), "") or m.group(0).split("(")[0].strip()
             out.append((i, api, m.group("arg")))
+    return out
+
+
+# ---------------------------------------------------------------- where an unresolved algorithm comes from
+# Reading configuration at run time: environment variables, configuration files and framework settings. An
+# algorithm read this way changes with a configuration change; one written in code needs a code change.
+_ANY_CONFIG = r"\b(?:cfg|conf|config|configuration|settings|options|opts|app_?settings|properties|props)(?:\.\w+|\[)"
+CONFIG = {
+    "python": [
+        r"\bos\.environ\b",
+        r"\b(?:os\.)?getenv\(",
+        r"\benviron(?:\.get\(|\[)",
+        r"\bdecouple\.config\(",
+        r"\benv\(\s*[\"']",
+        _ANY_CONFIG,
+    ],
+    "java": [
+        r"\bSystem\.(?:getenv|getProperty)\(",
+        r"\b(?:env|environment)\.(?:getProperty|getRequiredProperty)\(",
+        r"@Value\(\s*\"\$\{",
+        r"\.getProperty\(",
+        r"\.getString\(\s*\"",
+        _ANY_CONFIG,
+    ],
+    "javascript": [r"\bprocess\.env\b", r"\bimport\.meta\.env\b", r"\bconfig\.get\(", r"\bnconf\.get\(", _ANY_CONFIG],
+    "csharp": [
+        r"\bEnvironment\.GetEnvironmentVariable\(",
+        r"\b_?[Cc]onfig(?:uration)?\[",
+        r"\.GetValue<",
+        r"\.GetSection\(",
+        r"\bConfigurationManager\.AppSettings\b",
+        r"\b_?[Oo]ptions\.(?:Value|CurrentValue)\.",
+        _ANY_CONFIG,
+    ],
+    "c": [r"\b(?:secure_)?getenv\(", r"\b(?:NCONF|CONF)_get_string\(", r"\bconfig_(?:get|lookup)\w*\(", _ANY_CONFIG],
+    "go": [r"\bos\.(?:Getenv|LookupEnv)\(", r"\bviper\.Get\w*\(", r"\bflag\.\w+\(", _ANY_CONFIG],
+}
+_CONFIG_RX = {k: re.compile("|".join(v), re.I if k == "csharp" else 0) for k, v in CONFIG.items()}
+_ANNOTATED = re.compile(r'@Value\(\s*"\$\{[^}]*\}"\s*\)\s*(?:(?:private|public|protected|final|static)\s+)*'
+                        r"[\w<>\[\],.? ]+?\s+(\w+)\b")  # fmt: skip
+
+
+def reads_config(expr: str, lang: str) -> bool:
+    """Whether this expression reads configuration at run time."""
+    rx = _CONFIG_RX.get(lang)
+    return bool(rx and rx.search(expr))
+
+
+def assignments(text: str, name: str) -> list[str]:
+    """The right-hand sides assigned to `name` (or self.name / this.name) in this text, and for a Java field or
+    parameter with Spring's @Value, the annotation."""
+    out = [m.group(0) for m in _ANNOTATED.finditer(text) if m.group(1) == name]
+    rx = re.compile(r"(?<![\w.])(?:(?:self|this)\.)?" + re.escape(name)
+                    + r"\s*(?::=|(?<![=!<>])=(?!=))\s*([^;\n]+)")  # fmt: skip
+    out += [m.group(1).strip() for m in rx.finditer(text)]
     return out

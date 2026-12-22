@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- A CNSA 2.0 policy pack: `--policy cnsa` turns on the new `cnsa-not-compliant` rule (off in `default`),
+  which grades keys, certificates, TLS, SSH and IKEv2 endpoints and algorithms in code against the NSA's
+  CNSA 2.0 suite (ML-KEM-1024, ML-DSA-87, LMS, XMSS, AES-256, SHA-384/512) and the CNSA 1.0 floor (RSA 3072,
+  P-384). Algorithms in neither suite are medium, CNSA 1.0 low, and both high after the year by which the
+  system's kind (signing, web, networking, os, niche, custom) must use CNSA 2.0 exclusively. Sources declare
+  their kind with `tags: {cnsa_category: ...}`, applications with `risk: {cnsa_category: ...}`. Default policy
+  2026.12.8.
+- Crypto-agility per application: each call the `code` collector reads records where its algorithm comes
+  from: written at the call, a constant, configuration read at run time (environment variables,
+  configuration files, Spring `@Value` and `Environment`, .NET `IConfiguration` and `IOptions`, Django
+  settings, `config` packages, OpenSSL `NCONF`), or not known. `keycensus pqc-plan`, the MCP `pqc_plan` tool
+  and the report's migration order add them up per application into a verdict: whether swapping its
+  algorithms is a code change or a configuration change. Unresolved calls now include ones whose argument
+  is a call, such as `hashlib.new(os.getenv("ALG"))`. The labelled corpus gains configuration cases in five
+  languages; docs/CODE-ANALYSIS.md has the table.
+
 ## 0.29.0 — 2026-12-22
 
 Fixes made only after a person approves them, code analysis that tells code from strings and follows

@@ -1064,6 +1064,9 @@ def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None =
     from .copies import findings as copy_findings  # noqa: PLC0415 (cross-asset: needs every key)
 
     findings += copy_findings(assets, policy, skip)
+    from .cnsa import findings as cnsa_findings  # noqa: PLC0415 (categories can come from applications later)
+
+    findings += cnsa_findings(assets, policy, skip)
     from .fix_owner import annotate  # noqa: PLC0415
 
     annotate(findings, assets)

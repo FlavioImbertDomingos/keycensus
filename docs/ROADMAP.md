@@ -17,7 +17,10 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Crypto-agility per application | implemented (measured on the labelled corpus: 17 of 17 calls read from configuration found, none wrongly) | Each code call records whether its algorithm is written at the call, comes from a constant, is read at run time from configuration (environment variables, configuration files, Spring, .NET, Django and `config` packages, directly or through one assignment) or is not known. `keycensus pqc-plan`, the MCP tool and the report add them up per application, over the repositories it uses, into a verdict: a code change or a configuration change to swap its algorithms. See [CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from). |
+| CNSA 2.0 policy pack | implemented | `--policy cnsa` turns on `cnsa-not-compliant`: keys, certificates, endpoints (TLS, SSH, IKEv2) and code graded against CNSA 2.0 and the CNSA 1.0 floor; medium for algorithms in neither suite, low for CNSA 1.0, high after the date by which the system's kind must use CNSA 2.0 exclusively. A source (`tags: {cnsa_category: ...}`) or an application (`risk: {cnsa_category: ...}`) declares its kind; otherwise 2033, marked assumed. The pack names the NSA documents its dates come from. |
 
 ## Now: 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
 
@@ -171,7 +174,6 @@ Voltage reads export files and stays complete-or-failed.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Crypto-agility per application | planned | For each application, the code call sites where the algorithm is written at the call, where it comes from a constant, and where it is read at run time from configuration (an unresolved call whose value comes from a config file, environment variable or Spring, .NET or Go settings), with the share of each. The report and `pqc-plan` show it next to the application's quantum exposure, so an application that needs code changes to swap algorithms is told apart from one that needs a configuration change. Measured on the labelled code corpus, like the code analysis. |
 
 Microsoft will publish an updated quantum-safe plan and roadmap in late January 2027, after moving its target for its own critical products and services to the end of 2027. Dates in it that change Windows, AD CS or TLS defaults will be added here.
 
@@ -218,7 +220,6 @@ one signed approval per write, and every step in the audit log.
 |---|---|---|
 | CycloneDX 1.7, keeping 1.6 | integration-tested (0.13.0; read back by Dependency-Track 5.1.2 in CI) | `--cbom-version 1.7` output validates against the 1.7 schema; algorithm names are normalised with the CycloneDX Cryptography Registry. |
 | NIST / CISA minimum elements | planned | A mapping table from the CBOM to the minimum elements, once the guidance under EO 14412 is published. |
-| CNSA 2.0 policy pack | planned | `--policy cnsa` grades keys, certificates, endpoints and code against NSA's CNSA 1.0 floor (RSA 3072 and larger, ECDH and ECDSA on P-384, AES-256, SHA-384 or SHA-512) and CNSA 2.0 (ML-KEM-1024, ML-DSA-87, LMS and XMSS for firmware, AES-256, SHA-384 or SHA-512), with a `cnsa-not-compliant` finding that names the algorithm and what to move to. Each application or source can declare its CNSA 2.0 category (software and firmware signing, web browsers, servers and cloud services, networking equipment, operating systems, niche equipment, custom and legacy) so the finding takes that category's dates from the NSA's CNSA 2.0 advisory. Dates are checked against the advisory, and the pack says which version of it they come from. |
 
 ## Then: teams and scale
 

@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.7"         # bump on every change; every scan and finding records it
+version: "2026.12.8"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -94,6 +94,7 @@ rules:
   quantum-vulnerable-key-exchange: {enabled: true, severity: medium}  # TLS / SSH: harvest-now-decrypt-later
   hybrid-key-exchange:       {enabled: true, severity: info}   # allowed by NIST IR 8547, but temporary
   ssh-weak-algorithm:        {enabled: true, severity: high}
+  cnsa-not-compliant:        {enabled: false, severity: medium}   # NSA CNSA 2.0; on in the cnsa pack (--policy cnsa)
   ike-weak-algorithm:        {enabled: true, severity: high}    # VPN gateway accepts DH 1/2/5, DES, 3DES, MD5 or SHA-1
   quantum-vulnerable-host-key: {enabled: true, severity: low}    # SSH server with no ssh-mldsa44-ed25519 host key
   ssh-experimental-pq-key:   {enabled: true, severity: medium}   # OpenSSH 10.4/10.5 hybrid key format, rejected by 10.6+

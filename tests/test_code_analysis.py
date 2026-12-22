@@ -182,7 +182,9 @@ def test_unresolved_calls_are_listed_unless_ignored():
     )
     ignored, unresolved = [], []
     scan_api(java, "java", "A.java", False, ignored, unresolved=unresolved)
-    assert unresolved == [{"file": "A.java", "line": 2, "api": "Cipher", "argument": "c.transformation()"}]
+    assert unresolved == [
+        {"file": "A.java", "line": 2, "api": "Cipher", "argument": "c.transformation()", "origin": "unknown"}
+    ]
 
 
 def test_collector_puts_unresolved_calls_in_coverage_report_doctor_and_redaction(tmp_path):
@@ -196,7 +198,15 @@ def test_collector_puts_unresolved_calls_in_coverage_report_doctor_and_redaction
         {"file": "app.py", "line": 3, "api": "hashlib.new", "language": "python", "confidence": "medium", "via": "ALG"}
     ]
     assert r.coverage.unresolved == [
-        {"file": "app.py", "line": 4, "api": "hashlib.new", "argument": "cfg['hash']", "repository": str(tmp_path)}
+        {
+            "file": "app.py",
+            "line": 4,
+            "api": "hashlib.new",
+            "argument": "cfg['hash']",
+            "origin": "configuration",
+            "from": "cfg['hash']",
+            "repository": str(tmp_path),
+        }
     ]
     inv = Inventory(generated_at=utcnow(), sources=[r])
     record = json.loads(json.dumps(inv.to_dict()))["sources"][0]

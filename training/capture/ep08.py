@@ -41,7 +41,7 @@ S.append(
         """keycensus rules lists every rule in a pack with its severity and whether it is on. There are
              rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and
              validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs,
-             crypto libraries, and the P-256 CA changes in Windows and the browsers. Most are on by default;
+             crypto libraries, the P-256 CA changes in Windows and the browsers, and CNSA 2.0. Most are on by default;
              a few, such as ignore without reason, are off until you turn them on.""",
         "The rules",
     )
@@ -162,10 +162,11 @@ S.append(
 S.append(
     seg(
         s.doc(POL, "### Built-in packs", upto="## Cryptoperiods", name="builtin"),
-        """Two packs are built in. Default is a conservative reading of PCI DSS 4.0.1 and the NIST
+        """Three packs are built in. Default is a conservative reading of PCI DSS 4.0.1 and the NIST
              publications, with severities that do not change with the date. nist-pqc is the default plus
              NIST IR 8547's dates: from 2031 quantum-vulnerable encryption and key exchange become high, and from
-             2036 critical.""",
+             2036 critical. cnsa is the default plus the NSA's CNSA 2.0 suite, for national security systems
+             and their suppliers, with a deadline for each kind of system.""",
     )
 )
 

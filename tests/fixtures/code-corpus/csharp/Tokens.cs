@@ -36,7 +36,7 @@ namespace Acme.Payments
 
         public HashAlgorithm Configured()
         {
-            return HashAlgorithm.Create(settings.HashName); // unresolved
+            return HashAlgorithm.Create(settings.HashName); // unresolved origin: configuration
         }
 
         public HashAlgorithm ByName()

@@ -138,6 +138,25 @@ application claims are counted and not ranked; link them first ([LINKING.md](LIN
 Z is a planning assumption, not a prediction. The order is in the report under "Post-quantum readiness",
 and the MCP `pqc_plan` tool returns it with `by: application`.
 
+For an application whose code the `code` collector scanned, the plan also says whether swapping its
+algorithms is a code change (the algorithm is written in the code or a constant) or a configuration change
+(it is read from an environment variable, a configuration file or framework settings):
+
+```
+    - algorithms in its code: mostly code to swap (12 call(s) set the algorithm in code, 3 read it from configuration)
+```
+
+A code change needs a release; a configuration change needs a deployment, once the application's libraries
+support post-quantum algorithms. It does not change the order. See
+[CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from).
+
+## CNSA 2.0
+
+For U.S. national security systems, and those who supply them, the NSA's CNSA 2.0 sets a stricter target
+than NIST: ML-KEM-1024 and ML-DSA-87 only, with a date per kind of system (software and firmware signing and
+networking equipment by 2030; browsers, servers, cloud services, operating systems and custom applications
+by 2033). `keycensus scan --policy cnsa` grades against it; see [POLICY.md](POLICY.md#cnsa-20).
+
 ## What keycensus does not cover yet
 
 - The NIST and CISA CBOM guidance called for by EO 14412 is not published yet. The CBOM is
@@ -154,6 +173,9 @@ and the MCP `pqc_plan` tool returns it with `by: application`.
   https://home.treasury.gov/system/files/136/G7-CEG-Quantum-Roadmap.pdf
 - Executive Order 14412, *Securing the Nation Against Advanced Cryptographic Attacks*, 22 June 2026
   (summary with section references: https://blog.cloudflare.com/post-quantum-eo-2026)
+- NSA, *Announcing the Commercial National Security Algorithm Suite 2.0* and the CNSA 2.0 FAQ:
+  https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF; and *Immediate Actions
+  to Push Toward Post-Quantum*, 2 December 2026: https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/
 - DigiCert, *Quantum Readiness Outlook*, 23 July 2026:
   https://www.digicert.com/news/quantum-security-deployment-remains-stuck
 

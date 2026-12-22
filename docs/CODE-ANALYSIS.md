@@ -75,6 +75,52 @@ time, passed through two functions), the call is listed in the source's coverage
 API, argument), in the report under "Calls the code scan could not read", in `keycensus doctor`, and by the
 MCP `coverage` tool. Nothing is guessed: these calls are not in the inventory. Check each one, or make the
 name a constant so the next scan reads it. A `keycensus:ignore` marker on the line takes it off the list.
+The argument can be a name, with subscripts, and one call with simple arguments (`os.getenv("ALG")`).
+
+## Where the algorithm comes from
+
+Each call also records where its algorithm comes from, which says what it takes to swap it:
+
+| Origin | Means | To swap it |
+|---|---|---|
+| `code` | written at the call, or passed as a literal to a wrapper function | a code change |
+| `constant` | a named constant | a code change |
+| `configuration` | read at run time from an environment variable, a configuration file or framework settings | a configuration change |
+| `unknown` | a variable the analysis could not follow | not known |
+
+`configuration` is an unresolved call whose argument reads configuration, or a name with one assignment that
+does: in the same file, or for a constant-style or qualified name (`TOKEN_DIGEST`, `Config.DIGEST`), the only
+assignment to it in another file of the language. Spring's `@Value("${...}")` on a field counts as that
+field's assignment. What counts as reading configuration:
+
+| Language | Reads |
+|---|---|
+| Python | `os.environ`, `os.getenv`, `decouple.config`, `env("...")`, and `config`, `settings`, `conf`, `options` and similar objects (Django settings, `configparser`) |
+| Java, Kotlin | `System.getenv`, `System.getProperty`, Spring `Environment.getProperty` and `@Value`, `Properties.getProperty`, `ResourceBundle.getString`, and the same objects |
+| JavaScript, TypeScript | `process.env`, `import.meta.env`, `config.get` (the `config` and `nconf` packages), and the same objects |
+| C# | `Environment.GetEnvironmentVariable`, `IConfiguration["..."]`, `GetValue<>`, `GetSection`, `IOptions<>.Value`, `ConfigurationManager.AppSettings`, and the same objects |
+| C, C++ | `getenv`, `secure_getenv`, OpenSSL `NCONF_get_string` and `CONF_get_string`, `config_get*` and `config_lookup*` |
+
+Go picks algorithms by calling a package (`sha256.New()`) rather than by name, so a Go call's origin is
+`code`. Calls in test files are left out.
+
+Algorithm assets carry their call sites' origins in `extra.origins`, and unresolved calls their `origin`
+and, for `configuration`, `from` (the expression or assignment that reads it). `keycensus pqc-plan`, the
+MCP `pqc_plan` tool and the report's migration order add them up for each application, over the
+repositories whose algorithm assets the application uses:
+
+```
+ 2. billing  [next]  owner: billing-team
+    ...
+    - algorithms in its code: code change to swap (every algorithm is set in the code)
+```
+
+The verdict is `code change` when every algorithm the analysis could follow is set in the code,
+`configuration change` when every one is read from configuration, `mostly code` or `mostly configuration`
+otherwise, and `not known` when it could follow none. In JSON, `agility` has the counts, each origin's share,
+`configurable_share` (configuration out of the calls it could follow) and the repositories. An application
+whose swap is a code change needs a release to move to post-quantum algorithms; one whose swap is a
+configuration change needs a deployment, once its libraries support them.
 
 ## Confidence
 
@@ -93,20 +139,22 @@ says so in its `additionalContext`.
 
 Measured on the labelled corpus in `tests/fixtures/code-corpus`: a few files per language, each line written
 to test one case (a direct call, a constant, a wrapper, an API name inside a string or a comment, a call the
-analysis is known to miss). A result is a file, a line and an algorithm label. "Before" is the line-by-line
-matching of 0.28; "now" is this analysis. The test suite fails if this table and
+analysis is known to miss, an algorithm read from configuration). A result is a file, a line and an algorithm
+label. "Before" is the line-by-line matching of 0.28; "now" is this analysis. "Read from configuration"
+counts the calls labelled as such that the analysis found, and any other call it wrongly said reads
+configuration. The test suite fails if this table and
 `python tests/code_accuracy.py` disagree.
 
 <!-- accuracy:start -->
-| Language | Labelled results | Precision before | Recall before | Precision now | Recall now | Unresolved calls listed |
-|---|---|---|---|---|---|---|
-| Python | 14 | 42% | 36% | 100% | 93% | 3 of 3 |
-| Java | 9 | 25% | 11% | 100% | 89% | 2 of 2 |
-| Go | 6 | 44% | 67% | 100% | 83% | 0 of 0 |
-| JavaScript / TypeScript | 8 | 33% | 25% | 100% | 88% | 2 of 2 |
-| C# | 5 | 25% | 20% | 100% | 80% | 1 of 1 |
-| C / C++ | 5 | 33% | 20% | 100% | 100% | 1 of 1 |
-| All | 47 | 37% | 30% | 100% | 89% | 9 of 9 |
+| Language | Labelled results | Precision before | Recall before | Precision now | Recall now | Unresolved calls listed | Read from configuration |
+|---|---|---|---|---|---|---|---|
+| Python | 14 | 42% | 36% | 100% | 93% | 9 of 9 | 6 of 6 |
+| Java | 9 | 25% | 11% | 100% | 89% | 6 of 6 | 3 of 3 |
+| Go | 6 | 44% | 67% | 100% | 83% | 0 of 0 | none labelled |
+| JavaScript / TypeScript | 8 | 33% | 25% | 100% | 88% | 5 of 5 | 3 of 3 |
+| C# | 5 | 25% | 20% | 100% | 80% | 4 of 4 | 3 of 3 |
+| C / C++ | 5 | 33% | 20% | 100% | 100% | 4 of 4 | 2 of 2 |
+| All | 47 | 37% | 30% | 100% | 89% | 28 of 28 | 17 of 17 |
 <!-- accuracy:end -->
 
 The corpus was written together with the analysis, so treat these figures as what it can do on the cases it
@@ -134,7 +182,8 @@ To see every miss and every false result:
 python tests/code_accuracy.py --detail
 ```
 
-To add a case, write the line in a corpus file with `expect: <labels>` or `unresolved` in a comment on it
+To add a case, write the line in a corpus file with `expect: <labels>`, `unresolved` or
+`unresolved origin: configuration` in a comment on it
 ([the corpus README](../tests/fixtures/code-corpus/README.md)), run the script, and paste its table above.
 
 ## What it is not

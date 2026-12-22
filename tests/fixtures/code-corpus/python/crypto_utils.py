@@ -51,7 +51,7 @@ def outer(data):
 
 
 def configured_digest(settings, data):
-    return hashlib.new(settings["hash"], data)  # unresolved
+    return hashlib.new(settings["hash"], data)  # unresolved origin: configuration
 
 
 def loop_digests(data):

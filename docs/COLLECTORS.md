@@ -896,7 +896,10 @@ last matching line wins). `keycensus triage` uses them as the owner when no appl
 Detection covers each language's standard APIs and the libraries listed; other crypto libraries are not
 read. A call whose algorithm comes from configuration at run time (`Cipher.getInstance(name)` with `name` read
 from a settings file) cannot be read from the code: it is listed with the source's coverage as unresolved,
-shown in the report under "Calls the code scan could not read" and counted by `keycensus doctor`. The
+with `origin: configuration` and what reads it, shown in the report under "Calls the code scan could not
+read" and counted by `keycensus doctor`. Each call's origin (in code, a constant, configuration) adds up per
+application to whether swapping its algorithms is a code or a configuration change
+([CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from)). The
 collector reads the working tree, not git history: pair it with gitleaks or trufflehog for secrets that were
 committed and removed. Scanning two open-source JWT libraries (node-jsonwebtoken, jjwt) took 0.2 and 1.1
 seconds; every key found was a test key, correctly flagged as such.

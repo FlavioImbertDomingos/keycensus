@@ -94,6 +94,12 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Transitioning the use of cryptographic algorithms and key lengths",
         "why": "3DES disallowed after 2023; SHA-1 signatures disallowed; RSA/DSA/DH < 2048 disallowed.",
     },
+    "CNSA-2.0": {
+        "framework": "NSA CNSA 2.0",
+        "title": "National security systems use the CNSA 2.0 algorithms, by a date for each kind of system",
+        "why": "ML-KEM-1024, ML-DSA-87, LMS or XMSS, AES-256 and SHA-384 or SHA-512; CNSA 1.0 (RSA 3072, P-384) "
+        "only until the system's category must use CNSA 2.0 exclusively.",
+    },
     "NIST-IR-8547": {
         "framework": "NIST IR 8547 (final, October 2026)",
         "title": "Transition to Post-Quantum Cryptography Standards",

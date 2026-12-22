@@ -469,6 +469,18 @@ class Hit:
     via: str | None = None  # the constant or wrapper it was followed through
 
 
+def _one_line(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()[:120]
+
+
+def hit_origin(h: Hit) -> str:
+    """`code` when the algorithm is written at the call, or passed as a literal to a wrapper; `constant` when it
+    comes from a named constant: either way, swapping it is a code change."""
+    if h.confidence == "high" or (h.via and "() at " in h.via):
+        return "code"
+    return "constant"
+
+
 @dataclass
 class _Group:
     hits: list[Hit] = field(default_factory=list)
@@ -702,11 +714,32 @@ class Analysis:
                 if (f.rel, i) in self.wrapper_sites:
                     continue  # read at each call of the wrapper instead
                 if i >= len(orig) or not ignore_marker(orig, i)[0]:
-                    unresolved.append({"file": f.rel, "line": i + 1, "api": api, "argument": arg})
+                    unresolved.append({"file": f.rel, "line": i + 1, "api": api, "argument": arg,
+                                       **self._origin(f, arg), **({"test": True} if f.test else {})})  # fmt: skip
         for f, view, orig in views:
             hits += self._wrapper_calls(f, view, orig, wrappers.get(f.lang, {}), ignored, unresolved)
         unresolved.sort(key=lambda r: (r["file"], r["line"]))
         return hits, ignored, unresolved[: self.MAX_UNRESOLVED]
+
+    def _origin(self, f: _File, arg: str) -> dict[str, str]:
+        """Where an algorithm the analysis could not read comes from: `configuration` when the argument reads
+        an environment variable, a configuration file or framework settings, directly or through one
+        assignment (in this file; for a constant-style or qualified name, also the only assignment to it in
+        another file of the language); else `unknown`."""
+        if ca.reads_config(arg, f.lang):
+            return {"origin": "configuration", "from": arg[:120]}
+        name = re.sub(r"\(.*$|\[.*$", "", arg).split(".")[-1]
+        if not name or not re.fullmatch(r"[A-Za-z_]\w*", name):
+            return {"origin": "unknown"}
+        for rhs in ca.assignments(f.load(), name):
+            if ca.reads_config(rhs, f.lang):
+                return {"origin": "configuration", "from": _one_line(rhs if rhs.startswith("@") else f"{name} = {rhs}")}
+        if not ("." in arg or name.isupper()):
+            return {"origin": "unknown"}  # a local name: another file's assignment to the same name is not it
+        elsewhere = [r for g in self.files if g is not f and g.lang == f.lang for r in ca.assignments(g.load(), name)]
+        if len(elsewhere) == 1 and ca.reads_config(elsewhere[0], f.lang):
+            return {"origin": "configuration", "from": _one_line(f"{name} = {elsewhere[0]}")}
+        return {"origin": "unknown"}
 
     def _find_wrappers(self, f: _File, pview: ca.View, wrappers: dict[str, dict[str, _Wrapper]]) -> None:
         """A function whose parameter is the algorithm of a crypto API call is a wrapper for that call."""
@@ -772,7 +805,8 @@ class Analysis:
                 if not new and missing:
                     if not (ignore_marker(orig, i)[0] if i < len(orig) else False):
                         unresolved.append({"file": f.rel, "line": i + 1, "api": f"{w.pattern.api} via {w.name}()",
-                                           "argument": missing[:120]})  # fmt: skip
+                                           "argument": missing[:120], **self._origin(f, missing),
+                                           **({"test": True} if f.test else {})})  # fmt: skip
                     continue
                 _keep(out, new, orig, i, f.rel, ignored, self.require_reason)
         return out
@@ -937,6 +971,11 @@ class CodeCollector(Collector):
                     **({"test": True} if h.test else {}),
                     **({"confidence": h.confidence, "via": h.via} if h.confidence != "high" else {})}
                    for h in hs[:200]]  # fmt: skip
+            origins: dict[str, int] = {}
+            for h in hs:
+                if not h.test:
+                    o = hit_origin(h)
+                    origins[o] = origins.get(o, 0) + 1
             out.append(self.asset(
                 kind="algorithm", name=f"{label} in {root.name}", native_id=f"code:{root}:{label}",
                 algorithm=alg, key_size=size, curve=curve, key_type="algorithm",
@@ -944,6 +983,7 @@ class CodeCollector(Collector):
                 location=str(root), state="active",
                 extra={"mode": mode, "scheme": scheme, "hash": hsh, "occurrences": occ, "occurrence_count": len(hs),
                        "files": len({h.file for h in hs}), "languages": sorted({h.language for h in hs}),
+                       "origins": origins,
                        "only_in_tests": all(h.test for h in hs), "repository": str(root),
                        "confidence": "high" if any(h.confidence == "high" for h in hs) else "medium",
                        **({"ignore_without_reason": [{"file": h.file, "line": h.line} for h in hs
