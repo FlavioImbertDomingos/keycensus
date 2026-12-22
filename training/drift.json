@@ -15,13 +15,13 @@
      "text": "Here is the problem. Keys and certificates are spread across hardware security modules, cloud key services, Vault, files on servers, source code, load balancers and Kubernetes. Most organizations cannot say how many they have, where they are, or which application breaks if one of them is revoked. Two deadlines make that urgent. PCI DSS 4.0.1 requirement 12.3.3 asks for an inventory of the cipher suites and protocols in use, reviewed at least once a year, and it has been in force since March 2025. And NIST IR 8547 deprecates RSA, elliptic-curve and Diffie-Hellman cryptography after 2030 and disallows it after 2035, because a large quantum computer could break it. You cannot plan a migration for keys you have not counted."
     },
     {
-     "content": "ef638dfe9df82f48",
+     "content": "d84cc66874da9686",
      "deps": [],
      "image": "03-flow.png",
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "21a5793cbf0d50e1",
+     "content": "b954cab7556f4bb2",
      "deps": [
       {
        "file": "docs/3d/index.html",
@@ -684,7 +684,7 @@
      "text": "SSH servers send their banner and their algorithm lists in the clear before any login. KeyCensus reads exactly that and disconnects: no authentication. It records the key exchange a current OpenSSH client would choose, so a server offering mlkem768x25519 or sntrup761x25519 is hybrid, and it flags SHA-1 key exchange, ssh-rsa signatures, DSA, CBC ciphers and weak MACs."
     },
     {
-     "content": "5e537c6db6f444e3",
+     "content": "65d428570cdc19d1",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
@@ -1622,7 +1622,7 @@
      "text": "The CBOM is a CycloneDX 1.6 cryptographic bill of materials, or 1.7 if you ask. Each key, certificate, protocol and algorithm is a component with its crypto properties: here a key's type, size, state, dates, whether it is in hardware, and a reference to its algorithm component. KeyCensus properties carry what CycloneDX has no field for, such as the source and the quantum class. Findings become vulnerabilities with their controls. Dependency-Track and other CycloneDX tools read it as it is."
     },
     {
-     "content": "676425930edffdd8",
+     "content": "8e87b5f78e164180",
      "deps": [
       {
        "file": "docs/SARIF.md",
@@ -1787,5 +1787,5 @@
    "title": "KeyCensus training 11: Outputs, automation and AI agents"
   }
  },
- "recorded_with": "0.28.0"
+ "recorded_with": "0.29.0"
 }
