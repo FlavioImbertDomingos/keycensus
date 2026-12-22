@@ -63,8 +63,9 @@ CIDR=10.20.0.0/24 POLICIES=keycensus-secrets,keycensus ./deploy/vault/keycensus-
 ```
 
 `CIDR` binds both the secret ID and the tokens to the scanner's network, so a copied secret ID is useless
-elsewhere. `POLICIES=keycensus-secrets,keycensus` also attaches the scanning policy when keycensus inventories
-this Vault, so the `vault` source needs no token of its own. Then store the credentials:
+elsewhere. The AppRole token is only used to read credentials: a `vault` source that inventories this same
+Vault still needs its own `token` reference (`token_env`, `token_file`, or a `token_vault` path holding a
+token with the [`keycensus-policy.hcl`](../deploy/vault/keycensus-policy.hcl) policy). Then store the credentials:
 
 ```
 vault kv put secret/keycensus/luna-payments pin=...

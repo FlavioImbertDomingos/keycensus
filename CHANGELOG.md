@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.29.0 — 2026-12-22
+
+Fixes made only after a person approves them, code analysis that tells code from strings and follows
+constants and wrappers, IPsec / IKEv2 VPN gateways, hybrid post-quantum SSH keys, the P-256 CA distrust in
+Windows, Edge, Firefox and Apple as well as Chrome, and a TLS 1.3 check.
+
 - New `ike` source for IPsec / IKEv2 VPN gateways (UDP 500 or 4500), and `ike` ports in the `network`
   collector (not in its default ports). From IKE_SA_INIT, before any authentication, it records the
   encryption, PRF, integrity and Diffie-Hellman group a gateway picks, and whether it adds ML-KEM as an

@@ -18,8 +18,9 @@ keycensus link -c keycensus.yml -i out/inventory.json -o out -f sarif
 * Levels: critical and high are `error`, medium is `warning`, low and info are `note`. Rules also carry
   `security-severity` (critical 9.5, high 8.0, medium 5.5, low 2.0; info has none), which GitHub uses to label
   alerts critical, high, medium or low.
-* `precision` is `medium` for rules whose findings all come from the `code` collector, which matches patterns
-  and does not follow variables, and `high` otherwise.
+* `precision` is `medium` for rules whose findings all come from the `code` collector, which follows
+  constants and one level of wrapper functions but not values read at run time (see
+  [CODE-ANALYSIS.md](CODE-ANALYSIS.md)), and `high` otherwise.
 * A partial fingerprint per result, from the rule and the asset id, so GitHub keeps one alert per finding from
   scan to scan instead of opening a new one each time.
 * `automationDetails.id` is `keycensus/` for every scan, so a new policy pack version updates the same set of
