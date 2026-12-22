@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 22 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the Chrome P-256 check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 23 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the P-256 CA check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -61,13 +61,13 @@ full list in a format auditors and other tools can read.
 
 | Capability | Details |
 |---|---|
-| Discovers | 22 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, TLS, LDAP and SSH endpoints, whole network ranges |
+| Discovers | 23 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, TLS, LDAP and SSH endpoints, IPsec VPN gateways, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
-| Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). The one write is tickets in Jira or ServiceNow, behind `--apply` |
+| Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). It writes only tickets in Jira or ServiceNow (behind `--apply`) and, when you turn actions on, two kinds of fix that a person has signed for |
 
 <img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
@@ -278,7 +278,8 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |
 | Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants and wrapper functions and skipping strings and comments ([accuracy](docs/CODE-ANALYSIS.md)) | Integration-tested |
 | Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
-| Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH; discovery across CIDR ranges | Integration-tested |
+| Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH (including hybrid post-quantum host keys); discovery across CIDR ranges | Integration-tested |
+| VPN gateways | IPsec / IKEv2: encryption, integrity and DH group a gateway accepts, and ML-KEM as an additional key exchange (RFC 9370), read before any login | Implemented (checked against strongSwan 6.0.4) |
 
 "Integration-tested" means run in CI against a real implementation or an emulator; "implemented" means
 tested against recorded or documented API responses. Each collector's test bed and limits are in
@@ -294,9 +295,9 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Algorithms and key sizes | DES, 3DES, RC4; RSA below 2048, ECC below 224, AES below 128; SHA-1 or MD5 signatures | PCI 3.5.1, 3.7.1, 4.2.1; NIST 800-131A |
 | Key lifecycle | Older than its cryptoperiod, rotation off, no creation date | PCI 3.7.4; NIST 800-57 |
 | Key protection | Exportable, in software instead of an HSM, world-readable key files, the same private key in several places | PCI 3.6.1, 3.6.1.2 to 3.6.1.4, 3.7.3 |
-| Certificates | Expired or expiring, self-signed, unexpected issuer in CT logs, chains Chrome stops trusting on 2027-03-15 | PCI 4.2.1, 4.2.1.1 |
-| Protocols | TLS below 1.2, weak cipher suites, no forward secrecy, weak SSH algorithms, LDAP without StartTLS; old versions the scanning host could not test are reported as not tested, never as refused | PCI 4.2.1, 12.3.3 |
-| Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange; hybrids noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
+| Certificates | Expired or expiring, self-signed, unexpected issuer in CT logs, chains with a P-256 CA key that Windows (2027-02-23), Chrome, Edge, Firefox and Apple (2027-03-15) stop trusting | PCI 4.2.1, 4.2.1.1 |
+| Protocols | TLS below 1.2 or without 1.3, weak cipher suites, no forward secrecy, weak SSH algorithms, VPN gateways that accept DH groups 1, 2 or 5, 3DES or SHA-1, LDAP without StartTLS; old versions the scanning host could not test are reported as not tested, never as refused | PCI 4.2.1, 12.3.3 |
+| Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange in TLS, SSH and IKEv2, SSH servers without a post-quantum host key; hybrids (ML-KEM key exchange, ML-DSA SSH keys) noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
 | PKI and platforms | AD CS templates that allow weak keys, cert-manager reusing private keys | PCI 3.7.1, 3.7.4 |
 | Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
 | Crypto libraries | OpenSSL past its end of support; library versions that cannot offer post-quantum key exchange, or only if enabled | PCI 12.3.4, 6.3.3, 12.3.3; NIST IR 8547 |

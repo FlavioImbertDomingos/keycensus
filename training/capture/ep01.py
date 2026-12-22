@@ -64,8 +64,8 @@ S.append(
             [
                 (
                     "Sources",
-                    "HSMs, key managers, cloud KMS, PKI, load balancers, Kubernetes, files, code, hosts, TLS and SSH "
-                    "endpoints",
+                    "HSMs, key managers, cloud KMS, PKI, load balancers, Kubernetes, files, code, hosts, TLS, SSH and "
+                    "VPN endpoints",
                     "#0a5cff",
                 ),
                 (
@@ -76,7 +76,7 @@ S.append(
                 ),
                 (
                     "Analysis",
-                    "Policy packs, post-quantum dates, Chrome's CA changes, who uses each key, PCI DSS scope",
+                    "Policy packs, post-quantum dates, the P-256 CA changes, who uses each key, PCI DSS scope",
                     "#ffb400",
                 ),
                 (
