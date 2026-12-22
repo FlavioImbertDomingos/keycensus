@@ -16,7 +16,8 @@ Inputs, all public:
 * CCADB's own "Public Key Algorithm" column, for what is left (marked "key_from": "ccadb")
 
 Kept: CA certificates that at least one of the Chrome, Microsoft, Mozilla and Apple root programs trusts
-(CCADB status "Included" for roots, "Trusted" for subordinate CAs), not revoked and not expired. Each entry
+(CCADB status "Included" for roots, "Trusted" for subordinate CAs, and Microsoft's "NotBefore", whose roots
+still anchor older certificates), not revoked and not expired. Each entry
 lists those programs in "programs". Certificates that share a key (cross-signs, re-issues) are one entry,
 keyed by the subject key identifier, because the rules are about the key.
 """
@@ -31,6 +32,7 @@ import json
 import re
 import sys
 import urllib.request
+import warnings
 from datetime import UTC, date, datetime
 
 from cryptography import x509
@@ -46,6 +48,9 @@ ROOT_PEMS = ("https://ccadb.my.salesforce-sites.com/mozilla/IncludedCACertificat
 CTLOGS = "https://ctlogs.dev/blog/post-quantum-tls-certificates/p256-cas-2026-12-05.csv"
 ANNOUNCEMENT = "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o"
 TRUSTED = {"Included", "Trusted"}
+# Microsoft's NotBefore: the root still anchors certificates issued before its cutoff, so it is still trusted
+# for chains that exist today, and Windows' removal of P-256 roots reaches it too.
+TRUSTED_BY = {"microsoft": TRUSTED | {"NotBefore"}}
 PROGRAMS = {"chrome": "Chrome Status", "microsoft": "Microsoft Status", "mozilla": "Mozilla Status",
             "apple": "Apple Status"}  # fmt: skip
 REVOKED = {"Revoked", "Parent Cert Revoked"}
@@ -88,6 +93,8 @@ def _ccadb_says_p256(r: dict) -> bool:
 
 
 def main() -> None:
+    # CCADB holds a few old certificates with a serial that is not positive; they are read, not trusted here
+    warnings.filterwarnings("ignore", message="Parsed a serial number which wasn't positive")
     today = datetime.now(UTC).date()
     records = list(csv.DictReader(io.StringIO(get(CCADB).decode("utf-8-sig"))))
     missing = [c for c in PROGRAMS.values() if records and c not in records[0]]
@@ -118,7 +125,7 @@ def main() -> None:
     trusted_skis: dict[str, set[str]] = {p: set() for p in PROGRAMS}
     p256: dict[str, dict] = {}
     for r in records:
-        progs = [p for p, col in PROGRAMS.items() if r[col] in TRUSTED]
+        progs = [p for p, col in PROGRAMS.items() if r[col] in TRUSTED_BY.get(p, TRUSTED)]
         if not progs or r["Revocation Status"] in REVOKED:
             continue
         not_after = ccadb_date(r["Valid To (GMT)"])
@@ -162,6 +169,9 @@ def main() -> None:
     disagree = [fp for fp in readable if not _is_p256(certs[fp])]
     by_prog = {p: sum(p in e["programs"] for e in p256.values()) for p in PROGRAMS}
     roots = {p: sum(p in e["programs"] and e["type"] == "root" for e in p256.values()) for p in PROGRAMS}
+    for e in sorted(p256.values(), key=lambda e: e["name"]):
+        if e["type"] == "root":
+            print(f"P-256 root: {e['name']} ({e['owner']}): {', '.join(e['programs'])}", file=sys.stderr)
     print(f"{len(p256)} P-256 CA keys, by program {by_prog}, roots {roots}; "
           f"{sum(e['key_from'] == 'ccadb' for e in p256.values())} known from CCADB's key column only; "
           f"ctlogs.dev lists {len(ctlogs)} certificates, {len(readable)} readable here, {len(disagree)} disagree "

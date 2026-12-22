@@ -74,7 +74,7 @@ def test_the_list_builder_records_every_program(monkeypatch, capsys):
     hidden = _cert("Key only in CCADB", hidden_key, rsa_key, aki=_ski(rsa_root).hex())
     all_in = {"Chrome": "Included", "Microsoft": "Included", "Mozilla": "Included", "Apple": "Included"}
     records = [
-        _row(win_root, "Windows-only ECC Root", "Root", {"Microsoft": "Included"}),
+        _row(win_root, "Windows-only ECC Root", "Root", {"Microsoft": "NotBefore"}),
         _row(rsa_root, "Everyone RSA Root", "Root", all_in),
         _row(inter, "Apple and Chrome ECC CA", "Intermediate", {"Chrome": "Trusted", "Apple": "Trusted"}),
         _row(hidden, "Key only in CCADB", "Intermediate", {"Mozilla": "Trusted"}, alg="EC secp256r1"),
