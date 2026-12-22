@@ -1,0 +1,33 @@
+# keycensus built-in pack: the default policy plus the NSA's CNSA 2.0 and CNSA 1.0 suites.
+#
+#   keycensus scan -c keycensus.yml --policy cnsa
+#
+# CNSA 2.0 is the NSA's algorithm suite for U.S. national security systems: ML-KEM-1024, ML-DSA-87, LMS and
+# XMSS for software and firmware signing, AES-256, SHA-384 and SHA-512. CNSA 1.0 (RSA 3072, P-384, AES-256,
+# SHA-384) is the interim floor until each kind of system must use CNSA 2.0 exclusively. This pack turns on
+# cnsa-not-compliant, which grades every key, certificate, endpoint and algorithm in code against both
+# (keycensus/analysis/cnsa.py; docs/POLICY.md has the dates per category).
+#
+# Dates: the NSA's CNSA 2.0 advisory (September 2022) and CNSA 2.0 FAQ, and the December 2, 2026 advisory
+# "Immediate Actions to Push Toward Post-Quantum", which asks for an inventory of algorithms outside both
+# suites and sets no new dates. Check them against the NSA's current documents before relying on them.
+
+name: cnsa
+version: "2026.12.0"
+effective: 2026-12-22
+review_by: 2027-06-30
+extends: default
+description: The default policy plus NSA CNSA 2.0, graded by each kind of system's date.
+references:
+  - id: CNSA-2.0
+    title: NSA, Announcing the Commercial National Security Algorithm Suite 2.0, and the CNSA 2.0 FAQ
+    url: https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF
+  - id: NSA-PQ-ACTIONS-2026
+    title: NSA, Immediate Actions to Push Toward Post-Quantum (December 2, 2026)
+    url: https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/
+
+rules:
+  cnsa-not-compliant:
+    enabled: true
+    severity: medium          # in neither suite; CNSA 1.0 is low; both are high after the category's date
+    references: [CNSA-2.0, NSA-PQ-ACTIONS-2026]

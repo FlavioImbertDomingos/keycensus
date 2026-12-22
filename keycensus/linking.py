@@ -54,7 +54,8 @@ class LinkingError(Exception):
 
 
 # ------------------------------------------------------------------ config -> applications
-RISK_KEYS = {"classification", "confidential_years", "exposure", "replacement", "migration_years"}
+RISK_KEYS = {"classification", "confidential_years", "exposure", "replacement", "migration_years", "cnsa_category"}
+CNSA_CATEGORIES = {"signing", "web", "networking", "os", "niche", "custom"}
 
 
 def _risk(raw: Any) -> dict[str, Any]:
@@ -67,6 +68,9 @@ def _risk(raw: Any) -> dict[str, Any]:
     if unknown:
         raise LinkingError(f"risk: unknown key(s) {', '.join(sorted(unknown))} (known: {', '.join(sorted(RISK_KEYS))})")
     out = dict(raw)
+    if "cnsa_category" in out and str(out["cnsa_category"]).lower() not in CNSA_CATEGORIES:
+        raise LinkingError(f"risk.cnsa_category must be one of {', '.join(sorted(CNSA_CATEGORIES))}: "
+                           f"{out['cnsa_category']!r}")  # fmt: skip
     for k in ("confidential_years", "migration_years"):
         if k in out:
             try:
@@ -322,6 +326,9 @@ def apply(inv: Inventory, entries: list[dict] | None, policy: Policy, base_dir=N
     if not apps:
         return
     link(inv, apps, auto_match=auto_match)
+    from .analysis.cnsa import refresh as cnsa_refresh  # noqa: PLC0415 (categories come from applications)
+
+    cnsa_refresh(inv, policy)
     inv.findings = [f for f in inv.findings if f.rule_id != "unlinked-asset"] + unlinked_findings(inv, policy)
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     inv.findings.sort(key=lambda f: (order.get(f.severity, 9), f.source, f.asset_name))

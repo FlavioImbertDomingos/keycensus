@@ -2,10 +2,10 @@
 
 A policy is a versioned **pack**: a YAML file with cryptoperiods (how long a key may live), certificate
 thresholds, and settings per rule, plus a version, an effective date, a review date and references.
-keycensus ships two packs, `default`
-([`keycensus/data/default-policy.yml`](../keycensus/data/default-policy.yml)) and `nist-pqc`
-([`keycensus/data/policies/nist-pqc.yml`](../keycensus/data/policies/nist-pqc.yml)), and you can write your
-own.
+keycensus ships three packs, `default`
+([`keycensus/data/default-policy.yml`](../keycensus/data/default-policy.yml)), `nist-pqc`
+([`keycensus/data/policies/nist-pqc.yml`](../keycensus/data/policies/nist-pqc.yml)) and `cnsa`
+([`keycensus/data/policies/cnsa.yml`](../keycensus/data/policies/cnsa.yml)), and you can write your own.
 
 ```bash
 keycensus policy show default                     # version, dates, references, every rule
@@ -85,6 +85,7 @@ differently if it has a `schedule:`. `policy show --as-of` shows what a pack doe
 |---|---|
 | `default` | Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547. Severities do not change with the date. |
 | `nist-pqc` | `default`, with the quantum findings graded up on NIST IR 8547's dates: from 2031-01-01 (deprecated after 2030) quantum-vulnerable encryption and key exchange are high and signatures medium; from 2036-01-01 (disallowed after 2035) they are critical and high. |
+| `cnsa` | `default` plus `cnsa-not-compliant`: every key, certificate, endpoint and algorithm in code graded against the NSA's CNSA 2.0 and CNSA 1.0 suites, by each kind of system's date ([below](#cnsa-20)). |
 
 ## Cryptoperiods
 
@@ -128,6 +129,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
 | `quantum-vulnerable-key-exchange` | TLS 1.3 group or SSH kex is classical (x25519, P-256, curve25519-sha256 …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
+| `cnsa-not-compliant` | off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20)) | medium (low for CNSA 1.0), high after the category's date | CNSA 2.0 |
 | `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, 4.2.1 |
 | `ssh-weak-algorithm` | SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs | high | SP 800-131A, 12.3.3 |
 | `quantum-vulnerable-host-key` | SSH server offers no hybrid post-quantum host key (`ssh-mldsa44-ed25519`): its signature could be forged by a quantum computer | low | IR 8547, 12.3.3 |
@@ -188,6 +190,53 @@ exchange is classical gets `quantum-vulnerable-key-exchange` (medium): recorded 
 harvest-now-decrypt-later case. A hybrid gets `hybrid-key-exchange` (info), because NIST IR 8547 allows
 hybrids but calls them temporary and expects a second move to ML-KEM only. A pure ML-KEM group gets
 nothing. The `tls-*` rules run only on TLS endpoints, never on SSH.
+
+### CNSA 2.0
+
+`--policy cnsa` turns on `cnsa-not-compliant`, for U.S. national security systems and the vendors and
+contractors who supply them, or anyone who wants the stricter target. It grades against two suites:
+
+| Suite | Algorithms |
+|---|---|
+| CNSA 2.0, the target | ML-KEM-1024, ML-DSA-87, LMS and XMSS (software and firmware signing), AES-256, SHA-384 and SHA-512 |
+| CNSA 1.0, the interim floor | RSA 3072 and larger, ECDH and ECDSA on P-384 (and P-521, which the NSA's December 2026 advisory also accepts), Diffie-Hellman 3072 and larger, AES-256, SHA-384 and SHA-512 |
+
+Anything in neither suite (P-256, X25519, Ed25519, RSA-2048, AES-128, ChaCha20, SHA-256, ML-KEM-768,
+ML-DSA-44 and -65, SLH-DSA, the hybrid ML-DSA-44 + Ed25519 SSH key) gets a medium finding. A CNSA 1.0
+algorithm gets a low one: it is allowed until the system's kind must use CNSA 2.0 exclusively. After that
+date both are high. For endpoints it reads the negotiated key exchange (TLS `SecP384r1MLKEM1024` or
+`MLKEM1024`, SSH `mlkem1024nistp384-sha384`, IKEv2 P-384 with ML-KEM-1024 are CNSA 2.0; P-384 alone is CNSA
+1.0) and the cipher suites (AES-256 with SHA-384). A certificate signed with SHA-256 is in neither suite,
+whatever its key. Code calls in test files are left out.
+
+The dates per kind of system, from the NSA's CNSA 2.0 advisory and FAQ (each year is read as its end):
+
+| `cnsa_category` | Kind of system | Support and prefer CNSA 2.0 by | Use it exclusively by |
+|---|---|---|---|
+| `signing` | Software and firmware signing | 2025 | 2030 |
+| `web` | Web browsers, servers and cloud services | 2025 | 2033 |
+| `networking` | Traditional networking equipment (VPNs, routers) | 2026 | 2030 |
+| `os` | Operating systems | 2027 | 2033 |
+| `niche` | Niche equipment | 2030 | 2033 |
+| `custom` | Custom applications and legacy equipment | | 2033 |
+
+New national security system acquisitions need CNSA 2.0 from 2027-01-01. Declare a source's kind with a tag,
+or an application's in its `risk:` block; an IKEv2 gateway counts as networking equipment. Anything else
+takes 2033 and its finding says the category was assumed:
+
+```yaml
+sources:
+  - name: build-signing-hsm
+    type: pkcs11
+    tags: {cnsa_category: signing}
+applications:
+  - name: payments-portal
+    risk: {cnsa_category: web}
+```
+
+On 2 December 2026 the NSA advised operators to accelerate the move without setting new dates, and asked
+them to flag algorithms outside both suites, which is what this rule lists. Check the dates against the
+NSA's current documents before relying on them; the pack names its sources.
 
 ## Examples
 
