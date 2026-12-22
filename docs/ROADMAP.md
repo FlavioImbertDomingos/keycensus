@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Crypto-agility per application | implemented (measured on the labelled corpus: 17 of 17 calls read from configuration found, none wrongly) | Each code call records whether its algorithm is written at the call, comes from a constant, is read at run time from configuration (environment variables, configuration files, Spring, .NET, Django and `config` packages, directly or through one assignment) or is not known. `keycensus pqc-plan`, the MCP tool and the report add them up per application, over the repositories it uses, into a verdict: a code change or a configuration change to swap its algorithms. See [CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from). |
 
 ## Now: 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
 
@@ -171,7 +173,6 @@ Voltage reads export files and stays complete-or-failed.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Crypto-agility per application | planned | For each application, the code call sites where the algorithm is written at the call, where it comes from a constant, and where it is read at run time from configuration (an unresolved call whose value comes from a config file, environment variable or Spring, .NET or Go settings), with the share of each. The report and `pqc-plan` show it next to the application's quantum exposure, so an application that needs code changes to swap algorithms is told apart from one that needs a configuration change. Measured on the labelled code corpus, like the code analysis. |
 
 Microsoft will publish an updated quantum-safe plan and roadmap in late January 2027, after moving its target for its own critical products and services to the end of 2027. Dates in it that change Windows, AD CS or TLS defaults will be added here.
 

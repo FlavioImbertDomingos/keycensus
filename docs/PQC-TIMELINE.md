@@ -138,6 +138,18 @@ application claims are counted and not ranked; link them first ([LINKING.md](LIN
 Z is a planning assumption, not a prediction. The order is in the report under "Post-quantum readiness",
 and the MCP `pqc_plan` tool returns it with `by: application`.
 
+For an application whose code the `code` collector scanned, the plan also says whether swapping its
+algorithms is a code change (the algorithm is written in the code or a constant) or a configuration change
+(it is read from an environment variable, a configuration file or framework settings):
+
+```
+    - algorithms in its code: mostly code to swap (12 call(s) set the algorithm in code, 3 read it from configuration)
+```
+
+A code change needs a release; a configuration change needs a deployment, once the application's libraries
+support post-quantum algorithms. It does not change the order. See
+[CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from).
+
 ## What keycensus does not cover yet
 
 - The NIST and CISA CBOM guidance called for by EO 14412 is not published yet. The CBOM is

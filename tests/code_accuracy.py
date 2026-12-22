@@ -4,7 +4,8 @@
     python tests/code_accuracy.py --detail   also list every miss and every false result
 
 A result is (file, line, label). The labels expected on a line follow `expect:` in a comment on that line; a
-line marked `unresolved` should be listed as a call whose algorithm could not be read.
+line marked `unresolved` should be listed as a call whose algorithm could not be read, and one marked
+`unresolved origin: configuration` as one whose algorithm is read from configuration at run time.
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ class Score:
     found: set = field(default_factory=set)
     unresolved_expected: set = field(default_factory=set)
     unresolved_found: set = field(default_factory=set)
+    config_expected: set = field(default_factory=set)
+    config_found: set = field(default_factory=set)
 
     @property
     def tp(self) -> int:
@@ -44,21 +47,23 @@ class Score:
         return self.tp / len(self.expected) if self.expected else 1.0
 
 
-def labels() -> dict[str, tuple[set, set]]:
-    """language -> (expected results, lines expected to be unresolved)."""
-    out: dict[str, tuple[set, set]] = {}
+def labels() -> dict[str, tuple[set, set, set]]:
+    """language -> (expected results, lines expected to be unresolved, of those, read from configuration)."""
+    out: dict[str, tuple[set, set, set]] = {}
     for path in sorted(CORPUS.rglob("*")):
         lang = LANGUAGES.get(path.suffix.lower())
         if not lang:
             continue
         rel = path.relative_to(CORPUS).as_posix()
-        exp, unres = out.setdefault(lang, (set(), set()))
+        exp, unres, conf = out.setdefault(lang, (set(), set(), set()))
         for n, line in enumerate(path.read_text().splitlines(), 1):
             m = _EXPECT.search(line)
             if m:
                 exp |= {(rel, n, label.strip()) for label in m.group(1).split(",") if label.strip()}
             if re.search(r"\bunresolved\b", line):
                 unres.add((rel, n))
+            if re.search(r"\borigin:\s*configuration\b", line):
+                conf.add((rel, n))
     return out
 
 
@@ -69,8 +74,8 @@ def measure(analysis: str) -> dict[str, Score]:
         lang = LANGUAGES.get(path.suffix.lower())
         if lang:
             files.setdefault(lang, []).append(path)
-    for lang, (exp, unres) in labels().items():
-        s = scores.setdefault(lang, Score(set(exp), set(), set(unres)))
+    for lang, (exp, unres, conf) in labels().items():
+        s = scores.setdefault(lang, Score(set(exp), set(), set(unres), config_expected=set(conf)))
         if analysis == "patterns":
             for path in files[lang]:
                 rel = path.relative_to(CORPUS).as_posix()
@@ -83,6 +88,7 @@ def measure(analysis: str) -> dict[str, Score]:
         hits, _, unresolved = an.run()
         s.found |= {(h.file, h.line, _label(h)) for h in hits}
         s.unresolved_found |= {(r["file"], r["line"]) for r in unresolved}
+        s.config_found |= {(r["file"], r["line"]) for r in unresolved if r.get("origin") == "configuration"}
     return scores
 
 
@@ -90,10 +96,19 @@ def _pct(x: float) -> str:
     return f"{x * 100:.0f}%"
 
 
+def _config(s: Score) -> str:
+    """'5 of 5' calls labelled as read from configuration found, and any other call wrongly said to be."""
+    if not s.config_expected and not s.config_found:
+        return "none labelled"
+    wrong = len(s.config_found - s.config_expected)
+    return f"{len(s.config_expected & s.config_found)} of {len(s.config_expected)}" + (f", {wrong} wrongly" if wrong
+                                                                                      else "")  # fmt: skip
+
+
 def table() -> str:
     before, now = measure("patterns"), measure("aware")
     rows = ["| Language | Labelled results | Precision before | Recall before | Precision now | Recall now | "
-            "Unresolved calls listed |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+            "Unresolved calls listed | Read from configuration |", "|---|---|---|---|---|---|---|---|"]  # fmt: skip
     total_b, total_n = Score(), Score()
     for lang in NAMES:
         b, n = before[lang], now[lang]
@@ -102,13 +117,16 @@ def table() -> str:
             tot.found |= {(lang, *x) for x in sc.found}
             tot.unresolved_expected |= {(lang, *x) for x in sc.unresolved_expected}
             tot.unresolved_found |= {(lang, *x) for x in sc.unresolved_found}
+            tot.config_expected |= {(lang, *x) for x in sc.config_expected}
+            tot.config_found |= {(lang, *x) for x in sc.config_found}
         listed = len(n.unresolved_expected & n.unresolved_found)
         rows.append(f"| {NAMES[lang]} | {len(n.expected)} | {_pct(b.precision)} | {_pct(b.recall)} | "
-                    f"{_pct(n.precision)} | {_pct(n.recall)} | {listed} of {len(n.unresolved_expected)} |")  # fmt: skip
+                    f"{_pct(n.precision)} | {_pct(n.recall)} | {listed} of {len(n.unresolved_expected)} | "
+                    f"{_config(n)} |")  # fmt: skip
     listed, of = len(total_n.unresolved_expected & total_n.unresolved_found), len(total_n.unresolved_expected)
     rows.append(
         f"| All | {len(total_n.expected)} | {_pct(total_b.precision)} | {_pct(total_b.recall)} | "
-        f"{_pct(total_n.precision)} | {_pct(total_n.recall)} | {listed} of {of} |"
+        f"{_pct(total_n.precision)} | {_pct(total_n.recall)} | {listed} of {of} | {_config(total_n)} |"
     )
     return "\n".join(rows)
 
@@ -125,6 +143,9 @@ def detail() -> str:
                 out.append(f"{analysis:8} {lang:10} unresolved, not labelled  {x[0]}:{x[1]}")
             for x in sorted(s.unresolved_expected - s.unresolved_found) if analysis == "aware" else []:
                 out.append(f"{analysis:8} {lang:10} unresolved, not listed  {x[0]}:{x[1]}")
+            for x in sorted(s.config_expected ^ s.config_found) if analysis == "aware" else []:
+                out.append(f"{analysis:8} {lang:10} configuration, {'missed' if x in s.config_expected else 'wrongly'}"
+                           f"  {x[0]}:{x[1]}")  # fmt: skip
     return "\n".join(out)
 
 

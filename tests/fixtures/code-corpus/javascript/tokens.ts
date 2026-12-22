@@ -29,7 +29,7 @@ export function report(buf: Buffer) {
 }
 
 export function fromEnv(buf: Buffer) {
-  return crypto.createHash(process.env.HASH_ALG).update(buf); // unresolved
+  return crypto.createHash(process.env.HASH_ALG).update(buf); // unresolved origin: configuration
 }
 
 export function fromMap(buf: Buffer) {

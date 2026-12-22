@@ -6,7 +6,9 @@ crypto API names inside strings and comments, and calls it is known to miss.
 
 A line that should be reported carries a comment `expect: <labels>`, with the labels the collector uses
 for an algorithm (`MD5`, `RSA-1024`, `AES/ECB`, `3DES-168/CBC`), comma-separated. A line marked
-`unresolved` should be listed with the source's coverage as a call whose algorithm could not be read.
+`unresolved` should be listed with the source's coverage as a call whose algorithm could not be read, and
+one marked `unresolved origin: configuration` as such a call whose algorithm is read from configuration at
+run time (an environment variable, a configuration file, framework settings).
 Every other line should report nothing.
 
 `python tests/code_accuracy.py` prints precision and recall per language for the current analysis and

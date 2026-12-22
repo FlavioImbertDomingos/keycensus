@@ -23,6 +23,9 @@ Per application, from what you declare and what the scan saw:
           replacement: supported       # supported | planned | unsupported | unknown
           migration_years: 2           # Y; else from the effort the scan sees
 
+Each application also says whether swapping the algorithms in its code is a code change or a configuration
+change (analysis/agility.py), when it uses code the `code` collector scanned.
+
 Z defaults to the years left until the end of 2035, when NIST IR 8547 disallows quantum-vulnerable algorithms;
 it is a planning assumption, not a prediction, and `--crqc-year` changes it. Separately from Mosca, an
 application whose key-establishment move would finish after 2030, when NIST deprecates those algorithms, is
@@ -36,7 +39,7 @@ from datetime import date
 from typing import Any
 
 from ..model import KIND_ALGORITHM, KIND_LIBRARY, KIND_PROTOCOL, CryptoAsset, Inventory
-from . import strength
+from . import agility, strength
 from .executive import _is_ca, _use
 
 # X by classification, in years, when an application does not declare confidential_years. Card data: cards
@@ -98,6 +101,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
     by_id = {a.id: a for a in inv.assets}
     rows = []
     claimed: set[str] = set()
+    agile = agility.for_applications(inv)
     for app in inv.applications:
         assets = [by_id[i] for i in app.asset_ids if i in by_id]
         claimed |= {a.id for a in assets}
@@ -150,6 +154,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
             why.append(f"effort {size}: {effort_why}")
             if replacement in ("unsupported", "unknown"):
                 why.append(f"post-quantum support {replacement}: check with the vendor before planning dates")
+        ag = agile.get(app.name)
         close = bool(kex) and z - (x + y) <= 2
         if not vuln and not classical_eps:
             priority = "nothing to move"
@@ -168,6 +173,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
             "mosca": {"x": x, "y": y, "z": z, "at_risk": at_risk, "margin_years": round(z - (x + y), 1),
                       "applies": bool(kex)},
             "late_for_2030": late_2030,
+            "agility": ag,
             "key_establishment": len(kex), "signatures": len(sig), "already_post_quantum": len(ready),
             "assets": [a.id for a in kex + sig][:50],
             "assumed": sorted({"classification", "confidential_years", "exposure", "replacement",
@@ -203,6 +209,9 @@ def render_text(p: dict[str, Any]) -> str:
                      f"{r['already_post_quantum']} already post-quantum")  # fmt: skip
         for w in r["why"]:
             lines.append(f"    - {w}")
+        if r.get("agility"):
+            a = r["agility"]
+            lines.append(f"    - algorithms in its code: {a['verdict']} to swap ({a['why']})")
     if p["unassigned_vulnerable"]:
         lines += ["", f"{p['unassigned_vulnerable']} quantum-vulnerable key(s) and certificate(s) belong to no "
                   "application and are not ranked."]  # fmt: skip

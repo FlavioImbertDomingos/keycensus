@@ -171,13 +171,14 @@
 <h3 id="migration">Migration order by application</h3>
 <p class="small muted">Ranked by Mosca's inequality: X (how long the data must stay confidential) + Y (how long the move takes) against Z = {{ migration.z_years }} years to {{ migration.crqc_year }}, a planning assumption. Values marked <em>assumed</em> are defaults; declare them under the application's <code>risk:</code>.</p>
 <table>
-  <thead><tr><th>#</th><th>Application</th><th>Priority</th><th>X + Y vs Z</th><th>Key establishment / signatures</th><th>Why</th></tr></thead>
+  <thead><tr><th>#</th><th>Application</th><th>Priority</th><th>X + Y vs Z</th><th>Key establishment / signatures</th><th>Algorithm swap</th><th>Why</th></tr></thead>
   <tbody>
   {% for r in migration.applications %}
   <tr><td>{{ r.rank }}</td><td><strong>{{ r.application }}</strong><div class="small muted">{{ r.owner or 'owner unknown' }}</div></td>
       <td><span class="pill">{{ r.priority }}</span></td>
       <td class="small">{% if r.mosca.applies %}{{ r.mosca.x }} + {{ r.mosca.y }} vs {{ r.mosca.z }}{% if r.mosca.at_risk %}<div class="bad">at risk</div>{% endif %}{% else %}<span class="muted">no key establishment</span>{% endif %}{% if r.late_for_2030 %}<div class="bad">late for 2030</div>{% endif %}</td>
       <td>{{ r.key_establishment }} / {{ r.signatures }}{% if r.already_post_quantum %}<div class="small muted">{{ r.already_post_quantum }} already post-quantum</div>{% endif %}</td>
+      <td class="small">{% if r.agility %}<strong>{{ r.agility.verdict }}</strong><div class="muted">{{ r.agility.by_origin.code + r.agility.by_origin.constant }} in code, {{ r.agility.by_origin.configuration }} from configuration{% if r.agility.by_origin.unknown %}, {{ r.agility.by_origin.unknown }} not followed{% endif %}</div>{% else %}<span class="muted">no code scanned</span>{% endif %}</td>
       <td class="small">{{ r.why|join('; ') }}{% if r.assumed %}<div class="muted">assumed: {{ r.assumed|join(', ') }}</div>{% endif %}</td></tr>
   {% endfor %}
   </tbody>

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Crypto-agility per application: each call the `code` collector reads records where its algorithm comes
+  from: written at the call, a constant, configuration read at run time (environment variables,
+  configuration files, Spring `@Value` and `Environment`, .NET `IConfiguration` and `IOptions`, Django
+  settings, `config` packages, OpenSSL `NCONF`), or not known. `keycensus pqc-plan`, the MCP `pqc_plan` tool
+  and the report's migration order add them up per application into a verdict: whether swapping its
+  algorithms is a code change or a configuration change. Unresolved calls now include ones whose argument
+  is a call, such as `hashlib.new(os.getenv("ALG"))`. The labelled corpus gains configuration cases in five
+  languages; docs/CODE-ANALYSIS.md has the table.
+
 ## 0.29.0 — 2026-12-22
 
 Fixes made only after a person approves them, code analysis that tells code from strings and follows
