@@ -122,6 +122,8 @@ def scan_endpoint(collector: Collector, host: str, port: int, timeout: float, pr
     info = {"cipher_bits": cipher[2] if cipher else None, **(extra or {})}
     if starttls:
         info["starttls"] = starttls
+    if not ssl.HAS_TLSv1_3:
+        info["client_offered_tls13"] = False  # so a TLS 1.2 answer says nothing about the server
     if not_tested:
         info["versions_not_tested"] = not_tested
         log.info("%s:%s: %s not tested: the local OpenSSL (%s) will not offer them", host, port,

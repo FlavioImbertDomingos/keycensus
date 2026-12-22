@@ -705,6 +705,15 @@ def rule_tls(p: Policy, a: CryptoAsset):
                  f"{a.name} negotiated or offers weak cipher suites.",
                  "Restrict to AEAD suites (AES-GCM, ChaCha20-Poly1305) with ECDHE key exchange.",
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+    if a.protocol_version == "TLSv1.2" and (a.extra or {}).get("client_offered_tls13", True):
+        yield _f(p, "tls13-not-offered", a,
+                 "Endpoint does not offer TLS 1.3",
+                 f"{a.name} answered a client that offered TLS 1.3 with TLS 1.2. Hybrid post-quantum key exchange "
+                 "(X25519MLKEM768) exists only in TLS 1.3, so this endpoint cannot move to it until it supports "
+                 "1.3; Microsoft's quantum-safe guidance and NIST SP 800-52 Rev. 2 make TLS 1.3 the baseline.",
+                 "Enable TLS 1.3 on the server, load balancer or CDN in front of it (keep 1.2 for older clients), "
+                 "then offer X25519MLKEM768 where the TLS library supports it.",
+                 ["PCI-DSS-4.0:4.2.1", "NIST-IR-8547"], default_sev="info")  # fmt: skip
     if a.cipher_suites and not any(("ECDHE" in c or "DHE" in c or c.startswith("TLS_")) for c in a.cipher_suites):
         yield _f(p, "tls-no-forward-secrecy", a,
                  "Negotiated cipher suite lacks forward secrecy",

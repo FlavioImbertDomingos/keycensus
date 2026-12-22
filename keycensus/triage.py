@@ -13,6 +13,7 @@ an asset nobody owns is a finding in itself.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -101,7 +102,10 @@ def _due(d: dict, a: dict, findings: list[dict]) -> dict[str, str]:
     if rules & {"cert-expiring-soon", "cert-expiring-critical"} and a.get("expires"):
         candidates.append((str(a["expires"])[:10], "the certificate expires"))
     if "chrome-p256-ca" in rules:
-        candidates.append((CHROME_P256_DATE, "Chrome stops trusting P-256 CA keys"))
+        titles = " ".join(f.get("title") or "" for f in findings if f.get("rule_id") == "chrome-p256-ca")
+        first = min(re.findall(r"\d{4}-\d{2}-\d{2}", titles) or [CHROME_P256_DATE])
+        who = "Windows stops" if first < CHROME_P256_DATE else "browsers stop"
+        candidates.append((first, f"{who} trusting P-256 CA keys"))
     if rules & QUANTUM_RULES:
         for m in (d.get("executive") or {}).get("milestones") or []:
             if a.get("id") in (m.get("asset_ids") or []):

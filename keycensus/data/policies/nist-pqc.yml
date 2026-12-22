@@ -7,8 +7,8 @@
 # them more severely than one today, and `keycensus diff` reports the change as a policy change.
 
 name: nist-pqc
-version: "2026.11.0"
-effective: 2026-11-14
+version: "2026.12.0"
+effective: 2026-12-22
 review_by: 2027-05-14
 extends: default
 description: The default policy, with quantum findings graded up on NIST IR 8547's 2030 and 2035 dates.

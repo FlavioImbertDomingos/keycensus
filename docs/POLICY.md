@@ -124,6 +124,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-weak-protocol` | negotiates or accepts SSLv3/TLS 1.0/1.1 | high | 4.2.1, 12.3.3 |
 | `tls-weak-cipher` | RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA | high | 4.2.1, 12.3.3 |
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
+| `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 | info | 4.2.1, IR 8547 |
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
 | `quantum-vulnerable-key-exchange` | TLS 1.3 group or SSH kex is classical (x25519, P-256, curve25519-sha256 …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
@@ -150,7 +151,8 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `crypto-library-end-of-support` | `crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes | high | 12.3.4, 6.3.3 |
 | `crypto-library-no-pq-hybrid` | `crypto-libs` collector: a library version that cannot offer post-quantum hybrid key exchange (OpenSSL before 3.5, Go before 1.24, NSS before 3.105, Mbed TLS) | low | IR 8547, 12.3.3 |
 | `crypto-library-pq-not-default` | `crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown | info | IR 8547, 12.3.3 |
-| `chrome-p256-ca` | a certificate whose chain includes a P-256 CA key Chrome trusts, or a publicly trusted P-256 CA certificate in a file or secret: Chrome 164 rejects them from 2027-03-15 ([CHROME-P256.md](CHROME-P256.md)) | high, critical from 2027-03-15 | 4.2.1, 12.3.3 |
+| `chrome-p256-ca` | a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA ([CHROME-P256.md](CHROME-P256.md)) | high, critical from the earliest date that applies | 4.2.1, 12.3.3 |
+| `p256-private-root` | a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it | info | 4.2.1, 12.3.3 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)
 

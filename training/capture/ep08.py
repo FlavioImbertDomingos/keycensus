@@ -41,8 +41,8 @@ S.append(
         """keycensus rules lists every rule in a pack with its severity and whether it is on. There are
              rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and
              validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs,
-             crypto libraries, and Chrome's CA changes. Most are on by default; a few, such as ignore without
-             reason, are off until you turn them on.""",
+             crypto libraries, and the P-256 CA changes in Windows and the browsers. Most are on by default;
+             a few, such as ignore without reason, are off until you turn them on.""",
         "The rules",
     )
 )
@@ -171,12 +171,13 @@ S.append(
 
 S.append(
     seg(
-        s.doc(REPO / "docs/CHROME-P256.md", "# ", name="chrome", upto="## How keycensus"),
-        """One rule is about a single upcoming change. Chrome 164 stops trusting CA keys on the P-256 curve
-             on the fifteenth of March 2027. KeyCensus carries the list of affected CA keys, walks each
-             certificate's chain, and raises chrome-p256-ca: high now, critical from that date. The rule's
-             schedule is in the pack, so you see it coming.""",
-        "Chrome's P-256 change",
+        s.doc(REPO / "docs/CHROME-P256.md", "# ", name="chrome", upto="## What gets a finding"),
+        """One rule is about a set of dated changes. Windows stops trusting P-256 root certificates on the
+             twenty-third of February 2027, and Chrome, Edge, Firefox and Apple stop trusting CA keys on the
+             P-256 curve on the fifteenth of March. KeyCensus carries the list of affected CA keys and which
+             root programs trust each, walks each certificate's chain, and raises chrome-p256-ca with the
+             clients that will reject it and when: high now, critical from the first of those dates.""",
+        "The P-256 CA change",
     )
 )
 
@@ -232,8 +233,8 @@ write_episode(
         "title": "KeyCensus training 8: Findings and policy packs",
         "description": (
             "What a KeyCensus finding contains, every rule and its severity, writing your own versioned "
-            "policy pack with cryptoperiods, dates and schedules, validating and comparing packs, Chrome's "
-            "P-256 CA change, whose fix each finding is, and failing a CI job on findings."
+            "policy pack with cryptoperiods, dates and schedules, validating and comparing packs, the P-256 "
+            "CA changes in Windows and the browsers, whose fix each finding is, and failing a CI job on findings."
         ),
         "links": ["Policy: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/POLICY.md"],
     },

@@ -21,7 +21,7 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "3d09e3096e2438d4",
+     "content": "21a5793cbf0d50e1",
      "deps": [
       {
        "file": "docs/3d/index.html",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "75c6b86f7699fc09"
+       "sha": "1e7c410b74a72867"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -599,7 +599,7 @@
      "text": "Certificates and private keys are the part of an estate that sprawls the most. This episode covers where KeyCensus finds them: files and keystores on servers, live TLS and SSH endpoints, network ranges nobody listed, public Certificate Transparency logs, Microsoft certificate services, load balancers, and Kubernetes."
     },
     {
-     "content": "fb89de3a73146c40",
+     "content": "eea9f6275915f09a",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
@@ -631,13 +631,13 @@
      "text": "For each private key file, KeyCensus also records who can reach it. A key every account on the host can read is high. A key with no passphrase in a home folder or a git working tree is medium, because any program running as that user can use it, AI coding agents included. The same key found in two places gets a finding for each copy, naming the others. And keystores that are JKS, use legacy PKCS#12 protection, or open with changeit or another well-known password are flagged too."
     },
     {
-     "content": "2fb01388ad1d5d6f",
+     "content": "e22799bef17046e1",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `tls`",
-       "sha": "748ad89f6a88acc1",
+       "sha": "e86bdcc0302c9620",
        "upto": "### Key exchange"
       }
      ],
@@ -671,7 +671,7 @@
      "text": "The demo endpoint negotiates TLS 1.3 with the hybrid group X25519MLKEM768, so it is counted as protected against future quantum computers, with an informational note that hybrids are allowed but temporary. Its self-signed certificate is close to expiry, so it has a finding of its own."
     },
     {
-     "content": "5a2d519625ef5008",
+     "content": "06cc57e75152e6d5",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
@@ -898,13 +898,13 @@
      "text": "On a Mac, the keychain source reads the system roots, the System keychain and the login keychain, with Apple's security command. It also asks which certificates have a private key, without reading the key, and reports each of those as a key asset linked to its certificate. Apple's roots are the OS vendor's. Certificates an administrator or an MDM added to the System keychain are yours, unless a public CA runs them."
     },
     {
-     "content": "378079ab1a4083cc",
+     "content": "f3a18ac9a9e4aaa4",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `windows-certstore`",
-       "sha": "ed4b6ce5778a4d75"
+       "sha": "46548c72d18cdd76"
       }
      ],
      "image": "12-windows-doc.png",
@@ -1169,11 +1169,11 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "47de0a4a1f1629ef"
+       "sha": "d8985f398a6df122"
       }
      ],
      "image": "03-rules.png",
-     "text": "keycensus rules lists every rule in a pack with its severity and whether it is on. There are rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs, crypto libraries, and Chrome's CA changes. Most are on by default; a few, such as ignore without reason, are off until you turn them on."
+     "text": "keycensus rules lists every rule in a pack with its severity and whether it is on. There are rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs, crypto libraries, and the P-256 CA changes in Windows and the browsers. Most are on by default; a few, such as ignore without reason, are off until you turn them on."
     },
     {
      "content": "967f73caa7b129ac",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "b5cc37d0faa0f748"
+       "sha": "b4646c24aa4d72ed"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "fb5a058096e6ff9a"
+       "sha": "e17f9b70eb379833"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "dfdb5c2357925a28"
+       "sha": "a7be1880ff60936d"
       }
      ],
      "image": "10-asof.png",
@@ -1303,18 +1303,18 @@
      "text": "Two packs are built in. Default is a conservative reading of PCI DSS 4.0.1 and the NIST publications, with severities that do not change with the date. nist-pqc is the default plus NIST IR 8547's dates: from 2031 quantum-vulnerable encryption and key exchange become high, and from 2036 critical."
     },
     {
-     "content": "39c58e9e89cdc440",
+     "content": "f3f0e47653b09ac1",
      "deps": [
       {
        "file": "docs/CHROME-P256.md",
        "kind": "doc",
        "section": "# ",
-       "sha": "25ae626c764243b6",
-       "upto": "## How keycensus"
+       "sha": "2f6f217756a0cac8",
+       "upto": "## What gets a finding"
       }
      ],
      "image": "13-chrome.png",
-     "text": "One rule is about a single upcoming change. Chrome 164 stops trusting CA keys on the P-256 curve on the fifteenth of March 2027. KeyCensus carries the list of affected CA keys, walks each certificate's chain, and raises chrome-p256-ca: high now, critical from that date. The rule's schedule is in the pack, so you see it coming."
+     "text": "One rule is about a set of dated changes. Windows stops trusting P-256 root certificates on the twenty-third of February 2027, and Chrome, Edge, Firefox and Apple stop trusting CA keys on the P-256 curve on the fifteenth of March. KeyCensus carries the list of affected CA keys and which root programs trust each, walks each certificate's chain, and raises chrome-p256-ca with the clients that will reject it and when: high now, critical from the first of those dates."
     },
     {
      "content": "ad4ac242db78cf43",

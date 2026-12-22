@@ -9,8 +9,8 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.5"         # bump on every change; every scan and finding records it
-effective: 2026-12-17        # the date this version applies from
+version: "2026.12.6"         # bump on every change; every scan and finding records it
+effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
 references:
@@ -31,6 +31,15 @@ references:
   - id: CHROME-P256-CA
     title: Chrome distrust of ECDSA P-256 CA keys, Chrome 164, 2027-03-15
     url: https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o
+  - id: MICROSOFT-P256-CA
+    title: Edge and WebView2 distrust of P-256 CA keys (2027-03-15); Windows removes P-256 roots (2027-02-23)
+    url: https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/
+  - id: MOZILLA-P256-CA
+    title: Firefox distrust of P-256 intermediate and root certificates, 2027-03-15
+    url: https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c
+  - id: APPLE-P256-CA
+    title: Apple Root Program Policy 2.1, section 1.7.1, P-256 CA certificates blocked 2027-03-15
+    url: https://github.com/apple/apple-root-program/blob/main/policy.md
 
 # How long a key may be used before it must be rotated (days).
 # NIST SP 800-57 Pt.1 Table 1 suggests <= 2 years for symmetric data-encryption
@@ -78,6 +87,7 @@ rules:
   quantum-vulnerable-encryption: {enabled: true, severity: medium}  # harvest-now-decrypt-later
   quantum-reduced:           {enabled: true, severity: info}   # margin note: NIST keeps AES-128/192
   tls-weak-protocol:         {enabled: true, severity: high}
+  tls13-not-offered:         {enabled: true, severity: info}   # best version is TLS 1.2: no hybrid ML-KEM possible
   tls-weak-cipher:           {enabled: true, severity: high}
   tls-no-forward-secrecy:    {enabled: true, severity: low}
   tls-versions-not-tested:   {enabled: true, severity: info}   # the scanning host's OpenSSL will not offer TLS 1.0/1.1
@@ -106,11 +116,12 @@ rules:
   hsm-pending-mfk:           {enabled: true, severity: medium}   # a pending MFK left loaded
   hsm-self-test-failed:      {enabled: true, severity: critical} # 9A CRYPTO did not pass
   working-key-not-reconciled: {enabled: true, severity: high}    # an AKB that does not open, or opens to another key
-  chrome-p256-ca:                                                # Chrome 164 distrusts P-256 CA keys
+  chrome-p256-ca:                    # P-256 CA keys: Windows roots 2027-02-23; Chrome, Edge, Firefox, Apple 2027-03-15
     enabled: true
     severity: high
-    schedule: [{from: 2027-03-15, severity: critical}]
-    references: [CHROME-P256-CA]
+    schedule: [{from: 2027-03-15, severity: critical}]   # chains Windows rejects turn critical on 2027-02-23
+    references: [CHROME-P256-CA, MICROSOFT-P256-CA, MOZILLA-P256-CA, APPLE-P256-CA]
+  p256-private-root:         {enabled: true, severity: info}   # private P-256 root in a Windows root store
   unlinked-asset:            {enabled: true, severity: info}   # only evaluated when `applications:` are declared
   key-not-used:              {enabled: true, severity: info}   # only evaluated for keys an audit log covers (`usage:`)
 

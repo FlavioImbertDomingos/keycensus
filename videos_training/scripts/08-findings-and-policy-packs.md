@@ -1,6 +1,6 @@
 # KeyCensus training 8: Findings and policy packs
 
-What a KeyCensus finding contains, every rule and its severity, writing your own versioned policy pack with cryptoperiods, dates and schedules, validating and comparing packs, Chrome's P-256 CA change, whose fix each finding is, and failing a CI job on findings.
+What a KeyCensus finding contains, every rule and its severity, writing your own versioned policy pack with cryptoperiods, dates and schedules, validating and comparing packs, the P-256 CA changes in Windows and the browsers, whose fix each finding is, and failing a CI job on findings.
 
 ## Welcome
 
@@ -18,7 +18,7 @@ Take the first finding. It has a severity, a title, the asset and its source, an
 
 Screen: `03-rules.png`
 
-keycensus rules lists every rule in a pack with its severity and whether it is on. There are rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs, crypto libraries, and Chrome's CA changes. Most are on by default; a few, such as ignore without reason, are off until you turn them on.
+keycensus rules lists every rule in a pack with its severity and whether it is on. There are rules for weak algorithms and key sizes, rotation and cryptoperiods, certificate expiry and validity, key protection, TLS and SSH, the quantum rules, private key files, code, payment HSMs, crypto libraries, and the P-256 CA changes in Windows and the browsers. Most are on by default; a few, such as ignore without reason, are off until you turn them on.
 
 Screen: `04-why.png`
 
@@ -60,11 +60,11 @@ Screen: `12-builtin.png`
 
 Two packs are built in. Default is a conservative reading of PCI DSS 4.0.1 and the NIST publications, with severities that do not change with the date. nist-pqc is the default plus NIST IR 8547's dates: from 2031 quantum-vulnerable encryption and key exchange become high, and from 2036 critical.
 
-## Chrome's P-256 change
+## The P-256 CA change
 
 Screen: `13-chrome.png`
 
-One rule is about a single upcoming change. Chrome 164 stops trusting CA keys on the P-256 curve on the fifteenth of March 2027. KeyCensus carries the list of affected CA keys, walks each certificate's chain, and raises chrome-p256-ca: high now, critical from that date. The rule's schedule is in the pack, so you see it coming.
+One rule is about a set of dated changes. Windows stops trusting P-256 root certificates on the twenty-third of February 2027, and Chrome, Edge, Firefox and Apple stop trusting CA keys on the P-256 curve on the fifteenth of March. KeyCensus carries the list of affected CA keys and which root programs trust each, walks each certificate's chain, and raises chrome-p256-ca with the clients that will reject it and when: high now, critical from the first of those dates.
 
 ## Whose fix
 
