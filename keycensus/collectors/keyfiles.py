@@ -32,7 +32,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from ..model import KIND_CERTIFICATE, KIND_KEY, STATE_ACTIVE, STATE_DEACTIVATED, STATE_UNKNOWN, utcnow
+from ..model import ALG_ML_DSA, KIND_CERTIFICATE, KIND_KEY, STATE_ACTIVE, STATE_DEACTIVATED, STATE_UNKNOWN, utcnow
 from .x509util import certificate_fields, describe_public_key, spki_sha256
 
 WELL_KNOWN_PASSWORDS = ["", "changeit", "changeme", "password", "secret", "123456"]
@@ -41,8 +41,25 @@ SSH_KEY_TYPES = (
     "ssh-rsa", "ssh-dss", "ssh-ed25519", "ssh-ed448", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
     "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com",
 )  # fmt: skip
+# Hybrid post-quantum SSH keys: an ML-DSA public key and a classical one in a single composite key
+# (draft-ietf-sshm-composite-sigs). OpenSSH 10.6 enabled ssh-mldsa44-ed25519; OpenSSH 10.4 and 10.5 wrote the
+# experimental ssh-mldsa44-ed25519@openssh.com, which 10.6 and GitLab no longer accept.
+# type: (ML-DSA parameter set, classical half, raw public key length, experimental format)
+SSH_HYBRID_TYPES = {
+    "ssh-mldsa44-ed25519": (44, "Ed25519", 1312 + 32, False),
+    "ssh-mldsa44-ed25519@openssh.com": (44, "Ed25519", 1312 + 32, True),
+}
+# certificate type: the key type it certifies
+SSH_HYBRID_CERTS = {
+    "ssh-mldsa44-ed25519-cert": "ssh-mldsa44-ed25519",
+    "ssh-mldsa44-ed25519-cert-v01@openssh.com": "ssh-mldsa44-ed25519@openssh.com",
+}
+_SSH_LINE_TYPES = sorted(
+    [*SSH_KEY_TYPES, *(t + "-cert-v01@openssh.com" for t in SSH_KEY_TYPES), *SSH_HYBRID_TYPES, *SSH_HYBRID_CERTS],
+    key=len, reverse=True,
+)  # fmt: skip
 SSH_LINE = re.compile(
-    r"(?:^|\s)((?:" + "|".join(re.escape(t) for t in SSH_KEY_TYPES) + r")(?:-cert-v01@openssh\.com)?)"
+    r"(?:^|\s)(" + "|".join(re.escape(t) for t in _SSH_LINE_TYPES) + r")"
     r"\s+(AAAA[0-9A-Za-z+/]+={0,3})(?:\s+(\S.*))?$"
 )
 JKS_MAGIC, JCEKS_MAGIC = 0xFEEDFEED, 0xCECECECE
@@ -453,6 +470,12 @@ def _ssh_blob_key(blob: bytes):
     """(cryptography public key | None, key type, extra) for an SSH wire-format public key blob."""
     r = _Reader(blob)
     ktype = _ssh_string(r).decode()
+    if ktype in SSH_HYBRID_TYPES:
+        level, _classical, length, _experimental = SSH_HYBRID_TYPES[ktype]
+        if len(_ssh_string(r)) != length:
+            raise KeyfileError(f"{ktype}: the composite public key is not {length} bytes")
+        return None, ktype, {"algorithm": ALG_ML_DSA, "key_size": level,
+                             "public_key_sha256": hashlib.sha256(blob).hexdigest()}  # fmt: skip
     if ktype.startswith("sk-"):
         alg = "Ed25519" if "ed25519" in ktype else "EC"
         return None, ktype, {"algorithm": alg, "key_size": 256, "curve": "Ed25519" if alg == "Ed25519" else "P-256",
@@ -477,7 +500,16 @@ def _ssh_key_fields(blob: bytes, key_type: str, name: str, **extra) -> dict[str,
     if over.get("hardware_backed"):
         f["exportable"] = False
     f["extra"].update({"ssh_key_type": ktype, "ssh_fingerprint": ssh_fingerprint(blob)}, **extra)
+    f["extra"].update(_hybrid_extra(ktype))
     return f
+
+
+def _hybrid_extra(ktype: str) -> dict[str, Any]:
+    """`composite` names the classical half of a hybrid key; `ssh_experimental_format` marks the pre-10.6 one."""
+    if ktype not in SSH_HYBRID_TYPES:
+        return {}
+    _level, classical, _length, experimental = SSH_HYBRID_TYPES[ktype]
+    return {"composite": classical, **({"ssh_experimental_format": True} if experimental else {})}
 
 
 def openssh_private(body: bytes, name: str) -> Entry:
@@ -530,6 +562,46 @@ def _ssh_cert_entry(line: str, name: str, role: str | None) -> Entry:
                   "no_expiry": expires is None}})  # fmt: skip
 
 
+def _ssh_hybrid_cert_entry(ktype: str, b64: str, name: str, role: str | None) -> Entry:
+    """An OpenSSH certificate for a hybrid key (PROTOCOL.certkeys layout; `cryptography` cannot read these)."""
+    blob = base64.b64decode(b64)
+    r = _Reader(blob)
+    if _ssh_string(r).decode() != ktype:
+        raise KeyfileError("certificate type does not match its line")
+    _ssh_string(r)  # nonce
+    key_type = SSH_HYBRID_CERTS[ktype]
+    level, _classical, length, _experimental = SSH_HYBRID_TYPES[key_type]
+    pk = _ssh_string(r)
+    if len(pk) != length:
+        raise KeyfileError(f"{ktype}: the composite public key is not {length} bytes")
+    serial, ctype_n = r.u64(), r.u32()
+    key_id = _ssh_string(r).decode("utf-8", "replace")
+    pr, principals = _Reader(_ssh_string(r)), []
+    while pr.p < len(pr.d):
+        principals.append(_ssh_string(pr).decode("utf-8", "replace"))
+    va, vb = r.u64(), r.u64()
+    for _ in range(3):  # critical options, extensions, reserved
+        _ssh_string(r)
+    ca_blob = _ssh_string(r)
+    ca_type = _ssh_string(_Reader(ca_blob)).decode("utf-8", "replace")
+    plain = struct.pack(">I", len(key_type)) + key_type.encode() + struct.pack(">I", len(pk)) + pk
+    forever = 0xFFFFFFFFFFFFFFFF
+    expires = None if vb >= forever else datetime.fromtimestamp(vb, UTC)
+    ctype = "host" if ctype_n == 2 else "user"
+    return Entry(f"sshcert:{ssh_fingerprint(blob)}", {
+        "kind": KIND_CERTIFICATE, "name": key_id or name,
+        "algorithm": ALG_ML_DSA, "key_size": level, "key_type": "public-key", "purposes": ["verify"],
+        "created": datetime.fromtimestamp(va, UTC) if va else None, "expires": expires,
+        "state": STATE_ACTIVE if expires is None or expires > utcnow() else STATE_DEACTIVATED,
+        "subject": f"ssh-{ctype}-cert: {', '.join(principals) or '(any principal)'}",
+        "issuer": f"ssh-ca {ssh_fingerprint(ca_blob)}",
+        "self_signed": False, "fingerprint_sha256": hashlib.sha256(blob).hexdigest(),
+        "public_key_sha256": hashlib.sha256(plain).hexdigest(),
+        "extra": {"ssh_certificate": ctype, "principals": principals, "serial": serial, "ssh_role": role,
+                  "no_expiry": expires is None, "ssh_key_type": key_type, "ssh_ca_key_type": ca_type,
+                  **_hybrid_extra(key_type)}})  # fmt: skip
+
+
 def ssh_role_for(name: str) -> str:
     base = name.replace("\\", "/").rsplit("/", 1)[-1]
     if base.startswith("ssh_host_"):
@@ -554,6 +626,9 @@ def ssh_public_entries(text: str, name: str) -> list[Entry]:
         ktype, b64, comment = m.group(1), m.group(2), (m.group(3) or "").strip() or None
         prefix = line[: m.start(1)].strip()
         try:
+            if ktype in SSH_HYBRID_CERTS:
+                out.append(_ssh_hybrid_cert_entry(ktype, b64, name, role))
+                continue
             if ktype.endswith("-cert-v01@openssh.com"):
                 out.append(_ssh_cert_entry(f"{ktype} {b64}", name, role))
                 continue

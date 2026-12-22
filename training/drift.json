@@ -605,7 +605,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "e7ed1c93e660aacd"
+       "sha": "605fa59a1406ea49"
       }
      ],
      "image": "02-files-doc.png",
@@ -677,7 +677,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `ssh`",
-       "sha": "329f96c42b942507"
+       "sha": "cf0887ab10860e82"
       }
      ],
      "image": "08-ssh-doc.png",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "6c9856a6a9f28ef8"
+       "sha": "47de0a4a1f1629ef"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "cbd1b1793ead87d5"
+       "sha": "b5cc37d0faa0f748"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "1de7f11b1910c245"
+       "sha": "dfdb5c2357925a28"
       }
      ],
      "image": "10-asof.png",

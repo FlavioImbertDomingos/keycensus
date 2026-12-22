@@ -128,6 +128,8 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `quantum-vulnerable-key-exchange` | TLS 1.3 group or SSH kex is classical (x25519, P-256, curve25519-sha256 …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `ssh-weak-algorithm` | SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs | high | SP 800-131A, 12.3.3 |
+| `quantum-vulnerable-host-key` | SSH server offers no hybrid post-quantum host key (`ssh-mldsa44-ed25519`): its signature could be forged by a quantum computer | low | IR 8547, 12.3.3 |
+| `ssh-experimental-pq-key` | SSH key, certificate or server host key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.4, 10.5), which OpenSSH 10.6+ and GitLab reject | medium | IR 8547 |
 | `unknown-algorithm` | collector could not identify the algorithm | info | 12.3.3 |
 | `adcs-template-weak-key-size` | an AD CS CA publishes a template whose minimum key size is weak by the `weak-key-size` test | medium | 3.7.1, SP 800-131A |
 | `hardcoded-private-key` | `code` collector: a private key or keystore in the source tree (keys under test paths are flagged in the detail). For these keys `key-exportable`, `key-software-backed` and `no-creation-date` are not raised: this finding covers them | critical | 3.6.1, 3.7.3 |

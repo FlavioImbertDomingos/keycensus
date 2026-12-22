@@ -30,6 +30,12 @@ rules:
       - {from: 2031-01-01, severity: high}
       - {from: 2036-01-01, severity: critical}
     references: [NIST-IR-8547]
+  quantum-vulnerable-host-key:        # SSH server authentication
+    severity: low
+    schedule:
+      - {from: 2031-01-01, severity: medium}
+      - {from: 2036-01-01, severity: high}
+    references: [NIST-IR-8547]
   quantum-vulnerable:                 # signatures and certificates
     severity: low
     schedule:

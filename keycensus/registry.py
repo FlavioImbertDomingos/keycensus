@@ -238,6 +238,11 @@ def normalise(asset: CryptoAsset) -> RegistryName:
     if alg == "ML-KEM":
         return RegistryName(_join("ML-KEM", asset.key_size if asset.key_size in (512, 768, 1024) else None), "ML-KEM",
                             "kem")  # fmt: skip
+    if alg == "ML-DSA" and ex.get("composite"):
+        return RegistryName(_join("ML-DSA", asset.key_size if asset.key_size in (44, 65, 87) else None),
+                            "ML-DSA", "signature",
+                            note=f"composite (hybrid) key: ML-DSA and {ex['composite']}, "
+                                 "both needed for a signature")  # fmt: skip
     if alg == "ML-DSA":
         return RegistryName(_join("ML-DSA", asset.key_size if asset.key_size in (44, 65, 87) else None), "ML-DSA",
                             "signature")  # fmt: skip

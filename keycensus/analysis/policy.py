@@ -633,6 +633,50 @@ def rule_ssh(p: Policy, a: CryptoAsset):
                  ["NIST-SP-800-131A", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
 
 
+def rule_ssh_host_key(p: Policy, a: CryptoAsset):
+    """Server authentication: forgeable once a CRQC exists unless the server has a hybrid post-quantum host key."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "SSH" or "host_key" not in (a.extra or {}):
+        return
+    hk = a.extra["host_key"]
+    offered = (a.extra.get("ssh") or {}).get("host_key_algorithms") or []
+    current = [x for x in hk.get("pq_offered") or [] if x not in (hk.get("experimental") or [])]
+    if not offered or current:
+        return
+    if hk.get("experimental"):
+        yield _f(p, "ssh-experimental-pq-key", a,
+                 f"SSH server offers only the experimental {hk['experimental'][0]} host key",
+                 f"{a.name} has a hybrid ML-DSA-44 + Ed25519 host key in the experimental format of OpenSSH 10.4 "
+                 "and 10.5. OpenSSH 10.6 and later clients do not accept it, so they fall back to a classical host "
+                 "key or fail.",
+                 "Upgrade sshd to OpenSSH 10.6 or later, generate a new host key with `ssh-keygen -t mldsa44-ed25519`, "
+                 "and remove the old one from HostKey and from clients' known_hosts.",
+                 ["NIST-IR-8547"], default_sev="medium")  # fmt: skip
+    yield _f(p, "quantum-vulnerable-host-key", a,
+             f"SSH server {a.name} has no post-quantum host key",
+             f"{a.name} offers only classical host key algorithms ({', '.join(offered[:4])}"
+             f"{', ...' if len(offered) > 4 else ''}). Recorded traffic is protected by the key exchange, but a "
+             "quantum computer could forge this server's signature and impersonate it.",
+             "On OpenSSH 10.6 or later, generate an ssh-mldsa44-ed25519 host key (`ssh-keygen -t mldsa44-ed25519 -f "
+             "/etc/ssh/ssh_host_mldsa44_ed25519_key`), add it as a HostKey, and keep the classical key for older "
+             "clients.",
+             ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
+
+
+def rule_ssh_experimental_key(p: Policy, a: CryptoAsset):
+    """A hybrid SSH key or certificate in the pre-10.6 experimental format: newer OpenSSH and GitLab reject it."""
+    if a.kind not in (KIND_KEY, KIND_CERTIFICATE) or not (a.extra or {}).get("ssh_experimental_format"):
+        return
+    ktype = a.extra.get("ssh_key_type") or "ssh-mldsa44-ed25519@openssh.com"
+    yield _f(p, "ssh-experimental-pq-key", a,
+             f"SSH key in the experimental {ktype} format",
+             f"{a.name} is a hybrid ML-DSA-44 + Ed25519 key made by OpenSSH 10.4 or 10.5, in the experimental "
+             "format. OpenSSH 10.6 and later, and GitLab, do not accept it: logins with it fail or fall back to "
+             "another key.",
+             "Generate a new key with `ssh-keygen -t mldsa44-ed25519` from OpenSSH 10.6 or later, install it where "
+             "this one is authorized, and remove this one (re-sign certificates with the new key).",
+             ["NIST-IR-8547"], default_sev="medium")  # fmt: skip
+
+
 def rule_tls(p: Policy, a: CryptoAsset):
     if a.kind != KIND_PROTOCOL or (a.protocol or "TLS") != "TLS":
         return
@@ -925,7 +969,9 @@ RULES: dict[str, Rule] = {
     "unknown-algorithm": rule_unknown_algorithm,
     "tls": rule_tls,  # emits tls-*
     "key-exchange": rule_key_exchange,
-    "ssh": rule_ssh,  # emits ssh-weak-algorithm  # emits quantum-vulnerable-key-exchange / hybrid-key-exchange
+    "ssh": rule_ssh,  # emits ssh-weak-algorithm
+    "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
+    "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key
     "adcs-template-weak-key-size": rule_adcs_template_weak_key_size,
     "weak-hash": rule_weak_hash,
     "weak-cipher-mode": rule_weak_cipher_mode,

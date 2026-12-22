@@ -159,6 +159,9 @@ class CryptoAsset:
 
     @property
     def display_algorithm(self) -> str:
+        composite = (self.extra or {}).get("composite")
+        if composite:
+            return f"{self.algorithm}-{self.key_size}+{composite}" if self.key_size else f"{self.algorithm}+{composite}"
         if self.curve and self.curve != self.algorithm:
             return f"{self.algorithm}-{self.curve}"
         if self.key_size:

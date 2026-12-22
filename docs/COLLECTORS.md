@@ -578,12 +578,22 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
 | OpenSSH private key | Algorithm, size, cipher and bcrypt rounds, whether a passphrase protects it | No |
 | `*.pub`, `authorized_keys`, `known_hosts` | Every key, with options, host patterns (hashed ones as `(hashed)`) and `@cert-authority` markers | No |
 | OpenSSH certificates (`*-cert.pub`) | Principals, user or host, validity, the signing CA's fingerprint | No |
+| Hybrid post-quantum SSH keys and certificates (`ssh-mldsa44-ed25519`) | All of the above, as `ML-DSA` 44 with `extra.composite: Ed25519` | No |
 
 Private keys become `key` assets marked `exportable: true`, `hardware_backed: false`, `created: null`:
 a private key in a file with no register entry is what an inventory should surface. JKS records when each
 entry was added, so those keys have a creation date. SSH keys carry `extra.ssh_role` (`host-key`,
 `user-key`, `authorized-key`, `known-host`) and `extra.ssh_fingerprint` in `ssh-keygen -l` form; FIDO keys
 (`sk-*`) are `hardware_backed: true`.
+
+Hybrid post-quantum keys (`ssh-mldsa44-ed25519`, OpenSSH 10.6 and later: an ML-DSA-44 and an Ed25519 public
+key in one composite key) are read from private key files, `.pub`, `authorized_keys`, `known_hosts` and
+certificates. They are `ML-DSA` with `key_size` 44 and `extra.composite: "Ed25519"`, shown as
+`ML-DSA-44+Ed25519`, and graded `hybrid`, not quantum-vulnerable: a signature needs both halves. Their
+`public_key_sha256` is the SHA-256 of the SSH public key blob, so a key file, its `.pub`, its certificate and
+its `known_hosts` lines are one key. A key in the experimental `ssh-mldsa44-ed25519@openssh.com` format of
+OpenSSH 10.4 and 10.5 has `extra.ssh_experimental_format: true` and gets `ssh-experimental-pq-key`
+(medium): OpenSSH 10.6 and later, and GitLab, reject it. `id_mldsa44_ed25519` is in the default patterns.
 
 For each private key file the collector also records who can reach it: `extra.file_mode` (`"0600"`),
 `extra.readable_by_others` (the file is o+r and every directory above it lets every account through; POSIX
@@ -670,7 +680,11 @@ default order that the server offers), so a server offering `mlkem768x25519-sha2
 Findings: `quantum-vulnerable-key-exchange` / `hybrid-key-exchange` as for TLS, and `ssh-weak-algorithm`
 (high) when the server offers SHA-1 key exchange or `ssh-rsa` signatures, DSA, CBC/RC4/3DES/Blowfish
 ciphers, or MD5 / truncated SHA-1 MACs. The host key itself is not read (that needs a completed key
-exchange), only the host key algorithms offered.
+exchange), only the host key algorithms offered. `extra.host_key.pq_offered` lists the hybrid post-quantum
+ones (`ssh-mldsa44-ed25519`, OpenSSH 10.6+); a server with none gets `quantum-vulnerable-host-key` (low),
+and one that offers only the experimental `ssh-mldsa44-ed25519@openssh.com` of OpenSSH 10.4 and 10.5 also
+gets `ssh-experimental-pq-key` (medium), since current clients will not use it. Tested against sshd from
+OpenSSH 10.6p1.
 
 ## `network` — discovery
 
