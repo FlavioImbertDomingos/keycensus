@@ -1,4 +1,4 @@
-"""Collector: find TLS, LDAP and SSH endpoints in a network range nobody listed.
+"""Collector: find TLS, LDAP, SSH and IKEv2 VPN endpoints in a network range nobody listed.
 
     - name: dc-east
       type: network
@@ -11,6 +11,8 @@
         636: ldaps                           # LDAP over TLS
         3269: ldaps                          # Active Directory global catalog over TLS
         22: ssh
+        # 500: ike                           # IKEv2 VPN gateways, UDP; not in the default, add it on purpose
+        # 4500: ike                          # IKEv2 with NAT traversal (RFC 3948)
       connect_timeout: 1.0                   # seconds per TCP connect
       timeout: 5                             # seconds per TLS / SSH probe
       concurrency: 64                        # parallel TCP connects
@@ -31,6 +33,10 @@ SYN scan), then a protocol probe on each open port:
   itself worth knowing about (simple binds would cross the wire in the clear).
 * `ssh` -- reads the banner and the server's KEXINIT, which SSH sends in the clear: a `protocol`
   asset with the offered kex, host key, cipher and MAC algorithms. No login is attempted.
+* `ike` -- UDP, so there is no connect pass: every host gets the `ike` collector's IKE_SA_INIT requests
+  (one, or four with `probe_ike_weak`, the default) and a host that answers is a VPN gateway: a
+  `protocol` asset with what it accepts, including ML-KEM as an additional key exchange. No tunnel is
+  set up and nothing is authenticated. Not in the default ports.
 
 A port that is open but does not speak the expected protocol is logged and skipped.
 
@@ -48,8 +54,9 @@ import ssl
 from concurrent.futures import ThreadPoolExecutor
 
 from ..model import KIND_PROTOCOL, STATE_ACTIVE, CryptoAsset
-from . import ssh_probe
+from . import ike_probe, ssh_probe
 from .base import Collector, CollectorError
+from .ike_endpoint import ike_asset
 from .ssh_endpoint import ssh_asset
 from .starttls import StartTlsError
 from .tls_endpoint import scan_endpoint
@@ -57,7 +64,8 @@ from .tls_endpoint import scan_endpoint
 log = logging.getLogger(__name__)
 
 DEFAULT_PORTS = {443: "tls", 8443: "tls", 389: "ldap-starttls", 636: "ldaps", 3269: "ldaps", 22: "ssh"}
-SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh"}
+SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh", "ike"}
+UDP_SERVICES = {"ike"}
 
 
 def expand(cidrs: list, exclude: list, max_hosts: int, allow_public: bool) -> list[str]:
@@ -108,11 +116,12 @@ class NetworkCollector(Collector):
         hosts = expand(cidrs, self.opt.get("exclude") or [], int(self.opt.get("max_hosts", 4096)),
                        bool(self.opt.get("allow_public", False)))  # fmt: skip
         connect_timeout = float(self.opt.get("connect_timeout", 1.0))
-        targets = [(h, p) for h in hosts for p in ports]
+        targets = [(h, p) for h in hosts for p in ports if ports[p] not in UDP_SERVICES]
         with ThreadPoolExecutor(max_workers=max(1, int(self.opt.get("concurrency", 64)))) as pool:
             open_flags = list(pool.map(lambda t: _open(*t, connect_timeout), targets))
         found = [t for t, ok in zip(targets, open_flags, strict=True) if ok]
         log.info("[%s] %d host(s), %d port(s) checked, %d open", self.name, len(hosts), len(targets), len(found))
+        found += [(h, p) for h in hosts for p in ports if ports[p] in UDP_SERVICES]  # UDP: probed directly
 
         assets: list[CryptoAsset] = []
         with ThreadPoolExecutor(max_workers=max(1, min(16, int(self.opt.get("concurrency", 64))))) as pool:
@@ -133,6 +142,9 @@ class NetworkCollector(Collector):
                 return scan_endpoint(self, host, port, timeout, bool(self.opt.get("probe_legacy", False)),
                                      bool(self.opt.get("probe_pqc", True)), extra=extra,
                                      starttls="ldap" if service == "ldap-starttls" else None)  # fmt: skip
+            if service == "ike":
+                info = ike_probe.probe(host, port, timeout, bool(self.opt.get("probe_ike_weak", True)))
+                return [ike_asset(self, host, port, info, extra)]
             return [ssh_asset(self, host, port, ssh_probe.probe(host, port, timeout), extra)]
         except StartTlsError as exc:
             if "refused" not in str(exc):

@@ -14,6 +14,7 @@ from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
+from .ike_endpoint import IkeCollector
 from .keychain import KeychainCollector
 from .keysafe5 import KeySafe5Collector
 from .kubernetes import KubernetesCollector
@@ -43,6 +44,7 @@ REGISTRY: dict[str, type[Collector]] = {
         TlsCollector,
         AdcsCollector,
         SshCollector,
+        IkeCollector,
         NetworkCollector,
         CtCollector,
         KubernetesCollector,
@@ -74,6 +76,7 @@ DESCRIPTIONS = {
     "code": "Source code: hard-coded private keys and keystores, crypto API calls in Python, Java, Go, JS/TS, C#, C",
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), certificate and chain",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
+    "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
     "network": "Discovery: scan CIDR ranges for TLS, LDAP (StartTLS and LDAPS) and SSH endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",
     "atalla": "Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory",

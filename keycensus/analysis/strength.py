@@ -113,7 +113,15 @@ def key_exchange_class(name: str | None) -> tuple[str, str]:
     if not name:
         return QUANTUM_UNKNOWN, "Key exchange not probed."
     n = name.lower()
-    if n in _KEX_PQC:
+    if "+" in n:  # IKEv2 (RFC 9370): an (EC)DH group plus additional key exchanges, e.g. curve25519+ml-kem-768
+        group, *more = n.split("+")
+        if any(m.replace("-", "") in _KEX_PQC for m in more):
+            return QUANTUM_HYBRID, (
+                f"{name}: IKEv2 key exchange with ML-KEM as an additional key exchange (RFC 9370), so the IKE SA "
+                f"is a hybrid of {group} and ML-KEM. NIST IR 8547 allows hybrids but calls them temporary."
+            )  # fmt: skip
+        n = group
+    if n.replace("-", "") in _KEX_PQC:
         return QUANTUM_SAFE, f"{name}: pure ML-KEM (FIPS 203) key exchange."
     if n in _KEX_HYBRID:
         return QUANTUM_HYBRID, (

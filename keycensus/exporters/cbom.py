@@ -249,7 +249,7 @@ def _cert_component(asset: CryptoAsset, sig_ref: str | None, v17: bool = False) 
 
 
 def _protocol_component(asset: CryptoAsset) -> dict:
-    pp: dict = {"type": "ssh" if (asset.protocol or "").upper() == "SSH" else "tls"}
+    pp: dict = {"type": {"SSH": "ssh", "IKEV2": "ike"}.get((asset.protocol or "").upper(), "tls")}
     if asset.protocol_version:
         pp["version"] = asset.protocol_version.replace("TLSv", "")
     if asset.cipher_suites:

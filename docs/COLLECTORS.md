@@ -690,6 +690,43 @@ and one that offers only the experimental `ssh-mldsa44-ed25519@openssh.com` of O
 gets `ssh-experimental-pq-key` (medium), since current clients will not use it. Tested against sshd from
 OpenSSH 10.6p1.
 
+## `ike` — IPsec / IKEv2 VPN gateways
+
+```yaml
+- name: vpn
+  type: ike
+  endpoints: ["vpn.example.com", "203.0.113.10:4500"]   # UDP; the port defaults to 500
+  timeout: 5
+  probe_weak: true          # three more requests: weak DH groups, weak ciphers, weak hashes
+```
+
+One `protocol` asset per gateway (`protocol: IKEv2`, location `host:port/udp`), read from its answers to
+IKE_SA_INIT, the first IKEv2 exchange, which is sent in the clear before any authentication:
+
+* `key_exchange` is the Diffie-Hellman group it picks from a modern offer (X25519, P-384, P-256, MODP 3072 or
+  2048, P-521), or the group and the ML-KEM parameter set (`curve25519+ml-kem-768`) when it also picks ML-KEM
+  as an additional key exchange (RFC 9370, ML-KEM transform IDs 35 to 37). The second makes the IKE SA a
+  hybrid and gets `hybrid-key-exchange` (info); a group alone gets `quantum-vulnerable-key-exchange`
+  (medium), with the strongSwan setting to fix it as an example.
+* `cipher_suites` lists the encryption, PRF and integrity it picks; `extra.ike` has the full answer
+  (fragmentation and IKE_INTERMEDIATE support, the offers it refused and why).
+* With `probe_weak`, three more offers each allow only weak transforms of one kind (DH groups 1, 2 and 5;
+  DES and 3DES; MD5 and SHA-1) and anything for the rest. A gateway that accepts one would really use that
+  weak transform, and gets `ike-weak-algorithm` (high), listing them (`extra.weak_algorithms`).
+
+The probe follows INVALID_KE_PAYLOAD (the gateway wants another group) and COOKIE (the gateway is under
+load) as RFC 7296 says, so a gateway sees at most four IKE_SA_INIT requests, a few more if it asks for
+cookies. It never sends IKE_AUTH, never authenticates and sends nothing after an answer: each request leaves
+a half-open SA on the gateway that times out as an abandoned client's does. Off port 500 the requests carry
+the RFC 3948 non-ESP marker, as gateways expect on 4500. A gateway that does not answer becomes an asset in
+state `unknown` with the error; UDP gives no way to tell a filtered port from a closed one.
+
+Tested against strongSwan 6.0.4 with `aes256gcm16-prfsha384-x25519-ke1_mlkem768`,
+`aes256gcm16-prfsha512-ecp384-ke1_mlkem1024`, `aes256-sha256-modp2048`, `aes128-sha1-modp2048` and
+`aes256-sha256-ecp256,3des-sha1-modp1024`, on ports 500, 4500 and a custom one, and a COOKIE under load. In
+CI the same cases run against a fake gateway that answers as strongSwan does; `KEYCENSUS_STRONGSWAN=host:port`
+runs the test against a real one.
+
 ## `network` — discovery
 
 ```yaml
@@ -712,7 +749,9 @@ Finds endpoints nobody listed. First a plain TCP connect to every host and port 
 no root, no SYN scan), then a probe on each open port: `tls` and `ldaps` get the `tls` collector's
 handshake and key exchange probe (a `protocol` asset and the leaf `certificate`), `ssh` gets the `ssh`
 collector's KEXINIT read. `ldap-starttls` (389) sends the LDAP StartTLS request first, then runs the TLS
-probes. Every asset carries `extra.service` and `extra.discovered_by: network`. A port that is open but does
+probes. A port marked `ike` (UDP 500 or 4500, not in the default) has no connect pass: every host in range
+gets the `ike` collector's requests (`probe_ike_weak: false` to send one), and the ones that answer are VPN
+gateways. Every asset carries `extra.service` and `extra.discovered_by: network`. A port that is open but does
 not speak the expected protocol is logged and skipped.
 
 An LDAP server that answers but refuses StartTLS (no certificate configured) is reported as a `protocol`
