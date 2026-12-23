@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 23 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the P-256 CA check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 24 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the P-256 CA check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -61,7 +61,7 @@ full list in a format auditors and other tools can read.
 
 | Capability | Details |
 |---|---|
-| Discovers | 23 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, TLS, LDAP and SSH endpoints, IPsec VPN gateways, whole network ranges |
+| Discovers | 24 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, TLS, LDAP and SSH endpoints, IPsec VPN gateways, OPC UA servers, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547, and an NSA CNSA 2.0 pack; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
@@ -280,6 +280,7 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
 | Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH (including hybrid post-quantum host keys); discovery across CIDR ranges | Integration-tested |
 | VPN gateways | IPsec / IKEv2: encryption, integrity and DH group a gateway accepts, and ML-KEM as an additional key exchange (RFC 9370), read before any login | Implemented (checked against strongSwan 6.0.4) |
+| Industrial (OT) | OPC UA servers: the security policies and modes, sign-in types and server certificate each one accepts, read with GetEndpoints and no session | Integration-tested (asyncua server) |
 
 "Integration-tested" means run in CI against a real implementation or an emulator; "implemented" means
 tested against recorded or documented API responses. Each collector's test bed and limits are in
@@ -296,8 +297,8 @@ tested against recorded or documented API responses. Each collector's test bed a
 | Key lifecycle | Older than its cryptoperiod, rotation off, no creation date | PCI 3.7.4; NIST 800-57 |
 | Key protection | Exportable, in software instead of an HSM, world-readable key files, the same private key in several places | PCI 3.6.1, 3.6.1.2 to 3.6.1.4, 3.7.3 |
 | Certificates | Expired or expiring, self-signed, unexpected issuer in CT logs, chains with a P-256 CA key that Windows (2027-02-23), Chrome, Edge, Firefox and Apple (2027-03-15) stop trusting | PCI 4.2.1, 4.2.1.1 |
-| Protocols | TLS below 1.2 or without 1.3, weak cipher suites, no forward secrecy, weak SSH algorithms, VPN gateways that accept DH groups 1, 2 or 5, 3DES or SHA-1, LDAP without StartTLS; old versions the scanning host could not test are reported as not tested, never as refused | PCI 4.2.1, 12.3.3 |
-| Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange in TLS, SSH and IKEv2, SSH servers without a post-quantum host key; hybrids (ML-KEM key exchange, ML-DSA SSH keys) noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
+| Protocols | TLS below 1.2 or without 1.3, weak cipher suites, no forward secrecy, weak SSH algorithms, VPN gateways that accept DH groups 1, 2 or 5, 3DES or SHA-1, OPC UA servers with no security, deprecated policies or passwords in the clear, LDAP without StartTLS; old versions the scanning host could not test are reported as not tested, never as refused | PCI 4.2.1, 12.3.3 |
+| Post-quantum | Quantum-vulnerable encryption keys (harvest now, decrypt later), signing keys, classical key exchange in TLS, SSH, IKEv2 and OPC UA, SSH servers without a post-quantum host key; hybrids (ML-KEM key exchange, ML-DSA SSH keys) noted as temporary | NIST IR 8547; EO 14412; PCI 12.3.3 |
 | PKI and platforms | AD CS templates that allow weak keys, cert-manager reusing private keys | PCI 3.7.1, 3.7.4 |
 | Code | Committed private keys and keystores, MD5 and SHA-1 calls, ECB mode, weak keystore types and passwords; optionally, `keycensus:ignore` without a reason | PCI 3.5.1, 3.6.1, 12.3.3 |
 | Crypto libraries | OpenSSL past its end of support; library versions that cannot offer post-quantum key exchange, or only if enabled | PCI 12.3.4, 6.3.3, 12.3.3; NIST IR 8547 |
@@ -321,6 +322,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `keycensus.sarif` | GitHub code scanning | Findings at file and line on the pull request ([docs/SARIF.md](docs/SARIF.md)) |
 | `/metrics` | Prometheus and Grafana | Findings, coverage, expiry, key age, post-quantum dates, change counters; alert rules and dashboard included ([docs/ALERTING.md](docs/ALERTING.md)) |
 | `diff.json`, `changes.json` | Change review, alerting | What changed since the last scan and how urgent it is ([docs/DIFF.md](docs/DIFF.md)) |
+| `review.md` | Pull and merge requests | Crypto calls the change adds and removes, and whether it adds quantum exposure; fails the pipeline with `--fail-on-new-rule` or `--fail-on-quantum-increase` ([docs/CI.md](docs/CI.md)) |
 | `manifest.json` and signatures | Assessors | SHA-256 of every output, Ed25519 and ML-DSA-65 signatures, optional RFC 3161 timestamp; `keycensus verify` checks them |
 | `audit.jsonl` | Security, assessors | Every scan, config change, report read and refused request, hash-chained |
 | Dependency-Track | Software composition teams | `keycensus upload dtrack` ([docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md)) |
@@ -338,6 +340,8 @@ Run a scan in the pipeline and fail the build on what matters to you:
 keycensus scan -c keycensus.yml -o out -f json -f sarif --fail-on high                        # any high or critical finding
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-new high      # only new ones
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-page          # the estate got worse
+keycensus scan -c keycensus.yml -o out --baseline main/inventory.json \
+  --fail-on-new-rule quantum-vulnerable --fail-on-quantum-increase                              # a merge request adds quantum exposure
 keycensus scan -c keycensus.yml -o out --require-complete                                     # every source scanned in full
 ```
 
@@ -346,7 +350,7 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 | 0 | Passed |
 | 1 | Findings at or above `--fail-on` |
 | 2 | A source failed |
-| 3 | New findings at or above `--fail-on-new` |
+| 3 | New findings at or above `--fail-on-new`, of a `--fail-on-new-rule` rule, or more quantum-vulnerable calls in code (`--fail-on-quantum-increase`) |
 | 4 | The inventory changed (`keycensus diff --fail-on-change`) |
 | 5 | A page-worthy change (`--fail-on-page`) |
 | 6 | The scan was not complete (`--require-complete`) |
@@ -354,7 +358,8 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 Add `keycensus triage -i out/inventory.json -o out/plans.md` to the job to keep a draft ticket per
 problem with each run, or `keycensus tickets sync --apply` to keep one Jira or ServiceNow ticket per
 finding, closed when a complete scan shows the fix ([docs/TICKETS.md](docs/TICKETS.md)). Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
-`cbom.json` to Dependency-Track to keep a CBOM next to each SBOM.
+`cbom.json` to Dependency-Track to keep a CBOM next to each SBOM. With a baseline, `review.md` is the comment
+to post on the pull or merge request; [docs/CI.md](docs/CI.md) has the GitHub Actions and GitLab CI jobs.
 
 ## Security model
 
@@ -553,7 +558,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | For | Read |
 |---|---|
 | Getting started | [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
-| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
+| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [ACTIONS](docs/ACTIONS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |

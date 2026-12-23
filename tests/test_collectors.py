@@ -30,6 +30,7 @@ def test_registry_has_all_types():
         "keychain",
         "windows-certstore",
         "atalla",
+        "opcua",
         "f5-bigip",
         "netscaler",
         "ike",

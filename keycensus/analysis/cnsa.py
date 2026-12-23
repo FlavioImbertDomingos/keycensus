@@ -129,13 +129,16 @@ def _protocol(a: CryptoAsset) -> tuple[str, list[str], str] | None:
             group, *more = kex.split("+")
             s = CNSA2 if "ml-kem-1024" in more or group == "ml-kem-1024" else CNSA1 if group in _IKE1 else NOT
             fix = "ecp384 with ML-KEM-1024 as an additional key exchange (strongSwan: ecp384-ke1_mlkem1024)"
+        elif proto == "OPC UA":
+            s = CNSA1 if kex == "ecdh-p384" else NOT
+            fix = "ECC_nistP384 (CNSA 1.0; OPC UA has no CNSA 2.0 policy yet)"
         else:
             return None
         states.append(s)
         if s != CNSA2:
             issues.append(f"key exchange {a.key_exchange} ({s if s == CNSA1 else 'in neither suite'})")
             move.append(fix)
-    for c in a.cipher_suites or []:
+    for c in (a.cipher_suites or []) if proto != "OPC UA" else []:
         u = c.upper().replace("-", "_")
         if any(x in u for x in ("AES_128", "CHACHA20", "3DES", "RC4", "_DES_", "AES_GCM_16_128", "AES_CBC_128")) or \
                 u.startswith(("DES", "3DES", "HMAC_SHA1", "HMAC_MD5", "HMAC_SHA2_256")):  # fmt: skip

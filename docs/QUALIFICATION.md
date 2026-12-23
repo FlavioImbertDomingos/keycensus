@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.29.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.30.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -26,6 +26,7 @@ Last updated for 0.29.0. Every row runs in CI on every push unless it says other
 | `tls` | OpenSSL 3.5 and Go 1.24 TLS servers; OpenLDAP `slapd` for StartTLS | integration-tested | complete or failed | Live internet endpoints are not part of CI (the CI network intercepts TLS). |
 | `ssh` | OpenSSH 9.6 | integration-tested | complete or failed | |
 | `ike` | strongSwan 6.0.4 with and without ML-KEM (RFC 9370), weak proposals, ports 500 and 4500, cookies; a fake gateway in CI | integration-tested | complete or failed | UDP cannot tell a filtered port from a closed one. |
+| `opcua` | The asyncua 3.0 server with None, Basic128Rsa15, Basic256, Basic256Sha256 and Aes256_Sha256_RsaPss endpoints, in CI; a fake server for ECC policies, chunked responses and ERR messages | integration-tested | complete or failed | Not yet run against a PLC or a vendor server (open62541, Unified Automation, Kepware); ECC policies only against the fake server. |
 | `network` | Local TLS, SSH and LDAP servers | integration-tested | complete or failed | A host that does not answer is not a gap: discovery cannot know it should have answered. |
 | `ct` | Cert Spotter live (once, by hand; CI replays the real response); crt.sh from recorded shapes | integration-tested (Cert Spotter), implemented (crt.sh) | domains | crt.sh is often slow or erroring. |
 | `kubernetes` | The official Python client against a local server answering in the API's shapes; CI: kind with cert-manager 1.21 and namespaced RBAC | integration-tested | namespaces, cert-manager; denied pods, ingresses and ClusterIssuers | Not run against a managed cluster (EKS, AKS, GKE) or OpenShift yet. |

@@ -27,7 +27,7 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `crypto-libs` | Read access to the folders; for `images:`, the right to run `docker image save` (membership of the docker group, which is root-equivalent: prefer `image_archives:` made by your build) | |
 | `keychain` | The user whose login keychain is read; system keychains are world-readable. No admin password | |
 | `windows-certstore` | Any user for the certificates; an administrator (or SYSTEM) to read LocalMachine key providers and export policies. Nothing is exported | [`deploy/windows/certstore.ps1`](../deploy/windows/certstore.ps1) |
-| `tls`, `ssh`, `ike`, `network` | Network reach to the endpoints (UDP 500 and 4500 for `ike`). No credentials. Written approval for the ranges and gateways you scan: IKE_SA_INIT requests show up in a VPN gateway's log. | |
+| `tls`, `ssh`, `ike`, `opcua`, `network` | Network reach to the endpoints (UDP 500 and 4500 for `ike`, TCP 4840 or the server's port for `opcua`). No credentials. Written approval for the ranges and gateways you scan: IKE_SA_INIT requests show up in a VPN gateway's log, and OPC UA servers are on plant networks whose owners must agree. | |
 
 ## Actions after approval
 

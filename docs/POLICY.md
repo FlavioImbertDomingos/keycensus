@@ -127,10 +127,13 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
 | `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 | info | 4.2.1, IR 8547 |
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
-| `quantum-vulnerable-key-exchange` | TLS 1.3 group or SSH kex is classical (x25519, P-256, curve25519-sha256 …) | medium | IR 8547, EO 14412, 12.3.3 |
+| `quantum-vulnerable-key-exchange` | TLS 1.3 group, SSH kex, IKEv2 group or OPC UA key agreement is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `cnsa-not-compliant` | off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20)) | medium (low for CNSA 1.0), high after the category's date | CNSA 2.0 |
 | `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, 4.2.1 |
+| `opcua-no-security` | OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption | high | IEC 62443-3-3, SP 800-82, 4.2.1 |
+| `opcua-deprecated-policy` | OPC UA server offers Basic128Rsa15 or Basic256 (RSA PKCS#1 v1.5, SHA-1) | high | IEC 62443-3-3, SP 800-82, SP 800-131A |
+| `opcua-cleartext-sign-in` | OPC UA server takes user names and passwords on an endpoint with no security, and the token policy does not encrypt them | high | IEC 62443-3-3, SP 800-82, 4.2.1, 8.3.2 |
 | `ssh-weak-algorithm` | SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs | high | SP 800-131A, 12.3.3 |
 | `quantum-vulnerable-host-key` | SSH server offers no hybrid post-quantum host key (`ssh-mldsa44-ed25519`): its signature could be forged by a quantum computer | low | IR 8547, 12.3.3 |
 | `ssh-experimental-pq-key` | SSH key, certificate or server host key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.4, 10.5), which OpenSSH 10.6+ and GitLab reject | medium | IR 8547 |
@@ -277,6 +280,10 @@ rules:
 ```bash
 keycensus scan -c config.yml --fail-on high     # exit 1 if any high/critical finding
 ```
+
+On a merge request, gate on what the change adds instead: `--fail-on-new-rule quantum-vulnerable` and
+`--fail-on-quantum-increase` against the main branch's last scan. [CI.md](CI.md) has the GitHub Actions and
+GitLab CI jobs.
 
 ## Who can fix it
 

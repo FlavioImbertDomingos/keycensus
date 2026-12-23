@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 0.30.0 — 2026-12-22
+
+Whether swapping an application's algorithms is a code or a configuration change, a CNSA 2.0 policy pack, OPC UA
+servers on plant networks, and a quantum gate for merge requests.
+
+- A quantum gate for merge requests: `--fail-on-new-rule RULE` on `scan --baseline` and `diff` exits 3 when the
+  change adds a finding of that rule (an id or a pattern such as `quantum-*`), whatever its severity, and
+  `--fail-on-quantum-increase` exits 3 when there are more quantum-vulnerable crypto calls in code, outside
+  tests, than in the baseline. A rule that matches nothing is refused. With a baseline every scan also writes
+  `review.md`, a summary to post on the pull or merge request, and `diff -f review` writes it from two
+  inventories. docs/CI.md has GitHub Actions and GitLab CI jobs that take the baseline from the main branch.
+- OPC UA servers: a new `opcua` source, and `opcua` ports in the `network` collector, read what each server
+  accepts through GetEndpoints on a channel with no security, without creating a session, signing in or
+  reading a node: every security policy and mode, the user sign-in types and how they are protected, and
+  the application instance certificate (as a certificate asset). New rules `opcua-no-security`,
+  `opcua-deprecated-policy` (Basic128Rsa15, Basic256) and `opcua-cleartext-sign-in`, all high, mapped to
+  IEC 62443-3-3 and NIST SP 800-82; the key agreement (RSA-OAEP or ECDH) gets
+  `quantum-vulnerable-key-exchange`, and under the `cnsa` pack ECC_nistP384 counts as CNSA 1.0. Tested in CI
+  against the asyncua server; `asyncua` joins the `test` extra. Default policy 2026.12.9.
 - A CNSA 2.0 policy pack: `--policy cnsa` turns on the new `cnsa-not-compliant` rule (off in `default`),
   which grades keys, certificates, TLS, SSH and IKEv2 endpoints and algorithms in code against the NSA's
   CNSA 2.0 suite (ML-KEM-1024, ML-DSA-87, LMS, XMSS, AES-256, SHA-384/512) and the CNSA 1.0 floor (RSA 3072,

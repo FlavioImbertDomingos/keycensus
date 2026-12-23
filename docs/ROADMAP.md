@@ -17,12 +17,18 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.30.0, crypto-agility, CNSA 2.0, OPC UA servers and a merge request gate
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Crypto-agility per application | implemented (measured on the labelled corpus: 17 of 17 calls read from configuration found, none wrongly) | Each code call records whether its algorithm is written at the call, comes from a constant, is read at run time from configuration (environment variables, configuration files, Spring, .NET, Django and `config` packages, directly or through one assignment) or is not known. `keycensus pqc-plan`, the MCP tool and the report add them up per application, over the repositories it uses, into a verdict: a code change or a configuration change to swap its algorithms. See [CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from). |
 | CNSA 2.0 policy pack | implemented | `--policy cnsa` turns on `cnsa-not-compliant`: keys, certificates, endpoints (TLS, SSH, IKEv2) and code graded against CNSA 2.0 and the CNSA 1.0 floor; medium for algorithms in neither suite, low for CNSA 1.0, high after the date by which the system's kind must use CNSA 2.0 exclusively. A source (`tags: {cnsa_category: ...}`) or an application (`risk: {cnsa_category: ...}`) declares its kind; otherwise 2033, marked assumed. The pack names the NSA documents its dates come from. |
+| OPC UA endpoints | implemented (tested against the asyncua 3.0 server in CI) | An `opcua` source, and `opcua` ports (4840) in the `network` collector, call GetEndpoints on a channel with no security, without a session or sign-in, and record each endpoint's security mode and policy, its user sign-in types and the server certificate. `opcua-no-security`, `opcua-deprecated-policy` (Basic128Rsa15, Basic256) and `opcua-cleartext-sign-in` (high); the RSA-OAEP or ECDH key agreement gets the quantum finding, and ECC_nistP384 is CNSA 1.0. Still to do: a run against a vendor server or PLC, and ECC policies against a real server. |
+| Quantum exposure gate per merge request | implemented | `--fail-on-new-rule RULE` (any rule id or pattern) fails a scan or diff when the change adds a finding of that rule since the baseline, whatever its severity, and `--fail-on-quantum-increase` when it adds quantum-vulnerable crypto calls in code (net, outside tests), which one more RSA call where RSA is already used does without adding a finding. With a baseline every scan writes `review.md` for the pull or merge request: the gates' result, calls added and removed by file and line, the net change in quantum-vulnerable calls, new and fixed findings; `diff -f review` writes it from two inventories. [CI.md](CI.md) has the GitHub Actions and GitLab CI jobs, with the baseline taken from the main branch's last scan. |
 
-## Now: 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
+## Shipped in 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -184,7 +190,6 @@ These rows close that gap, most useful first.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| OPC UA endpoints | planned | An `opcua` source, and port 4840 in the `network` collector, call GetEndpoints without signing in and record each endpoint's security mode and policy (None, Basic256Sha256, Aes128-Sha256-RsaOaep, Aes256-Sha256-RsaPss, and the ECC policies) and its server certificate. A `None` policy or mode, and the deprecated Basic128Rsa15 and Basic256, get findings; RSA and ECC policies get the quantum findings. Tested against open62541 and the OPC Foundation reference server. |
 | QUIC and HTTP/3 | planned | The `tls` collector, when asked, also sends a QUIC Initial on UDP 443 and records the TLS 1.3 group, cipher suite and certificate it gets back, with the QUIC version. A finding when QUIC negotiates a classical group while TCP on the same host offers a hybrid, or the other way round. Tested against nginx and Caddy with HTTP/3 on. |
 | DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
 | WireGuard | planned | WireGuard has no negotiation and is always Curve25519, so it is found rather than probed: the `files` collector reads `wg0.conf` and similar files, records each interface and peer with the public key only (never the private key), and every one gets `quantum-vulnerable-key-exchange`, noting whether a preshared key adds a symmetric layer. |
@@ -197,7 +202,6 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Quantum exposure gate per merge request | planned | `--fail-on-new-rule quantum-vulnerable` (any rule id) fails a scan when the change adds a finding of that rule since the baseline, whatever its severity, so a new RSA-only signature call stops a merge request even though the default pack grades it low. A short summary for the pull or merge request: algorithms added and removed, at file and line, and the net change in quantum-vulnerable call sites. The CI guide shows the baseline taken from the main branch's last scan, in GitHub Actions and GitLab CI. |
 | Commit and tag signatures | planned | A `git` source reads each repository's history and reports how commits and tags are signed: GPG key algorithm and size, SSH key type (RSA, Ed25519, ML-DSA hybrid), X.509, or unsigned, with counts over a time window and the keys in `allowed_signers`. Shows the move from RSA signing to ML-DSA per repository. Reads only; never fetches or changes refs. |
 | Developer and deploy keys on GitLab and GitHub | planned | A `gitlab` and a `github` source list user SSH keys, signing keys and deploy keys through the API, with their types, so RSA-only keys can be counted and retired. On self-managed GitLab, the SSH key restriction settings are read, and a FIPS-mode instance is noted, since it does not offer ML-DSA keys. Needs a read-only admin or organization token. |
 | Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |

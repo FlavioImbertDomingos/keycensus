@@ -46,6 +46,7 @@ SOURCE_LABELS = {
     "pkcs11": "HSM keys",
     "ssh": "SSH servers",
     "ike": "VPN gateways",
+    "opcua": "OPC UA servers",
     "tls": "TLS connections",
     "vault": "HashiCorp Vault",
     "voltage": "Voltage keys",
