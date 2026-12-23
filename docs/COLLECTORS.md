@@ -729,6 +729,9 @@ runs the test against a real one.
 
 ## `opcua` — OPC UA servers
 
+What OT and OPC UA are, how to agree a scan with a plant, and what the findings mean there:
+[OT.md](OT.md).
+
 ```yaml
 - name: plant-opcua
   type: opcua
