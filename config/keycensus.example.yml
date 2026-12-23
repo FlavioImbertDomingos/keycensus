@@ -208,6 +208,16 @@ sources:
     type: opcua
     endpoints: ["plc-gw.plant.example", "opc.tcp://historian:4840/UA/Server"]
 
+  # ---- Developer and deploy keys on GitHub and GitLab: SSH, signing and GPG keys, and GitLab's SSH key rules.
+  - name: github-acme
+    type: github
+    organization: acme
+    token_env: GITHUB_TOKEN          # read:org; Administration: read on repositories for deploy keys
+  - name: gitlab-prod
+    type: gitlab
+    url: https://gitlab.example.com
+    token_env: GITLAB_TOKEN          # read_api; an administrator's token also reads the SSH key restrictions
+
   # ---- Network discovery: TLS, LDAP (StartTLS on 389, LDAPS) and SSH endpoints nobody listed.
   #      Scan only what you may scan.
   - name: dc-east

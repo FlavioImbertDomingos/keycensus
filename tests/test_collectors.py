@@ -31,6 +31,8 @@ def test_registry_has_all_types():
         "windows-certstore",
         "atalla",
         "opcua",
+        "github",
+        "gitlab",
         "f5-bigip",
         "netscaler",
         "ike",

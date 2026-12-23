@@ -101,6 +101,30 @@ QUESTIONS: dict[str, SourceType] = {
             [Question("endpoints", "IPsec / IKEv2 VPN gateways (host or host:port, UDP)", LIST, required=True)],
         ),  # fmt: skip
         SourceType(
+            "github",
+            "github",
+            [
+                Question(
+                    "organization",
+                    "GitHub organization (its members' keys and repositories' deploy keys)",
+                    TEXT,
+                    None,
+                    True,
+                ),
+                Question("token", "Environment variable that holds the GitHub token", ENV, "GITHUB_TOKEN"),
+            ],
+            note="Token: read:org, and Administration: read on the repositories for their deploy keys",
+        ),  # fmt: skip
+        SourceType(
+            "gitlab",
+            "gitlab",
+            [
+                Question("url", "GitLab URL", TEXT, "https://gitlab.example.com", True),
+                Question("token", "Environment variable that holds the GitLab token", ENV, "GITLAB_TOKEN"),
+            ],
+            note="Token: read_api; an administrator's token also reads every user and the SSH key restrictions",
+        ),  # fmt: skip
+        SourceType(
             "opcua",
             "opcua-servers",
             [Question("endpoints", "OPC UA servers (host, host:port or opc.tcp:// URL)", LIST, required=True)],

@@ -700,6 +700,29 @@ def rule_opcua(p: Policy, a: CryptoAsset):
                  ctl + ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:8.3.2"], default_sev="high")  # fmt: skip
 
 
+def rule_ssh_key_policy(p: Policy, a: CryptoAsset):
+    """A GitLab instance whose SSH key restrictions still let users add DSA keys or short RSA keys."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "SSH key policy":
+        return
+    rules = (a.extra or {}).get("ssh_key_restrictions") or {}
+    weak = []
+    if rules.get("DSA") not in (None, -1):
+        weak.append("DSA keys")
+    rsa = rules.get("RSA")
+    if rsa is not None and rsa != -1 and rsa < 2048:
+        weak.append("RSA keys of any size" if rsa == 0 else f"RSA keys from {rsa} bits")
+    if weak:
+        yield _f(p, "ssh-key-policy-weak", a,
+                 f"{a.name} lets users add {' and '.join(weak)}",
+                 f"The instance's SSH key restrictions allow {', '.join(weak)}. DSA is limited to 1024 bits and "
+                 "disallowed by NIST SP 800-131A; RSA under 2048 bits is below the strong-cryptography minimum. "
+                 "A user can still add such a key and use it to reach repositories.",
+                 "In Admin > Settings > General > Visibility and access controls, set DSA to Forbidden and RSA to "
+                 "at least 3072 bits (or Forbidden once everyone has Ed25519 or a hybrid post-quantum key), then "
+                 "list the keys already added that break the new rule: the existing keys stay until removed.",
+                 ["NIST-SP-800-131A", "PCI-DSS-4.0:8.3.2"], default_sev="medium")  # fmt: skip
+
+
 def rule_ssh_host_key(p: Policy, a: CryptoAsset):
     """Server authentication: forgeable once a CRQC exists unless the server has a hybrid post-quantum host key."""
     if a.kind != KIND_PROTOCOL or a.protocol != "SSH" or "host_key" not in (a.extra or {}):
@@ -1047,6 +1070,7 @@ RULES: dict[str, Rule] = {
     "key-exchange": rule_key_exchange,
     "ssh": rule_ssh,  # emits ssh-weak-algorithm
     "ike": rule_ike,  # emits ike-weak-algorithm
+    "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "opcua": rule_opcua,  # emits opcua-no-security / opcua-deprecated-policy / opcua-cleartext-sign-in
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key

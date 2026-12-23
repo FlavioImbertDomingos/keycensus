@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Developer and deploy keys: new `github` and `gitlab` sources list members' SSH keys, SSH signing keys and GPG
+  keys, and repositories' or projects' deploy keys, read with the same code as SSH key files (the hybrid and
+  experimental post-quantum SSH formats included) and an OpenPGP key packet reader, with each key's usage,
+  expiry and last use. An administrator's GitLab token also reads the SSH key restrictions; a new rule,
+  `ssh-key-policy-weak` (medium), flags an instance that still lets users add DSA or short RSA keys. Default
+  policy 2026.12.10.
 - GitLab security report: `-f gitlab-sast` writes `gl-sast-report.json` (GitLab security report schema 15.0.7),
   so code findings show in the merge request security widget and the vulnerability report, as SARIF does on
   GitHub: one vulnerability per call site outside tests, and key or certificate files in the repository, each

@@ -9,7 +9,7 @@
 <style>
 /* VOICE work: a technical map shown to colleagues and auditors
    IDEA a metro map stood up in three dimensions: four stacked levels, one line per stage, data riding up
-   PICTURE the 3D tower itself: 24 sources on the ground ring, inventory, analysis, outputs above, clickable
+   PICTURE the 3D tower itself: 26 sources on the ground ring, inventory, analysis, outputs above, clickable
    COLOUR white / night #0e1116, metro blue #0a5cff, green #00a05a, amber #ffb400, red #e6261f, black ink
    TYPE Figtree 800 for titles, Figtree for text
    LAYOUT laptop: title row, scene left (2/3) with detail card right; phone: title, scene, card, then the full list */
@@ -74,7 +74,7 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
   <div class="top">
     <div>
       <h1>keycensus, level by level</h1>
-      <p class="lede">From 24 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
+      <p class="lede">From 26 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
     </div>
     <div class="levels" id="levels"></div>
   </div>
@@ -129,6 +129,8 @@ const N = [
   S("ike", "VPN gateways", "IPsec / IKEv2: the encryption, integrity and DH group a gateway accepts, and ML-KEM as an additional key exchange, before any login."),
   S("opcua", "OPC UA servers", "Industrial servers: the security policies, modes and sign-in types each one accepts, and its certificate, with no session."),
   S("network", "Network discovery", "Scans CIDR ranges for TLS, LDAP, SSH, IKEv2 and OPC UA, then probes each endpoint."),
+  S("github", "GitHub keys", "Members' SSH, signing and GPG keys, and repositories' deploy keys."),
+  S("gitlab", "GitLab keys", "Users' SSH and GPG keys, deploy keys, and the instance's SSH key restrictions."),
   S("ct", "Certificate Transparency", "Every public certificate issued for your domains, found on a host or not."),
   {id: "assets", lvl: "inv", name: "Assets and coverage", doc: "QUALIFICATION.md", desc: "Every key, certificate and protocol, normalised into one model. Each source reports complete, partial or failed, so a denied mount shows as a gap instead of a short count.", facts: ["Findings, diffs and carry-forward stay per record", "<code>inventory.json</code> is the source of truth"]},
   {id: "doctor", lvl: "inv", name: "Doctor", doc: "DOCTOR.md", desc: "What each source reached, what it missed, and the exact grant that fixes it, file by file.", facts: ["<code>keycensus doctor</code>", "Run by <code>keycensus init</code> on every new source"]},
