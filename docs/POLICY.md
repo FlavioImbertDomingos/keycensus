@@ -127,7 +127,8 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
 | `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 | info | 4.2.1, IR 8547 |
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
-| `quantum-vulnerable-key-exchange` | TLS 1.3 group, SSH kex, IKEv2 group or OPC UA key agreement is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
+| `quantum-vulnerable-key-exchange` | TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
+| `quic-key-exchange-differs` | HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one | medium | IR 8547, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `cnsa-not-compliant` | off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20)) | medium (low for CNSA 1.0), high after the category's date | CNSA 2.0 |
 | `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, 4.2.1 |

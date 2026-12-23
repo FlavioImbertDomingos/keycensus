@@ -61,7 +61,7 @@ full list in a format auditors and other tools can read.
 
 | Capability | Details |
 |---|---|
-| Discovers | 26 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, GitHub and GitLab developer and deploy keys, TLS, LDAP and SSH endpoints, IPsec VPN gateways, OPC UA servers, whole network ranges |
+| Discovers | 26 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, GitHub and GitLab developer and deploy keys, TLS, LDAP and SSH endpoints, HTTP/3 over QUIC, IPsec VPN gateways and WireGuard tunnels, OPC UA servers, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547, and an NSA CNSA 2.0 pack; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
@@ -277,10 +277,11 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | PKI | Microsoft AD CS (CA certificates, templates, issued certificates), Certificate Transparency logs | CT integration-tested; AD CS implemented |
 | Load balancers | F5 BIG-IP (iControl REST), NetScaler (NITRO), with the virtual servers that serve each certificate | Implemented |
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |
-| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants and wrapper functions and skipping strings and comments ([accuracy](docs/CODE-ANALYSIS.md)) | Integration-tested |
+| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys, WireGuard tunnels and their keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants and wrapper functions and skipping strings and comments ([accuracy](docs/CODE-ANALYSIS.md)) | Integration-tested |
 | Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
 | Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH (including hybrid post-quantum host keys); discovery across CIDR ranges | Integration-tested |
 | VPN gateways | IPsec / IKEv2: encryption, integrity and DH group a gateway accepts, and ML-KEM as an additional key exchange (RFC 9370), read before any login | Implemented (checked against strongSwan 6.0.4) |
+| HTTP/3 | The TLS 1.3 group and cipher suite HTTP/3 clients get over QUIC, compared with TLS on TCP for the same host, read from the server's first packets | Integration-tested (aioquic) |
 | Industrial (OT) | OPC UA servers: the security policies and modes, sign-in types and server certificate each one accepts, read with GetEndpoints and no session | Integration-tested (asyncua server) |
 
 "Integration-tested" means run in CI against a real implementation or an emulator; "implemented" means

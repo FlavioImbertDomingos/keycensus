@@ -64,6 +64,9 @@ _MLKEM_K = {512: 2, 768: 3, 1024: 4}
 _Q = 3329
 
 
+CIPHERS = {0x1301: "TLS_AES_128_GCM_SHA256", 0x1302: "TLS_AES_256_GCM_SHA384", 0x1303: "TLS_CHACHA20_POLY1305_SHA256"}
+
+
 def group_name(code: int) -> str:
     return GROUPS.get(code, (f"0x{code:04x}", "unknown"))[0]
 
@@ -123,6 +126,14 @@ def _ext(ext_type: int, body: bytes) -> bytes:
 
 def client_hello(server_name: str | None, groups: list[int], share_groups: list[int]) -> bytes:
     """A TLS 1.3-only ClientHello record offering `groups`, with key shares for `share_groups`."""
+    hs = client_hello_message(server_name, groups, share_groups)
+    return b"\x16\x03\x01" + struct.pack("!H", len(hs)) + hs
+
+
+def client_hello_message(server_name: str | None, groups: list[int], share_groups: list[int],
+                         extra_extensions: bytes = b"", session_id: bool = True) -> bytes:  # fmt: skip
+    """The ClientHello handshake message itself, without a TLS record around it (QUIC carries it in CRYPTO
+    frames). `extra_extensions` are appended as they are; QUIC needs `session_id=False` (RFC 9001 8.4)."""
     exts = b""
     if server_name:
         name = server_name.encode("idna")
@@ -140,17 +151,17 @@ def client_hello(server_name: str | None, groups: list[int], share_groups: list[
         ks = key_share(g)
         shares += struct.pack("!HH", g, len(ks)) + ks
     exts += _ext(0x0033, struct.pack("!H", len(shares)) + shares)
+    exts += extra_extensions
 
     suites = b"".join(struct.pack("!H", s) for s in (0x1301, 0x1302, 0x1303))
     body = (
         struct.pack("!H", 0x0303) + os.urandom(32)
-        + b"\x20" + os.urandom(32)  # legacy_session_id: 32 bytes, middlebox compatibility mode
+        + (b"\x20" + os.urandom(32) if session_id else b"\x00")  # 32 bytes: middlebox compatibility mode
         + struct.pack("!H", len(suites)) + suites
         + b"\x01\x00"
         + struct.pack("!H", len(exts)) + exts
     )  # fmt: skip
-    hs = b"\x01" + len(body).to_bytes(3, "big") + body
-    return b"\x16\x03\x01" + struct.pack("!H", len(hs)) + hs
+    return b"\x01" + len(body).to_bytes(3, "big") + body
 
 
 # ---------------------------------------------------------------- ServerHello
@@ -162,6 +173,7 @@ class Reply:
     group: int | None = None
     alert: int | None = None
     detail: str = ""
+    cipher: int | None = None  # the TLS 1.3 cipher suite in the ServerHello
 
     @property
     def group_name(self) -> str | None:
@@ -190,6 +202,7 @@ def parse_server_reply(data: bytes) -> Reply:
     try:
         random = body[2:34]
         sid_len = body[34]
+        cipher = struct.unpack("!H", body[35 + sid_len : 37 + sid_len])[0]
         p = 35 + sid_len + 2 + 1  # session id, cipher suite, compression
         ext_len = struct.unpack("!H", body[p : p + 2])[0]
         exts = body[p + 2 : p + 2 + ext_len]
@@ -209,7 +222,7 @@ def parse_server_reply(data: bytes) -> Reply:
         return Reply("tls12", detail="server answered without TLS 1.3")
     if share is None:
         return Reply("error", detail="TLS 1.3 ServerHello without key_share")
-    return Reply("retry" if random == HRR_RANDOM else "selected", group=share)
+    return Reply("retry" if random == HRR_RANDOM else "selected", group=share, cipher=cipher)
 
 
 def _read_reply(sock: socket.socket) -> bytes:

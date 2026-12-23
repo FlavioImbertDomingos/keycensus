@@ -13,6 +13,8 @@ Used by the `pem` collector (files on disk), the `kubernetes` collector (secret 
   without a password. The integrity digest is checked against the configured and well-known passwords.
 * OpenSSH: private keys (the public half and the cipher are readable without the passphrase),
   public keys, authorized_keys, known_hosts and OpenSSH certificates.
+* WireGuard configuration files (wg0.conf): the tunnel and its peers, and the interface's private
+  key (see wireguard.py).
 
 Nothing here keeps key material: each entry is a description (algorithm, size, fingerprint,
 dates, protection) that becomes a CryptoAsset.
@@ -33,6 +35,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 
 from ..model import ALG_ML_DSA, KIND_CERTIFICATE, KIND_KEY, STATE_ACTIVE, STATE_DEACTIVATED, STATE_UNKNOWN, utcnow
+from . import wireguard
 from .x509util import certificate_fields, describe_public_key, spki_sha256
 
 WELL_KNOWN_PASSWORDS = ["", "changeit", "changeme", "password", "secret", "123456"]
@@ -663,6 +666,11 @@ def parse(data: bytes, name: str, passwords: list[str] | None = None) -> list[En
         return jks_entries(data, name, pw)
     if b"-----BEGIN " in data:
         return _pem_entries(data, name, pw)
+    if wireguard.looks_like_wireguard(data):
+        try:
+            return wireguard.entries(data.decode("utf-8"), name)
+        except UnicodeDecodeError:
+            return []
     head = data[:4096]
     if SSH_LINE.search(head.decode("utf-8", "replace").splitlines()[0] if head else "") or (
         name.rsplit("/", 1)[-1].startswith(("authorized_keys", "known_hosts")) or name.endswith(".pub")
@@ -687,7 +695,7 @@ def looks_like_key_material(data: bytes) -> bool:
         return False
     if data[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce") or b"-----BEGIN " in data[:65536]:
         return True
-    if looks_like_pkcs12(data):
+    if looks_like_pkcs12(data) or wireguard.looks_like_wireguard(data):
         return True
     try:
         return bool(SSH_LINE.search(data[:8192].decode("utf-8")))

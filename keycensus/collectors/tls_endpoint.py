@@ -10,6 +10,8 @@
       timeout: 5
       probe_legacy: true      # also try TLS 1.0 / 1.1 handshakes to see if they are accepted
       probe_pqc: true         # which TLS 1.3 key exchange group: classical, hybrid or ML-KEM
+      probe_quic: false       # also read the key exchange HTTP/3 gets over QUIC on the same UDP port
+                              # (or give a port: probe_quic: 443); see quic_probe.py
 
 Produces one `protocol` asset per endpoint (negotiated version + cipher suite,
 plus which legacy versions the server *also* accepts, plus the TLS 1.3 key
@@ -17,6 +19,10 @@ exchange group a current browser would get), one `certificate` asset for the
 leaf certificate and, on Python 3.13 and later, one for each CA certificate the
 server sends in its chain (`served_chain_of` names the leaf). This is the "cipher suites and protocols in use" half of
 PCI DSS 12.3.3. The key exchange probe is in `tls_groups.py`, StartTLS in `starttls.py`.
+
+With `probe_quic`, each endpoint that answers QUIC on UDP also gets a `protocol` asset of its own
+(protocol QUIC, name host:port/udp) with the group and cipher suite HTTP/3 clients get, and the
+TCP endpoint's group in `extra.tcp_key_exchange`, so the two paths can be compared.
 """
 
 from __future__ import annotations
@@ -28,7 +34,7 @@ import warnings
 from cryptography import x509
 
 from ..model import KIND_PROTOCOL, STATE_ACTIVE, CryptoAsset
-from . import tls_groups
+from . import quic_probe, tls_groups
 from .base import Collector
 from .starttls import open_socket
 from .x509util import certificate_fields
@@ -69,16 +75,17 @@ class TlsCollector(Collector):
         timeout = float(self.opt.get("timeout", 5))
         probe_legacy = bool(self.opt.get("probe_legacy", True))
         probe_pqc = bool(self.opt.get("probe_pqc", True))
+        probe_quic = self.opt.get("probe_quic", False)
         assets: list[CryptoAsset] = []
         for ep in endpoints:
             host, port, starttls = _parse_endpoint(str(ep))
             extra = {"starttls": starttls} if starttls else None
             try:
-                assets += scan_endpoint(self, host, port, timeout, probe_legacy, probe_pqc, extra=extra,
-                                        starttls=starttls)  # fmt: skip
+                found = scan_endpoint(self, host, port, timeout, probe_legacy, probe_pqc, extra=extra,
+                                      starttls=starttls)  # fmt: skip
             except (OSError, ssl.SSLError) as exc:
                 log.warning("[%s] %s:%d: %s", self.name, host, port, exc)
-                assets.append(
+                found = [
                     self.asset(
                         kind=KIND_PROTOCOL,
                         name=f"{host}:{port}",
@@ -88,8 +95,57 @@ class TlsCollector(Collector):
                         location=f"{host}:{port}",
                         extra={"error": str(exc)},
                     )  # fmt: skip
-                )
+                ]
+            assets += found
+            if probe_quic and not starttls:
+                udp = port if probe_quic is True else int(probe_quic)
+                quic = quic_asset(self, host, udp, quic_probe.probe(host, udp, timeout), found[0])
+                if quic is not None:
+                    assets.append(quic)
         return assets
+
+
+def quic_asset(collector: Collector, host: str, port: int, reply: quic_probe.QuicReply,
+               tcp: CryptoAsset | None) -> CryptoAsset | None:  # fmt: skip
+    """The QUIC endpoint as a protocol asset, or None when nothing answers QUIC there (recorded on the TCP
+    asset as extra.quic, so a missing HTTP/3 is visible without an asset of its own)."""
+    if reply.outcome not in ("selected", "retry", "closed"):
+        if tcp is not None:
+            tcp.extra["quic"] = {"port": port, **reply.to_dict()}
+        return None
+    tcp_kex = tcp.key_exchange if tcp is not None else None
+    kex = None
+    if reply.group is not None:
+        kex = {"negotiated": reply.group_name, "negotiated_kind": tls_groups.group_kind(reply.group),
+               "pq_supported": [], "tls13": True, "detail": reply.detail, "probe": "quic-initial"}  # fmt: skip
+    info = {
+        "transport": "udp",
+        "quic": {"port": port, **reply.to_dict()},
+        "tcp_endpoint": f"{host}:{tcp_port}" if (tcp_port := _port_of(tcp)) else None,
+        "tcp_key_exchange": tcp_kex,
+        **({"key_exchange": kex} if kex else {}),
+    }
+    return collector.asset(
+        kind=KIND_PROTOCOL,
+        name=f"{host}:{port}/udp",
+        native_id=f"{host}:{port}/udp",
+        protocol="QUIC",
+        protocol_version="TLSv1.3" if reply.group is not None else None,
+        cipher_suites=[reply.cipher_name] if reply.cipher_name else [],
+        state=STATE_ACTIVE if reply.group is not None else "unknown",
+        location=f"{host}:{port}/udp",
+        key_exchange=reply.group_name,
+        extra=info,
+    )
+
+
+def _port_of(asset: CryptoAsset | None) -> int | None:
+    if asset is None or not asset.location:
+        return None
+    try:
+        return int(str(asset.location).rsplit(":", 1)[1])
+    except (IndexError, ValueError):
+        return None
 
 
 def scan_endpoint(collector: Collector, host: str, port: int, timeout: float, probe_legacy: bool,

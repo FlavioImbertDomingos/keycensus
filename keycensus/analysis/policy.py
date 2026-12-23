@@ -610,6 +610,24 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                    "the strongest policy the clients support (ECC_nistP384, or Aes256_Sha256_RsaPss with a 3072-bit "
                    "or larger certificate), keep OPC UA traffic on segmented plant networks, and track the OPC "
                    "Foundation's post-quantum work for this server's vendor.")  # fmt: skip
+        elif proto == "QUIC":
+            fix = ("HTTP/3 often runs in its own stack, so enabling the hybrid for TLS on TCP may not reach it: turn "
+                   "on X25519MLKEM768 in the QUIC configuration as well (nginx 1.27+ built with OpenSSL 3.5, "
+                   "Caddy and quic-go 0.50+, HAProxy with OpenSSL 3.5, or the CDN's post-quantum setting for "
+                   "HTTP/3). Until then, turning HTTP/3 off sends clients back to TCP.")  # fmt: skip
+        elif proto == "WireGuard":
+            psk = (a.extra or {}).get("wireguard") or {}
+            fix = (
+                "WireGuard has no post-quantum key exchange and no setting to add one. Give every peer a "
+                "PresharedKey (`wg genpsk`, exchanged out of band and rotated, or rotated automatically by "
+                "Rosenpass): it is mixed into the handshake, so recorded traffic stays protected as long as the "
+                "preshared key does. For a standard post-quantum tunnel, use IKEv2 with ML-KEM (RFC 9370)."
+            )
+            if psk.get("peers") and psk.get("peers_with_preshared_key") == psk.get("peers"):
+                fix = ("Every peer already has a PresharedKey, which protects recorded traffic as long as the "
+                       "preshared keys stay secret: keep them out of the configuration repository and rotate them "
+                       "(Rosenpass does this automatically). The Curve25519 handshake itself has no post-quantum "
+                       "replacement in WireGuard.")  # fmt: skip
         elif proto == "IKEv2":
             fix = ("Add ML-KEM-768 as an additional key exchange (RFC 9370) to the IKE proposal, keeping the (EC)DH "
                    "group: in strongSwan 6.0+ for example `proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768`; "
@@ -628,6 +646,41 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                  f"{a.name}: {note}",
                  "Nothing to fix today. Track it: plan the second move to ML-KEM only when your clients support it.",
                  ["NIST-IR-8547"], default_sev="info")  # fmt: skip
+
+
+_PQ_KINDS = (strength.QUANTUM_HYBRID, strength.QUANTUM_SAFE)
+
+
+def rule_quic_key_exchange_differs(p: Policy, a: CryptoAsset):
+    """HTTP/3 (QUIC) and TLS on TCP for the same host do not agree on post-quantum key exchange."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "QUIC" or not a.key_exchange:
+        return
+    tcp = (a.extra or {}).get("tcp_key_exchange")
+    if not tcp:
+        return
+    quic_pq = strength.key_exchange_class(a.key_exchange)[0] in _PQ_KINDS
+    tcp_pq = strength.key_exchange_class(tcp)[0] in _PQ_KINDS
+    if quic_pq == tcp_pq:
+        return
+    tcp_ep = (a.extra or {}).get("tcp_endpoint") or "TCP"
+    if tcp_pq:
+        yield _f(p, "quic-key-exchange-differs", a,
+                 f"HTTP/3 on {a.name} uses {a.key_exchange} while TCP uses {tcp}",
+                 f"TLS over TCP on {tcp_ep} negotiates the post-quantum hybrid {tcp}, but QUIC on {a.name} "
+                 f"negotiates the classical {a.key_exchange}. Browsers move to HTTP/3 as soon as a site "
+                 "advertises it, so much of this host's traffic takes the classical path and can be recorded now "
+                 "and decrypted later, although the TLS configuration looks migrated.",
+                 "Enable X25519MLKEM768 in the QUIC / HTTP/3 stack too (it is often configured separately from "
+                 "TLS on TCP), or stop advertising HTTP/3 (Alt-Svc, the HTTPS DNS record) until it is.",
+                 ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="medium")  # fmt: skip
+    else:
+        yield _f(p, "quic-key-exchange-differs", a,
+                 f"HTTP/3 on {a.name} uses {a.key_exchange} but TCP still uses {tcp}",
+                 f"QUIC on {a.name} negotiates the post-quantum hybrid {a.key_exchange}, but TLS over TCP on "
+                 f"{tcp_ep} negotiates the classical {tcp}. Clients that cannot use HTTP/3 (blocked UDP, older "
+                 "clients, API clients and most server-to-server traffic) get the classical key exchange.",
+                 "Enable X25519MLKEM768 for TLS on TCP as well, so every client gets the hybrid.",
+                 ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="medium")  # fmt: skip
 
 
 def rule_ssh(p: Policy, a: CryptoAsset):
@@ -1071,6 +1124,7 @@ RULES: dict[str, Rule] = {
     "ssh": rule_ssh,  # emits ssh-weak-algorithm
     "ike": rule_ike,  # emits ike-weak-algorithm
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
+    "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "opcua": rule_opcua,  # emits opcua-no-security / opcua-deprecated-policy / opcua-cleartext-sign-in
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key

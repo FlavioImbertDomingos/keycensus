@@ -119,7 +119,7 @@ def _protocol(a: CryptoAsset) -> tuple[str, list[str], str] | None:
     proto, kex = (a.protocol or "").upper(), (a.key_exchange or "").lower()
     states, issues, move = [], [], []
     if kex:
-        if proto == "TLS":
+        if proto in ("TLS", "QUIC"):
             s = CNSA2 if kex in _TLS2 else CNSA1 if kex in _TLS1 else NOT
             fix = "SecP384r1MLKEM1024 or MLKEM1024 (TLS 1.3)"
         elif proto == "SSH":
@@ -132,6 +132,9 @@ def _protocol(a: CryptoAsset) -> tuple[str, list[str], str] | None:
         elif proto == "OPC UA":
             s = CNSA1 if kex == "ecdh-p384" else NOT
             fix = "ECC_nistP384 (CNSA 1.0; OPC UA has no CNSA 2.0 policy yet)"
+        elif proto == "WIREGUARD":
+            s = NOT
+            fix = "IKEv2 with ecp384 and ML-KEM-1024 (WireGuard is fixed to Curve25519 and ChaCha20-Poly1305)"
         else:
             return None
         states.append(s)

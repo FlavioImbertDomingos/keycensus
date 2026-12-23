@@ -179,7 +179,7 @@ sources:
   # ---- Files on disk: PEM/DER, PKCS#12, JKS/JCEKS, SSH keys, authorized_keys, known_hosts, SSH certificates
   - name: app-certs
     type: files                      # `pem` also works
-    paths: [/etc/ssl/app, /opt/payments/keys, /etc/ssh]
+    paths: [/etc/ssl/app, /opt/payments/keys, /etc/ssh, /etc/wireguard]
     # keystore_passwords:            # tried on keystores and encrypted PEM keys, then the well-known ones
     #   - password_env: APP_KEYSTORE_PASSWORD
 
@@ -189,6 +189,7 @@ sources:
     endpoints: ["api.example.com:443", "hsm-proxy.internal:8443", "ldap://dc01.corp.example.com"]  # ldap:// = StartTLS
     probe_legacy: true
     probe_pqc: true                  # TLS 1.3 key exchange: classical, hybrid (X25519MLKEM768) or ML-KEM
+    # probe_quic: true               # and what HTTP/3 gets over QUIC (UDP, same port)
 
   # ---- SSH servers (banner and offered algorithms; no login)
   - name: bastions

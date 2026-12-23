@@ -555,7 +555,7 @@ way to widen the defaults.
 
 Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need no extra.
 
-## `files` (or `pem`) — certificates, keys, keystores and SSH keys on disk
+## `files` (or `pem`) — certificates, keys, keystores, SSH keys and WireGuard tunnels on disk
 
 ```yaml
 - name: app-certs
@@ -563,7 +563,8 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   paths: [/etc/ssl/app, /opt/kafka/config, /etc/ssh, /home]
   recursive: true
   # patterns: [...]                # default: PEM/DER extensions, *.p12 *.pfx *.jks *.jceks *.keystore
-  #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key
+  #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
+  #                                # wg*.conf, wireguard/*.conf
   keystore_passwords:              # tried on PKCS#12, JKS/JCEKS and encrypted PEM keys, then the well-known ones
     - password_env: KAFKA_KEYSTORE_PASSWORD
     - password_vault: secret/data/keystores#payments
@@ -579,6 +580,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
 | `*.pub`, `authorized_keys`, `known_hosts` | Every key, with options, host patterns (hashed ones as `(hashed)`) and `@cert-authority` markers | No |
 | OpenSSH certificates (`*-cert.pub`) | Principals, user or host, validity, the signing CA's fingerprint | No |
 | Hybrid post-quantum SSH keys and certificates (`ssh-mldsa44-ed25519`) | All of the above, as `ML-DSA` 44 with `extra.composite: Ed25519` | No |
+| WireGuard (`wg0.conf`, `/etc/wireguard/*.conf`) | The tunnel and each peer (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private key | No |
 
 Private keys become `key` assets marked `exportable: true`, `hardware_backed: false`, `created: null`:
 a private key in a file with no register entry is what an inventory should surface. JKS records when each
@@ -606,6 +608,27 @@ protection), legacy PKCS#12 (RC2-40, 3DES, SHA-1 MAC), opens with an empty passw
 well-known one (`changeit`, `changeme`, `password`, `secret`, `123456`). A PKCS#12 file whose password is
 not configured is still reported, as a locked keystore, with its protection. Key material is never stored.
 
+### WireGuard
+
+WireGuard has no negotiation: every tunnel uses Curve25519 for the handshake (the Noise IK pattern) and
+ChaCha20-Poly1305 for traffic, so there is nothing to probe and the configuration files say everything. The
+files wg-quick and `wg setconf` read (`wg0.conf` and other `wg*.conf` files, and any `.conf` in a directory
+named `wireguard`) give:
+
+* one `protocol` asset per file, `protocol: WireGuard`, `key_exchange: x25519`, with `extra.wireguard`: the
+  interface name, its public key (derived from the private key), `listen_port`, `addresses`, `peers`,
+  `peers_with_preshared_key` and `peer_list` (each peer's public key, endpoint, allowed IPs, keepalive and
+  whether it has a preshared key);
+* one `key` asset for the interface's private key (X25519), which these files hold in the clear, so
+  `private-key-world-readable` and `private-key-no-passphrase` apply as for any key file.
+
+Every tunnel gets `quantum-vulnerable-key-exchange` (medium): WireGuard has no post-quantum handshake. A
+`PresharedKey` on a peer is mixed into the handshake as a symmetric layer, so recorded traffic stays
+protected as long as the preshared key does; the remediation says whether every peer has one and, if not,
+how to add them (`wg genpsk`, or Rosenpass to rotate them). Neither the private key nor any preshared key
+is kept. The same files are found in Kubernetes secrets and in repositories by the `kubernetes` and `code`
+sources.
+
 ## `tls` — live endpoints
 
 ```yaml
@@ -619,6 +642,7 @@ not configured is still reported, as a locked keystore, with its protection. Key
   timeout: 5
   probe_legacy: true      # also attempt TLS 1.0 / 1.1 handshakes
   probe_pqc: true         # TLS 1.3 key exchange group: classical, hybrid or ML-KEM
+  probe_quic: false       # also the key exchange HTTP/3 gets over QUIC, on the same UDP port (or a port: 443)
 ```
 
 One `protocol` asset per endpoint (negotiated version, cipher suite, legacy versions the server
@@ -664,6 +688,29 @@ TLS 1.2-only endpoints are not probed (TLS 1.2 has no hybrid groups); `key_excha
 endpoint that moves from hybrid back to classical between scans raises the `pq-key-exchange-lost` change,
 which pages by default. Tested against OpenSSL 3.5 (Node 22) and Go 1.24 TLS servers. A TLS-intercepting
 proxy between keycensus and the endpoint answers for it, so scan from inside the network you are measuring.
+
+### HTTP/3 and QUIC
+
+HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and often in a different stack from TLS on TCP: nginx's QUIC
+module, quic-go in Caddy, a CDN's QUIC edge. Its key exchange can differ from what the TCP probe reads, and
+browsers switch to HTTP/3 as soon as a site advertises it, so for many sites most traffic takes that path.
+With `probe_quic: true`, each endpoint is also probed over QUIC version 1 on the same UDP port (give a port
+instead, `probe_quic: 443`, when TCP and UDP differ). StartTLS endpoints are skipped.
+
+QUIC encrypts its first packets, but with keys derived from a connection ID the client picks (RFC 9001), so
+keycensus sends the same browser-like ClientHello as the preference probe, with the `h3` ALPN and QUIC
+transport parameters, in Initial packets, decrypts the server's Initial packets and reads the group and
+cipher suite from the ServerHello. It follows one Retry (address validation), then sends CONNECTION_CLOSE.
+No handshake is completed and no HTTP request is sent.
+
+An endpoint that answers gets a second `protocol` asset, `protocol: QUIC`, named `host:port/udp`, with the
+group in `key_exchange`, the cipher suite, and `extra.quic` (QUIC version, whether the server sent a Retry)
+and `extra.tcp_key_exchange`, the group TLS on TCP negotiated. The key exchange rules apply to it as to TLS,
+and `quic-key-exchange-differs` (medium) fires when one path is post-quantum (hybrid or ML-KEM) and the
+other is classical. The usual case is a migrated TLS configuration with HTTP/3 left on a classical group.
+An endpoint with no QUIC answer gets no asset; the TCP asset records `extra.quic.outcome: no-answer`, and a
+refusal (for example no common ALPN) is kept as `closed` with the reason. UDP cannot tell a filtered port
+from a closed one, so `no-answer` does not prove HTTP/3 is off.
 
 ## `ssh` — SSH servers
 
