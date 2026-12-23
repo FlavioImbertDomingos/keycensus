@@ -23,8 +23,11 @@ keycensus diff out/2026-08-01/inventory.json out/2026-09-01/inventory.json
 keycensus diff old.json new.json -f markdown -o CHANGES.md
 keycensus diff old.json new.json -f json | jq .summary
 
-# scan and diff in one go: also writes out/diff.json and out/diff.md
+# scan and diff in one go: also writes out/diff.json, out/diff.md and out/review.md
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json
+
+# the short summary for a pull or merge request comment
+keycensus diff old.json new.json -f review
 ```
 
 ### Exit codes (CI gates)
@@ -34,6 +37,8 @@ keycensus scan -c keycensus.yml -o out --baseline last/inventory.json
 | `scan` | `--fail-on high` | 1 | any finding ≥ high exists (absolute gate) |
 | `scan` | *(always)* | 2 | a source failed to scan |
 | `scan` / `diff` | `--fail-on-new high` | 3 | a finding ≥ high exists **that was not in the baseline** (drift gate: existing debt is tolerated, new debt is not) |
+| `scan` / `diff` | `--fail-on-new-rule RULE` | 3 | a finding of that rule (an id or a pattern such as `quantum-*`) that was not in the baseline, whatever its severity |
+| `scan` / `diff` | `--fail-on-quantum-increase` | 3 | more quantum-vulnerable crypto calls in code, outside tests, than in the baseline ([CI.md](CI.md)) |
 | `diff` | `--fail-on-change` | 4 | anything at all changed (change-freeze gate) |
 | `scan` | `--fail-on-page` | 5 | a page-worthy change since the baseline |
 | `scan` | `--require-complete` | 6 | a source failed or did not scan its whole scope (coverage gate) |

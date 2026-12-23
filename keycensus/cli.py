@@ -38,6 +38,16 @@ def main():
     """keycensus — a census of every cryptographic key, certificate and protocol you own."""
 
 
+def _check_rule_patterns(patterns, policy) -> None:
+    """Refuse a rule id or pattern that matches no rule, so a typo cannot make a gate that always passes."""
+    from .review import match_rules
+
+    known = set(policy.rules) | set(Policy.load(None).rules)
+    bad = match_rules(patterns, known)
+    if bad:
+        raise click.ClickException(f"--fail-on-new-rule: no rule matches {', '.join(bad)}; see `keycensus rules`")
+
+
 @main.command()
 @click.option(
     "-c",
@@ -57,6 +67,12 @@ def main():
               help="Previous inventory.json: also write diff.json + diff.md and print what changed.")  # fmt: skip
 @click.option("--fail-on-new", default=None, type=click.Choice(SEVERITIES),
               help="With --baseline: exit 3 if a NEW finding is at least this severe.")  # fmt: skip
+@click.option("--fail-on-new-rule", "fail_on_new_rule", multiple=True, metavar="RULE",
+              help="With --baseline: exit 3 if the scan adds a finding of this rule (an id or a pattern such as "
+                   "'quantum-*'), whatever its severity. Repeatable.")  # fmt: skip
+@click.option("--fail-on-quantum-increase", is_flag=True,
+              help="With --baseline: exit 3 if there are more quantum-vulnerable crypto calls in code (outside tests) "
+                   "than in the baseline.")  # fmt: skip
 @click.option("--fail-on-page", is_flag=True,
               help="With --baseline: exit 5 on any page-worthy change (see `keycensus changes --kinds`).")  # fmt: skip
 @click.option("--carry-forward/--no-carry-forward", default=True, show_default=True,
@@ -87,6 +103,8 @@ def scan(
     fail_on,
     baseline_path,
     fail_on_new,
+    fail_on_new_rule,
+    fail_on_quantum_increase,
     fail_on_page,
     carry_forward,
     cbom_version,
@@ -112,6 +130,10 @@ def scan(
         raise click.ClickException(str(exc)) from exc
     if redact_map and not redact_paths:
         raise click.ClickException("--redact-map needs --redact-paths")
+    if fail_on_new_rule:
+        _check_rule_patterns(fail_on_new_rule, policy)
+    if (fail_on_new_rule or fail_on_quantum_increase) and not baseline_path:
+        raise click.ClickException("--fail-on-new-rule and --fail-on-quantum-increase need --baseline")
     if offline:
         from .offline import problems
 
@@ -225,6 +247,7 @@ def scan(
     if baseline_path:
         import json as _json
 
+        from . import review
         from .changes import PAGE, classify, summarize
         from .changes import render_text as render_changes
         from .diff import diff_inventories, render_json, render_markdown, render_text
@@ -233,12 +256,16 @@ def scan(
         classified = classify(d, config.change_urgency)
         (out / "diff.json").write_text(render_json(d))
         (out / "diff.md").write_text(render_markdown(d))
+        after_dict = inv.to_dict()
+        (out / "review.md").write_text(
+            review.render(baseline, after_dict, d, fail_on_new_rule, fail_on_quantum_increase)
+        )
         (out / "changes.json").write_text(
             _json.dumps({"summary": summarize(classified), "changes": [c.to_dict() for c in classified]},
                         indent=2, default=str) + "\n"
         )  # fmt: skip
-        written += ["diff.json", "diff.md", "changes.json"]
-        click.echo(f"wrote {out / 'diff.json'}, diff.md and changes.json", err=True)
+        written += ["diff.json", "diff.md", "changes.json", "review.md"]
+        click.echo(f"wrote {out / 'diff.json'}, diff.md, changes.json and review.md", err=True)
         click.echo("")
         click.echo(render_text(d).rstrip())
         if classified:
@@ -252,6 +279,15 @@ def scan(
         worst_new = d.worst_new_severity()
         if fail_on_new and worst_new and SEV_RANK[worst_new] <= SEV_RANK[fail_on_new]:
             click.echo(f"\nfailing: NEW findings at or above '{fail_on_new}' since the baseline", err=True)
+            rc = 3
+        hit = review.gated(d, fail_on_new_rule)
+        if hit:
+            rules = ", ".join(sorted({f["rule_id"] for f in hit}))
+            click.echo(f"\nfailing: {len(hit)} new finding(s) of {rules} since the baseline", err=True)
+            rc = 3
+        more = review.quantum_increase(baseline, after_dict) if fail_on_quantum_increase else 0
+        if more > 0:
+            click.echo(f"\nfailing: {more} more quantum-vulnerable crypto call(s) in code than the baseline", err=True)
             rc = 3
         if fail_on_page and any(c.urgency == PAGE for c in classified):
             n = sum(1 for c in classified if c.urgency == PAGE)
@@ -735,11 +771,23 @@ def changes(kinds, before, after, config_path, fmt, include_ignored):
 @click.argument("before", type=click.Path(exists=True))
 @click.argument("after", type=click.Path(exists=True))
 @click.option(
-    "-f", "--format", "fmt", default="text", type=click.Choice(["text", "markdown", "json"]), show_default=True
+    "-f",
+    "--format",
+    "fmt",
+    default="text",
+    type=click.Choice(["text", "markdown", "json", "review"]),
+    show_default=True,
+    help="review: the short summary to post on a pull or merge request.",
 )
 @click.option("-o", "--output", default=None, type=click.Path(), help="Write here instead of stdout.")
 @click.option("--fail-on-new", default=None, type=click.Choice(SEVERITIES),
               help="Exit 3 if a finding that was not in BEFORE is at least this severe.")  # fmt: skip
+@click.option("--fail-on-new-rule", "fail_on_new_rule", multiple=True, metavar="RULE",
+              help="Exit 3 if AFTER has a finding of this rule (an id or a pattern) that BEFORE did not, whatever "
+                   "its severity. Repeatable.")  # fmt: skip
+@click.option("--fail-on-quantum-increase", is_flag=True,
+              help="exit 3 if there are more quantum-vulnerable crypto calls in code (outside tests) "
+                   "than in BEFORE.")  # fmt: skip
 @click.option("--fail-on-change", is_flag=True, help="Exit 4 if anything at all changed (drift gate).")
 @click.option("--fail-on-page", is_flag=True,
               help="Exit 5 if any change classified page-worthy appears (a key vanished, weakened, "
@@ -748,14 +796,19 @@ def changes(kinds, before, after, config_path, fmt, include_ignored):
               help="Config file, for changes.urgency overrides and the notifications block.")  # fmt: skip
 @click.option("--notify/--no-notify", default=False, help="POST the classified changes to the configured webhook.")
 @click.option("--notify-dry-run", is_flag=True, help="Print the webhook payload instead of sending it.")
-def diff(before, after, fmt, output, fail_on_new, fail_on_change, fail_on_page, config_path, notify, notify_dry_run):
+def diff(before, after, fmt, output, fail_on_new, fail_on_new_rule, fail_on_quantum_increase, fail_on_change,
+         fail_on_page, config_path, notify, notify_dry_run):  # fmt: skip
     """What changed between two scans (two inventory.json files)."""
+    from . import review
     from .changes import PAGE, classify
     from .changes import render_text as render_changes
-    from .diff import RENDERERS, diff_files
+    from .diff import RENDERERS, diff_dicts, load_inventory_dict
 
+    if fail_on_new_rule:
+        _check_rule_patterns(fail_on_new_rule, Policy.load(None))
     try:
-        d = diff_files(before, after)
+        b_inv, a_inv = load_inventory_dict(before), load_inventory_dict(after)
+        d = diff_dicts(b_inv, a_inv)
     except (ValueError, OSError) as exc:
         raise click.ClickException(str(exc)) from exc
 
@@ -767,7 +820,10 @@ def diff(before, after, fmt, output, fail_on_new, fail_on_change, fail_on_page, 
             raise click.ClickException(str(exc)) from exc
     classified = classify(d, cfg.change_urgency if cfg else None)
 
-    text = RENDERERS[fmt](d)
+    if fmt == "review":
+        text = review.render(b_inv, a_inv, d, fail_on_new_rule, fail_on_quantum_increase)
+    else:
+        text = RENDERERS[fmt](d)
     if output:
         Path(output).write_text(text)
         click.echo(f"wrote {output}", err=True)
@@ -790,6 +846,15 @@ def diff(before, after, fmt, output, fail_on_new, fail_on_change, fail_on_page, 
     worst = d.worst_new_severity()
     if fail_on_new and worst and SEV_RANK[worst] <= SEV_RANK[fail_on_new]:
         click.echo(f"\nfailing: new findings at or above '{fail_on_new}'", err=True)
+        sys.exit(3)
+    hit = review.gated(d, fail_on_new_rule)
+    if hit:
+        rules = ", ".join(sorted({f["rule_id"] for f in hit}))
+        click.echo(f"\nfailing: {len(hit)} new finding(s) of {rules}", err=True)
+        sys.exit(3)
+    more = review.quantum_increase(b_inv, a_inv) if fail_on_quantum_increase else 0
+    if more > 0:
+        click.echo(f"\nfailing: {more} more quantum-vulnerable crypto call(s) in code than BEFORE", err=True)
         sys.exit(3)
     if fail_on_change and not d.empty:
         click.echo("\nfailing: inventory changed", err=True)

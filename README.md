@@ -322,6 +322,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `keycensus.sarif` | GitHub code scanning | Findings at file and line on the pull request ([docs/SARIF.md](docs/SARIF.md)) |
 | `/metrics` | Prometheus and Grafana | Findings, coverage, expiry, key age, post-quantum dates, change counters; alert rules and dashboard included ([docs/ALERTING.md](docs/ALERTING.md)) |
 | `diff.json`, `changes.json` | Change review, alerting | What changed since the last scan and how urgent it is ([docs/DIFF.md](docs/DIFF.md)) |
+| `review.md` | Pull and merge requests | Crypto calls the change adds and removes, and whether it adds quantum exposure; fails the pipeline with `--fail-on-new-rule` or `--fail-on-quantum-increase` ([docs/CI.md](docs/CI.md)) |
 | `manifest.json` and signatures | Assessors | SHA-256 of every output, Ed25519 and ML-DSA-65 signatures, optional RFC 3161 timestamp; `keycensus verify` checks them |
 | `audit.jsonl` | Security, assessors | Every scan, config change, report read and refused request, hash-chained |
 | Dependency-Track | Software composition teams | `keycensus upload dtrack` ([docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md)) |
@@ -339,6 +340,8 @@ Run a scan in the pipeline and fail the build on what matters to you:
 keycensus scan -c keycensus.yml -o out -f json -f sarif --fail-on high                        # any high or critical finding
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-new high      # only new ones
 keycensus scan -c keycensus.yml -o out --baseline last/inventory.json --fail-on-page          # the estate got worse
+keycensus scan -c keycensus.yml -o out --baseline main/inventory.json \
+  --fail-on-new-rule quantum-vulnerable --fail-on-quantum-increase                              # a merge request adds quantum exposure
 keycensus scan -c keycensus.yml -o out --require-complete                                     # every source scanned in full
 ```
 
@@ -347,7 +350,7 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 | 0 | Passed |
 | 1 | Findings at or above `--fail-on` |
 | 2 | A source failed |
-| 3 | New findings at or above `--fail-on-new` |
+| 3 | New findings at or above `--fail-on-new`, of a `--fail-on-new-rule` rule, or more quantum-vulnerable calls in code (`--fail-on-quantum-increase`) |
 | 4 | The inventory changed (`keycensus diff --fail-on-change`) |
 | 5 | A page-worthy change (`--fail-on-page`) |
 | 6 | The scan was not complete (`--require-complete`) |
@@ -355,7 +358,8 @@ keycensus scan -c keycensus.yml -o out --require-complete                       
 Add `keycensus triage -i out/inventory.json -o out/plans.md` to the job to keep a draft ticket per
 problem with each run, or `keycensus tickets sync --apply` to keep one Jira or ServiceNow ticket per
 finding, closed when a complete scan shows the fix ([docs/TICKETS.md](docs/TICKETS.md)). Upload `keycensus.sarif` to GitHub code scanning to see code findings on the pull request, and
-`cbom.json` to Dependency-Track to keep a CBOM next to each SBOM.
+`cbom.json` to Dependency-Track to keep a CBOM next to each SBOM. With a baseline, `review.md` is the comment
+to post on the pull or merge request; [docs/CI.md](docs/CI.md) has the GitHub Actions and GitLab CI jobs.
 
 ## Security model
 
@@ -554,7 +558,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | For | Read |
 |---|---|
 | Getting started | [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
-| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) |
+| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [ACTIONS](docs/ACTIONS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |

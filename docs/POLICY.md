@@ -281,6 +281,10 @@ rules:
 keycensus scan -c config.yml --fail-on high     # exit 1 if any high/critical finding
 ```
 
+On a merge request, gate on what the change adds instead: `--fail-on-new-rule quantum-vulnerable` and
+`--fail-on-quantum-increase` against the main branch's last scan. [CI.md](CI.md) has the GitHub Actions and
+GitLab CI jobs.
+
 ## Who can fix it
 
 Every finding carries `fix_owner`, whose fix it is, and `fix_owner_why`:

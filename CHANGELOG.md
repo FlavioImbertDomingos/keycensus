@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A quantum gate for merge requests: `--fail-on-new-rule RULE` on `scan --baseline` and `diff` exits 3 when the
+  change adds a finding of that rule (an id or a pattern such as `quantum-*`), whatever its severity, and
+  `--fail-on-quantum-increase` exits 3 when there are more quantum-vulnerable crypto calls in code, outside
+  tests, than in the baseline. A rule that matches nothing is refused. With a baseline every scan also writes
+  `review.md`, a summary to post on the pull or merge request, and `diff -f review` writes it from two
+  inventories. docs/CI.md has GitHub Actions and GitLab CI jobs that take the baseline from the main branch.
 - OPC UA servers: a new `opcua` source, and `opcua` ports in the `network` collector, read what each server
   accepts through GetEndpoints on a channel with no security, without creating a session, signing in or
   reading a node: every security policy and mode, the user sign-in types and how they are protected, and
