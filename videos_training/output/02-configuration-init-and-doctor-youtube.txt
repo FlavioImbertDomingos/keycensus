@@ -2,19 +2,22 @@ KeyCensus training 2: Configuration, init and doctor
 
 How the KeyCensus configuration file is laid out, how sources and credentials are written, how applications are declared, and how keycensus init, validate and doctor get every source to complete.
 
+Recorded with KeyCensus 0.30.0.
+
 Chapters
 0:00 Welcome
 0:15 The file
-0:56 Source types
-1:09 keycensus init
+0:55 Source types
+1:08 keycensus init
 1:56 Anatomy of a source
-3:07 Credentials
+3:06 Credentials
 4:15 Applications
 4:58 validate
-5:20 doctor
-6:58 Summary
+5:21 doctor
+6:59 Summary
 
 KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
 Example configuration: https://github.com/FlavioImbertDomingos/keycensus/blob/main/config/keycensus.example.yml
 Credentials: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/SECRETS.md
 Doctor: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/DOCTOR.md

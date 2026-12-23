@@ -1,0 +1,160 @@
+1
+00:00:00,350 --> 00:00:03,458
+This is what changed in KeyCensus 0.30.0.
+
+2
+00:00:03,458 --> 00:00:04,443
+Four changes:
+
+3
+00:00:04,443 --> 00:00:10,507
+whether swapping an application's algorithms is a code change or a configuration
+
+4
+00:00:10,507 --> 00:00:16,495
+change, a policy pack for the NSA's CNSA 2.0, OPC UA servers on plant networks,
+
+5
+00:00:16,495 --> 00:00:21,573
+and a gate that stops a merge request from adding quantum exposure.
+
+6
+00:00:22,573 --> 00:00:25,078
+Here is the release's changelog entry.
+
+7
+00:00:25,078 --> 00:00:28,703
+We will go through each change, and where to read more.
+
+8
+00:00:29,703 --> 00:00:35,239
+Every crypto call the code source finds now records where its algorithm comes from:
+
+9
+00:00:35,239 --> 00:00:40,841
+written at the call, a named constant, configuration read at run time, or not known.
+
+10
+00:00:40,841 --> 00:00:45,443
+The migration plan adds those up for each application into a verdict.
+
+11
+00:00:45,443 --> 00:00:47,977
+If the algorithms are set in the code,
+
+12
+00:00:47,977 --> 00:00:51,312
+moving to post-quantum algorithms needs a release;
+
+13
+00:00:51,312 --> 00:00:55,247
+if they are read from configuration, it needs a deployment,
+
+14
+00:00:55,247 --> 00:00:57,381
+once the libraries support them.
+
+15
+00:00:58,381 --> 00:01:03,557
+For national security systems and the companies that supply them,
+
+16
+00:01:03,557 --> 00:01:07,061
+the cnsa pack grades every key, certificate,
+
+17
+00:01:07,061 --> 00:01:13,431
+endpoint and algorithm in code against the NSA's CNSA 2.0 suite and the CNSA 1.0
+
+18
+00:01:13,431 --> 00:01:13,909
+floor.
+
+19
+00:01:13,909 --> 00:01:18,925
+An algorithm in neither suite is medium, a CNSA 1.0 one is low,
+
+20
+00:01:18,925 --> 00:01:25,455
+and both become high after the year by which that kind of system must use CNSA 2.0
+
+21
+00:01:25,455 --> 00:01:25,853
+only.
+
+22
+00:01:25,853 --> 00:01:31,029
+You declare the kind with a tag on a source or on an application.
+
+23
+00:01:32,029 --> 00:01:36,239
+The new opcua source reads OPC UA servers on plant networks.
+
+24
+00:01:36,239 --> 00:01:41,220
+It asks each server for its list of endpoints, which any client may do,
+
+25
+00:01:41,220 --> 00:01:44,308
+and records the security policies and modes,
+
+26
+00:01:44,308 --> 00:01:49,921
+the kinds of sign-in and the server certificate, without a session or a sign-in.
+
+27
+00:01:49,921 --> 00:01:52,167
+Servers that accept no security,
+
+28
+00:01:52,167 --> 00:01:57,710
+offer the deprecated policies or take passwords in the clear get high findings.
+
+29
+00:01:58,710 --> 00:02:01,106
+The last change is for merge requests.
+
+30
+00:02:01,106 --> 00:02:04,006
+Scan against the main branch's last inventory,
+
+31
+00:02:04,006 --> 00:02:08,735
+and fail on new rule stops a change that adds a finding of a rule you name,
+
+32
+00:02:08,735 --> 00:02:11,887
+such as quantum vulnerable, whatever its severity.
+
+33
+00:02:11,887 --> 00:02:16,868
+Fail on quantum increase stops one that adds quantum-vulnerable crypto calls in
+
+34
+00:02:16,868 --> 00:02:17,183
+code.
+
+35
+00:02:17,183 --> 00:02:21,975
+The scan writes review dot md, a short summary to post on the merge request,
+
+36
+00:02:21,975 --> 00:02:25,506
+and the CI guide has the GitHub Actions and GitLab jobs.
+
+37
+00:02:26,506 --> 00:02:29,213
+The core episodes of the series still apply;
+
+38
+00:02:29,213 --> 00:02:30,813
+this release adds to them.
+
+39
+00:02:30,813 --> 00:02:33,890
+Each change has its own page in the documentation,
+
+40
+00:02:33,890 --> 00:02:36,351
+and the full notes are in the changelog.
+

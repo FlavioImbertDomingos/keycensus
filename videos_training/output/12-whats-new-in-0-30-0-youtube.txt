@@ -1,0 +1,19 @@
+KeyCensus training 12: What's new in 0.30.0
+
+KeyCensus 0.30.0: crypto-agility per application (code or configuration change), the NSA CNSA 2.0 policy pack, OPC UA servers on plant networks, and a quantum gate for merge requests with review.md.
+
+Recorded with KeyCensus 0.30.0.
+
+Chapters
+0:00 Welcome
+0:22 The changes
+0:29 Crypto-agility
+0:58 The CNSA 2.0 pack
+1:31 OPC UA servers
+1:58 A quantum gate per merge request
+2:26 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+CI guide: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/CI.md

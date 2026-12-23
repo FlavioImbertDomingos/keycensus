@@ -2,15 +2,18 @@ KeyCensus training 3: HSMs and key managers
 
 PKCS#11 HSMs (Thales Luna, Entrust nShield, AWS CloudHSM, Utimaco), HashiCorp Vault Transit and PKI, OpenText Voltage exports, Thales CipherTrust Manager, Entrust KeySafe 5 and Utimaco Atalla payment HSMs: configuration, permissions, and what KeyCensus reads from each.
 
+Recorded with KeyCensus 0.30.0.
+
 Chapters
 0:00 Welcome
 0:51 PKCS#11 HSMs
 2:34 HashiCorp Vault
-3:50 Voltage
-4:33 CipherTrust and KeySafe 5
-5:40 Atalla payment HSMs
-6:53 Summary
+3:48 Voltage
+4:31 CipherTrust and KeySafe 5
+5:38 Atalla payment HSMs
+6:51 Summary
 
 KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
 Collectors: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
 Qualification: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/QUALIFICATION.md

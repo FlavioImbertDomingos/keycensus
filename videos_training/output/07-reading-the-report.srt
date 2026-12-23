@@ -123,322 +123,322 @@ and the basis for each date and who it binds.
 Episode nine is all about this part.
 
 32
-00:01:49,304 --> 00:01:52,981
+00:01:49,304 --> 00:01:53,172
 Migration order ranks applications by Mosca's inequality:
 
 33
-00:01:52,981 --> 00:01:57,496
+00:01:53,172 --> 00:01:57,922
 how long the data must stay confidential plus how long the move takes,
 
 34
-00:01:57,496 --> 00:02:01,108
+00:01:57,922 --> 00:02:01,721
 against the years until a quantum computer that matters.
 
 35
-00:02:01,108 --> 00:02:03,752
+00:02:01,721 --> 00:02:04,503
 Each row says why it ranks where it does,
 
 36
-00:02:03,752 --> 00:02:07,558
+00:02:04,503 --> 00:02:08,507
 and which values were assumed because nobody declared them.
 
 37
-00:02:07,558 --> 00:02:12,524
+00:02:08,507 --> 00:02:13,732
 Declare them under the application's risk block and the ranking gets sharper.
 
 38
-00:02:13,524 --> 00:02:18,177
+00:02:14,732 --> 00:02:19,397
 The PCI DSS scope section answers two requirements directly.
 
 39
-00:02:18,177 --> 00:02:24,303
+00:02:19,397 --> 00:02:25,541
 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect
 
 40
-00:02:24,303 --> 00:02:25,931
+00:02:25,541 --> 00:02:27,174
 card data in transit;
 
 41
-00:02:25,931 --> 00:02:30,817
+00:02:27,174 --> 00:02:32,073
 12.3.3, for the protocols, cipher suites and algorithms in use.
 
 42
-00:02:30,817 --> 00:02:34,074
+00:02:32,073 --> 00:02:35,339
 Only assets tagged as in scope are listed,
 
 43
-00:02:34,074 --> 00:02:38,416
+00:02:35,339 --> 00:02:39,693
 and the box at the top says how complete the tagging is:
 
 44
-00:02:38,416 --> 00:02:44,077
-here, one endpoint is not tagged in or out, so the scope is not complete.
+00:02:39,693 --> 00:02:45,603
+here, an endpoint is not tagged in or out yet, so the scope is not complete.
 
 45
-00:02:44,077 --> 00:02:46,404
+00:02:45,603 --> 00:02:47,936
 Episode ten covers how to tag.
 
 46
-00:02:47,404 --> 00:02:49,775
+00:02:48,936 --> 00:02:51,073
 Findings are ranked by severity.
 
 47
-00:02:49,775 --> 00:02:53,925
+00:02:51,073 --> 00:02:54,812
 Each one says what is wrong, why it matters, what to do,
 
 48
-00:02:53,925 --> 00:02:56,148
+00:02:54,812 --> 00:02:56,815
 and which controls it maps to:
 
 49
-00:02:56,148 --> 00:03:01,632
+00:02:56,815 --> 00:03:01,755
 PCI DSS requirements, NIST publications, the post-quantum executive order.
 
 50
-00:03:01,632 --> 00:03:05,411
+00:03:01,755 --> 00:03:05,160
 The asset column carries a short stable identifier,
 
 51
-00:03:05,411 --> 00:03:10,006
+00:03:05,160 --> 00:03:09,300
 so the same finding keeps the same identity from scan to scan,
 
 52
-00:03:10,006 --> 00:03:11,785
+00:03:09,300 --> 00:03:10,902
 in tickets and in diffs.
 
 53
-00:03:12,785 --> 00:03:17,588
+00:03:11,902 --> 00:03:16,705
 Below your findings, a folded list holds the ones for someone else to fix:
 
 54
-00:03:17,588 --> 00:03:20,703
+00:03:16,705 --> 00:03:19,821
 certificates in an operating system trust store,
 
 55
-00:03:20,703 --> 00:03:24,922
+00:03:19,821 --> 00:03:24,039
 CA bundles shipped inside products, public CAs' own certificates,
 
 56
-00:03:24,922 --> 00:03:29,725
+00:03:24,039 --> 00:03:28,842
 provider-managed keys, and here, libraries the operating system installed.
 
 57
-00:03:29,725 --> 00:03:32,191
+00:03:28,842 --> 00:03:31,309
 Each one says whose fix it is and why.
 
 58
-00:03:32,191 --> 00:03:34,268
+00:03:31,309 --> 00:03:33,386
 You cannot change them yourself;
 
 59
-00:03:34,268 --> 00:03:36,280
+00:03:33,386 --> 00:03:35,398
 an update or the provider does.
 
 60
-00:03:36,280 --> 00:03:40,045
+00:03:35,398 --> 00:03:39,162
 Keeping them apart stops them burying what you can act on.
 
 61
-00:03:41,045 --> 00:03:44,615
+00:03:40,162 --> 00:03:43,732
 Compliance controls touched counts findings per control.
 
 62
-00:03:44,615 --> 00:03:46,910
+00:03:43,732 --> 00:03:46,027
 It is the page an assessor asks for:
 
 63
-00:03:46,910 --> 00:03:50,225
+00:03:46,027 --> 00:03:49,342
 which requirements have open findings, and how many.
 
 64
-00:03:50,225 --> 00:03:55,070
+00:03:49,342 --> 00:03:54,187
 Every control has its framework and a one-line reminder of what it requires.
 
 65
-00:03:56,070 --> 00:03:59,035
+00:03:55,187 --> 00:03:58,153
 The asset table is the inventory itself:
 
 66
-00:03:59,035 --> 00:04:03,854
+00:03:58,153 --> 00:04:02,972
 every key, certificate, protocol endpoint, algorithm and library.
 
 67
-00:04:03,854 --> 00:04:08,228
+00:04:02,972 --> 00:04:07,346
 The search box filters by name, algorithm, source or state,
 
 68
-00:04:08,228 --> 00:04:10,823
+00:04:07,346 --> 00:04:09,941
 as you saw in the earlier episodes.
 
 69
-00:04:10,823 --> 00:04:16,828
+00:04:09,941 --> 00:04:15,946
 Flags show software, exportable and rotation, and used-by shows the applications.
 
 70
-00:04:17,828 --> 00:04:19,862
+00:04:16,946 --> 00:04:18,979
 Relationships connect assets:
 
 71
-00:04:19,862 --> 00:04:24,419
+00:04:18,979 --> 00:04:23,537
 which key a certificate certifies, which CA issued a certificate,
 
 72
-00:04:24,419 --> 00:04:29,397
+00:04:23,537 --> 00:04:28,515
 matched by key identifier, and which Key Vault key backs a certificate.
 
 73
-00:04:29,397 --> 00:04:33,815
+00:04:28,515 --> 00:04:32,932
 They are what lets the Chrome check walk a certificate's chain,
 
 74
-00:04:33,815 --> 00:04:35,708
+00:04:32,932 --> 00:04:34,825
 which episode eight covers.
 
 75
-00:04:36,708 --> 00:04:41,245
+00:04:35,825 --> 00:04:40,362
 Observed use appears when you give KeyCensus key store audit logs:
 
 76
-00:04:41,245 --> 00:04:46,607
+00:04:40,362 --> 00:04:45,725
 CloudTrail, the Vault audit device, Key Vault logs or Google Cloud audit logs.
 
 77
-00:04:46,607 --> 00:04:51,007
+00:04:45,725 --> 00:04:50,124
 It lists who actually called each key, how often, and when last.
 
 78
-00:04:51,007 --> 00:04:56,231
+00:04:50,124 --> 00:04:55,349
 A caller the key store does not list as a consumer is marked not in used-by,
 
 79
-00:04:56,231 --> 00:04:57,744
+00:04:55,349 --> 00:04:56,861
 which is worth a look.
 
 80
-00:04:57,744 --> 00:05:03,312
+00:04:56,861 --> 00:05:02,430
 Consumers that are allowed but never called the key are candidates for removing a
 
 81
-00:05:03,312 --> 00:05:03,724
+00:05:02,430 --> 00:05:02,842
 grant.
 
 82
-00:05:03,724 --> 00:05:07,643
+00:05:02,842 --> 00:05:06,761
 A key no log covers is shown as unknown, never as unused.
 
 83
-00:05:07,643 --> 00:05:13,349
+00:05:06,761 --> 00:05:12,466
 This view comes from a different sample estate, because the demo has no audit logs.
 
 84
-00:05:14,349 --> 00:05:18,586
+00:05:13,466 --> 00:05:17,704
 Applications lists each application with its owner, its SBOM,
 
 85
-00:05:18,586 --> 00:05:21,781
+00:05:17,704 --> 00:05:20,899
 how many assets it uses and its worst finding.
 
 86
-00:05:21,781 --> 00:05:27,339
+00:05:20,899 --> 00:05:26,456
 The worst finding on any key an application uses is that application's exposure.
 
 87
-00:05:27,339 --> 00:05:30,881
+00:05:26,456 --> 00:05:29,999
 The line below counts assets no application claims.
 
 88
-00:05:31,881 --> 00:05:36,144
+00:05:30,999 --> 00:05:35,261
 Owners from the CMDB shows how the ServiceNow export matched.
 
 89
-00:05:36,144 --> 00:05:39,009
+00:05:35,261 --> 00:05:38,126
 Here two rows both list the host voltage,
 
 90
-00:05:39,009 --> 00:05:42,223
+00:05:38,126 --> 00:05:41,340
 so its endpoint and certificate are ambiguous,
 
 91
-00:05:42,223 --> 00:05:47,533
+00:05:41,340 --> 00:05:46,651
 and KeyCensus lists both candidates with the reason each matched rather than
 
 92
-00:05:47,533 --> 00:05:48,162
+00:05:46,651 --> 00:05:47,280
 guessing.
 
 93
-00:05:48,162 --> 00:05:51,865
+00:05:47,280 --> 00:05:50,983
 A person settles it with one line under applications.
 
 94
-00:05:51,865 --> 00:05:54,590
+00:05:50,983 --> 00:05:53,708
 Below that, the assets nothing matched.
 
 95
-00:05:55,590 --> 00:05:58,741
+00:05:54,708 --> 00:05:57,859
 The link helper is for those unclaimed assets.
 
 96
-00:05:58,741 --> 00:06:01,892
+00:05:57,859 --> 00:06:01,010
 Pick an asset, type its application and owner,
 
 97
-00:06:01,892 --> 00:06:05,933
+00:06:01,010 --> 00:06:05,051
 and copy the applications entry it writes into your config;
 
 98
-00:06:05,933 --> 00:06:07,508
+00:06:05,051 --> 00:06:06,626
 the next scan links it.
 
 99
-00:06:07,508 --> 00:06:09,289
+00:06:06,626 --> 00:06:08,407
 The page only writes text;
 
 100
-00:06:09,289 --> 00:06:10,591
+00:06:08,407 --> 00:06:09,708
 it changes nothing.
 
 101
-00:06:11,591 --> 00:06:14,848
+00:06:10,708 --> 00:06:13,965
 Sources closes the report with what was reached:
 
 102
-00:06:14,848 --> 00:06:18,444
+00:06:13,965 --> 00:06:17,562
 each source's type, asset count, status and coverage,
 
 103
-00:06:18,444 --> 00:06:22,380
+00:06:17,562 --> 00:06:21,498
 such as mounts expected and scanned, and how long it took.
 
 104
-00:06:22,380 --> 00:06:27,334
+00:06:21,498 --> 00:06:26,451
 If anything here is not complete, the summary at the top already said so.
 
 105
-00:06:28,334 --> 00:06:29,125
+00:06:27,451 --> 00:06:28,243
 To remember:
 
 106
-00:06:29,125 --> 00:06:34,074
+00:06:28,243 --> 00:06:33,191
 read it top down, the summary first, then the findings, then the inventory.
 
 107
-00:06:34,074 --> 00:06:36,515
+00:06:33,191 --> 00:06:35,633
 Severity counts are what you can fix;
 
 108
-00:06:36,515 --> 00:06:39,022
+00:06:35,633 --> 00:06:38,140
 other people's fixes are listed apart.
 
 109
-00:06:39,022 --> 00:06:42,915
+00:06:38,140 --> 00:06:42,032
 And a report that is not complete says so in its first box.
 
 110
-00:06:42,915 --> 00:06:43,772
+00:06:42,032 --> 00:06:42,890
 Next episode:
 
 111
-00:06:43,772 --> 00:06:48,721
+00:06:42,890 --> 00:06:47,838
 where findings come from, and how to change them with your own policy pack.
 

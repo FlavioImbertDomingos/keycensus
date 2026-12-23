@@ -159,186 +159,182 @@ The same numbers are exported as Prometheus metrics,
 so you can alert when anything still waits on the 2030 date with a year to go.
 
 41
-00:02:40,320 --> 00:02:43,825
+00:02:40,320 --> 00:02:43,966
 For endpoints, the question is key exchange.
 
 42
-00:02:43,825 --> 00:02:48,128
+00:02:43,966 --> 00:02:48,441
 TLS 1.3 groups and SSH key exchange are read directly.
 
 43
-00:02:48,128 --> 00:02:54,262
+00:02:48,441 --> 00:02:54,822
 A hybrid such as X25519MLKEM768 meets the 2030 date and gets an informational
 
 44
-00:02:54,262 --> 00:02:59,361
+00:02:54,822 --> 00:03:00,126
 finding, so the second move, to ML-KEM alone, stays on the plan.
 
 45
-00:02:59,361 --> 00:03:05,416
+00:03:00,126 --> 00:03:06,424
 A classical exchange is medium, because recorded traffic is the harvest-now,
 
 46
-00:03:05,416 --> 00:03:06,930
+00:03:06,424 --> 00:03:07,998
 decrypt-later case.
 
 47
-00:03:07,930 --> 00:03:08,939
+00:03:08,998 --> 00:03:09,982
 Now the order.
 
 48
-00:03:08,939 --> 00:03:12,397
+00:03:09,982 --> 00:03:13,354
 keycensus pqc-plan ranks applications, not keys,
 
 49
-00:03:12,397 --> 00:03:15,568
+00:03:13,354 --> 00:03:16,445
 because applications are what teams migrate.
 
 50
-00:03:15,568 --> 00:03:17,513
-Here, auth-service is next:
+00:03:16,445 --> 00:03:20,590
+Each application gets a priority, start now, next or later,
 
 51
-00:03:17,513 --> 00:03:23,206
-one key-establishment key, a large effort across three places including an HSM,
+00:03:20,590 --> 00:03:23,330
+and the lines under it are the reasons:
 
 52
-00:03:23,206 --> 00:03:25,223
-and only one year of margin.
+00:03:23,330 --> 00:03:25,999
+how many keys must move by which date,
 
 53
-00:03:25,223 --> 00:03:27,457
-Each line under it is a reason.
+00:03:25,999 --> 00:03:31,268
+how much work that is and where the keys live, and how much margin is left.
 
 54
-00:03:27,457 --> 00:03:31,276
-Payments-api, despite holding card data, ranks later,
+00:03:31,268 --> 00:03:35,273
+An application that holds card data can still rank later,
 
 55
-00:03:31,276 --> 00:03:35,599
-because its key-establishment keys are already post-quantum,
+00:03:35,273 --> 00:03:39,277
+when its key-establishment keys are already post-quantum.
 
 56
-00:03:35,599 --> 00:03:37,977
-and only one signing key remains.
-
-57
-00:03:38,977 --> 00:03:42,855
+00:03:40,277 --> 00:03:44,298
 The ranking applies Mosca's inequality to each application.
 
-58
-00:03:42,855 --> 00:03:48,114
+57
+00:03:44,298 --> 00:03:49,750
 X is how long its data must stay confidential, Y is how long the move will take,
 
-59
-00:03:48,114 --> 00:03:52,782
+58
+00:03:49,750 --> 00:03:54,589
 and Z is the years until a quantum computer can break the cryptography.
 
-60
-00:03:52,782 --> 00:03:58,041
+59
+00:03:54,589 --> 00:04:00,041
 If X plus Y is more than Z, data recorded today will still matter when it can be
 
-61
-00:03:58,041 --> 00:03:58,370
+60
+00:04:00,041 --> 00:04:00,382
 read:
 
-62
-00:03:58,370 --> 00:03:59,027
+61
+00:04:00,382 --> 00:04:01,063
 start now.
 
-63
-00:03:59,027 --> 00:04:01,854
+62
+00:04:01,063 --> 00:04:03,994
 Signatures cannot be forged after the fact,
 
-64
-00:04:01,854 --> 00:04:04,681
+63
+00:04:03,994 --> 00:04:06,924
 so signing keys only need to move before Z.
 
-65
-00:04:04,681 --> 00:04:09,348
+64
+00:04:06,924 --> 00:04:11,763
 The table shows where each input comes from when you do not declare it.
 
-66
-00:04:10,348 --> 00:04:15,582
+65
+00:04:12,763 --> 00:04:17,904
 Values you do not declare are assumed, and the plan names every assumption.
 
-67
-00:04:15,582 --> 00:04:18,932
+66
+00:04:17,904 --> 00:04:21,194
 Declare them under the application's risk block:
 
-68
-00:04:18,932 --> 00:04:22,421
+67
+00:04:21,194 --> 00:04:24,621
 data classification, years confidential, exposure,
 
-69
-00:04:22,421 --> 00:04:27,725
+68
+00:04:24,621 --> 00:04:29,830
 and whether a post-quantum replacement is supported, planned or unsupported.
 
-70
-00:04:27,725 --> 00:04:30,865
+69
+00:04:29,830 --> 00:04:32,915
 The CMDB's data classification also feeds in.
 
-71
-00:04:30,865 --> 00:04:36,448
+70
+00:04:32,915 --> 00:04:38,398
 A plan built on declared values is one you can defend to an assessor or a board.
 
-72
-00:04:37,448 --> 00:04:41,423
+71
+00:04:39,398 --> 00:04:43,198
 Z is a planning assumption, not a prediction, so test it.
 
+72
+00:04:43,198 --> 00:04:46,264
+With an earlier crqc-year, the margin shrinks,
+
 73
-00:04:41,423 --> 00:04:45,119
-With crqc-year 2032, auth-service moves to start now:
+00:04:46,264 --> 00:04:51,530
+and applications whose confidentiality years plus migration years no longer fit
 
 74
-00:04:45,119 --> 00:04:49,582
-five years of confidentiality plus three years of work is eight,
+00:04:51,530 --> 00:04:52,930
+move up to start now.
 
 75
-00:04:49,582 --> 00:04:51,256
-past the six years left.
-
-76
-00:04:51,256 --> 00:04:55,162
+00:04:52,930 --> 00:04:56,663
 Run the plan with a pessimistic year in your board pack,
 
-77
-00:04:55,162 --> 00:04:57,603
+76
+00:04:56,663 --> 00:04:58,996
 and show which applications change.
 
-78
-00:04:58,603 --> 00:04:59,459
+77
+00:04:59,996 --> 00:05:00,866
 To remember:
 
-79
-00:04:59,459 --> 00:05:02,742
+78
+00:05:00,866 --> 00:05:04,201
 key establishment by 2030, signatures by 2031,
 
-80
-00:05:02,742 --> 00:05:05,739
+79
+00:05:04,201 --> 00:05:07,246
 and nothing quantum-vulnerable after 2035.
 
-81
-00:05:05,739 --> 00:05:11,306
+80
+00:05:07,246 --> 00:05:12,902
 Encryption and key exchange come first, because of harvest now, decrypt later.
 
-82
-00:05:11,306 --> 00:05:15,160
+81
+00:05:12,902 --> 00:05:16,817
 pqc-plan ranks applications and shows its assumptions;
 
-83
-00:05:15,160 --> 00:05:17,229
+82
+00:05:16,817 --> 00:05:18,920
 declare risk to replace them.
 
-84
-00:05:17,229 --> 00:05:21,797
+83
+00:05:18,920 --> 00:05:23,560
 And the nist-pqc pack raises the severities as the dates arrive.
 
-85
-00:05:21,797 --> 00:05:22,725
+84
+00:05:23,560 --> 00:05:24,503
 Next episode:
 
-86
-00:05:22,725 --> 00:05:27,720
+85
+00:05:24,503 --> 00:05:29,578
 turning findings into work with triage, tickets, PCI scope and owners.
 

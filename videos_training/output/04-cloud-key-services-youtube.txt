@@ -2,14 +2,17 @@ KeyCensus training 4: Cloud key services
 
 Inventory AWS KMS, Azure Key Vault and Managed HSM, and Google Cloud KMS with KeyCensus: one account at a time, or every account, subscription and project in the organization, with least-privilege roles for each.
 
+Recorded with KeyCensus 0.30.0.
+
 Chapters
 0:00 Welcome
-0:20 AWS KMS
-1:33 Every AWS account
-2:22 Azure Key Vault
-3:01 Every Azure vault
-4:06 Google Cloud KMS
-5:44 Summary
+0:19 AWS KMS
+1:36 Every AWS account
+2:25 Azure Key Vault
+3:04 Every Azure vault
+4:09 Google Cloud KMS
+5:49 Summary
 
 KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
 Permissions: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/PERMISSIONS.md
