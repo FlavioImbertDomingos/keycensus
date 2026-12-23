@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- OPC UA servers: a new `opcua` source, and `opcua` ports in the `network` collector, read what each server
+  accepts through GetEndpoints on a channel with no security, without creating a session, signing in or
+  reading a node: every security policy and mode, the user sign-in types and how they are protected, and
+  the application instance certificate (as a certificate asset). New rules `opcua-no-security`,
+  `opcua-deprecated-policy` (Basic128Rsa15, Basic256) and `opcua-cleartext-sign-in`, all high, mapped to
+  IEC 62443-3-3 and NIST SP 800-82; the key agreement (RSA-OAEP or ECDH) gets
+  `quantum-vulnerable-key-exchange`, and under the `cnsa` pack ECC_nistP384 counts as CNSA 1.0. Tested in CI
+  against the asyncua server; `asyncua` joins the `test` extra. Default policy 2026.12.9.
 - A CNSA 2.0 policy pack: `--policy cnsa` turns on the new `cnsa-not-compliant` rule (off in `default`),
   which grades keys, certificates, TLS, SSH and IKEv2 endpoints and algorithms in code against the NSA's
   CNSA 2.0 suite (ML-KEM-1024, ML-DSA-87, LMS, XMSS, AES-256, SHA-384/512) and the CNSA 1.0 floor (RSA 3072,

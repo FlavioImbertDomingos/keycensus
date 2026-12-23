@@ -727,6 +727,50 @@ Tested against strongSwan 6.0.4 with `aes256gcm16-prfsha384-x25519-ke1_mlkem768`
 CI the same cases run against a fake gateway that answers as strongSwan does; `KEYCENSUS_STRONGSWAN=host:port`
 runs the test against a real one.
 
+## `opcua` — OPC UA servers
+
+```yaml
+- name: plant-opcua
+  type: opcua
+  endpoints: ["plc-gw.plant.example", "10.40.2.15:4841", "opc.tcp://historian:4840/UA/Server"]   # port defaults to 4840
+  timeout: 5
+```
+
+Every OPC UA server tells any client what it accepts through GetEndpoints, on a channel opened with the
+None security policy: that is how a client finds the secure endpoints in the first place. The collector
+sends Hello, opens that channel, asks for the endpoints and closes it. It never creates a session, never
+signs in and never reads or writes a node, so it does not touch the process the server controls.
+
+One `protocol` asset per server (`protocol: OPC UA`, location the endpoint URL) and one `certificate` asset
+per distinct application instance certificate (with `extra.application_uri` and the policies it is used
+for):
+
+* `cipher_suites` lists every security policy and mode offered (`Basic256Sha256 SignAndEncrypt`, `None`);
+  `extra.opcua.endpoints` has each one with its security level and the user sign-in types it takes
+  (Anonymous, UserName, Certificate, IssuedToken) and how each is protected.
+* `key_exchange` is how the session keys of the endpoint a careful client would pick (secured, highest
+  security level) are agreed: RSA-OAEP (`rsa-oaep-sha1`, `rsa-oaep-sha256`) for the RSA policies, ECDH
+  (`ecdh-p256`, `ecdh-p384`, `x25519` ...) for the ECC ones. All are classical and get
+  `quantum-vulnerable-key-exchange` (medium); OPC UA has no post-quantum policy yet, and the remediation says
+  so.
+* `opcua-no-security` (high): an endpoint with security mode None, which lets anyone who reaches the port read
+  and write without signing or encryption; the title says when anonymous users are let in on it too.
+* `opcua-deprecated-policy` (high): Basic128Rsa15 or Basic256, both deprecated by OPC 10000-7 (RSA PKCS#1
+  v1.5 and SHA-1).
+* `opcua-cleartext-sign-in` (high): user name and password (or an issued token) accepted on an endpoint with
+  no security, with no token security policy to encrypt it.
+
+Sign-only endpoints (`extra.opcua.sign_only`) are recorded but get no finding: signing protects the values
+from tampering, and many plants accept that their values can be read. Controls are IEC 62443-3-3 (SR 3.1,
+SR 4.1) and NIST SP 800-82. Under the `cnsa` pack, ECC_nistP384 is CNSA 1.0 and everything else is in neither
+suite.
+
+Tested against the asyncua server (in CI) with None, Basic128Rsa15, Basic256, Basic256Sha256 and
+Aes256_Sha256_RsaPss endpoints, and against a fake server for ECC policies, responses split into chunks and
+ERR messages. A server that does not answer, or is not OPC UA, becomes an asset in state `unknown` with the
+error. **Scan plant networks only with the plant's agreement**: GetEndpoints is harmless to a server, but OT
+teams want to know about any traffic to their controllers.
+
 ## `network` — discovery
 
 ```yaml
@@ -751,7 +795,8 @@ handshake and key exchange probe (a `protocol` asset and the leaf `certificate`)
 collector's KEXINIT read. `ldap-starttls` (389) sends the LDAP StartTLS request first, then runs the TLS
 probes. A port marked `ike` (UDP 500 or 4500, not in the default) has no connect pass: every host in range
 gets the `ike` collector's requests (`probe_ike_weak: false` to send one), and the ones that answer are VPN
-gateways. Every asset carries `extra.service` and `extra.discovered_by: network`. A port that is open but does
+gateways. A port marked `opcua` (4840, not in the default) gets the `opcua` collector's GetEndpoints. Every
+asset carries `extra.service` and `extra.discovered_by: network`. A port that is open but does
 not speak the expected protocol is logged and skipped.
 
 An LDAP server that answers but refuses StartTLS (no certificate configured) is reported as a `protocol`

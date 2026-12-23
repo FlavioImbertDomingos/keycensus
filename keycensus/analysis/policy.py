@@ -605,6 +605,11 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                    "in its group / kex preference order.")  # fmt: skip
         elif proto == "SSH":
             fix = "Enable mlkem768x25519-sha256 (OpenSSH 9.9+) and list it first in KexAlgorithms."
+        elif proto == "OPC UA":
+            fix = ("OPC UA has no post-quantum security policy yet, so there is nothing to switch on today. Keep "
+                   "the strongest policy the clients support (ECC_nistP384, or Aes256_Sha256_RsaPss with a 3072-bit "
+                   "or larger certificate), keep OPC UA traffic on segmented plant networks, and track the OPC "
+                   "Foundation's post-quantum work for this server's vendor.")  # fmt: skip
         elif proto == "IKEv2":
             fix = ("Add ML-KEM-768 as an additional key exchange (RFC 9370) to the IKE proposal, keeping the (EC)DH "
                    "group: in strongSwan 6.0+ for example `proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768`; "
@@ -653,6 +658,46 @@ def rule_ike(p: Policy, a: CryptoAsset):
                  "Remove them from the gateway's IKE proposals: keep AES-GCM or AES-CBC with SHA-2, and DH groups "
                  "14 (2048-bit MODP) and above, 19, 20, 21 or 31, then re-check that every client still connects.",
                  ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
+
+
+def rule_opcua(p: Policy, a: CryptoAsset):
+    """OPC UA servers: endpoints with no security, deprecated policies, sign-in names and passwords in the clear."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "OPC UA":
+        return
+    o = (a.extra or {}).get("opcua") or {}
+    ctl = ["IEC-62443-3-3", "NIST-SP-800-82"]
+    if o.get("no_security"):
+        anon = " and lets anonymous users in on it" if o.get("anonymous_without_security") else ""
+        yield _f(p, "opcua-no-security", a,
+                 f"OPC UA server accepts sessions with no security{' and no sign-in' if anon else ''}",
+                 f"{a.name} offers an endpoint with security mode None{anon}. Anyone who can reach the port can "
+                 "read and, where the address space allows it, write values with nothing signed or encrypted, and "
+                 "an attacker in the path can change what a client reads or writes.",
+                 "Remove the None endpoint from the server's configuration (keep it only on a separate discovery "
+                 "server if clients need it to find the secure endpoints), require SignAndEncrypt, and turn off "
+                 "anonymous sign-in on endpoints that can write.",
+                 ctl + ["PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
+    dep = o.get("deprecated_policies") or []
+    if dep:
+        yield _f(p, "opcua-deprecated-policy", a,
+                 f"OPC UA server offers deprecated {', '.join(dep)}",
+                 f"{a.name} offers {', '.join(dep)}. OPC 10000-7 deprecates both: Basic128Rsa15 uses RSA PKCS#1 "
+                 "v1.5 encryption (open to padding-oracle attacks) and SHA-1, Basic256 uses SHA-1 signatures. A "
+                 "client that still offers them, or an attacker in the middle, can push the channel down to them.",
+                 "Remove them from the server's security policies and keep Basic256Sha256, Aes128_Sha256_RsaOaep, "
+                 "Aes256_Sha256_RsaPss or an ECC policy. Update clients that cannot connect without them.",
+                 ctl + ["NIST-SP-800-131A"], default_sev="high")  # fmt: skip
+    clear = o.get("cleartext_sign_in") or []
+    if clear:
+        what = "user names and passwords" if "UserName" in clear else "issued tokens"
+        yield _f(p, "opcua-cleartext-sign-in", a,
+                 f"OPC UA server takes {what} with no encryption",
+                 f"{a.name} accepts {', '.join(clear)} sign-in on an endpoint with no security, and the token "
+                 f"policy does not encrypt it either, so {what} cross the network in the clear.",
+                 "Give the UserName token policy its own security policy (for example Basic256Sha256) so the "
+                 "password is encrypted to the server's certificate, or accept sign-in only on SignAndEncrypt "
+                 "endpoints. Change any password that was used on this endpoint.",
+                 ctl + ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:8.3.2"], default_sev="high")  # fmt: skip
 
 
 def rule_ssh_host_key(p: Policy, a: CryptoAsset):
@@ -1002,6 +1047,7 @@ RULES: dict[str, Rule] = {
     "key-exchange": rule_key_exchange,
     "ssh": rule_ssh,  # emits ssh-weak-algorithm
     "ike": rule_ike,  # emits ike-weak-algorithm
+    "opcua": rule_opcua,  # emits opcua-no-security / opcua-deprecated-policy / opcua-cleartext-sign-in
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key
     "adcs-template-weak-key-size": rule_adcs_template_weak_key_size,

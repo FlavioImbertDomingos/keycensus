@@ -1,4 +1,4 @@
-"""Collector: find TLS, LDAP, SSH and IKEv2 VPN endpoints in a network range nobody listed.
+"""Collector: find TLS, LDAP, SSH, IKEv2 VPN and OPC UA endpoints in a network range nobody listed.
 
     - name: dc-east
       type: network
@@ -13,6 +13,7 @@
         22: ssh
         # 500: ike                           # IKEv2 VPN gateways, UDP; not in the default, add it on purpose
         # 4500: ike                          # IKEv2 with NAT traversal (RFC 3948)
+        # 4840: opcua                        # OPC UA servers and discovery servers; not in the default
       connect_timeout: 1.0                   # seconds per TCP connect
       timeout: 5                             # seconds per TLS / SSH probe
       concurrency: 64                        # parallel TCP connects
@@ -37,6 +38,10 @@ SYN scan), then a protocol probe on each open port:
   (one, or four with `probe_ike_weak`, the default) and a host that answers is a VPN gateway: a
   `protocol` asset with what it accepts, including ML-KEM as an additional key exchange. No tunnel is
   set up and nothing is authenticated. Not in the default ports.
+* `opcua` -- the `opcua` collector's GetEndpoints on a channel with no security: a `protocol` asset with
+  every security policy, mode and sign-in type the server accepts, and a `certificate` asset for its
+  application instance certificate. No session, no sign-in, no node read. Not in the default ports: plant
+  networks are scanned on purpose, with the plant's agreement.
 
 A port that is open but does not speak the expected protocol is logged and skipped.
 
@@ -54,9 +59,10 @@ import ssl
 from concurrent.futures import ThreadPoolExecutor
 
 from ..model import KIND_PROTOCOL, STATE_ACTIVE, CryptoAsset
-from . import ike_probe, ssh_probe
+from . import ike_probe, opcua_probe, ssh_probe
 from .base import Collector, CollectorError
 from .ike_endpoint import ike_asset
+from .opcua_endpoint import opcua_assets
 from .ssh_endpoint import ssh_asset
 from .starttls import StartTlsError
 from .tls_endpoint import scan_endpoint
@@ -64,7 +70,7 @@ from .tls_endpoint import scan_endpoint
 log = logging.getLogger(__name__)
 
 DEFAULT_PORTS = {443: "tls", 8443: "tls", 389: "ldap-starttls", 636: "ldaps", 3269: "ldaps", 22: "ssh"}
-SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh", "ike"}
+SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh", "ike", "opcua"}
 UDP_SERVICES = {"ike"}
 
 
@@ -145,6 +151,8 @@ class NetworkCollector(Collector):
             if service == "ike":
                 info = ike_probe.probe(host, port, timeout, bool(self.opt.get("probe_ike_weak", True)))
                 return [ike_asset(self, host, port, info, extra)]
+            if service == "opcua":
+                return opcua_assets(self, host, port, opcua_probe.probe(host, port, timeout), extra)
             return [ssh_asset(self, host, port, ssh_probe.probe(host, port, timeout), extra)]
         except StartTlsError as exc:
             if "refused" not in str(exc):

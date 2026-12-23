@@ -68,6 +68,11 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Inventory of the trusted keys and certificates that protect PAN in transit",
         "why": "Mandatory from 31 March 2025. A certificate nobody recorded is a gap in this inventory.",
     },
+    "PCI-DSS-4.0:8.3.2": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "Strong cryptography renders all authentication factors unreadable in transmission and storage",
+        "why": "A password sent in the clear can be read by anyone on the path.",
+    },
     "PCI-DSS-4.0:12.3.3": {
         "framework": "PCI DSS v4.0.1",
         "title": "Inventory of cryptographic cipher suites and protocols, reviewed at least annually",
@@ -112,6 +117,19 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Securing the Nation Against Advanced Cryptographic Attacks",
         "why": "Federal high value assets and high-impact systems: post-quantum key establishment by "
         "31 Dec 2030, post-quantum signatures by 31 Dec 2031.",
+    },
+    # ---- Industrial control systems -------------------------------------
+    "IEC-62443-3-3": {
+        "framework": "IEC 62443-3-3",
+        "title": "System security requirements: communication integrity and confidentiality (SR 3.1, SR 4.1)",
+        "why": "Control system traffic should be protected from tampering and, where it carries secrets, from "
+        "being read; sign-in credentials must not cross the network in the clear.",
+    },
+    "NIST-SP-800-82": {
+        "framework": "NIST SP 800-82 Rev. 3",
+        "title": "Guide to Operational Technology (OT) Security",
+        "why": "Use the security a protocol offers (OPC UA SignAndEncrypt), segment OT networks and remove "
+        "insecure or legacy protocol options.",
     },
     "NIST-FIPS-140-3": {
         "framework": "FIPS 140-3",

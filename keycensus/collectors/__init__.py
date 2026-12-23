@@ -20,6 +20,7 @@ from .keysafe5 import KeySafe5Collector
 from .kubernetes import KubernetesCollector
 from .netscaler import NetScalerCollector
 from .network import NetworkCollector
+from .opcua_endpoint import OpcUaCollector
 from .pem_files import FilesCollector, PemCollector
 from .pkcs11 import Pkcs11Collector
 from .ssh_endpoint import SshCollector
@@ -45,6 +46,7 @@ REGISTRY: dict[str, type[Collector]] = {
         AdcsCollector,
         SshCollector,
         IkeCollector,
+        OpcUaCollector,
         NetworkCollector,
         CtCollector,
         KubernetesCollector,
@@ -77,7 +79,8 @@ DESCRIPTIONS = {
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), certificate and chain",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
-    "network": "Discovery: scan CIDR ranges for TLS, LDAP (StartTLS and LDAPS) and SSH endpoints, then probe each one",
+    "opcua": "OPC UA servers: security policies and modes, sign-in types and server certificate, before any session",
+    "network": "Discovery: scan CIDR ranges for TLS, LDAP, SSH, IKEv2 and OPC UA endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",
     "atalla": "Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory",
     "f5-bigip": "F5 BIG-IP certificates and keys (iControl REST), with the virtual servers that serve each one",

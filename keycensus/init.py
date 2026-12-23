@@ -101,6 +101,11 @@ QUESTIONS: dict[str, SourceType] = {
             [Question("endpoints", "IPsec / IKEv2 VPN gateways (host or host:port, UDP)", LIST, required=True)],
         ),  # fmt: skip
         SourceType(
+            "opcua",
+            "opcua-servers",
+            [Question("endpoints", "OPC UA servers (host, host:port or opc.tcp:// URL)", LIST, required=True)],
+        ),  # fmt: skip
+        SourceType(
             "network",
             "network",
             [Question("cidrs", "CIDR ranges to discover (only ranges you may scan)", LIST, required=True)],
