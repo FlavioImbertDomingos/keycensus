@@ -115,16 +115,22 @@ The code paths are real; only the backends are stand-ins.
 ```
 $ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
 
-assets:   46  (key=34, certificate=11, protocol=1)
-sources:  6/6 complete, 0 partial, 0 failed
-findings: critical=2, high=5, medium=18, low=39, info=50
+assets:   49  (key=31, certificate=13, protocol=5)
+sources:  7/7 complete, 0 partial, 0 failed
+findings: critical=1, high=8, medium=20, low=40, info=53
 
-7 problems to fix now. 2 critical and 5 high. Most serious: Certificate has EXPIRED (legacy.batch, and
-1 more like it); RSA-1024 is below the strong-cryptography minimum (old.reporting, and 1 more like it) ...
+9 problems to fix now. 1 critical and 8 high. Most serious: Certificate has EXPIRED (legacy.batch); RSA-1024
+is below the strong-cryptography minimum (old.reporting, and 1 more like it); Private key file is readable by
+every account on the host (orphan-rsa.key).
+Partly done: 2 of 5 connections checked protect their traffic against future quantum computers. Traffic
+recorded today on the other 3 could be read later.
 
   [critical] legacy.batch — Certificate has EXPIRED
   [high    ] old.reporting — RSA-1024 is below the strong-cryptography minimum
   [high    ] orphan-rsa.key — Private key file is readable by every account on the host
+  [high    ] plant:4840 — OPC UA server accepts sessions with no security and no sign-in
+  [high    ] plant:4840 — OPC UA server offers deprecated Basic256
+  [medium  ] WireGuard wg0 — WireGuard key exchange x25519 is quantum-vulnerable
   ...
 ```
 
