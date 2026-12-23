@@ -1,0 +1,136 @@
+1
+00:00:00,350 --> 00:00:03,266
+This is what changed in KeyCensus 0.31.0.
+
+2
+00:00:03,266 --> 00:00:08,529
+Developers' SSH and GPG keys and deploy keys on GitHub and GitLab join the
+
+3
+00:00:08,529 --> 00:00:12,441
+inventory, code findings show in GitLab merge requests,
+
+4
+00:00:12,441 --> 00:00:16,140
+and there is a new guide to scanning plant networks.
+
+5
+00:00:17,140 --> 00:00:19,663
+Here is the release's changelog entry.
+
+6
+00:00:19,663 --> 00:00:23,316
+We will go through each change, and where to read more.
+
+7
+00:00:24,316 --> 00:00:31,328
+Two new sources, github and gitlab, read through each platform's API every SSH key,
+
+8
+00:00:31,328 --> 00:00:37,834
+SSH signing key and GPG key your developers have added, and every deploy key,
+
+9
+00:00:37,834 --> 00:00:40,875
+with its usage, expiry and last use.
+
+10
+00:00:40,875 --> 00:00:45,438
+The keys are read with the same code as SSH key files,
+
+11
+00:00:45,438 --> 00:00:52,196
+so RSA and ECDSA keys are quantum-vulnerable and the hybrid ML-DSA key counts as
+
+12
+00:00:52,196 --> 00:00:53,295
+post-quantum.
+
+13
+00:00:53,295 --> 00:01:00,307
+That tells you how many RSA keys are left before you can require post-quantum ones.
+
+14
+00:01:01,307 --> 00:01:06,594
+With an administrator's token, the gitlab source also reads which key types the
+
+15
+00:01:06,594 --> 00:01:08,133
+instance still accepts.
+
+16
+00:01:08,133 --> 00:01:13,018
+If it allows DSA keys or RSA keys under 2048 bits, it gets a new finding,
+
+17
+00:01:13,018 --> 00:01:14,356
+SSH key policy weak.
+
+18
+00:01:14,356 --> 00:01:17,903
+Changing the rule does not remove keys already added,
+
+19
+00:01:17,903 --> 00:01:20,580
+which is why each key is listed as well.
+
+20
+00:01:21,580 --> 00:01:27,252
+For GitLab, a new output format, gitlab sast, writes GitLab's own security report.
+
+21
+00:01:27,252 --> 00:01:32,786
+Code findings then show in the merge request's security widget at their file and
+
+22
+00:01:32,786 --> 00:01:38,250
+line, and in the project's vulnerability report, the way SARIF works on GitHub.
+
+23
+00:01:38,250 --> 00:01:43,923
+Each weak call is its own vulnerability with an id that stays the same from run to
+
+24
+00:01:43,923 --> 00:01:48,004
+run, so GitLab keeps whether it was dismissed or confirmed.
+
+25
+00:01:49,004 --> 00:01:51,820
+The OPC UA source came in the last release.
+
+26
+00:01:51,820 --> 00:01:55,290
+This one adds a guide for the people who will use it:
+
+27
+00:01:55,290 --> 00:01:58,957
+what OT is in IT terms, how OPC UA protects its traffic,
+
+28
+00:01:58,957 --> 00:02:01,118
+what KeyCensus sends to a server,
+
+29
+00:02:01,118 --> 00:02:05,767
+what the findings mean on a plant floor and how to scan a plant safely.
+
+30
+00:02:05,767 --> 00:02:08,648
+Episode 13 of this series covers it in full.
+
+31
+00:02:09,648 --> 00:02:12,317
+The core episodes of the series still apply;
+
+32
+00:02:12,317 --> 00:02:13,894
+this release adds to them.
+
+33
+00:02:13,894 --> 00:02:16,927
+Each change has its own page in the documentation,
+
+34
+00:02:16,927 --> 00:02:19,354
+and the full notes are in the changelog.
+
