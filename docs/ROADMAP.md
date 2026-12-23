@@ -17,6 +17,10 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.30.0, crypto-agility, CNSA 2.0, OPC UA servers and a merge request gate
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Crypto-agility per application | implemented (measured on the labelled corpus: 17 of 17 calls read from configuration found, none wrongly) | Each code call records whether its algorithm is written at the call, comes from a constant, is read at run time from configuration (environment variables, configuration files, Spring, .NET, Django and `config` packages, directly or through one assignment) or is not known. `keycensus pqc-plan`, the MCP tool and the report add them up per application, over the repositories it uses, into a verdict: a code change or a configuration change to swap its algorithms. See [CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from). |
@@ -24,7 +28,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | OPC UA endpoints | implemented (tested against the asyncua 3.0 server in CI) | An `opcua` source, and `opcua` ports (4840) in the `network` collector, call GetEndpoints on a channel with no security, without a session or sign-in, and record each endpoint's security mode and policy, its user sign-in types and the server certificate. `opcua-no-security`, `opcua-deprecated-policy` (Basic128Rsa15, Basic256) and `opcua-cleartext-sign-in` (high); the RSA-OAEP or ECDH key agreement gets the quantum finding, and ECC_nistP384 is CNSA 1.0. Still to do: a run against a vendor server or PLC, and ECC policies against a real server. |
 | Quantum exposure gate per merge request | implemented | `--fail-on-new-rule RULE` (any rule id or pattern) fails a scan or diff when the change adds a finding of that rule since the baseline, whatever its severity, and `--fail-on-quantum-increase` when it adds quantum-vulnerable crypto calls in code (net, outside tests), which one more RSA call where RSA is already used does without adding a finding. With a baseline every scan writes `review.md` for the pull or merge request: the gates' result, calls added and removed by file and line, the net change in quantum-vulnerable calls, new and fixed findings; `diff -f review` writes it from two inventories. [CI.md](CI.md) has the GitHub Actions and GitLab CI jobs, with the baseline taken from the main branch's last scan. |
 
-## Now: 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
+## Shipped in 0.29.0, approved fixes, code analysis, VPN gateways, post-quantum SSH keys and the P-256 distrust
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

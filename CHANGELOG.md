@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.30.0 — 2026-12-22
+
+Whether swapping an application's algorithms is a code or a configuration change, a CNSA 2.0 policy pack, OPC UA
+servers on plant networks, and a quantum gate for merge requests.
+
 - A quantum gate for merge requests: `--fail-on-new-rule RULE` on `scan --baseline` and `diff` exits 3 when the
   change adds a finding of that rule (an id or a pattern such as `quantum-*`), whatever its severity, and
   `--fail-on-quantum-increase` exits 3 when there are more quantum-vulnerable crypto calls in code, outside

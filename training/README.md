@@ -1,11 +1,12 @@
 # Training videos
 
-The KeyCensus training series: eleven narrated episodes, each a walk through real KeyCensus screens. Everything
+The KeyCensus training series: eleven narrated core episodes and a "What's new" episode per release, each a walk through real KeyCensus screens. Everything
 needed to make them again is here, so the videos can follow the code instead of falling behind it.
 
 | Path | What it is |
 |---|---|
-| `capture/ep01.py` ... `ep11.py` | each episode: its narration, and which screen each paragraph plays over |
+| `capture/ep01.py` ... `ep11.py` | each core episode: its narration, and which screen each paragraph plays over |
+| `capture/ep12.py` ... | "What's new" episodes, one per release from 0.30.0 |
 | `estate/` | the scenarios the episodes show, run in the demo containers: sample configs, a CMDB export, policy packs, a planted legacy application |
 | `estate/run.py` | runs every scan and command the episodes show and keeps their output in `.work/` |
 | `capture/run.py` | draws the screens from `.work/` and records what each one was drawn from in `drift.json` |
