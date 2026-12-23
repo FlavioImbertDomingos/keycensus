@@ -2,7 +2,7 @@ KeyCensus training 8: Findings and policy packs
 
 What a KeyCensus finding contains, every rule and its severity, writing your own versioned policy pack with cryptoperiods, dates and schedules, validating and comparing packs, the P-256 CA changes in Windows and the browsers, whose fix each finding is, and failing a CI job on findings.
 
-Recorded with KeyCensus 0.30.0.
+Recorded with KeyCensus 0.31.0.
 
 Chapters
 0:00 Welcome

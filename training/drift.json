@@ -95,7 +95,7 @@
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "485dfd5f0c6d3bea",
+     "content": "45ed4033b4432ed0",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, what must move to post-quantum key establishment by the end of 2030, to post-quantum signatures by the end of 2031, and everything by 2035. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -144,25 +144,25 @@
      "text": "The configuration is one YAML file. Only the sources block is required. Policy names the policy pack, which is default unless you point at your own file. Secrets configures where credential references are fetched from. Applications, cmdb and usage describe who owns and uses each key. Serve, audit and signing set up the web server and tamper-evident records. Notifications and changes control alerting, and tickets connects Jira or ServiceNow. This episode covers sources, policy, secrets and applications; the rest each have their own place later in the series."
     },
     {
-     "content": "c2ae23a7e0e401aa",
+     "content": "1b83145c469ab7cd",
      "deps": [
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "5070618353e292f7"
+       "sha": "2a2aad4901fa0a4f"
       }
      ],
      "image": "03-collectors.png",
      "text": "keycensus collectors lists every source type this version knows, with a line on each; files and pem are two names for the same one. The type you put in the config file must be one of these."
     },
     {
-     "content": "21ed6c3be024fef6",
+     "content": "7525e4a71c0092f0",
      "deps": [],
      "image": "04-init.png",
      "text": "The quickest way to a working file is keycensus init. It asks which source types you want, then asks for each setting with a sensible default in brackets. Here we set up one files source, called payments-certs, that reads a folder of certificates. Init writes the file and then runs doctor on it straight away, so you know each source works before your first scan. Without the no-scan flag it would run that first scan too."
     },
     {
-     "content": "42753780b365d49a",
+     "content": "3cebabbccf52a0b6",
      "deps": [],
      "image": "05-init-file.png",
      "text": "This is what init wrote. A comment says where to find every setting of every source type: the example configuration in the repository. Then the policy, and the source, with its name, its type and its one option. If a source needs a credential, init writes the name of an environment variable, never the value."
@@ -230,12 +230,12 @@
      "text": "The applications block says which application uses which key. Each entry can point at the application's software bill of materials, in CycloneDX or SPDX, which gives its name and version. Owner names the team. The uses list holds selectors: by source and name pattern, by tag, by kind, or by the principal that is allowed to use the key. KeyCensus also links keys automatically when a KMS grant or a Vault policy names the application. Keys nobody claims get an unlinked-asset finding, so you can see what has no owner. Episode ten goes deeper into linking and the CMDB."
     },
     {
-     "content": "faf5768558f38ab2",
+     "content": "5dee6ff64a09d492",
      "deps": [
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "23c51eec56e596ce"
+       "sha": "65f05f47909492f4"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -313,7 +313,7 @@
      "text": "A few things to know. PKCS#11 is a library loaded into the process, so KeyCensus has to run on a host where the vendor's client is installed and registered with the HSM, usually a crypto operations host. Give it a Crypto User role, which can read, never a Crypto Officer. It finds objects and reads their attributes, and it never asks for a key's value, and never wraps or exports anything. One gap is in the standard itself: PKCS#11 has no mandatory creation date, so unless your HSM sets a start date, keys come back without one and get an informational no-creation-date finding. That is a real gap in your records, and worth fixing at the source."
     },
     {
-     "content": "ee65f00aac423fcf",
+     "content": "434b6bd1791c545a",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -599,13 +599,13 @@
      "text": "Certificates and private keys are the part of an estate that sprawls the most. This episode covers where KeyCensus finds them: files and keystores on servers, live TLS and SSH endpoints, network ranges nobody listed, public Certificate Transparency logs, Microsoft certificate services, load balancers, and Kubernetes."
     },
     {
-     "content": "eea9f6275915f09a",
+     "content": "133f2bba54aec5a1",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "605fa59a1406ea49"
+       "sha": "d559d3ba30c32102"
       }
      ],
      "image": "02-files-doc.png",
@@ -631,13 +631,13 @@
      "text": "For each private key file, KeyCensus also records who can reach it. A key every account on the host can read is high. A key with no passphrase in a home folder or a git working tree is medium, because any program running as that user can use it, AI coding agents included. The same key found in two places gets a finding for each copy, naming the others. And keystores that are JKS, use legacy PKCS#12 protection, or open with changeit or another well-known password are flagged too."
     },
     {
-     "content": "e22799bef17046e1",
+     "content": "145748e0be6c8b89",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `tls`",
-       "sha": "e86bdcc0302c9620",
+       "sha": "ffa86bd8425eef8c",
        "upto": "### Key exchange"
       }
      ],
@@ -998,7 +998,7 @@
      "text": "The PCI DSS scope section answers two requirements directly. 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect card data in transit; 12.3.3, for the protocols, cipher suites and algorithms in use. Only assets tagged as in scope are listed, and the box at the top says how complete the tagging is: here, an endpoint is not tagged in or out yet, so the scope is not complete. Episode ten covers how to tag."
     },
     {
-     "content": "b02b51b285434bd1",
+     "content": "62582e30644b3959",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1038,7 +1038,7 @@
      "text": "Compliance controls touched counts findings per control. It is the page an assessor asks for: which requirements have open findings, and how many. Every control has its framework and a one-line reminder of what it requires."
     },
     {
-     "content": "7af41dcffc9fb0e3",
+     "content": "c6ced7d47b40dc3c",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1093,7 +1093,7 @@
      "text": "Applications lists each application with its owner, its SBOM, how many assets it uses and its worst finding. The worst finding on any key an application uses is that application's exposure. The line below counts assets no application claims."
     },
     {
-     "content": "01b35c364987b134",
+     "content": "bfd1e817a58ebf86",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1106,7 +1106,7 @@
      "text": "Owners from the CMDB shows how the ServiceNow export matched. Here two rows both list the host voltage, so its endpoint and certificate are ambiguous, and KeyCensus lists both candidates with the reason each matched rather than guessing. A person settles it with one line under applications. Below that, the assets nothing matched."
     },
     {
-     "content": "b6537330b4732130",
+     "content": "fe48e6b6b13dd6bf",
      "deps": [
       {
        "end": "h2:Sources",
@@ -1151,7 +1151,7 @@
      "text": "Every finding in KeyCensus comes from a rule in a policy pack. In this episode you will see what a finding contains, the rules and their severities, how to write your own pack, how to check and compare packs before rolling them out, and how to use a pack as a gate in CI."
     },
     {
-     "content": "acca80d4419c94d7",
+     "content": "df5b0966e9c80770",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1164,12 +1164,12 @@
      "text": "Take the first finding. It has a severity, a title, the asset and its source, and a detail line that says exactly what was seen: here, how long ago the certificate expired. Under what to do is the remediation. On the right are the controls it maps to. Behind the scenes it also records the rule, the pack and version that produced it, and whose fix it is."
     },
     {
-     "content": "6e3923a4f11f7e1c",
+     "content": "b2ed581baee2fc09",
      "deps": [
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "77790f541fbe6d25"
+       "sha": "81f307df60fb1631"
       }
      ],
      "image": "03-rules.png",
@@ -1230,13 +1230,13 @@
      "text": "Each rule can be switched off, re-graded, given a start date, stepped up on a schedule, limited to some sources or kinds, mapped to your own control IDs and references, and given a rationale for reviewers. Cryptoperiods and certificate thresholds are replaced wholesale when present: your numbers are the numbers. That policy file is also the documented cryptoperiod PCI DSS 3.7.4 asks for."
     },
     {
-     "content": "1f198cff5bab0a26",
+     "content": "ba094f1f8b34aa64",
      "deps": [
       {
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "c102be6f4da3c44c"
+       "sha": "3e913a8b392a06b8"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,20 +1255,20 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "f63a553d6a9ad70e"
+       "sha": "692fe00be9db2771"
       }
      ],
      "image": "09-diff.png",
      "text": "policy diff shows what a new pack changes compared with another, setting by setting. Put that in the change request, so reviewers see exactly which thresholds and severities move."
     },
     {
-     "content": "7a42c1c7b0b4a1d5",
+     "content": "8ebdc7205b8943e7",
      "deps": [
       {
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "44a6b16ed2eadf3f"
+       "sha": "908ed339d2f088ff"
       }
      ],
      "image": "10-asof.png",
@@ -1547,7 +1547,7 @@
      "text": "Configure the logs under a usage block and they are read on every scan, or read them later against an existing inventory with keycensus usage. Two results matter most. Keys covered by a log but not used in the window are candidates for retirement, with a key-not-used finding. And consumers allowed to use a key that never did are candidates for removing a grant."
     },
     {
-     "content": "6d894f9c8408b065",
+     "content": "eabf21391b79b948",
      "deps": [],
      "image": "08-triage.png",
      "text": "Now triage. keycensus triage writes a remediation plan for each asset with a high or critical finding: the asset, its due date, its owner, what uses it, every finding on it, where the same problem appears elsewhere, the steps, and what a scan must show for it to be done. It uses no model and no network; the same scan always gives the same plan."
@@ -1581,13 +1581,13 @@
      "text": "tickets sync is a dry run until you add apply; that flag is the approval. Each finding has a fingerprint, carried as a Jira label or a ServiceNow correlation ID, so a finding never gets two tickets however often the sync runs. A ticket closes only when its finding is gone from a complete scan; after a partial scan it is held, because the scan could not show the fix. KeyCensus creates and closes, and never edits or reassigns, so what people write in a ticket stays theirs."
     },
     {
-     "content": "969ea0f71a3d4e20",
+     "content": "e207b86c433ee0fc",
      "deps": [],
      "image": "11-export.png",
      "text": "For GRC tools, tickets export writes every open finding as CSV, or as an OSCAL plan of action and milestones with stable identifiers, so an assessor's tool can import the same items scan after scan."
     },
     {
-     "content": "2f93082636bd257c",
+     "content": "04620b2ecb6a8f54",
      "deps": [],
      "image": "12-diff.png",
      "text": "Last, change. Scan with a baseline, the previous inventory, and KeyCensus writes a diff. Between these two scans someone removed a private key file, added an RSA-1024 certificate for a partner, and rotated a Vault key. The diff lists assets added, removed and changed, new findings, and resolved ones."
@@ -1662,7 +1662,7 @@
      "text": "For evidence, sign the scan. keycensus keygen creates a signing key pair with two algorithms in it: Ed25519, and ML-DSA-65, the post-quantum signature standard. Point signing at the private key and every scan writes a manifest with the hash of each output, signed with both. Add a timestamp authority and the manifest also gets an RFC 3161 timestamp, which proves when the scan ran."
     },
     {
-     "content": "3b0c9496f2d50182",
+     "content": "8a07ad0c24115480",
      "deps": [],
      "image": "07-verify.png",
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
@@ -1836,7 +1836,7 @@
      "text": "For national security systems and the companies that supply them, the cnsa pack grades every key, certificate, endpoint and algorithm in code against the NSA's CNSA 2.0 suite and the CNSA 1.0 floor. An algorithm in neither suite is medium, a CNSA 1.0 one is low, and both become high after the year by which that kind of system must use CNSA 2.0 only. You declare the kind with a tag on a source or on an application."
     },
     {
-     "content": "e1cfa3737432d92e",
+     "content": "fbb033737c2968dd",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
