@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.31.0 — 2026-12-23
+
+Developer and deploy keys on GitHub and GitLab, a GitLab security report for merge requests, and a guide to
+plant networks and OPC UA.
+
 - Releases no longer wait for the macOS binary: PyPI publishes once the wheel and the Linux binary are built,
   and the GitHub release goes out without the macOS binary and the Homebrew formula when GitHub's macOS arm64
   runners are unavailable; rerunning the failed job adds both.
@@ -15,10 +20,16 @@
   so code findings show in the merge request security widget and the vulnerability report, as SARIF does on
   GitHub: one vulnerability per call site outside tests, and key or certificate files in the repository, each
   with the KeyCensus rule, a CWE where one fits and a stable id. The GitLab CI job in docs/CI.md uses it.
-- The training guide (docs/KeyCensus-training-guide.pdf) covers 0.30.0: VPN gateways and OPC UA servers in
-  module 8, the CNSA 2.0 pack in module 9, crypto-agility in module 10, the merge request gate in module 11,
-  and the new commands in the cheat sheet. Its source is now in the repository (`docs/guide/guide.md`), and
-  `make training-guide` builds it.
+- Plant networks: a new page, docs/OT.md, for IT security, PKI and post-quantum teams asked to bring a plant
+  into the inventory. It explains OT in IT terms, how OPC UA protects its traffic, the four messages KeyCensus
+  sends to a server and why they do not disturb the process, what each finding means on a plant floor, how to
+  scan a plant safely, and where post-quantum migration stands for OT.
+- Training: episode 13, a topic episode on plant networks, OT and OPC UA, drawn from docs/OT.md, and episode 14,
+  what's new in 0.31.0. The downloadable videos in videos_training/output are current again.
+- The training guide (docs/KeyCensus-training-guide.pdf) covers 0.31.0: the github and gitlab sources and a
+  pointer to docs/OT.md in module 8, the GitLab security report in modules 4 and 11, and the new commands in
+  the cheat sheet. Its source is now in the repository (`docs/guide/guide.md`), and `make training-guide`
+  builds it.
 - The certificate transparency tests use example.com and generated certificates instead of a real domain.
 ## 0.30.0 — 2026-12-22
 

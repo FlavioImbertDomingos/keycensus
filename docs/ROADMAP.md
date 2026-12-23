@@ -17,12 +17,16 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.31.0, developer and deploy keys, GitLab security reports and plant networks
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | GitLab security report | implemented | `-f gitlab-sast` writes `gl-sast-report.json` in GitLab's security report format (schema 15.0.7, validated in the tests against GitLab's published schema): one vulnerability per call site found by the `code` collector, outside tests, and key or certificate files inside the repository, each with the KeyCensus rule as its primary identifier, a CWE where one fits and an id that is stable across runs. Findings on key stores are left out. The GitLab CI job in [CI.md](CI.md) hands it to `artifacts:reports:sast`. Still to do: a run on a GitLab Ultimate project to see it in the security widget. |
 | Developer and deploy keys on GitLab and GitHub | implemented (recorded API shapes) | A `github` and a `gitlab` source list members' SSH keys, SSH signing keys and GPG keys and repositories' or projects' deploy keys through the API, with their types (including the hybrid and the experimental post-quantum SSH formats and the OpenPGP post-quantum composites), usage, expiry and last use, so RSA-only keys can be counted and retired. With an administrator's token, the GitLab instance's SSH key restrictions are read, and a policy that still allows DSA or short RSA keys gets `ssh-key-policy-weak`. Still to do: a run against a live organization and instance; FIPS mode is not exposed by GitLab's API. |
 
-## Now: 0.30.0, crypto-agility, CNSA 2.0, OPC UA servers and a merge request gate
+## Shipped in 0.30.0, crypto-agility, CNSA 2.0, OPC UA servers and a merge request gate
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
