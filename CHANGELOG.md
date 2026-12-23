@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- GitLab security report: `-f gitlab-sast` writes `gl-sast-report.json` (GitLab security report schema 15.0.7),
+  so code findings show in the merge request security widget and the vulnerability report, as SARIF does on
+  GitHub: one vulnerability per call site outside tests, and key or certificate files in the repository, each
+  with the KeyCensus rule, a CWE where one fits and a stable id. The GitLab CI job in docs/CI.md uses it.
 - The training guide (docs/KeyCensus-training-guide.pdf) covers 0.30.0: VPN gateways and OPC UA servers in
   module 8, the CNSA 2.0 pack in module 9, crypto-agility in module 10, the merge request gate in module 11,
   and the new commands in the cheat sheet. Its source is now in the repository (`docs/guide/guide.md`), and
