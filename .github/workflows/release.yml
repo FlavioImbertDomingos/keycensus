@@ -4,6 +4,10 @@ name: release
 # test each one on a clean machine; publish to PyPI (trusted publishing, no token) and attach everything to
 # the GitHub release. On a pull request that changes packaging, or run by hand, it builds and tests without
 # publishing.
+#
+# PyPI waits only for the wheel and the Linux binary: GitHub's macOS arm64 runners are sometimes unavailable for
+# hours, and the wheel does not need them. The GitHub release goes out without the macOS binary and the Homebrew
+# formula if that job failed; `gh run rerun <run id> --failed` builds it later and adds both to the release.
 
 on:
   push:
@@ -107,7 +111,7 @@ jobs:
   pypi:
     name: publish to PyPI
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [dist, binary-linux, binary-macos]
+    needs: [dist, binary-linux]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -123,7 +127,10 @@ jobs:
 
   github-release:
     name: GitHub release
-    if: startsWith(github.ref, 'refs/tags/v')
+    # also when the macOS binary failed, so the wheel and the Linux binary are not held back
+    if: >-
+      always() && startsWith(github.ref, 'refs/tags/v')
+      && needs.dist.result == 'success' && needs.binary-linux.result == 'success'
     needs: [dist, binary-linux, binary-macos]
     runs-on: ubuntu-latest
     permissions:
@@ -140,11 +147,16 @@ jobs:
       - name: Checksums and the Homebrew formula
         run: |
           mkdir release
-          cp artifacts/dist/* artifacts/binary-linux/* artifacts/binary-macos/* release/
-          chmod +x release/keycensus-*-linux-x86_64 release/keycensus-*-macos-arm64
+          cp artifacts/dist/* artifacts/binary-linux/* release/
+          if [ -d artifacts/binary-macos ]; then cp artifacts/binary-macos/* release/; fi
+          chmod +x release/keycensus-*-linux-x86_64 release/keycensus-*-macos-arm64 2>/dev/null || true
           (cd release && sha256sum keycensus-* > SHA256SUMS)
-          python3 packaging/homebrew/make_formula.py "${GITHUB_REF_NAME#v}" release/SHA256SUMS > release/keycensus.rb
-          cat release/SHA256SUMS release/keycensus.rb
+          if ls release/keycensus-*-macos-arm64 >/dev/null 2>&1; then
+            python3 packaging/homebrew/make_formula.py "${GITHUB_REF_NAME#v}" release/SHA256SUMS > release/keycensus.rb
+          else
+            echo "::warning::no macOS binary: the release has no Homebrew formula until this job is rerun"
+          fi
+          cat release/SHA256SUMS release/keycensus.rb 2>/dev/null || true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: "release/keycensus-*"

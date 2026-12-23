@@ -45,3 +45,10 @@ def test_package_data_covers_every_data_file():
     data = {p for d in ("templates", "data") for p in (pkg / d).rglob("*") if p.is_file() and "__pycache__" not in
             p.parts and p.suffix != ".py"}  # fmt: skip
     assert data <= covered, sorted(str(p.relative_to(pkg)) for p in data - covered)
+
+
+def test_pypi_does_not_wait_for_the_macos_binary():
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yml").read_text())["jobs"]
+    assert "binary-macos" not in jobs["pypi"]["needs"]
+    cond = jobs["github-release"]["if"]
+    assert "always()" in cond and "needs.binary-linux.result == 'success'" in cond

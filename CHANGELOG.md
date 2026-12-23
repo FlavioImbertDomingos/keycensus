@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Releases no longer wait for the macOS binary: PyPI publishes once the wheel and the Linux binary are built,
+  and the GitHub release goes out without the macOS binary and the Homebrew formula when GitHub's macOS arm64
+  runners are unavailable; rerunning the failed job adds both.
 - Developer and deploy keys: new `github` and `gitlab` sources list members' SSH keys, SSH signing keys and GPG
   keys, and repositories' or projects' deploy keys, read with the same code as SSH key files (the hybrid and
   experimental post-quantum SSH formats included) and an OpenPGP key packet reader, with each key's usage,
