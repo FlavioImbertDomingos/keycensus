@@ -177,6 +177,19 @@ Voltage reads export files and stays complete-or-failed.
 
 Microsoft will publish an updated quantum-safe plan and roadmap in late January 2027, after moving its target for its own critical products and services to the end of 2027. Dates in it that change Windows, AD CS or TLS defaults will be added here.
 
+### UDP and OT links
+
+Migration plans tend to cover TLS on TCP, SSH and IPsec, and miss what runs over UDP or on plant networks.
+These rows close that gap, most useful first.
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| OPC UA endpoints | planned | An `opcua` source, and port 4840 in the `network` collector, call GetEndpoints without signing in and record each endpoint's security mode and policy (None, Basic256Sha256, Aes128-Sha256-RsaOaep, Aes256-Sha256-RsaPss, and the ECC policies) and its server certificate. A `None` policy or mode, and the deprecated Basic128Rsa15 and Basic256, get findings; RSA and ECC policies get the quantum findings. Tested against open62541 and the OPC Foundation reference server. |
+| QUIC and HTTP/3 | planned | The `tls` collector, when asked, also sends a QUIC Initial on UDP 443 and records the TLS 1.3 group, cipher suite and certificate it gets back, with the QUIC version. A finding when QUIC negotiates a classical group while TCP on the same host offers a hybrid, or the other way round. Tested against nginx and Caddy with HTTP/3 on. |
+| DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
+| WireGuard | planned | WireGuard has no negotiation and is always Curve25519, so it is found rather than probed: the `files` collector reads `wg0.conf` and similar files, records each interface and peer with the public key only (never the private key), and every one gets `quantum-vulnerable-key-exchange`, noting whether a preshared key adds a symmetric layer. |
+| DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
+
 ### Software supply chain and CI
 
 Questions a development team asks on every merge request: which algorithms does this change add, where, which
