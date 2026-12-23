@@ -21,12 +21,12 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "6e2c485f00912614",
+     "content": "c5185e5c737eac13",
      "deps": [
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "9c7841805343a4b7"
+       "sha": "017e9fb5c82b631c"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "56238c4398045109"
+       "sha": "5070618353e292f7"
       }
      ],
      "image": "03-collectors.png",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "fd612d5e4b9dbdb5"
+       "sha": "23c51eec56e596ce"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "a016b494a8be0993"
+       "sha": "77790f541fbe6d25"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "9fff5b59d0adfc8e"
+       "sha": "c102be6f4da3c44c"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "cd3a0f8ecfd55b44"
+       "sha": "f63a553d6a9ad70e"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "f174cb601ab97142"
+       "sha": "44a6b16ed2eadf3f"
       }
      ],
      "image": "10-asof.png",
