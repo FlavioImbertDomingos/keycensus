@@ -1,7 +1,7 @@
 # KeyCensus training videos
 
 The `output/` folder holds the current training videos, ready to download. They are built by the pipeline in
-[`training/`](../training/README.md) and copied here, and they match KeyCensus 0.30.0.
+[`training/`](../training/README.md) and copied here, and they match KeyCensus 0.30.0 and the documentation on main.
 
 | # | Episode |
 |---|---|
@@ -17,6 +17,7 @@ The `output/` folder holds the current training videos, ready to download. They 
 | 10 | Triage, tickets, PCI scope and owners |
 | 11 | Outputs, automation and AI agents |
 | 12 | What's new in 0.30.0 |
+| 13 | Plant networks, OT and OPC UA (a topic episode) |
 
 Each episode comes as three files:
 

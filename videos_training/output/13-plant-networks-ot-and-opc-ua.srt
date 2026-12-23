@@ -1,0 +1,400 @@
+1
+00:00:00,350 --> 00:00:02,617
+This episode is for IT security,
+
+2
+00:00:02,617 --> 00:00:08,497
+PKI and post-quantum teams asked to bring a plant into the cryptographic inventory.
+
+3
+00:00:08,497 --> 00:00:12,535
+We will cover what operational technology is in IT terms,
+
+4
+00:00:12,535 --> 00:00:17,778
+how OPC UA protects its traffic, exactly what KeyCensus sends to a server,
+
+5
+00:00:17,778 --> 00:00:20,612
+what its findings mean on a plant floor,
+
+6
+00:00:20,612 --> 00:00:23,941
+and where post-quantum migration stands for OT.
+
+7
+00:00:24,941 --> 00:00:30,642
+Operational technology, or OT, is the computing that runs physical processes:
+
+8
+00:00:30,642 --> 00:00:35,972
+the controllers in a factory, a water plant, a substation or a building.
+
+9
+00:00:35,972 --> 00:00:38,341
+IT moves and stores information;
+
+10
+00:00:38,341 --> 00:00:40,784
+OT opens valves and turns motors.
+
+11
+00:00:40,784 --> 00:00:44,264
+The table maps each part to something familiar.
+
+12
+00:00:44,264 --> 00:00:47,595
+A PLC is a rugged computer wired to machines.
+
+13
+00:00:47,595 --> 00:00:49,964
+An HMI is the operator's screen.
+
+14
+00:00:49,964 --> 00:00:55,443
+SCADA supervises whole sites, a historian stores process values over time,
+
+15
+00:00:55,443 --> 00:01:00,329
+and a gateway connects plant protocols to the rest of the network.
+
+16
+00:01:01,329 --> 00:01:04,556
+Four differences shape how you inventory a plant.
+
+17
+00:01:04,556 --> 00:01:07,125
+Equipment stays in service for decades,
+
+18
+00:01:07,125 --> 00:01:10,089
+so very old controllers sit next to new ones.
+
+19
+00:01:10,089 --> 00:01:15,359
+Safety and availability come first, so a controller changes in a planned outage,
+
+20
+00:01:15,359 --> 00:01:17,664
+not when a scanner finds something.
+
+21
+00:01:17,664 --> 00:01:21,946
+Many older protocols have no authentication or encryption at all.
+
+22
+00:01:21,946 --> 00:01:25,766
+And plants are now connected to IT networks and the cloud,
+
+23
+00:01:25,766 --> 00:01:29,982
+so a weakness on the plant floor can be reached from outside it.
+
+24
+00:01:30,982 --> 00:01:34,520
+Plant networks are usually drawn in levels:
+
+25
+00:01:34,520 --> 00:01:40,772
+field devices and controllers at the bottom, supervisory systems above them,
+
+26
+00:01:40,772 --> 00:01:44,145
+a plant DMZ, then the enterprise network.
+
+27
+00:01:44,145 --> 00:01:46,860
+IEC 62443 groups them into zones,
+
+28
+00:01:46,860 --> 00:01:52,125
+joined by conduits that should carry only the traffic they need.
+
+29
+00:01:52,125 --> 00:01:56,897
+OPC UA is the protocol most often found in those conduits,
+
+30
+00:01:56,897 --> 00:02:01,586
+which is why it is the first OT protocol KeyCensus reads.
+
+31
+00:02:02,586 --> 00:02:08,594
+OPC UA is the current standard for exchanging data between OT systems and with IT.
+
+32
+00:02:08,594 --> 00:02:12,257
+A PLC, gateway or historian runs an OPC UA server,
+
+33
+00:02:12,257 --> 00:02:15,481
+and clients connect to read or write values.
+
+34
+00:02:15,481 --> 00:02:18,998
+Its security will look familiar if you know TLS.
+
+35
+00:02:18,998 --> 00:02:22,515
+Each server and client has an X.509 certificate.
+
+36
+00:02:22,515 --> 00:02:25,519
+A security policy is like a cipher suite.
+
+37
+00:02:25,519 --> 00:02:29,402
+The security mode is none, sign, or sign and encrypt.
+
+38
+00:02:29,402 --> 00:02:33,065
+And an endpoint is one combination of URL, policy,
+
+39
+00:02:33,065 --> 00:02:36,069
+mode and the kinds of sign-in it accepts.
+
+40
+00:02:37,069 --> 00:02:40,657
+These are the security policies in use today.
+
+41
+00:02:40,657 --> 00:02:42,650
+None means no protection.
+
+42
+00:02:42,650 --> 00:02:45,998
+Basic128Rsa15 and Basic256 are deprecated,
+
+43
+00:02:45,998 --> 00:02:49,904
+because they rely on SHA-1 and older RSA padding.
+
+44
+00:02:49,904 --> 00:02:54,528
+The current ones use RSA with SHA-256, or elliptic curves.
+
+45
+00:02:54,528 --> 00:02:57,717
+The weakness is in what a server offers:
+
+46
+00:02:57,717 --> 00:03:04,333
+many publish a None or deprecated endpoint next to a secure one so that old clients
+
+47
+00:03:04,333 --> 00:03:10,791
+keep working, and the weakest endpoint a server offers is the one an attacker can
+
+48
+00:03:10,791 --> 00:03:11,110
+use.
+
+49
+00:03:12,110 --> 00:03:17,458
+Every OPC UA server answers one request from any client before any sign-in:
+
+50
+00:03:17,458 --> 00:03:20,738
+GetEndpoints, the list of endpoints it offers.
+
+51
+00:03:20,738 --> 00:03:25,801
+That list is how a client finds the secure endpoint in the first place.
+
+52
+00:03:25,801 --> 00:03:29,937
+KeyCensus sends a hello, opens a channel with no security,
+
+53
+00:03:29,937 --> 00:03:33,218
+asks for the endpoints and closes the channel.
+
+54
+00:03:33,218 --> 00:03:38,637
+It creates no session, signs in as no one and never reads or writes a value,
+
+55
+00:03:38,637 --> 00:03:42,203
+so the process the server controls is not touched.
+
+56
+00:03:43,203 --> 00:03:46,053
+Even so, it is traffic on a plant network,
+
+57
+00:03:46,053 --> 00:03:48,903
+and OT teams want to know about all of it.
+
+58
+00:03:48,903 --> 00:03:54,129
+Agree every scan with the plant's owner and its OT security lead, in writing.
+
+59
+00:03:54,129 --> 00:03:59,015
+Start with gateways, historians and SCADA servers before any controller.
+
+60
+00:03:59,015 --> 00:04:04,173
+List servers by name in an opcua source rather than sweeping address ranges.
+
+61
+00:04:04,173 --> 00:04:08,924
+And run KeyCensus from a host the plant already trusts for monitoring,
+
+62
+00:04:08,924 --> 00:04:12,181
+not through a firewall change made for the scan.
+
+63
+00:04:13,181 --> 00:04:16,902
+Three findings are specific to OPC UA, and all are high.
+
+64
+00:04:16,902 --> 00:04:21,488
+No security means a client can connect with no signing or encryption.
+
+65
+00:04:21,488 --> 00:04:25,807
+Deprecated policy means a connection can be pushed down to SHA-1.
+
+66
+00:04:25,807 --> 00:04:30,857
+Clear text sign-in means passwords are accepted where nothing protects them.
+
+67
+00:04:30,857 --> 00:04:35,642
+Each row says what to do first, and every fix is planned with the plant,
+
+68
+00:04:35,642 --> 00:04:41,024
+because a client that still depends on the weak endpoint stops working when it is
+
+69
+00:04:41,024 --> 00:04:41,556
+removed.
+
+70
+00:04:42,556 --> 00:04:45,972
+Sign-only endpoints are recorded but get no finding:
+
+71
+00:04:45,972 --> 00:04:51,228
+signing stops tampering, and many plants accept that process values can be read.
+
+72
+00:04:51,228 --> 00:04:56,681
+In each server's details, look at best, the endpoint a careful client would choose,
+
+73
+00:04:56,681 --> 00:05:00,098
+the full list of endpoints with their sign-in kinds,
+
+74
+00:05:00,098 --> 00:05:04,894
+and the application and product names, which usually tell you the vendor.
+
+75
+00:05:05,894 --> 00:05:10,040
+No OPC UA security policy uses post-quantum algorithms yet,
+
+76
+00:05:10,040 --> 00:05:15,733
+so KeyCensus marks every server quantum-vulnerable and says plainly that there is
+
+77
+00:05:15,733 --> 00:05:17,631
+nothing to switch on today.
+
+78
+00:05:17,631 --> 00:05:19,037
+What you can do now:
+
+79
+00:05:19,037 --> 00:05:24,870
+know every server and the policy its clients use, move off the deprecated policies,
+
+80
+00:05:24,870 --> 00:05:28,736
+keep OPC UA traffic inside zones and approved conduits,
+
+81
+00:05:28,736 --> 00:05:32,039
+and ask each vendor for a post-quantum roadmap.
+
+82
+00:05:33,039 --> 00:05:35,946
+Mosca's inequality reads differently in OT.
+
+83
+00:05:35,946 --> 00:05:41,220
+A tank temperature from today is of little use years from now, so harvest now,
+
+84
+00:05:41,220 --> 00:05:43,045
+decrypt later matters less.
+
+85
+00:05:43,045 --> 00:05:45,344
+What matters more is authenticity:
+
+86
+00:05:45,344 --> 00:05:50,618
+with broken signatures, an attacker on the network can send commands that look
+
+87
+00:05:50,618 --> 00:05:51,159
+genuine.
+
+88
+00:05:51,159 --> 00:05:54,472
+And the equipment's lifetime replaces the data's,
+
+89
+00:05:54,472 --> 00:05:59,610
+so give a plant application its expected service life as confidential years,
+
+90
+00:05:59,610 --> 00:06:02,585
+and the migration plan ranks it accordingly.
+
+91
+00:06:02,585 --> 00:06:05,965
+Firmware signing keys belong in the inventory too.
+
+92
+00:06:06,965 --> 00:06:09,818
+KeyCensus reads OPC UA servers only.
+
+93
+00:06:09,818 --> 00:06:14,255
+Modbus, DNP3, PROFINET and OPC Classic are not read yet,
+
+94
+00:06:14,255 --> 00:06:20,832
+and the roadmap explains why most of them will be read from configuration and asset
+
+95
+00:06:20,832 --> 00:06:22,813
+lists rather than probed.
+
+96
+00:06:22,813 --> 00:06:27,330
+The collector has been tested against the asyncua server,
+
+97
+00:06:27,330 --> 00:06:29,628
+not yet against a vendor PLC.
+
+98
+00:06:30,628 --> 00:06:35,449
+Everything in this episode is in the OT page of the documentation, with its sources.
+
+99
+00:06:35,449 --> 00:06:38,663
+Start small, with one gateway and the plant's agreement,
+
+100
+00:06:38,663 --> 00:06:40,845
+and let the inventory grow from there.
+

@@ -1871,6 +1871,183 @@
     }
    ],
    "title": "KeyCensus training 12: What's new in 0.30.0"
+  },
+  "13": {
+   "segments": [
+    {
+     "content": "319d088857222078",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This episode is for IT security, PKI and post-quantum teams asked to bring a plant into the cryptographic inventory. We will cover what operational technology is in IT terms, how OPC UA protects its traffic, exactly what KeyCensus sends to a server, what its findings mean on a plant floor, and where post-quantum migration stands for OT."
+    },
+    {
+     "content": "00576fa06797eca1",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## What OT is",
+       "sha": "00576fa06797eca1",
+       "upto": "OT differs from IT"
+      }
+     ],
+     "image": "02-what-ot-is.png",
+     "text": "Operational technology, or OT, is the computing that runs physical processes: the controllers in a factory, a water plant, a substation or a building. IT moves and stores information; OT opens valves and turns motors. The table maps each part to something familiar. A PLC is a rugged computer wired to machines. An HMI is the operator's screen. SCADA supervises whole sites, a historian stores process values over time, and a gateway connects plant protocols to the rest of the network."
+    },
+    {
+     "content": "6fa0c58a9779cb0c",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "OT differs from IT",
+       "sha": "bdc6c0292cb3f60a",
+       "upto": "Networks are usually"
+      }
+     ],
+     "image": "03-ot-vs-it.png",
+     "text": "Four differences shape how you inventory a plant. Equipment stays in service for decades, so very old controllers sit next to new ones. Safety and availability come first, so a controller changes in a planned outage, not when a scanner finds something. Many older protocols have no authentication or encryption at all. And plants are now connected to IT networks and the cloud, so a weakness on the plant floor can be reached from outside it."
+    },
+    {
+     "content": "112121e0aa19640d",
+     "deps": [],
+     "image": "04-levels.png",
+     "text": "Plant networks are usually drawn in levels: field devices and controllers at the bottom, supervisory systems above them, a plant DMZ, then the enterprise network. IEC 62443 groups them into zones, joined by conduits that should carry only the traffic they need. OPC UA is the protocol most often found in those conduits, which is why it is the first OT protocol KeyCensus reads."
+    },
+    {
+     "content": "646ef10711a27a10",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## How OPC UA protects its traffic",
+       "sha": "5f39a53d13164fac",
+       "upto": "The security policies in use today"
+      }
+     ],
+     "image": "05-opcua.png",
+     "text": "OPC UA is the current standard for exchanging data between OT systems and with IT. A PLC, gateway or historian runs an OPC UA server, and clients connect to read or write values. Its security will look familiar if you know TLS. Each server and client has an X.509 certificate. A security policy is like a cipher suite. The security mode is none, sign, or sign and encrypt. And an endpoint is one combination of URL, policy, mode and the kinds of sign-in it accepts."
+    },
+    {
+     "content": "3e5d0ab0865e7cdd",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "The security policies in use today",
+       "sha": "33980205c81c2969",
+       "upto": "## What KeyCensus sends"
+      }
+     ],
+     "image": "06-policies.png",
+     "text": "These are the security policies in use today. None means no protection. Basic128Rsa15 and Basic256 are deprecated, because they rely on SHA-1 and older RSA padding. The current ones use RSA with SHA-256, or elliptic curves. The weakness is in what a server offers: many publish a None or deprecated endpoint next to a secure one so that old clients keep working, and the weakest endpoint a server offers is the one an attacker can use."
+    },
+    {
+     "content": "e7bbc809b6b4b54c",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## What KeyCensus sends",
+       "sha": "7caa41c126ea7a69",
+       "upto": "Even so"
+      }
+     ],
+     "image": "07-probe.png",
+     "text": "Every OPC UA server answers one request from any client before any sign-in: GetEndpoints, the list of endpoints it offers. That list is how a client finds the secure endpoint in the first place. KeyCensus sends a hello, opens a channel with no security, asks for the endpoints and closes the channel. It creates no session, signs in as no one and never reads or writes a value, so the process the server controls is not touched."
+    },
+    {
+     "content": "69b3a3c0da8a65c2",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "Even so, the request is traffic",
+       "sha": "f5b38b5714b6d5f2",
+       "upto": "## Reading the findings"
+      }
+     ],
+     "image": "08-safety.png",
+     "text": "Even so, it is traffic on a plant network, and OT teams want to know about all of it. Agree every scan with the plant's owner and its OT security lead, in writing. Start with gateways, historians and SCADA servers before any controller. List servers by name in an opcua source rather than sweeping address ranges. And run KeyCensus from a host the plant already trusts for monitoring, not through a firewall change made for the scan."
+    },
+    {
+     "content": "ee9e1009af811d55",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## Reading the findings",
+       "sha": "8a084bed9a56db6d",
+       "upto": "Sign-only endpoints"
+      }
+     ],
+     "image": "09-findings.png",
+     "text": "Three findings are specific to OPC UA, and all are high. No security means a client can connect with no signing or encryption. Deprecated policy means a connection can be pushed down to SHA-1. Clear text sign-in means passwords are accepted where nothing protects them. Each row says what to do first, and every fix is planned with the plant, because a client that still depends on the weak endpoint stops working when it is removed."
+    },
+    {
+     "content": "d511ad02aeeb1213",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "Sign-only endpoints are recorded",
+       "sha": "361c423e6a3dc289",
+       "upto": "## Post-quantum"
+      }
+     ],
+     "image": "10-extra.png",
+     "text": "Sign-only endpoints are recorded but get no finding: signing stops tampering, and many plants accept that process values can be read. In each server's details, look at best, the endpoint a careful client would choose, the full list of endpoints with their sign-in kinds, and the application and product names, which usually tell you the vendor."
+    },
+    {
+     "content": "2b6433d2d26ae0e3",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## Post-quantum: where OT stands",
+       "sha": "07226a1432e403fc",
+       "upto": "Mosca's inequality"
+      }
+     ],
+     "image": "11-pqc.png",
+     "text": "No OPC UA security policy uses post-quantum algorithms yet, so KeyCensus marks every server quantum-vulnerable and says plainly that there is nothing to switch on today. What you can do now: know every server and the policy its clients use, move off the deprecated policies, keep OPC UA traffic inside zones and approved conduits, and ask each vendor for a post-quantum roadmap."
+    },
+    {
+     "content": "f9cfb7bc8f398e1b",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "Mosca's inequality",
+       "sha": "f1e3c3587f8ff389",
+       "upto": "## Not covered yet"
+      }
+     ],
+     "image": "12-mosca.png",
+     "text": "Mosca's inequality reads differently in OT. A tank temperature from today is of little use years from now, so harvest now, decrypt later matters less. What matters more is authenticity: with broken signatures, an attacker on the network can send commands that look genuine. And the equipment's lifetime replaces the data's, so give a plant application its expected service life as confidential years, and the migration plan ranks it accordingly. Firmware signing keys belong in the inventory too."
+    },
+    {
+     "content": "353f9eccaf4fea43",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## Not covered yet",
+       "sha": "dd0d900a7811307b",
+       "upto": "## Sources"
+      }
+     ],
+     "image": "13-not-covered.png",
+     "text": "KeyCensus reads OPC UA servers only. Modbus, DNP3, PROFINET and OPC Classic are not read yet, and the roadmap explains why most of them will be read from configuration and asset lists rather than probed. The collector has been tested against the asyncua server, not yet against a vendor PLC."
+    },
+    {
+     "content": "c5fcaf60f2c1a403",
+     "deps": [],
+     "image": "14-next.png",
+     "text": "Everything in this episode is in the OT page of the documentation, with its sources. Start small, with one gateway and the plant's agreement, and let the inventory grow from there."
+    }
+   ],
+   "title": "KeyCensus training 13: Plant networks, OT and OPC UA"
   }
  },
  "recorded_with": "0.30.0"
