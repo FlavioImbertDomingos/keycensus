@@ -1,0 +1,19 @@
+KeyCensus training 13: Plant networks, OT and OPC UA
+
+Operational technology in IT terms, how OPC UA protects its traffic (certificates, security policies and modes), what KeyCensus sends to a server and why it does not disturb the process, the three OPC UA findings, and where post-quantum migration stands for plants.
+
+Recorded with KeyCensus 0.30.0.
+
+Chapters
+0:00 Welcome
+0:24 What OT is
+2:02 How OPC UA protects its traffic
+3:11 What KeyCensus sends to a server
+4:12 Reading the findings
+5:05 Post-quantum: where OT stands
+6:30 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+OT and OPC UA: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/OT.md
+The opcua source: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
