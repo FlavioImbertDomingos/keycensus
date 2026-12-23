@@ -89,5 +89,20 @@
  "opcua": "O P C U A",
  "CNSA": "C N S A",
  "cnsa": "C N S A",
- "NSA": "N S A"
+ "NSA": "N S A",
+ "OT": "O T",
+ "PLC": "P L C",
+ "HMI": "H M I",
+ "SCADA": "skay-da",
+ "IEC 62443": "I E C sixty-two four forty-three",
+ "DMZ": "D M Z",
+ "X.509": "X five oh nine",
+ "Basic128Rsa15": "Basic one twenty-eight R S A fifteen",
+ "Basic256": "Basic two fifty-six",
+ "GetEndpoints": "Get Endpoints",
+ "UA TCP": "U A T C P",
+ "OPC Classic": "O P C Classic",
+ "DNP3": "D N P three",
+ "PROFINET": "Profi-net",
+ "asyncua": "async U A"
 }
