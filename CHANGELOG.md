@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The training guide (docs/KeyCensus-training-guide.pdf) covers 0.30.0: VPN gateways and OPC UA servers in
+  module 8, the CNSA 2.0 pack in module 9, crypto-agility in module 10, the merge request gate in module 11,
+  and the new commands in the cheat sheet. Its source is now in the repository (`docs/guide/guide.md`), and
+  `make training-guide` builds it.
+- The certificate transparency tests use example.com and generated certificates instead of a real domain.
 ## 0.30.0 — 2026-12-22
 
 Whether swapping an application's algorithms is a code or a configuration change, a CNSA 2.0 policy pack, OPC UA
