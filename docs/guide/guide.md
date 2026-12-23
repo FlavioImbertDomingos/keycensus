@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.30.0: VPN gateways, OPC UA servers, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.31.0: developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -24,7 +24,7 @@ Every lab runs against the demo stack that ships with KeyCensus: a real HashiCor
 
 - *What you will learn* says what the module is for.
 - Steps are numbered. Type the commands in order.
-- Grey blocks are commands. Blocks with a dark green edge are what KeyCensus printed when this guide was written. Your numbers can differ a little (dates, key ids, the policy version), the shape will not. Most of the output was recorded with 0.28 and 0.29; the parts new in 0.30 were recorded with 0.30.
+- Grey blocks are commands. Blocks with a dark green edge are what KeyCensus printed when this guide was written. Your numbers can differ a little (dates, key ids, the policy version), the shape will not. Most of the output was recorded with 0.28 and 0.29; the parts new in 0.30 were recorded with 0.30. The parts new in 0.31 have commands and configuration only, because they read a live GitHub or GitLab, or open in GitLab.
 - *Why it works this way* explains the design, so you can use the feature on your own estate. *Check yourself* has two or three questions. The answers are at the end of the module.
 
 A few conventions:
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.30.0
+keycensus, version 0.31.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -353,6 +353,7 @@ Each finding also records its fix owner. A weak root in the operating system's t
 | `inventory.csv` | Spreadsheets and GRC uploads | One row per asset |
 | `keycensus.sarif` | GitHub code scanning and similar | Only with `-f sarif`; findings at file and line |
 | `review.md` | Pull and merge requests | Only with `--baseline`: what a change adds and removes, for a comment (0.30, module 11) |
+| `gl-sast-report.json` | GitLab merge requests and the vulnerability report | Only with `-f gitlab-sast`: code findings at file and line, the way SARIF works on GitHub (0.31, module 11) |
 
 ##### Check yourself
 
@@ -976,6 +977,23 @@ A gateway answers the first IKEv2 exchange before anyone signs in. From that ans
 
 Every OPC UA server tells any client which security policies, modes and kinds of sign-in it accepts, and that list is all KeyCensus asks for: no session, no sign-in, no value read or written. A server that accepts connections with no security gets `opcua-no-security`, one that offers the deprecated Basic128Rsa15 or Basic256 policies gets `opcua-deprecated-policy`, and one that takes user names and passwords in the clear gets `opcua-cleartext-sign-in`, all high. OPC UA has no post-quantum policy yet, so each server also gets the quantum key exchange finding, and its certificate joins the inventory. Scan plant networks only with the plant's agreement.
 
+Before scanning a plant, read `docs/OT.md`. It explains OT in IT terms, how OPC UA protects its traffic, exactly what KeyCensus sends, what each finding means on a plant floor and where post-quantum migration stands for plants. Training episode 13 covers the same ground in about seven minutes.
+
+#### Developer and deploy keys on GitHub and GitLab (0.31)
+
+```console
+- name: github-acme
+  type: github
+  organization: acme                # members' keys, and the deploy keys of every repository
+  token_env: GITHUB_TOKEN           # classic: read:org; fine-grained: Members read, Administration read
+- name: gitlab-prod
+  type: gitlab
+  url: https://gitlab.example.com
+  token_env: GITLAB_TOKEN           # read_api; an admin token also reads the key rules
+```
+
+Every SSH key, SSH signing key and GPG key your developers have added, and every deploy key, joins the inventory with its usage, expiry and last use. The keys are read with the same code as SSH key files, so the usual rules apply: RSA and ECDSA keys are quantum-vulnerable, short RSA keys and DSA keys are weak, and the hybrid `ssh-mldsa44-ed25519` key counts as post-quantum. This is how you count the RSA keys left before you can require post-quantum ones. With an administrator's token, the `gitlab` source also reads which key types the instance still accepts; if it allows DSA or RSA under 2048 bits, it gets `ssh-key-policy-weak` (medium). The source reads only, through the API.
+
 #### Source code
 
 ```console
@@ -1496,18 +1514,22 @@ Quantum-vulnerable crypto calls in code: 14 before, 15 after (+1).
 
 #### Other CI systems
 
-The commands are the same anywhere. In GitLab CI, for example:
+The commands are the same anywhere. In GitLab CI, `-f gitlab-sast` (0.31) writes GitLab's own security report, so code findings show in the merge request's security widget at their file and line, and in the project's vulnerability report:
 
 ```console
 keycensus:
   image: python:3.12
   script:
     - pip install keycensus
-    - keycensus scan -c .keycensus.yml -o out -f sarif --fail-on critical
+    - keycensus scan -c .keycensus.yml -o out -f json -f gitlab-sast --fail-on critical
   artifacts:
     when: always
     paths: [out/]
+    reports:
+      sast: out/gl-sast-report.json
 ```
+
+Each weak call is its own vulnerability with a stable id, so GitLab keeps its state (dismissed, confirmed) from one pipeline to the next. Findings on key stores stay in the report and the inventory, where they belong. The full job, with the merge request gate, is in `docs/CI.md`.
 
 ##### Check yourself
 
@@ -2036,7 +2058,8 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Compliance mapping | `docs/COMPLIANCE.md` |
 | MCP and actions | `docs/MCP.md`, `docs/ACTIONS.md` |
 | Code analysis and crypto-agility | `docs/CODE-ANALYSIS.md` |
-| Merge request gates | `docs/CI.md` |
+| Merge request gates and GitLab security reports | `docs/CI.md` |
+| Plant networks, OT and OPC UA | `docs/OT.md` |
 | Training videos | `training/README.md` |
 
 ## Module 18. Command cheat sheet
@@ -2054,6 +2077,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | What changed | `keycensus changes before/inventory.json out/inventory.json` |
 | CI gate, new problems only | `... --baseline last/inventory.json --fail-on-new high --require-complete` |
 | SARIF for code scanning | `keycensus scan -c .keycensus.yml -o out -f sarif` |
+| GitLab security report | `keycensus scan -c .keycensus.yml -o out -f gitlab-sast` |
 | Merge request gate | `... --baseline main/inventory.json --fail-on-new-rule quantum-vulnerable --fail-on-quantum-increase` |
 | Merge request summary | `keycensus diff main.json out/inventory.json -f review` |
 | Rules and packs | `keycensus rules`, `keycensus policy show/validate/diff` |

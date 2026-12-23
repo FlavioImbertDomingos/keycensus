@@ -2048,7 +2048,93 @@
     }
    ],
    "title": "KeyCensus training 13: Plant networks, OT and OPC UA"
+  },
+  "14": {
+   "segments": [
+    {
+     "content": "21da48c5de5658cb",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.31.0. Developers' SSH and GPG keys and deploy keys on GitHub and GitLab join the inventory, code findings show in GitLab merge requests, and there is a new guide to scanning plant networks."
+    },
+    {
+     "content": "5a62ba00493b3f7c",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.31.0 ",
+       "sha": "2e0cc89aa1fd835e"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. We will go through each change, and where to read more."
+    },
+    {
+     "content": "66bbd9dab4a636fc",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `github` and `gitlab`",
+       "sha": "1a077fd900cb6fbc",
+       "upto": "| Platform |"
+      }
+     ],
+     "image": "03-git-hosts.png",
+     "text": "Two new sources, github and gitlab, read through each platform's API every SSH key, SSH signing key and GPG key your developers have added, and every deploy key, with its usage, expiry and last use. The keys are read with the same code as SSH key files, so RSA and ECDSA keys are quantum-vulnerable and the hybrid ML-DSA key counts as post-quantum. That tells you how many RSA keys are left before you can require post-quantum ones."
+    },
+    {
+     "content": "d4d4c215aa12b7c2",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "With an administrator's token, `gitlab`",
+       "sha": "678bfe2e5b3b021d",
+       "upto": "Tested against"
+      }
+     ],
+     "image": "04-key-policy.png",
+     "text": "With an administrator's token, the gitlab source also reads which key types the instance still accepts. If it allows DSA keys or RSA keys under 2048 bits, it gets a new finding, SSH key policy weak. Changing the rule does not remove keys already added, which is why each key is listed as well."
+    },
+    {
+     "content": "008d8d5af1dd438e",
+     "deps": [
+      {
+       "file": "docs/CI.md",
+       "kind": "doc",
+       "section": "`-f gitlab-sast` writes",
+       "sha": "54970797f6add823",
+       "upto": "## Other gates"
+      }
+     ],
+     "image": "05-gitlab-sast.png",
+     "text": "For GitLab, a new output format, gitlab sast, writes GitLab's own security report. Code findings then show in the merge request's security widget at their file and line, and in the project's vulnerability report, the way SARIF works on GitHub. Each weak call is its own vulnerability with an id that stays the same from run to run, so GitLab keeps whether it was dismissed or confirmed."
+    },
+    {
+     "content": "99fbcd1136af11a0",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "# Plant networks: OT and OPC UA",
+       "sha": "99fbcd1136af11a0",
+       "upto": "## What OT is"
+      }
+     ],
+     "image": "06-ot.png",
+     "text": "The OPC UA source came in the last release. This one adds a guide for the people who will use it: what OT is in IT terms, how OPC UA protects its traffic, what KeyCensus sends to a server, what the findings mean on a plant floor and how to scan a plant safely. Episode 13 of this series covers it in full."
+    },
+    {
+     "content": "086b8d2af0781d64",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "The core episodes of the series still apply; this release adds to them. Each change has its own page in the documentation, and the full notes are in the changelog."
+    }
+   ],
+   "title": "KeyCensus training 14: What's new in 0.31.0"
   }
  },
- "recorded_with": "0.30.0"
+ "recorded_with": "0.31.0"
 }

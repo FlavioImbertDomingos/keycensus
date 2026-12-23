@@ -1,0 +1,18 @@
+KeyCensus training 14: What's new in 0.31.0
+
+KeyCensus 0.31.0: developers' SSH and GPG keys and deploy keys from GitHub and GitLab, the GitLab instance's SSH key rules, a GitLab security report for merge requests, and a guide to plant networks and OPC UA.
+
+Recorded with KeyCensus 0.31.0.
+
+Chapters
+0:00 Welcome
+0:16 The changes
+0:23 Developer and deploy keys
+1:21 GitLab security reports
+1:48 Plant networks
+2:09 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Plant networks: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/OT.md
