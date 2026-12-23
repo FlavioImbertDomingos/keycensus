@@ -14,6 +14,7 @@ from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
+from .git_hosts import GitHubCollector, GitLabCollector
 from .ike_endpoint import IkeCollector
 from .keychain import KeychainCollector
 from .keysafe5 import KeySafe5Collector
@@ -47,6 +48,8 @@ REGISTRY: dict[str, type[Collector]] = {
         SshCollector,
         IkeCollector,
         OpcUaCollector,
+        GitHubCollector,
+        GitLabCollector,
         NetworkCollector,
         CtCollector,
         KubernetesCollector,
@@ -79,6 +82,8 @@ DESCRIPTIONS = {
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), certificate and chain",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
+    "github": "GitHub: members' SSH, SSH signing and GPG keys, and repositories' deploy keys",
+    "gitlab": "GitLab: users' SSH and GPG keys, deploy keys, and the instance's SSH key restrictions",
     "opcua": "OPC UA servers: security policies and modes, sign-in types and server certificate, before any session",
     "network": "Discovery: scan CIDR ranges for TLS, LDAP, SSH, IKEv2 and OPC UA endpoints, then probe each one",
     "ct": "Certificate Transparency logs: every public certificate issued for your domains (Cert Spotter or crt.sh)",

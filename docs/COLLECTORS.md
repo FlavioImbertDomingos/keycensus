@@ -849,6 +849,51 @@ are an optional read, so only their issuer type is missing.
 the Helm chart creates the same with `rbac.kubernetesSource: true`. CI runs the collector against kind with
 cert-manager, with exactly that narrowed RBAC (the `kubernetes` job).
 
+## `github` and `gitlab` — developer and deploy keys
+
+```yaml
+- name: github-acme
+  type: github
+  organization: acme                 # members' keys, and the deploy keys of every repository not archived
+  token_env: GITHUB_TOKEN            # classic: read:org; fine-grained: Members read, Administration read
+  # url: https://ghe.example.com/api/v3     # GitHub Enterprise Server
+  # users: [alice]                   # instead of, or as well as, the members
+  # repositories: [acme/api]         # deploy keys of these repositories only
+  # deploy_keys: false
+- name: gitlab-prod
+  type: gitlab
+  url: https://gitlab.example.com
+  token_env: GITLAB_TOKEN            # read_api
+  # group: platform                  # this group's members and projects, with subgroups (default: the instance)
+  # users: [carol]
+  # settings: false                  # do not read the SSH key restrictions
+```
+
+Each SSH key is read with the same code as SSH key files, so the usual rules apply: RSA and ECDSA keys get
+`quantum-vulnerable` (low), RSA under 2048 bits `weak-key-size`, DSA `weak-algorithm`, and the hybrid
+`ssh-mldsa44-ed25519` key counts as post-quantum. A key in the experimental `ssh-mldsa44-ed25519@openssh.com`
+format, which OpenSSH 10.6 and GitLab reject, gets `ssh-experimental-pq-key`. GPG keys are read from the
+OpenPGP key packet: RSA and DSA with their size, ECDSA, EdDSA and ECDH with their curve, and the post-quantum
+composites of draft-ietf-openpgp-pqc by their algorithm number.
+
+| Platform | What is read | Fields kept |
+|---|---|---|
+| GitHub | `/orgs/{org}/members`; for each member `/users/{login}/keys`, `/ssh_signing_keys` and `/gpg_keys`; `/orgs/{org}/repos` and each repository's `/keys` | usage (`auth`, `signing`, `deploy`), title, created, expiry, `can_sign`, and for deploy keys `read_only`, `added_by` and last use |
+| GitLab | `/users` (or the group's members); for each user `/users/{id}/keys` and `/gpg_keys`; `/deploy_keys`, or each project's `/deploy_keys` without administrator rights; `/application/settings` | usage (`auth`, `signing`, `auth_and_signing`, `deploy`), title, created, expiry, last use, and the projects a deploy key can write to |
+
+An expired key is in state `deactivated`. Bots are skipped on GitLab. A repository or user the token cannot
+read is a coverage gap, so a scan that missed part of an organization reads as partial.
+
+With an administrator's token, `gitlab` also reads the instance's SSH key restrictions (Admin > Settings >
+General > Visibility and access controls) into a `protocol` asset (`protocol: SSH key policy`; the key types
+allowed are in `cipher_suites`). If DSA keys are allowed, or RSA keys under 2048 bits, it gets
+`ssh-key-policy-weak` (medium). Keys already added are not removed when the rules change, which is why each key
+is listed as well. GitLab does not say through the API whether it runs in FIPS mode.
+
+Tested against recorded API shapes with `responses` (an organization, a GitLab instance with and without an
+administrator's token, denied repositories and settings), not yet against a live GitHub organization or GitLab
+instance.
+
 ## `ct` — Certificate Transparency
 
 ```yaml

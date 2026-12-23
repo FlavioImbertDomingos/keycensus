@@ -20,6 +20,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | GitLab security report | implemented | `-f gitlab-sast` writes `gl-sast-report.json` in GitLab's security report format (schema 15.0.7, validated in the tests against GitLab's published schema): one vulnerability per call site found by the `code` collector, outside tests, and key or certificate files inside the repository, each with the KeyCensus rule as its primary identifier, a CWE where one fits and an id that is stable across runs. Findings on key stores are left out. The GitLab CI job in [CI.md](CI.md) hands it to `artifacts:reports:sast`. Still to do: a run on a GitLab Ultimate project to see it in the security widget. |
+| Developer and deploy keys on GitLab and GitHub | implemented (recorded API shapes) | A `github` and a `gitlab` source list members' SSH keys, SSH signing keys and GPG keys and repositories' or projects' deploy keys through the API, with their types (including the hybrid and the experimental post-quantum SSH formats and the OpenPGP post-quantum composites), usage, expiry and last use, so RSA-only keys can be counted and retired. With an administrator's token, the GitLab instance's SSH key restrictions are read, and a policy that still allows DSA or short RSA keys gets `ssh-key-policy-weak`. Still to do: a run against a live organization and instance; FIPS mode is not exposed by GitLab's API. |
 
 ## Now: 0.30.0, crypto-agility, CNSA 2.0, OPC UA servers and a merge request gate
 
@@ -205,7 +206,6 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Commit and tag signatures | planned | A `git` source reads each repository's history and reports how commits and tags are signed: GPG key algorithm and size, SSH key type (RSA, Ed25519, ML-DSA hybrid), X.509, or unsigned, with counts over a time window and the keys in `allowed_signers`. Shows the move from RSA signing to ML-DSA per repository. Reads only; never fetches or changes refs. |
-| Developer and deploy keys on GitLab and GitHub | planned | A `gitlab` and a `github` source list user SSH keys, signing keys and deploy keys through the API, with their types, so RSA-only keys can be counted and retired. On self-managed GitLab, the SSH key restriction settings are read, and a FIPS-mode instance is noted, since it does not offer ML-DSA keys. Needs a read-only admin or organization token. |
 | Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |
 
 ### AI agent

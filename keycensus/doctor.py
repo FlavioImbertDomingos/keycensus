@@ -62,6 +62,9 @@ CREDENTIALS = {
               "certificate if the host port asks for one",
     "f5-bigip": "a BIG-IP user with the Auditor role on all partitions (login_provider: for a remote user)",
     "netscaler": "a NetScaler system user bound to the read-only command policy",
+    "github": "a token that can list the organization's members (read:org) and read repository settings "
+              "(Administration: read) for deploy keys",
+    "gitlab": "a read_api token; an administrator's token for every user, deploy key and the SSH key rules",
 }  # fmt: skip
 
 CARRIED = ("Assets in this part were not inventoried; ones seen before are carried forward as not observed "
@@ -289,6 +292,22 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
             return Fix("the path does not exist on this host; fix it in paths:, or mount it into the container")
         return Fix("grant the account that runs keycensus read access to these files (system libraries are "
                    "world-readable; application folders may not be)")  # fmt: skip
+    if stype == "github":
+        if scope == "repositories":
+            return Fix("the token cannot read these repositories' deploy keys; give it Administration: read "
+                       "(fine-grained) or repo (classic) on them, or list the ones you want under "
+                       "repositories:")  # fmt: skip
+        if scope == "organizations":
+            return Fix("the token cannot list the organization's members or repositories; give it read:org, and "
+                       "approve it for the organization if it uses SAML single sign-on")  # fmt: skip
+        return Fix("these users' keys could not be read; check the login names, or retry if GitHub rate limited "
+                   "the scan (a token raises the limit)")  # fmt: skip
+    if stype == "gitlab":
+        if scope == "settings":
+            return Fix("the SSH key restrictions need an administrator's token; use one, or set settings: false")
+        if scope == "projects":
+            return Fix("the token cannot read these projects' deploy keys; it needs the Maintainer role on them")
+        return Fix("these users' keys could not be read; an administrator's read_api token reads every user")
     if stype == "ct":
         return Fix("the CT service did not answer for these domains; rerun later, or switch provider (Cert "
                    "Spotter is more reliable than crt.sh) and add an API key for higher limits")  # fmt: skip

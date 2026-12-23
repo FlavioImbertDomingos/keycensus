@@ -134,6 +134,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `opcua-no-security` | OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption | high | IEC 62443-3-3, SP 800-82, 4.2.1 |
 | `opcua-deprecated-policy` | OPC UA server offers Basic128Rsa15 or Basic256 (RSA PKCS#1 v1.5, SHA-1) | high | IEC 62443-3-3, SP 800-82, SP 800-131A |
 | `opcua-cleartext-sign-in` | OPC UA server takes user names and passwords on an endpoint with no security, and the token policy does not encrypt them | high | IEC 62443-3-3, SP 800-82, 4.2.1, 8.3.2 |
+| `ssh-key-policy-weak` | a GitLab instance whose SSH key restrictions let users add DSA keys or RSA keys under 2048 bits | medium | SP 800-131A, 8.3.2 |
 | `ssh-weak-algorithm` | SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs | high | SP 800-131A, 12.3.3 |
 | `quantum-vulnerable-host-key` | SSH server offers no hybrid post-quantum host key (`ssh-mldsa44-ed25519`): its signature could be forged by a quantum computer | low | IR 8547, 12.3.3 |
 | `ssh-experimental-pq-key` | SSH key, certificate or server host key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.4, 10.5), which OpenSSH 10.6+ and GitLab reject | medium | IR 8547 |

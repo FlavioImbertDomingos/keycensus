@@ -22,6 +22,8 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `adcs` | A Domain Users account for LDAP; CA *Read* for the account that runs the `certutil` export on each CA | [`deploy/ad/README.md`](../deploy/ad/README.md) |
 | `voltage`, `files` (`pem`) | Read access to the export or the folders. Keystore passwords, if you want PKCS#12 contents, through `keystore_passwords` secret references | |
 | `kubernetes` | `get`/`list` secrets; `list` pods and ingresses (for `used_by`); `get`/`list` cert-manager certificates, issuers, clusterissuers. RBAC cannot limit secrets to TLS ones, so this reads every value in scope: use RoleBindings per namespace to narrow it | [`deploy/kubernetes/keycensus-reader.yaml`](../deploy/kubernetes/keycensus-reader.yaml), Helm `rbac.kubernetesSource` |
+| `github` | A token that can list the organization's members (classic `read:org`; fine-grained Members: read) and, for deploy keys, read each repository's settings (classic `repo` on private repositories; fine-grained Administration: read). Users' public keys need no special right. | |
+| `gitlab` | A `read_api` token. An administrator's token reads every user, every deploy key and the SSH key restrictions; anyone else's reads the users and projects they can see. | |
 | `ct` | Outbound HTTPS to api.certspotter.com or crt.sh. An optional Cert Spotter API key | |
 | `code` | Read access to the checked-out repositories | |
 | `crypto-libs` | Read access to the folders; for `images:`, the right to run `docker image save` (membership of the docker group, which is root-equivalent: prefer `image_archives:` made by your build) | |
