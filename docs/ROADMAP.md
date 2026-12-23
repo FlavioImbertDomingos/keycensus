@@ -17,7 +17,10 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| QUIC and HTTP/3 | implemented | See [UDP and OT links](#udp-and-ot-links). |
+| WireGuard | implemented | See [UDP and OT links](#udp-and-ot-links). |
 
 ## Now: 0.31.0, developer and deploy keys, GitLab security reports and plant networks
 
@@ -197,9 +200,9 @@ These rows close that gap, most useful first.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| QUIC and HTTP/3 | planned | The `tls` collector, when asked, also sends a QUIC Initial on UDP 443 and records the TLS 1.3 group, cipher suite and certificate it gets back, with the QUIC version. A finding when QUIC negotiates a classical group while TCP on the same host offers a hybrid, or the other way round. Tested against nginx and Caddy with HTTP/3 on. |
+| QUIC and HTTP/3 | implemented | `probe_quic` on the `tls` source sends a QUIC v1 Initial and records the TLS 1.3 group and cipher suite HTTP/3 clients get, with the QUIC version and whether the server sent a Retry; `quic-key-exchange-differs` when QUIC and TCP disagree on post-quantum key exchange. Tested against aioquic, hybrid and classical, with and without Retry. Not yet: the certificate over QUIC (it needs the full handshake), QUIC version 2, nginx and Caddy in CI. |
 | DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
-| WireGuard | planned | WireGuard has no negotiation and is always Curve25519, so it is found rather than probed: the `files` collector reads `wg0.conf` and similar files, records each interface and peer with the public key only (never the private key), and every one gets `quantum-vulnerable-key-exchange`, noting whether a preshared key adds a symmetric layer. |
+| WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
 
 ### Software supply chain and CI

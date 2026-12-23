@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- HTTP/3 and QUIC: `probe_quic: true` on a `tls` source also reads the key exchange HTTP/3 clients get. keycensus
+  sends a QUIC version 1 Initial with the same browser-like ClientHello, decrypts the server's Initial packets
+  (whose keys come from the connection ID, RFC 9001) and records the group and cipher suite as a QUIC
+  protocol asset next to the TCP one, following a Retry if the server sends one. A new rule,
+  `quic-key-exchange-differs` (medium), flags a host where HTTP/3 and TCP disagree on post-quantum key
+  exchange, typically a migrated TLS configuration with HTTP/3 left classical. Tested against aioquic.
+  Default policy 2026.12.23.
+- WireGuard: the `files` source reads `wg*.conf` and `wireguard/*.conf`. Each tunnel is a protocol asset with
+  its peers (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private
+  key is a key asset with the usual file checks. Every tunnel gets `quantum-vulnerable-key-exchange`, with
+  advice on preshared keys and Rosenpass. No private or preshared key is kept.
+
 ## 0.31.0 — 2026-12-23
 
 Developer and deploy keys on GitHub and GitLab, a GitLab security report for merge requests, and a guide to

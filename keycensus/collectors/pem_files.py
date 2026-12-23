@@ -20,6 +20,9 @@ What it reads (see keycensus.collectors.keyfiles):
 * SSH: private keys (algorithm and whether a passphrase protects them, read without the passphrase),
   `*.pub`, `authorized_keys`, `known_hosts`, host keys (`ssh_host_*_key`) and OpenSSH certificates.
   Each SSH key carries `extra.ssh_role`: host-key, user-key, authorized-key or known-host.
+* WireGuard: `wg*.conf` and `wireguard/*.conf` (wg-quick and `wg setconf` files): one protocol
+  asset per tunnel with its peers and whether each adds a preshared key, and the interface's
+  private key, which these files hold in the clear.
 
 Private keys are reported with no creation date (files carry none), which the policy flags as
 "no-creation-date": a key on disk with no register entry is what an inventory should surface.
@@ -56,6 +59,7 @@ DEFAULT_PATTERNS = [
     "*.p12", "*.pfx", "*.jks", "*.jceks", "*.keystore", "*.truststore", "*.bcfks",
     "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "id_ecdsa_sk", "id_ed25519_sk", "id_mldsa44_ed25519", "*-cert.pub",
     "authorized_keys", "authorized_keys2", "known_hosts", "ssh_host_*_key",
+    "wg*.conf", "wireguard/*.conf",
 ]  # fmt: skip
 
 
