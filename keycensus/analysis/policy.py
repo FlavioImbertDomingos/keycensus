@@ -506,8 +506,15 @@ def rule_cert_long_validity(p: Policy, a: CryptoAsset):
                      ["PCI-DSS-4.0:3.7.4"], default_sev="info")  # fmt: skip
 
 
+def _tunnel_key(a: CryptoAsset) -> bool:
+    """A WireGuard interface key. Its tunnel asset carries the quantum finding, and wg-quick needs it in a file,
+    so only the file checks (who can read it, home directory, git working tree) apply to the key itself."""
+    return a.kind == KIND_KEY and bool((a.extra or {}).get("wireguard_interface"))
+
+
 def rule_key_exportable(p: Policy, a: CryptoAsset):
-    if a.kind == KIND_KEY and a.exportable is True and a.key_type != "public-key" and not _hardcoded(a):
+    if (a.kind == KIND_KEY and a.exportable is True and a.key_type != "public-key" and not _hardcoded(a)
+            and not _tunnel_key(a)):  # fmt: skip
         yield _f(p, "key-exportable", a, "Key is marked exportable / extractable",
                  f"{a.name} in {a.source} can be exported in plaintext or wrapped form.",
                  "Unless there is a documented backup/escrow need, regenerate as non-exportable.",
@@ -516,7 +523,7 @@ def rule_key_exportable(p: Policy, a: CryptoAsset):
 
 def rule_key_software_backed(p: Policy, a: CryptoAsset):
     if (a.kind == KIND_KEY and a.hardware_backed is False and a.key_type != "public-key"
-            and set(a.purposes) & PROTECTIVE_PURPOSES and not _hardcoded(a)):  # fmt: skip
+            and set(a.purposes) & PROTECTIVE_PURPOSES and not _hardcoded(a) and not _tunnel_key(a)):  # fmt: skip
         yield _f(p, "key-software-backed", a, "Key material lives in software, not an HSM",
                  f"{a.name} in {a.source} is not hardware-backed.",
                  "Move high-value keys (KEKs, PAN-encrypting keys, CA keys) into an HSM or a KMS with HSM backing.",
@@ -532,7 +539,7 @@ def rule_key_not_active(p: Policy, a: CryptoAsset):
 
 
 def rule_quantum(p: Policy, a: CryptoAsset):
-    if a.kind == KIND_PROTOCOL:
+    if a.kind == KIND_PROTOCOL or _tunnel_key(a):
         return
     s = strength.assess(a)
     if s.quantum_class == strength.QUANTUM_VULNERABLE and a.algorithm not in WEAK_ALGORITHMS:
