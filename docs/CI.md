@@ -114,7 +114,7 @@ keycensus:
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/$CI_DEFAULT_BRANCH/raw/out/inventory.json?job=keycensus" || true
       fi
       if [ -s baseline.json ]; then
-        keycensus scan -c keycensus.yml -o out -f json --baseline baseline.json \
+        keycensus scan -c keycensus.yml -o out -f json -f gitlab-sast --baseline baseline.json \
           --fail-on-new-rule quantum-vulnerable --fail-on-quantum-increase || rc=$?
         if [ -n "$KEYCENSUS_NOTE_TOKEN" ] && [ -f out/review.md ]; then
           curl -sf --request POST --header "PRIVATE-TOKEN: $KEYCENSUS_NOTE_TOKEN" \
@@ -122,13 +122,30 @@ keycensus:
             "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes" > /dev/null || true
         fi
       else
-        keycensus scan -c keycensus.yml -o out -f json || rc=$?
+        keycensus scan -c keycensus.yml -o out -f json -f gitlab-sast || rc=$?
       fi
       exit $rc
   artifacts:
     when: always
     paths: [out/]
+    reports:
+      sast: out/gl-sast-report.json
 ```
+
+`-f gitlab-sast` writes `gl-sast-report.json` in GitLab's security report format (schema 15.0.7, accepted by
+GitLab 15.4 and later), and `reports: sast:` hands it to GitLab. Code findings then show in the merge request's
+security widget, at their file and line, and in the project's vulnerability report, as SARIF does on GitHub:
+
+* one vulnerability per call site, so each weak call shows at its own line (up to 100 per finding);
+* calls in test files are left out, as in `--fail-on-quantum-increase`;
+* key and certificate files found by `pem` or `files` inside the repository show at the file;
+* findings on keys in an HSM, a KMS or Vault have no file in the repository and stay in the other outputs.
+
+The primary identifier is the KeyCensus rule (`weak-hash`, `quantum-vulnerable` ...), with a CWE added where one
+fits, and each vulnerability keeps the same id from run to run. Scan from the repository root, as in the job
+above: paths are written relative to the scan directory, and a file outside it is left out. The security
+widget and the vulnerability report need GitLab Ultimate; on other tiers the job still gates and the report
+is kept as an artifact.
 
 ## Other gates
 

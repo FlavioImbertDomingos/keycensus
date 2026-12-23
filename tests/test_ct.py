@@ -29,13 +29,13 @@ def test_certspotter_pages_and_parses():
     responses.get(CERTSPOTTER_URL, json=ISSUANCES[:1])
     responses.get(CERTSPOTTER_URL, json=ISSUANCES[1:])
     responses.get(CERTSPOTTER_URL, json=[])
-    r = _run(domains=["pulseai.systems"], include_expired=True)
+    r = _run(domains=["example.com"], include_expired=True)
     assert r.error is None, r.error
     assert len(r.assets) == 2
     rsa, ec = sorted(r.assets, key=lambda a: a.algorithm, reverse=True)
     assert (rsa.algorithm, rsa.key_size) == ("RSA", 4096) and "Let's Encrypt" in rsa.issuer
     assert (ec.algorithm, ec.curve) == ("EC", "P-256") and ec.extra["precertificate"] is True
-    assert ec.extra["dns_names"] == ["*.pulseai.systems", "pulseai.systems"]
+    assert ec.extra["dns_names"] == ["*.example.com", "example.com"]
     calls = responses.calls
     assert "include_subdomains=true" in calls[0].request.url and "expand=cert_der" in calls[0].request.url
     assert f"after={ISSUANCES[0]['id']}" in calls[1].request.url
@@ -47,7 +47,7 @@ def test_unexpected_issuer_is_a_finding(monkeypatch):
     monkeypatch.setenv("CS_KEY", "k-123")
     responses.get(CERTSPOTTER_URL, json=ISSUANCES)
     responses.get(CERTSPOTTER_URL, json=[])
-    r = _run(domains=["pulseai.systems"], include_expired=True, expected_issuers=["let's encrypt"],
+    r = _run(domains=["example.com"], include_expired=True, expected_issuers=["let's encrypt"],
              api_key_env="CS_KEY")  # fmt: skip
     assert responses.calls[0].request.headers["Authorization"] == "Bearer k-123"
     flagged = [a for a in r.assets if a.extra["unexpected_issuer"]]
@@ -62,7 +62,7 @@ def test_expired_are_skipped_by_default(monkeypatch):
     old = dict(ISSUANCES[0], id="1", not_after="2020-01-01T00:00:00Z")
     responses.get(CERTSPOTTER_URL, json=[old])
     responses.get(CERTSPOTTER_URL, json=[])
-    assert _run(domains=["pulseai.systems"]).assets == []
+    assert _run(domains=["example.com"]).assets == []
 
 
 @responses.activate
@@ -71,7 +71,7 @@ def test_rate_limit_is_retried_with_an_api_key(monkeypatch):
     responses.get(CERTSPOTTER_URL, status=429, headers={"Retry-After": "1"})
     responses.get(CERTSPOTTER_URL, json=ISSUANCES[:1])
     responses.get(CERTSPOTTER_URL, json=[])
-    r = _run(domains=["pulseai.systems"], include_expired=True, api_key="k")
+    r = _run(domains=["example.com"], include_expired=True, api_key="k")
     assert r.error is None and len(r.assets) == 1
 
 
@@ -80,7 +80,7 @@ def test_rate_limit_without_a_key_stops_at_once_and_names_the_setting(monkeypatc
     slept = []
     monkeypatch.setattr("keycensus.collectors.ct.time.sleep", slept.append)
     responses.get(CERTSPOTTER_URL, status=429, headers={"Retry-After": "3600"})
-    r = _run(domains=["pulseai.systems"])
+    r = _run(domains=["example.com"])
     assert slept == [] and len(responses.calls) == 1
     assert "HTTP 429" in r.error and "api_key_env" in r.error
 

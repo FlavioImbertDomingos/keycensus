@@ -322,6 +322,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `keycensus.sarif` | GitHub code scanning | Findings at file and line on the pull request ([docs/SARIF.md](docs/SARIF.md)) |
 | `/metrics` | Prometheus and Grafana | Findings, coverage, expiry, key age, post-quantum dates, change counters; alert rules and dashboard included ([docs/ALERTING.md](docs/ALERTING.md)) |
 | `diff.json`, `changes.json` | Change review, alerting | What changed since the last scan and how urgent it is ([docs/DIFF.md](docs/DIFF.md)) |
+| `gl-sast-report.json` | GitLab merge requests | Code findings in GitLab's security widget and vulnerability report, with `-f gitlab-sast` ([docs/CI.md](docs/CI.md#gitlab-ci)) |
 | `review.md` | Pull and merge requests | Crypto calls the change adds and removes, and whether it adds quantum exposure; fails the pipeline with `--fail-on-new-rule` or `--fail-on-quantum-increase` ([docs/CI.md](docs/CI.md)) |
 | `manifest.json` and signatures | Assessors | SHA-256 of every output, Ed25519 and ML-DSA-65 signatures, optional RFC 3161 timestamp; `keycensus verify` checks them |
 | `audit.jsonl` | Security, assessors | Every scan, config change, report read and refused request, hash-chained |
