@@ -2,6 +2,8 @@ KeyCensus training 10: Triage, tickets, PCI scope and owners
 
 Linking keys to applications and CMDB owners, tagging PCI DSS scope, reading key store audit logs for observed use, remediation plans with keycensus triage, Jira and ServiceNow tickets, GRC exports, and diffs with page and digest alerts.
 
+Recorded with KeyCensus 0.30.0.
+
 Chapters
 0:00 Welcome
 0:19 Owners
@@ -13,5 +15,6 @@ Chapters
 5:11 Summary
 
 KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
 Triage: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/TRIAGE.md
 Tickets: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/TICKETS.md
