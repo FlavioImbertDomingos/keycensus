@@ -1,53 +1,43 @@
 # KeyCensus training videos
 
-The screens show KeyCensus with patches 0049 to 0053 applied (crypto-libs, keychain, windows-certstore, the
-report fixes). Merge those before you publish, so what viewers install matches what they see.
+The `output/` folder holds the current training videos, ready to download. They are built by the pipeline in
+[`training/`](../training/README.md) and copied here, and they match KeyCensus 0.30.0.
 
-Eleven episodes, each a narrated walk through real KeyCensus screens. The screens are already made and are in
-`episodes/NN/screens/`. The words are in `episodes/NN/episode.json`. `build.py` turns them into videos with
-an ElevenLabs voice.
-
-## Make the videos
-
-Once:
-
-```
-brew install ffmpeg
-```
-
-Each time, in this folder:
-
-```
-export ELEVENLABS_API_KEY=your-key
-python3 build.py 01
-```
-
-`python3 build.py all` builds every episode. Results go to `output/`:
-
-| File | What to do with it |
+| # | Episode |
 |---|---|
-| `NN-<name>.mp4` | upload to YouTube |
-| `NN-<name>.srt` | YouTube Studio, Subtitles, upload file, "with timing" |
-| `NN-<name>-youtube.txt` | title, description and chapters with the real timestamps; paste into the description |
+| 01 | What KeyCensus is, and your first scan |
+| 02 | Configuration, init and doctor |
+| 03 | HSMs and key managers |
+| 04 | Cloud key services |
+| 05 | Certificates, network and platforms |
+| 06 | Code, libraries and host certificate stores |
+| 07 | Reading the report |
+| 08 | Findings and policy packs |
+| 09 | Post-quantum planning |
+| 10 | Triage, tickets, PCI scope and owners |
+| 11 | Outputs, automation and AI agents |
+| 12 | What's new in 0.30.0 |
 
-Keep the key in the environment, not in a file here. The script sends it only to api.elevenlabs.io.
+Each episode comes as three files:
 
-## Before you spend credits
-
-`python3 build.py 01 --preview` makes a silent version with estimated timing and calls nothing. Watch it to check
-the screens.
-
-Each episode is 4,500 to 6,700 characters of narration; all eleven are about 61,000 (SERIES.md has the list). The
-narration is cached in `cache/`, so a second run only pays for segments whose words changed. Check that your
-ElevenLabs plan has that many characters left before `build.py all`.
-
-## Changing things
-
-| To change | Do this |
+| File | What it is |
 |---|---|
-| the voice | `--voice <voice id>` or `export ELEVENLABS_VOICE_ID=...`. The default is Eric (calm, American). Matilda `XrExE9yKIg1WjnnlVkGX` and Daniel `onwK4e9ZLuTAKqWW03F9` (British) also suit training. A cloned voice of your own works the same way |
-| the pace | `--speed 0.95` slower, `--speed 1.05` faster |
-| a sentence | edit its `text` in `episode.json` and build again; only that segment is voiced again |
-| how a term is said | `pronunciation.json` maps written terms to how the voice should say them, for example `PKCS#11` to `P K C S eleven`. Subtitles keep the written form |
+| `NN-<name>.mp4` | the video, 1920x1080 |
+| `NN-<name>.srt` | subtitles with timing |
+| `NN-<name>-youtube.txt` | title, description and chapters with timestamps |
 
-A screen taller than 1080 pixels is panned from top to bottom while its narration plays; a 1080 screen is held still.
+## Refreshing the videos
+
+The videos are made in `training/`, not here. When the code or docs change, `make training-check` names the
+episodes that drifted, and `make training-video` builds only those (see `training/README.md`). Then copy the
+results here, from the repository root:
+
+```
+cp training/output/*.mp4 training/output/*.srt training/output/*-youtube.txt videos_training/output/
+```
+
+## The rest of this folder
+
+`build.py`, `episodes/`, `cache/`, `scripts/`, `SERIES.md` and `pronunciation.json` are the first version of
+the series, recorded before 0.29.0. They are kept for reference and are no longer used. The current narration,
+screens and pronunciation lexicon are in `training/`.
