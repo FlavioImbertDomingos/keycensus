@@ -3,8 +3,9 @@
 #   vault        a real HashiCorp Vault dev server (container)
 #   fake-aws     moto, a faithful AWS API mock (real boto3 code path)
 #   voltage      mock export in the canonical Voltage shape
-#   app-certs    a folder of deliberately imperfect PEM files
-#   edges        the mock's HTTPS port, scanned like any TLS endpoint
+#   app-certs    a folder of deliberately imperfect PEM files, and a WireGuard tunnel (wireguard/wg0.conf)
+#   edges        the mock's HTTPS port, and a website whose HTTP/3 (QUIC) lags its TLS on TCP
+#   plant        a pretend filling-line controller speaking OPC UA
 policy: default
 
 sources:
@@ -40,8 +41,14 @@ sources:
 
   - name: edges
     type: tls
-    endpoints: ["voltage:8443"]
+    endpoints: ["voltage:8443", "web:8444"]
     probe_legacy: true
+    probe_quic: true            # also what HTTP/3 clients get over QUIC on the same UDP port
+
+  - name: plant
+    type: opcua
+    endpoints: ["plant:4840"]   # GetEndpoints only: no session, no sign-in, no values read
+    tags: {env: demo, owner: plant-engineering}
 
 # ---- SBOM <-> CBOM linking: which application uses which key.
 # Each application is backed by a CycloneDX SBOM (name/version/purl from metadata.component) and a

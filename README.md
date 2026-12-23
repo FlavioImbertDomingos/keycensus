@@ -107,8 +107,9 @@ The code paths are real; only the backends are stand-ins.
 | `vault` | A real HashiCorp Vault dev server with Transit keys and a PKI mount | Exportable key, rotation off, short-lived certificate, AES-128 |
 | `fake-aws` | moto, an AWS API emulator that `boto3` cannot tell apart | Rotation disabled, disabled key, quantum-vulnerable signing keys |
 | `voltage` | A mock export in Voltage's inventory shape | Rotation overdue (800 days), 3DES, software-only keys |
-| `app-certs` | A folder of deliberately flawed PEM files | Expired certificate, one expiring soon, RSA-1024, an orphan private key |
-| `edges` | The mock's HTTPS port, scanned like any TLS endpoint | Self-signed, expiring, hybrid post-quantum key exchange |
+| `app-certs` | A folder of deliberately flawed PEM files, and a site-to-site WireGuard tunnel | Expired certificate, one expiring soon, RSA-1024, an orphan private key; a quantum-vulnerable tunnel where one peer has no preshared key |
+| `edges` | The mock's HTTPS port, and a website whose HTTP/3 lags its TLS (`probe_quic`) | Self-signed, expiring, hybrid post-quantum key exchange on TCP; classical x25519 over QUIC (`quic-key-exchange-differs`) |
+| `plant` | A pretend filling-line controller: an OPC UA server (asyncua) | No security offered, the deprecated Basic256 policy, a quantum-vulnerable key exchange |
 | applications | Two CycloneDX SBOMs and a declared app, linked to the keys above; `payments-api` is tagged as PCI DSS scope with a `risk:` block | The applications table, `unlinked-asset` findings for orphan keys, the PCI DSS scope section, the migration order |
 
 ```
