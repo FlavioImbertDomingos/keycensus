@@ -106,3 +106,15 @@ def test_other_ini_files_are_left_alone():
 def test_found_in_secrets_and_repositories_too():
     text, *_ = _conf()
     assert keyfiles.looks_like_key_material(text.encode())
+
+
+def test_the_interface_key_gets_only_the_file_checks(tmp_path):
+    text, *_ = _conf()
+    assets = _scan(tmp_path, text)
+    key = next(a for a in assets if a.kind == "key")
+    key.extra.update(readable_by_others=True, under_home=True, file_mode="0644")  # as if in ~/wg0.conf, mode 644
+    on_key = {f.rule_id for f in evaluate([key], Policy.default())}
+    assert {"private-key-world-readable", "private-key-no-passphrase"} <= on_key
+    assert not on_key & {"quantum-vulnerable-encryption", "key-exportable", "key-software-backed"}
+    tunnel = [a for a in assets if a.kind == "protocol"]
+    assert "quantum-vulnerable-key-exchange" in {f.rule_id for f in evaluate(tunnel, Policy.default())}
