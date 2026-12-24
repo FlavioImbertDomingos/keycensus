@@ -1,0 +1,19 @@
+KeyCensus training 19: What's new in 0.36.0
+
+KeyCensus 0.36.0: a dtls source for DTLS 1.2 and 1.3 services (VoIP, WebRTC, VPN fast paths, CoAP) with ML-KEM in DTLS 1.3; OpenVPN profiles, configurations and static keys in the files source; and a finding for IKEv2 gateways without IKE_INTERMEDIATE or fragmentation.
+
+Recorded with KeyCensus 0.36.0.
+
+Chapters
+0:00 Welcome
+0:19 The changes
+0:28 DTLS
+1:21 OpenVPN
+2:12 IKE
+2:33 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+The dtls source: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
+Policy rules: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/POLICY.md
