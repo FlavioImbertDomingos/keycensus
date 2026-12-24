@@ -513,9 +513,12 @@ def rule_cert_long_validity(p: Policy, a: CryptoAsset):
 
 
 def _tunnel_key(a: CryptoAsset) -> bool:
-    """A WireGuard interface key. Its tunnel asset carries the quantum finding, and wg-quick needs it in a file,
-    so only the file checks (who can read it, home directory, git working tree) apply to the key itself."""
-    return a.kind == KIND_KEY and bool((a.extra or {}).get("wireguard_interface"))
+    """A WireGuard interface key, or a key or static key inside an OpenVPN configuration. The tunnel asset (and,
+    for OpenVPN, the certificate) carries the quantum finding, and the daemon needs the key in a file, so only the
+    file checks (who can read it, home directory, git working tree) apply to the key itself."""
+    ex = a.extra or {}
+    return a.kind == KIND_KEY and bool(ex.get("wireguard_interface") or ex.get("openvpn_block") == "key"
+                                       or ex.get("openvpn_static_key"))  # fmt: skip
 
 
 def rule_key_exportable(p: Policy, a: CryptoAsset):
@@ -651,6 +654,12 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                        "preshared keys stay secret: keep them out of the configuration repository and rotate them "
                        "(Rosenpass does this automatically). The Curve25519 handshake itself has no post-quantum "
                        "replacement in WireGuard.")  # fmt: skip
+        elif proto == "OpenVPN":
+            fix = ("OpenVPN's TLS control channel takes the hybrid like any TLS client or server: with OpenVPN 2.6 "
+                   "or later built against OpenSSL 3.5+, put X25519MLKEM768 first in `tls-groups` (or drop "
+                   "`tls-groups` and let OpenSSL 3.5's defaults offer it), on both ends, and keep "
+                   "`tls-version-min 1.3`. The data channel keys come from this handshake, so this is what protects "
+                   "recorded tunnel traffic.")  # fmt: skip
         elif proto == "DTLS":
             fix = ("Hybrid key exchange needs DTLS 1.3: enable DTLS 1.3 and X25519MLKEM768 in the service's DTLS "
                    "library (OpenSSL 4.1+ has DTLS 1.3 and, from 3.5, ML-KEM; wolfSSL 5.x has both), or take the "
@@ -772,6 +781,46 @@ def rule_ike(p: Policy, a: CryptoAsset):
                  "A client or an attacker in the middle that offers only these gets them.",
                  "Remove them from the gateway's IKE proposals: keep AES-GCM or AES-CBC with SHA-2, and DH groups "
                  "14 (2048-bit MODP) and above, 19, 20, 21 or 31, then re-check that every client still connects.",
+                 ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
+
+
+def rule_ike_pq_extensions(p: Policy, a: CryptoAsset):
+    """IKEv2 gateways without the two extensions that carry post-quantum keys and signatures."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "IKEv2":
+        return
+    ike = (a.extra or {}).get("ike") or {}
+    missing = [label for key, label in (("intermediate", "IKE_INTERMEDIATE (RFC 9242)"),
+                                        ("fragmentation", "IKE fragmentation (RFC 7383)"))
+               if ike.get(key) is False]  # fmt: skip
+    if not missing:
+        return
+    yield _f(p, "ike-pq-extensions-missing", a,
+             f"VPN gateway does not support {' or '.join(missing)}",
+             f"{a.name} did not agree to {' or '.join(missing)} in IKE_SA_INIT. ML-KEM key shares (RFC 9370) are "
+             "sent in IKE_INTERMEDIATE exchanges, and ML-DSA certificates and signatures make IKE_AUTH larger than "
+             "one packet, which only IKE fragmentation carries without IP fragments that firewalls and NAT often "
+             "drop. Without them the gateway cannot move to post-quantum IKE, whatever its proposals say.",
+             "Upgrade the gateway to a release that supports both (strongSwan 5.9.6+ has IKE_INTERMEDIATE and "
+             "fragmentation; on other gateways check the vendor's RFC 9242 / RFC 7383 support) and enable "
+             "fragmentation (strongSwan `fragmentation = yes`, the default).",
+             ["NIST-IR-8547"], default_sev="info")  # fmt: skip
+
+
+def rule_openvpn(p: Policy, a: CryptoAsset):
+    """OpenVPN configurations with weak data channel ciphers, MD5, TLS 1.0/1.1, compression or static-key mode."""
+    if a.kind != KIND_PROTOCOL or a.protocol != "OpenVPN":
+        return
+    weak = ((a.extra or {}).get("openvpn") or {}).get("weak_settings") or []
+    if weak:
+        yield _f(p, "openvpn-weak-setting", a,
+                 f"OpenVPN configuration uses {', '.join(w.split(' (')[0] for w in weak)}",
+                 f"{a.name} ({a.location}) sets {'; '.join(weak)}. 64-bit block ciphers such as BF-CBC fall to "
+                 "SWEET32, MD5 and TLS 1.0/1.1 are deprecated, compression before encryption leaks plaintext "
+                 "(VORACLE), and static-key mode has no forward secrecy at all.",
+                 "Use `data-ciphers AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305` (OpenVPN 2.5+ negotiates it), drop "
+                 "`cipher` and `auth` overrides for MD5, set `tls-version-min 1.2` or higher, remove `comp-lzo` / "
+                 "`compress` (or `allow-compression no`), and move static-key tunnels to TLS mode with "
+                 "certificates.",
                  ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
 
 
@@ -1241,6 +1290,8 @@ RULES: dict[str, Rule] = {
     "key-exchange": rule_key_exchange,
     "ssh": rule_ssh,  # emits ssh-weak-algorithm
     "ike": rule_ike,  # emits ike-weak-algorithm
+    "ike-pq-extensions-missing": rule_ike_pq_extensions,
+    "openvpn-weak-setting": rule_openvpn,
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned

@@ -119,6 +119,11 @@
   "markdown": "`code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it",
   "text": "code collector, off by default: a keycensus:ignore marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it"
  },
+ "ike-pq-extensions-missing": {
+  "default": "info",
+  "markdown": "IKEv2 gateway that does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which carry ML-KEM key shares and ML-DSA signatures; from the `ike` probe, or from a capture when the client offered them",
+  "text": "IKEv2 gateway that does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which carry ML-KEM key shares and ML-DSA signatures; from the ike probe, or from a capture when the client offered them"
+ },
  "ike-weak-algorithm": {
   "default": "high",
   "markdown": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers",
@@ -189,6 +194,11 @@
   "markdown": "OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption",
   "text": "OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption"
  },
+ "openvpn-weak-setting": {
+  "default": "high",
+  "markdown": "OpenVPN configuration with a 64-bit or broken data channel cipher (BF-CBC, DES, RC2, CAST5, none), `auth MD5`, `tls-version-min` 1.0 or 1.1, compression (VORACLE), or static-key mode",
+  "text": "OpenVPN configuration with a 64-bit or broken data channel cipher (BF-CBC, DES, RC2, CAST5, none), auth MD5, tls-version-min 1.0 or 1.1, compression (VORACLE), or static-key mode"
+ },
  "os": {
   "default": "2027",
   "markdown": "Operating systems",
@@ -236,8 +246,8 @@
  },
  "quantum-vulnerable-key-exchange": {
   "default": "medium",
-  "markdown": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)",
-  "text": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)"
+  "markdown": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement, WireGuard tunnel or OpenVPN `tls-groups` is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)",
+  "text": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement, WireGuard tunnel or OpenVPN tls-groups is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)"
  },
  "quic-key-exchange-differs": {
   "default": "medium",

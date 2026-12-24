@@ -26,7 +26,7 @@
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "63cc1d5164582954"
+       "sha": "21ab94f245fb7090"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "f78732d7af419e64"
+       "sha": "a2f32bc8fdf71bf0"
       }
      ],
      "image": "03-collectors.png",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "3f6ad10e1af892c8"
+       "sha": "b0452bb42bf31be6"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -599,13 +599,13 @@
      "text": "Certificates and private keys are the part of an estate that sprawls the most. This episode covers where KeyCensus finds them: files and keystores on servers, live TLS and SSH endpoints, network ranges nobody listed, public Certificate Transparency logs, Microsoft certificate services, load balancers, and Kubernetes."
     },
     {
-     "content": "234d9fd23905254b",
+     "content": "ad11b9c3474c120b",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "be929471d0447238"
+       "sha": "68859a96f748b362"
       }
      ],
      "image": "02-files-doc.png",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "b4e99a7da7dbd0db"
+       "sha": "dbf399c59e0ffba6"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "2c9e26a61f6d254d"
+       "sha": "255b2589b72f3419"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "d4f916cc008dd1f1"
+       "sha": "1328b2fd03f2a271"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "b756c377f131f519"
+       "sha": "62354f9aed1a38ac"
       }
      ],
      "image": "10-asof.png",
@@ -2185,13 +2185,13 @@
      "text": "Each host that answers gets a second asset, named with slash U D P, next to the TCP one. When the two paths disagree, one hybrid and one classical, the host gets a new finding, QUIC key exchange differs. The usual case is a migrated TLS configuration with HTTP/3 left on x25519, so much of the site's traffic can still be recorded now and read later."
     },
     {
-     "content": "f2fea24b1fb2c70b",
+     "content": "c8f639829eb01f35",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "### WireGuard",
-       "sha": "27ac389a5c75b14c",
+       "sha": "72ffca1412738a97",
        "upto": "## `tls`"
       }
      ],

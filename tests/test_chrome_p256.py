@@ -80,7 +80,7 @@ def test_a_certificate_issued_by_a_listed_p256_ca_is_found_and_graded_up_on_the_
     leaf = asset(cert("shop.example.com", p256(), p256(), aki=WE1["ski"]))
     [f] = chrome([leaf])
     assert f.severity == "high" and "WE1 (Google Trust Services LLC)" in f.detail and "2027-03-15" in f.title
-    assert f.policy == "default@2026.12.25" and DATA["announcement"] in f.references
+    assert f.policy == "default@2026.12.26" and DATA["announcement"] in f.references
     [g] = chrome([leaf], today=dt.date(2027, 3, 15))
     assert g.severity == "critical"
 

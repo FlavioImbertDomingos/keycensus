@@ -83,7 +83,8 @@ DESCRIPTIONS = {
     "ciphertrust": "Thales CipherTrust Manager key vault (REST, beyond PKCS#11)",
     "keysafe5": "Entrust KeySafe 5 / nShield Security World keys (REST, beyond PKCS#11)",
     "voltage": "OpenText Voltage SecureData key inventory export (JSON/CSV, file or URL)",
-    "pem": "Files on disk: PEM/DER certificates and keys, PKCS#12 and Java keystores, SSH keys, WireGuard tunnels",
+    "pem": "Files on disk: PEM/DER certificates and keys, PKCS#12 and Java keystores, SSH keys, WireGuard and "
+    "OpenVPN tunnels",
     "files": "Same as pem",
     "kubernetes": "Kubernetes TLS and Opaque secrets (certificates, keys, keystores) and cert-manager Certificates",
     "code": "Source code: hard-coded private keys and keystores, crypto API calls in Python, Java, Go, JS/TS, C#, C",

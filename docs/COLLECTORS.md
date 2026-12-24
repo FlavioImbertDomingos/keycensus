@@ -561,7 +561,7 @@ way to widen the defaults.
 
 Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need no extra.
 
-## `files` (or `pem`) — certificates, keys, keystores, SSH keys and WireGuard tunnels on disk
+## `files` (or `pem`) — certificates, keys, keystores, SSH keys, WireGuard and OpenVPN tunnels on disk
 
 ```yaml
 - name: app-certs
@@ -570,7 +570,8 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   recursive: true
   # patterns: [...]                # default: PEM/DER extensions, *.p8 *.pk8, *.p12 *.pfx *.jks *.jceks *.keystore
   #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
-  #                                # wg*.conf, wireguard/*.conf, *.asc, *.gpg, *.pgp, *.kbx,
+  #                                # wg*.conf, wireguard/*.conf, *.ovpn, openvpn/*.conf,
+  #                                # openvpn/*/*.conf, *.asc, *.gpg, *.pgp, *.kbx,
   #                                # pubring.*, secring.*, trustedkeys.*
   keystore_passwords:              # tried on PKCS#12, JKS/JCEKS and encrypted PEM keys, then the well-known ones
     - password_env: KAFKA_KEYSTORE_PASSWORD
@@ -589,6 +590,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
 | Hybrid post-quantum SSH keys and certificates (`ssh-mldsa44-ed25519`) | All of the above, as `ML-DSA` 44 with `extra.composite: Ed25519` | No |
 | OpenPGP (`*.asc`, `*.gpg`, `*.pgp`, `pubring.gpg`, `secring.gpg`, `pubring.kbx`) | Each primary key and subkey: algorithm, size or curve (the post-quantum composites included), fingerprint, user IDs, usage flags (certify, sign, encrypt, authenticate), expiry and revocation from the key's own signatures. An exported secret key shows only whether a passphrase protects it; its key material is not read | No |
 | WireGuard (`wg0.conf`, `/etc/wireguard/*.conf`) | The tunnel and each peer (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private key | No |
+| OpenVPN (`*.ovpn`, `/etc/openvpn/*.conf`, `/etc/openvpn/server/*.conf`, `ta.key`) | The tunnel's settings (data channel ciphers, `auth`, `tls-version-min`, `tls-groups`, compression, control channel protection), the certificates and key written inline, and each static key (`tls-auth`, `tls-crypt`, `tls-crypt-v2`, `secret`) | No |
 
 Private keys become `key` assets marked `exportable: true`, `hardware_backed: false`, `created: null`:
 a private key in a file with no register entry is what an inventory should surface. JKS records when each
@@ -636,6 +638,37 @@ protected as long as the preshared key does; the remediation says whether every 
 how to add them (`wg genpsk`, or Rosenpass to rotate them). Neither the private key nor any preshared key
 is kept. The same files are found in Kubernetes secrets and in repositories by the `kubernetes` and `code`
 sources.
+
+### OpenVPN
+
+OpenVPN wraps its TLS handshake in its own packets, on UDP and TCP alike, so the `tls` source cannot probe
+it; the configuration says what it uses. Client profiles (`*.ovpn`) and server and client configurations
+(any `.conf` in a directory named `openvpn`, or one level below it, such as `/etc/openvpn/server/`) give:
+
+* one `protocol` asset per file, `protocol: OpenVPN`, named after the file and its role (`OpenVPN alice
+  (client)`), with `extra.openvpn`: `role`, `remotes`, `proto`, `data_ciphers` and `cipher`, `auth`,
+  `tls_version_min`, `tls_groups`, `dh`, `control_channel` (`tls-auth`, `tls-crypt` or `tls-crypt-v2`),
+  `compression`, `static_key_mode`, the files the configuration names (`files`), and `weak_settings`.
+  `key_exchange` is the first group in `tls-groups` (or `ecdh-curve`). Without `tls-groups` OpenVPN takes
+  its TLS library's defaults, which offer X25519MLKEM768 from OpenSSL 3.5, so `key_exchange` is left empty,
+  `extra.note` says so, and `extra.key_exchange_library_default: true` keeps the file out of the count of
+  endpoints that could not be probed;
+* the certificates and the private key written inline in `<ca>`, `<cert>`, `<key>` and `<extra-certs>`,
+  as for any PEM file. The key is in the clear, so `private-key-world-readable` and
+  `private-key-no-passphrase` apply; like a WireGuard key it gets only these file checks;
+* one `key` asset (`secret-key`) per static key, inline or in a key file such as `ta.key`: `tls-auth`
+  keys are HMAC keys, `tls-crypt`, `tls-crypt-v2` and `secret` keys AES. `extra.use` says what the key
+  protects and `extra.static_key_sha256` is a digest of it, so the same `tls-crypt` key handed to many
+  clients shows up as one value. The key itself is never kept.
+
+A configuration with `tls-groups` that lists only classical groups gets `quantum-vulnerable-key-exchange`
+(medium), with the setting to change: X25519MLKEM768 first in `tls-groups`, on OpenVPN 2.6 or later built
+with OpenSSL 3.5+. `openvpn-weak-setting` (high) lists 64-bit or broken data channel ciphers (BF-CBC,
+DES, RC2, CAST5, `none`), `auth MD5`, `tls-version-min` 1.0 or 1.1, compression (VORACLE) and static-key
+mode, which has no forward secrecy and is removed in OpenVPN 2.7. Files the configuration names by path
+(`ca ca.crt`, `tls-crypt-v2 v2server.key`) are read where they are, like any key or certificate file.
+Tested on profiles, server configurations and keys made by OpenVPN 2.6.19 (`openvpn --genkey secret`,
+`tls-crypt-v2-server`, `tls-crypt-v2-client`), the same files that then connected client and server.
 
 ## `tls` — live endpoints
 
@@ -773,6 +806,11 @@ IKE_SA_INIT, the first IKEv2 exchange, which is sent in the clear before any aut
   (medium), with the strongSwan setting to fix it as an example.
 * `cipher_suites` lists the encryption, PRF and integrity it picks; `extra.ike` has the full answer
   (fragmentation and IKE_INTERMEDIATE support, the offers it refused and why).
+* A gateway that does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383) gets
+  `ike-pq-extensions-missing` (info). ML-KEM key shares travel in IKE_INTERMEDIATE exchanges, and ML-DSA
+  certificates and signatures make IKE_AUTH larger than one packet, so a gateway without both cannot move
+  to post-quantum IKE whatever its proposals say. The `capture` source reports the same from recorded
+  traffic, for gateways whose clients offered the two extensions.
 * With `probe_weak`, three more offers each allow only weak transforms of one kind (DH groups 1, 2 and 5;
   DES and 3DES; MD5 and SHA-1) and anything for the rest. A gateway that accepts one would really use that
   weak transform, and gets `ike-weak-algorithm` (high), listing them (`extra.weak_algorithms`).

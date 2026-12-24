@@ -36,7 +36,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 
 from ..model import ALG_ML_DSA, KIND_CERTIFICATE, KIND_KEY, STATE_ACTIVE, STATE_DEACTIVATED, STATE_UNKNOWN, utcnow
-from . import openpgp, wireguard
+from . import openpgp, openvpn, wireguard
 from .x509util import certificate_fields, describe_public_key, spki_sha256
 
 WELL_KNOWN_PASSWORDS = ["", "changeit", "changeme", "password", "secret", "123456"]
@@ -719,6 +719,13 @@ def parse(data: bytes, name: str, passwords: list[str] | None = None) -> list[En
         entries = openpgp_entries(data, name)
         if entries:
             return entries
+    if openvpn.looks_like_openvpn(data, name):
+        try:
+            return openvpn.entries(data.decode("utf-8"), name, pw)
+        except UnicodeDecodeError:
+            return []
+    if b"-----BEGIN OpenVPN " in data[:65536]:
+        return openvpn.static_key_file(data, name)
     if b"-----BEGIN " in data:
         return _pem_entries(data, name, pw)
     if wireguard.looks_like_wireguard(data):
@@ -751,6 +758,8 @@ def looks_like_key_material(data: bytes) -> bool:
     if data[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce") or b"-----BEGIN " in data[:65536]:
         return True
     if looks_like_pkcs12(data) or wireguard.looks_like_wireguard(data) or openpgp.looks_like_keyring(data):
+        return True
+    if openvpn.looks_like_openvpn(data):
         return True
     try:
         return bool(SSH_LINE.search(data[:8192].decode("utf-8")))

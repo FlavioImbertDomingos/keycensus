@@ -15,6 +15,18 @@
   a number.
 - The `capture` source reads DTLS 1.0, 1.2 and 1.3 handshakes from recorded traffic, and DTLS entries in
   Zeek's `ssl.log`.
+- OpenVPN: the `files` source reads client profiles (`*.ovpn`) and server and client configurations
+  (`/etc/openvpn/*.conf`, `/etc/openvpn/server/*.conf`). Each is a protocol asset with its data channel
+  ciphers, TLS groups and minimum version, compression and control channel protection; the certificates and
+  key written inline become certificate and key assets, and each `tls-auth`, `tls-crypt`, `tls-crypt-v2` or
+  static key a key asset recorded by digest only, inline or in a file such as `ta.key`. A classical-only
+  `tls-groups` gets `quantum-vulnerable-key-exchange` with the OpenVPN setting to change, and the new
+  `openvpn-weak-setting` (high) lists BF-CBC and other 64-bit ciphers, `auth MD5`, TLS 1.0 and 1.1,
+  compression and static-key mode. Tested on files and keys made by OpenVPN 2.6.19.
+- IKEv2: the new `ike-pq-extensions-missing` (info) reports a gateway that does not agree to
+  IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which ML-KEM key shares and ML-DSA
+  signatures need. The `ike` probe already asked; captures now record it too, when the client offered them.
+- Default policy 2026.12.26: the two new rules.
 
 ## 0.35.0 — 2026-12-24
 

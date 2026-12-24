@@ -248,6 +248,9 @@ def test_ike_sa_init_on_500_and_4500(tmp_path):
     assert hy.protocol == "IKEv2" and hy.key_exchange == "curve25519+ml-kem-768"
     assert cl.key_exchange == "ecp256" and "aes-cbc-256" in cl.cipher_suites
     assert {f.rule_id for f in evaluate([hy], Policy.default())} >= {"hybrid-key-exchange"}
+    # the client offered both extensions; the fake gateway agreed only to IKE_INTERMEDIATE
+    assert hy.extra["ike"]["intermediate"] is True and hy.extra["ike"]["fragmentation"] is False
+    assert "ike-pq-extensions-missing" in {f.rule_id for f in evaluate([hy], Policy.default())}
 
 
 def test_quic_initial_packets_from_a_real_connection(tmp_path, certfile):

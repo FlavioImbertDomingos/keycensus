@@ -127,11 +127,13 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
 | `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2 (or DTLS 1.3 with DTLS 1.2): it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 and DTLS 1.3 | info | 4.2.1, IR 8547 |
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
-| `quantum-vulnerable-key-exchange` | TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
+| `quantum-vulnerable-key-exchange` | TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement, WireGuard tunnel or OpenVPN `tls-groups` is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `quic-key-exchange-differs` | HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one | medium | IR 8547, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `cnsa-not-compliant` | off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20)) | medium (low for CNSA 1.0), high after the category's date | CNSA 2.0 |
 | `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, 4.2.1 |
+| `ike-pq-extensions-missing` | IKEv2 gateway that does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which carry ML-KEM key shares and ML-DSA signatures; from the `ike` probe, or from a capture when the client offered them | info | IR 8547 |
+| `openvpn-weak-setting` | OpenVPN configuration with a 64-bit or broken data channel cipher (BF-CBC, DES, RC2, CAST5, none), `auth MD5`, `tls-version-min` 1.0 or 1.1, compression (VORACLE), or static-key mode | high | SP 800-131A, 4.2.1 |
 | `opcua-no-security` | OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption | high | IEC 62443-3-3, SP 800-82, 4.2.1 |
 | `opcua-deprecated-policy` | OPC UA server offers Basic128Rsa15 or Basic256 (RSA PKCS#1 v1.5, SHA-1) | high | IEC 62443-3-3, SP 800-82, SP 800-131A |
 | `opcua-cleartext-sign-in` | OPC UA server takes user names and passwords on an endpoint with no security, and the token policy does not encrypt them | high | IEC 62443-3-3, SP 800-82, 4.2.1, 8.3.2 |

@@ -64,6 +64,7 @@ DEFAULT_PATTERNS = [
     "id_*", "*-cert.pub",
     "authorized_keys", "authorized_keys2", "known_hosts", "ssh_host_*_key",
     "wg*.conf", "wireguard/*.conf",
+    "*.ovpn", "openvpn/*.conf", "openvpn/*/*.conf",
     "*.asc", "*.gpg", "*.pgp", "*.kbx", "pubring.*", "secring.*", "trustedkeys.*",
 ]  # fmt: skip
 
