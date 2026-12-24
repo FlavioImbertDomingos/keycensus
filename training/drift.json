@@ -2220,7 +2220,79 @@
     }
    ],
    "title": "KeyCensus training 15: What's new in 0.32.0"
+  },
+  "16": {
+   "segments": [
+    {
+     "content": "bda836929d8230f6",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.33.0. A new source, git, shows how your repositories sign their history: which commits are signed, with which kind of key, and how that changes month by month as teams move toward post-quantum signing."
+    },
+    {
+     "content": "7b54e01f15a6f858",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.33.0 ",
+       "sha": "c453f2a6b4d4816a"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. The main change is the new source; the rest is tests and training."
+    },
+    {
+     "content": "9369caec83987774",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `git`",
+       "sha": "0b3c0c08435d391a",
+       "upto": "For each repository there is"
+      }
+     ],
+     "image": "03-formats.png",
+     "text": "Point the git source at local clones or mirrors, a repository or a folder of them, and choose how far back to count. git writes signatures in three formats, and each names the signer's key: OpenPGP gives the algorithm, hash and fingerprint, SSH carries the whole key, including the hybrid ML-DSA key, and X.509 signatures from Sigstore's git sign tool carry the signer's certificate."
+    },
+    {
+     "content": "c08df1f2ecc0cb1e",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "For each repository there is",
+       "sha": "987453052d8cbd68",
+       "upto": "Signatures are described"
+      }
+     ],
+     "image": "04-assets.png",
+     "text": "Each repository gets counts of signed and unsigned commits, by format and by algorithm, and the same counts month by month, which is what shows a move from RSA to ML-DSA. Each signing key becomes an asset with the repositories, commits and tags it signed, and keys in an allowed signers file are listed even if they never signed. Two new rules flag SHA-1 signatures and repositories that sign some commits but not others."
+    },
+    {
+     "content": "855dfaaf73b1de8d",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "Signatures are described, not verified",
+       "sha": "855dfaaf73b1de8d",
+       "upto": "## `ct`"
+      }
+     ],
+     "image": "05-safety.png",
+     "text": "Signatures are described, not verified, and git runs read-only: it never fetches, changes a branch or runs a hook, and the source needs no network and no credentials. A shallow clone shows only the commits it has, so point it at full mirrors or CI clones."
+    },
+    {
+     "content": "266a37666cc913c4",
+     "deps": [],
+     "image": "06-next.png",
+     "text": "Together with the GitHub and GitLab sources, this gives you both sides of developer signing: the keys people add on the platform, and the keys that actually sign the history."
+    }
+   ],
+   "title": "KeyCensus training 16: What's new in 0.33.0"
   }
  },
- "recorded_with": "0.32.0"
+ "recorded_with": "0.33.0"
 }

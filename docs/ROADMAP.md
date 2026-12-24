@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
-|---|---|---|
-| Commit and tag signatures | implemented | See [Software supply chain and CI](#software-supply-chain-and-ci). |
+Nothing yet.
 
-## Now: 0.32.0, HTTP/3 over QUIC and WireGuard
+## Now: 0.33.0, commit and tag signatures
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Commit and tag signatures | integration-tested (real repositories, GnuPG) | The `git` source counts commits and tags by signing format and algorithm, month by month, with one asset per signing key; see [Software supply chain and CI](#software-supply-chain-and-ci). |
+
+## Shipped in 0.32.0, HTTP/3 over QUIC and WireGuard
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
