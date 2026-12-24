@@ -1,0 +1,156 @@
+1
+00:00:00,350 --> 00:00:03,466
+This is what changed in KeyCensus 0.32.0.
+
+2
+00:00:03,466 --> 00:00:08,483
+KeyCensus now reads the key exchange HTTP/3 clients get over QUIC,
+
+3
+00:00:08,483 --> 00:00:12,511
+and the WireGuard tunnels configured on your servers.
+
+4
+00:00:12,511 --> 00:00:18,212
+The demo gains a plant controller, a website partway through its migration,
+
+5
+00:00:18,212 --> 00:00:20,644
+and a VPN tunnel to try them on.
+
+6
+00:00:21,644 --> 00:00:23,921
+Here is the release's changelog entry.
+
+7
+00:00:23,921 --> 00:00:27,217
+We will go through each change, and where to read more.
+
+8
+00:00:28,217 --> 00:00:31,682
+HTTP/3 runs TLS 1.3 inside QUIC, over UDP,
+
+9
+00:00:31,682 --> 00:00:35,724
+and it is often configured apart from TLS on TCP:
+
+10
+00:00:35,724 --> 00:00:40,509
+a separate module in the web server, or a CDN's QUIC edge.
+
+11
+00:00:40,509 --> 00:00:44,964
+Browsers switch to HTTP/3 as soon as a site offers it.
+
+12
+00:00:44,964 --> 00:00:51,646
+With probe quic on a TLS source, KeyCensus reads the server's first QUIC packets,
+
+13
+00:00:51,646 --> 00:00:57,503
+whose keys anyone can derive, and records the group HTTP/3 clients get.
+
+14
+00:00:57,503 --> 00:01:01,793
+It completes no handshake and sends no HTTP request.
+
+15
+00:01:02,793 --> 00:01:08,006
+Each host that answers gets a second asset, named with slash U D P,
+
+16
+00:01:08,006 --> 00:01:09,562
+next to the TCP one.
+
+17
+00:01:09,562 --> 00:01:14,075
+When the two paths disagree, one hybrid and one classical,
+
+18
+00:01:14,075 --> 00:01:18,354
+the host gets a new finding, QUIC key exchange differs.
+
+19
+00:01:18,354 --> 00:01:24,111
+The usual case is a migrated TLS configuration with HTTP/3 left on x25519,
+
+20
+00:01:24,111 --> 00:01:29,635
+so much of the site's traffic can still be recorded now and read later.
+
+21
+00:01:30,635 --> 00:01:34,341
+The files source now reads WireGuard configuration files.
+
+22
+00:01:34,341 --> 00:01:39,543
+Each tunnel becomes an asset with its peers and whether each one has a preshared
+
+23
+00:01:39,543 --> 00:01:39,803
+key.
+
+24
+00:01:39,803 --> 00:01:44,809
+WireGuard is always Curve25519, so every tunnel gets the quantum key exchange
+
+25
+00:01:44,809 --> 00:01:48,840
+finding, and the advice says which peers lack a preshared key,
+
+26
+00:01:48,840 --> 00:01:52,416
+the symmetric layer WireGuard mixes into the handshake.
+
+27
+00:01:52,416 --> 00:01:55,992
+The interface's private key gets the usual file checks,
+
+28
+00:01:55,992 --> 00:01:58,592
+and no private or preshared key is kept.
+
+29
+00:01:59,592 --> 00:02:02,548
+The demo now has something for each of these.
+
+30
+00:02:02,548 --> 00:02:06,425
+Plant is a pretend filling-line controller speaking OPC UA,
+
+31
+00:02:06,425 --> 00:02:10,038
+which still offers no security and a deprecated policy.
+
+32
+00:02:10,038 --> 00:02:15,162
+Web is a website whose TCP side is hybrid while its HTTP/3 is still classical.
+
+33
+00:02:15,162 --> 00:02:20,483
+And the demo files include a WireGuard tunnel with one peer missing its preshared
+
+34
+00:02:20,483 --> 00:02:20,746
+key.
+
+35
+00:02:20,746 --> 00:02:23,834
+Start the demo and look for them in the report.
+
+36
+00:02:24,834 --> 00:02:27,617
+The core episodes of the series still apply;
+
+37
+00:02:27,617 --> 00:02:29,261
+this release adds to them.
+
+38
+00:02:29,261 --> 00:02:32,613
+Each change has its own section in the documentation,
+
+39
+00:02:32,613 --> 00:02:35,143
+and the full notes are in the changelog.
+
