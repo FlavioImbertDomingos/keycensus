@@ -2,7 +2,7 @@
 
 import warnings as _warnings
 
-__version__ = "0.34.0"
+__version__ = "0.35.0"
 
 # Some long-lived roots (old Apple and government CAs among them) have a serial number of zero or below, which
 # RFC 5280 disallows. cryptography warns on every access to such a certificate; keycensus records it on the
