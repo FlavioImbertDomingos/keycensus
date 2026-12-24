@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Recorded traffic: a new `capture` source reads packet captures (pcap and pcapng, gzipped too) and Zeek logs
+  (`ssl.log`, `x509.log`, `ssh.log`, `quic.log`, in TSV or JSON) and reports what clients and servers actually
+  negotiated, without sending a packet. From a capture it reassembles each connection far enough to read the
+  TLS ClientHello and ServerHello (HelloRetryRequests too), the TLS 1.2 certificate chain and key exchange,
+  both SSH KEXINIT messages, IKEv2 IKE_SA_INIT on UDP 500 and 4500, and the QUIC Initial packets of HTTP/3,
+  whose keys are public. Each server is a `protocol` asset with counts of sessions, clients, versions, cipher
+  suites and groups, and how many clients offered a post-quantum group the server turned down; certificates
+  seen become `certificate` assets with the endpoints that served them. The existing TLS, SSH, IKE and QUIC
+  rules apply, and the key exchange finding says whether the server or the clients need to change. Client
+  addresses are counted, not stored. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and
+  aioquic, and on the logs Zeek 9.0 writes of it. The source runs offline.
+- `tls-no-forward-secrecy` and `tls-weak-cipher` read IANA cipher suite names (`TLS_RSA_WITH_...`,
+  `TLS_RSA_WITH_DES_CBC_SHA`) as well as OpenSSL's, as captures and Zeek report them.
+- `--offline` accepts the `dependencies` source, which reads only files.
+- The `dependencies` source counted a path that does not exist as a gap but then dropped it from the files
+  expected; coverage now shows it.
+
 ## 0.34.0 — 2026-12-23
 
 The cryptography packages each application pulls in, OpenPGP key files on disk, and SARIF in the common

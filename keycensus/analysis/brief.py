@@ -48,6 +48,7 @@ SOURCE_LABELS = {
     "ike": "VPN gateways",
     "opcua": "OPC UA servers",
     "dependencies": "crypto packages",
+    "capture": "recorded traffic",
     "git": "commit signing",
     "github": "GitHub keys",
     "gitlab": "GitLab keys",

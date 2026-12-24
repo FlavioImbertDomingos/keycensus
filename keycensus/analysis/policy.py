@@ -38,7 +38,7 @@ from . import strength
 WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
 WEAK_TLS_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.0", "TLSv1.1"}
-WEAK_CIPHER_MARKERS = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "anon", "MD5", "RC2", "IDEA")
+WEAK_CIPHER_MARKERS = ("RC4", "3DES", "DES-CBC", "DES_CBC", "DES40", "NULL", "EXPORT", "anon", "MD5", "RC2", "IDEA")
 # CA/Browser Forum ballot SC-081v3, by issue date. Used when a pack replaces `certificate:` without this key.
 DEFAULT_MAX_VALIDITY = [
     {"days": 398},
@@ -613,7 +613,17 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
     pq = [g for g in info.get("pq_supported") or [] if g != a.key_exchange]
     proto = a.protocol or "the endpoint"
     if q == strength.QUANTUM_VULNERABLE:
-        if pq:
+        seen = (a.extra or {}).get("capture") or {}
+        if info.get("probe") == "passive" and seen.get("pq_offered_but_not_chosen"):
+            fix = (f"In {seen['pq_offered_but_not_chosen']} of the sessions recorded, the client offered a "
+                   f"post-quantum group and the server still chose {a.key_exchange}: the server is the one to "
+                   "change. Enable X25519MLKEM768 on it (OpenSSL 3.5+, BoringSSL, Go 1.24+, current load "
+                   "balancers and CDNs) and prefer it.")  # fmt: skip
+        elif info.get("probe") == "passive" and pq:
+            fix = (f"The server already negotiates {', '.join(pq)} with clients that offer it; the sessions on "
+                   f"{a.key_exchange} come from clients that do not. Update those clients' TLS or SSH libraries "
+                   "(extra.capture counts the sessions), then require the hybrid on the server.")  # fmt: skip
+        elif pq:
             fix = (f"The server already accepts {', '.join(pq)} but prefers {a.key_exchange}: put the hybrid first "
                    "in its group / kex preference order.")  # fmt: skip
         elif proto == "SSH":
@@ -902,12 +912,18 @@ def rule_tls(p: Policy, a: CryptoAsset):
                  "Enable TLS 1.3 on the server, load balancer or CDN in front of it (keep 1.2 for older clients), "
                  "then offer X25519MLKEM768 where the TLS library supports it.",
                  ["PCI-DSS-4.0:4.2.1", "NIST-IR-8547"], default_sev="info")  # fmt: skip
-    if a.cipher_suites and not any(("ECDHE" in c or "DHE" in c or c.startswith("TLS_")) for c in a.cipher_suites):
+    if a.cipher_suites and not any(_forward_secret(c) for c in a.cipher_suites):
         yield _f(p, "tls-no-forward-secrecy", a,
                  "Negotiated cipher suite lacks forward secrecy",
                  f"{a.name}: {', '.join(a.cipher_suites)}",
                  "Prefer ECDHE suites so a future key compromise cannot decrypt past traffic.",
                  ["PCI-DSS-4.0:4.2.1"], default_sev="low")  # fmt: skip
+
+
+def _forward_secret(suite: str) -> bool:
+    """OpenSSL names (ECDHE-RSA-AES128-GCM-SHA256) and IANA names (TLS_ECDHE_RSA_WITH_...). TLS 1.3 suites
+    (TLS_AES_128_GCM_SHA256) name no key exchange because every TLS 1.3 key exchange is ephemeral."""
+    return "ECDHE" in suite or "DHE" in suite or (suite.startswith("TLS_") and "_WITH_" not in suite)
 
 
 def _where(a: CryptoAsset) -> str:

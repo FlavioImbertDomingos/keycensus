@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| Traffic captures (passive discovery) | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 
 ## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
 
@@ -222,7 +224,7 @@ These rows close that gap, most useful first.
 | DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
 | WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
-| Traffic captures (passive discovery) | planned | A `capture` source reads pcap files and Zeek `ssl.log`, `ssh.log` and `x509.log` and records the TLS, SSH and IKE versions, key exchange groups, signature algorithms and certificates seen, per server, without sending anything. Tested by replaying captures, the way NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do. |
+| Traffic captures (passive discovery) | integration-tested (tcpdump, OpenSSH, Zeek 9.0) | A `capture` source reads pcap and pcapng files and Zeek `ssl.log`, `ssh.log`, `x509.log` and `quic.log`, and records the TLS, SSH, IKEv2 and QUIC versions, key exchange groups, cipher suites, signature algorithms and certificates seen, per server, without sending anything, with how many clients offered a post-quantum group the server turned down. Tested on traffic recorded in CI with tcpdump, and on Zeek's logs of it, as NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do with replayed captures. Not yet: a large real capture. |
 
 ### Software supply chain and CI
 

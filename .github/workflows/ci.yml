@@ -65,6 +65,28 @@ jobs:
       - name: Offline scan, traced
         run: tests/integration/offline_check.sh
 
+  capture:
+    # Passive discovery: real TLS, SSH and QUIC traffic recorded with tcpdump on loopback, read by the capture
+    # source from the pcap and from the logs Zeek writes of it (TSV and JSON). See docs/COLLECTORS.md, `capture`.
+    name: Traffic capture (tcpdump, OpenSSH, Zeek)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump openssh-server
+      - name: Install
+        run: pip install -e . "aioquic>=1.2"
+      - name: Record, then read the capture and Zeek's logs
+        run: tests/integration/capture_check.sh
+
   atalla:
     # The atalla collector against the atalla-hsm-toolkit's mock HSM, pinned to one commit: a fleet of three, an
     # AKB inventory made with command 10, then a unit on the wrong MFK and a pending MFK. See docs/COLLECTORS.md.

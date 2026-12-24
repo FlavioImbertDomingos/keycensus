@@ -861,6 +861,56 @@ loopback and link-local ranges only, at most 4096 addresses, six ports. Raising 
 `allow_public` should be a written decision. A /22 with the default ports is about 6,000 connects; if every
 port is filtered (each connect waits out `connect_timeout`) that is roughly 100 seconds at the defaults.
 
+## `capture`: recorded traffic and Zeek logs
+
+```yaml
+- name: span-port
+  type: capture
+  paths: [/data/pcap, /opt/zeek/logs/current]   # pcap and pcapng files (gzip too), and Zeek logs
+  depth: 4                                      # how far below each path to look
+  max_packets: 20000000                         # per file; a larger capture is read up to here
+```
+
+The `tls`, `ssh`, `ike` and `network` sources ask each server what it offers. This one sends nothing: it
+reads what clients and servers actually negotiated, from recordings someone else made. That is the way to
+inventory networks where probing is not allowed (plant networks, production segments behind a change
+freeze), to find servers nobody listed because nobody knew they were busy, and to see what the clients bring:
+how many already offer a post-quantum group, and how many servers turn them down.
+
+| Input | What is read |
+|---|---|
+| pcap, pcapng (`*.pcap`, `*.pcapng`, `*.cap`, gzipped too) | Each TCP connection is put back together far enough to read its handshake. TLS: the ClientHello (versions, groups, signature schemes, server name) and the ServerHello (version, cipher suite, group), a HelloRetryRequest included; in TLS 1.2 and earlier also the certificate chain and the ServerKeyExchange (group and signature). SSH: both banners and both KEXINIT messages, so the negotiated key exchange, host key, cipher and MAC are the ones RFC 4253 picks. IKEv2: IKE_SA_INIT on UDP 500 and 4500, with ML-KEM as an additional key exchange (RFC 9370). QUIC v1: the Initial packets of HTTP/3, whose keys come from the connection ID (RFC 9001), so the ClientHello and ServerHello inside are read without any secret. Ethernet (with VLAN tags), Linux cooked capture, loopback and raw IP; IPv4 and IPv6 |
+| Zeek `ssl.log` | Version, cipher suite, group (`curve`), server name and the certificate chain (`cert_chain_fps`, or `cert_chain_fuids` in older Zeek) |
+| Zeek `x509.log` | The certificates: key type and size, curve, signature algorithm, validity, SANs |
+| Zeek `ssh.log` | The server's banner, and the key exchange, host key, cipher and MAC negotiated |
+| Zeek `quic.log` | Which `ssl.log` entries were HTTP/3 |
+
+Zeek logs are read in TSV or JSON, rotated and gzipped (`ssl.2026-12-24-09-00-00.log.gz`) included.
+Detection in a pcap is by content, not port: TLS on 8443 or SSH on 2222 is found like any other.
+
+One `protocol` asset per server address and port (protocol `TLS`, `SSH`, `IKEv2` or `QUIC`), with
+`extra.capture`: the number of sessions and of distinct clients, first and last seen, and counts of the
+versions, cipher suites and key exchanges negotiated. `key_exchange` is the classical group if any session
+used one, so one classical session is enough for `quantum-vulnerable-key-exchange`; the groups negotiated are
+in `extra.key_exchange.seen`. Where the ClientHello or the client's KEXINIT was seen, it also counts the
+clients that offered a post-quantum group (`clients_offering_pq_key_exchange`) and the sessions where the
+server chose a classical one anyway (`pq_offered_but_not_chosen`). The finding's advice follows from that: if
+clients offered the hybrid and the server declined, the server is the one to change; if the server already
+negotiates it with clients that offer it, the classical sessions come from old clients.
+
+Certificates from TLS 1.2 handshakes and from `x509.log` become `certificate` assets, with the endpoints
+that served them in `extra.served_by`, and get the certificate rules. TLS 1.3 encrypts the certificate, so
+for a TLS 1.3 server it comes only from the `tls` source (Zeek cannot see it either). The existing rules
+apply as they do to probed endpoints: `tls-weak-protocol`, `tls-weak-cipher`, `tls-no-forward-secrecy`,
+`tls13-not-offered` (only when a client offered TLS 1.3 and got 1.2), `ssh-weak-algorithm`,
+`ike-weak-algorithm`, `quic-key-exchange-differs`.
+
+Client addresses are counted, never stored, and nothing beyond QUIC Initial packets is decrypted (their keys
+are public by design). A capture that starts mid-connection still works: the side that sends the ClientHello
+is the client. Fragmented IP packets and connections whose first segments are missing are skipped. The
+source runs offline. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and aioquic, and on
+the logs Zeek 9.0 writes from the same capture.
+
 ## `kubernetes` — secrets and cert-manager
 
 ```yaml

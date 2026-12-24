@@ -209,6 +209,11 @@ sources:
     type: opcua
     endpoints: ["plc-gw.plant.example", "opc.tcp://historian:4840/UA/Server"]
 
+  # ---- Recorded traffic (no network, nothing sent): pcap/pcapng files from a SPAN port or tcpdump, and Zeek logs.
+  - name: span-port
+    type: capture
+    paths: [/data/pcap, /opt/zeek/logs/current]
+
   # ---- Cryptography packages in lockfiles and SBOMs (no network): JWT libraries, Bouncy Castle, node-forge ...
   - name: deps
     type: dependencies
