@@ -17,13 +17,17 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.36.0, DTLS, OpenVPN configurations and IKEv2 post-quantum extensions
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | DTLS 1.2 and 1.3 | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 | OpenVPN configurations | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 | IKEv2 post-quantum extensions | implemented | See [UDP and OT links](#udp-and-ot-links). |
 
-## Now: 0.35.0, recorded traffic, CPE names and the NCCoE lab tests
+## Shipped in 0.35.0, recorded traffic, CPE names and the NCCoE lab tests
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

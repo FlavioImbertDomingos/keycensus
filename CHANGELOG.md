@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.36.0 — 2026-12-24
+
+TLS over UDP (DTLS 1.2 and 1.3), OpenVPN configurations and their keys, and a check that IKEv2 gateways can
+carry post-quantum keys and signatures.
+
 - DTLS: a new `dtls` source probes DTLS services (TLS over UDP: VoIP and WebRTC media keys, OpenConnect and
   AnyConnect VPN fast paths, CoAP on IoT gateways, RDP over UDP) and records the version, cipher suite and key
   exchange group a current client gets, X25519MLKEM768 in DTLS 1.3 included. It answers the server's address
@@ -27,6 +32,9 @@
   IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which ML-KEM key shares and ML-DSA
   signatures need. The `ike` probe already asked; captures now record it too, when the client offered them.
 - Default policy 2026.12.26: the two new rules.
+
+- Training: episode 19, what's new in 0.36.0. The training guide covers 0.36.0, with DTLS and OpenVPN in
+  module 8.
 
 ## 0.35.0 — 2026-12-24
 

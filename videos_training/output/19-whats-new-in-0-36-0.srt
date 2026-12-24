@@ -1,0 +1,164 @@
+1
+00:00:00,350 --> 00:00:03,433
+This is what changed in KeyCensus 0.36.0.
+
+2
+00:00:03,433 --> 00:00:07,568
+A new source probes D T L S, which is T L S over U D P.
+
+3
+00:00:07,568 --> 00:00:12,681
+The files source now reads Open V P N configurations and their keys.
+
+4
+00:00:12,681 --> 00:00:18,771
+And VPN gateways get a check that they can carry post-quantum keys and signatures
+
+5
+00:00:18,771 --> 00:00:19,297
+at all.
+
+6
+00:00:20,297 --> 00:00:23,035
+Here is the release's changelog entry.
+
+7
+00:00:23,035 --> 00:00:27,356
+We'll take the three changes in turn, starting with D T L S.
+
+8
+00:00:28,356 --> 00:00:32,496
+D T L S protects the media keys of voice and video calls,
+
+9
+00:00:32,496 --> 00:00:36,272
+the fast path of many VPN clients, and IoT gateways.
+
+10
+00:00:36,272 --> 00:00:40,339
+Migration plans that cover T L S on TCP tend to miss it.
+
+11
+00:00:40,339 --> 00:00:44,769
+The new source sends a ClientHello as a current client would,
+
+12
+00:00:44,769 --> 00:00:50,361
+with the hybrid post-quantum group first, answers the server's address check,
+
+13
+00:00:50,361 --> 00:00:52,249
+and reads its first reply.
+
+14
+00:00:52,249 --> 00:00:55,590
+The ClientHello is split into small fragments,
+
+15
+00:00:55,590 --> 00:00:59,657
+so the large post-quantum key share crosses any network.
+
+16
+00:01:00,657 --> 00:01:05,650
+Each endpoint becomes one asset, and the T L S rules apply to it.
+
+17
+00:01:05,650 --> 00:01:10,490
+A hybrid key exchange needs D T L S 1.3, so the advice says so.
+
+18
+00:01:10,490 --> 00:01:16,483
+It is tested in CI against Open S S L 4.1, the first release with D T L S 1.3,
+
+19
+00:01:16,483 --> 00:01:21,323
+and the capture source reads D T L S from recorded traffic too.
+
+20
+00:01:22,323 --> 00:01:28,234
+Open V P N wraps its handshake in its own packets, so no T L S probe can read it.
+
+21
+00:01:28,234 --> 00:01:31,226
+Its configuration files say what it uses.
+
+22
+00:01:31,226 --> 00:01:36,261
+Each profile and server file becomes a tunnel asset with its ciphers,
+
+23
+00:01:36,261 --> 00:01:39,764
+its key exchange groups and its minimum version.
+
+24
+00:01:39,764 --> 00:01:45,018
+The certificates and the key written inside a profile become assets too.
+
+25
+00:01:45,018 --> 00:01:49,032
+Each static key is recorded by a digest, never the key,
+
+26
+00:01:49,032 --> 00:01:53,484
+so one key handed to a hundred laptops shows up as one value.
+
+27
+00:01:54,484 --> 00:01:59,847
+A profile that pins classical groups gets the quantum key exchange finding,
+
+28
+00:01:59,847 --> 00:02:01,777
+with the setting to change.
+
+29
+00:02:01,777 --> 00:02:04,781
+Old profiles that still use Blowfish, MD5,
+
+30
+00:02:04,781 --> 00:02:08,141
+compression or a static key get a high finding.
+
+31
+00:02:08,141 --> 00:02:11,574
+Tested on files and keys made by Open V P N 2.6.
+
+32
+00:02:12,574 --> 00:02:15,256
+Post-quantum keys and signatures are large.
+
+33
+00:02:15,256 --> 00:02:17,253
+In IKE they need two extensions,
+
+34
+00:02:17,253 --> 00:02:22,307
+one for the extra key exchanges and one to split messages that no longer fit in a
+
+35
+00:02:22,307 --> 00:02:22,743
+packet.
+
+36
+00:02:22,743 --> 00:02:27,859
+A gateway without them cannot move to post-quantum IKE, whatever its settings say,
+
+37
+00:02:27,859 --> 00:02:30,355
+so it now gets an informational finding,
+
+38
+00:02:30,355 --> 00:02:33,100
+from the IKE probe or from recorded traffic.
+
+39
+00:02:34,100 --> 00:02:38,703
+Add your call gateways and VPN concentrators to a D T L S source,
+
+40
+00:02:38,703 --> 00:02:43,588
+and the folders that hold your Open V P N profiles to a files source.
+
+41
+00:02:43,588 --> 00:02:45,571
+That's all for this release.
+
