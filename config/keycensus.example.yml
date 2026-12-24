@@ -209,6 +209,12 @@ sources:
     type: opcua
     endpoints: ["plc-gw.plant.example", "opc.tcp://historian:4840/UA/Server"]
 
+  # ---- How commits and tags are signed, from local clones or mirrors (no network, no credentials).
+  - name: repos
+    type: git
+    paths: [/srv/git]                # a repository, or a folder of them
+    since: 365d
+
   # ---- Developer and deploy keys on GitHub and GitLab: SSH, signing and GPG keys, and GitLab's SSH key rules.
   - name: github-acme
     type: github

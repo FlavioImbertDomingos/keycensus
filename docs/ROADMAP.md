@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| Commit and tag signatures | implemented | See [Software supply chain and CI](#software-supply-chain-and-ci). |
 
 ## Now: 0.32.0, HTTP/3 over QUIC and WireGuard
 
@@ -216,7 +218,7 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Commit and tag signatures | planned | A `git` source reads each repository's history and reports how commits and tags are signed: GPG key algorithm and size, SSH key type (RSA, Ed25519, ML-DSA hybrid), X.509, or unsigned, with counts over a time window and the keys in `allowed_signers`. Shows the move from RSA signing to ML-DSA per repository. Reads only; never fetches or changes refs. |
+| Commit and tag signatures | implemented | A `git` source reads local clones and reports how commits and tags are signed (OpenPGP, SSH including the ML-DSA hybrid, X.509 from gitsign) with counts per month and per algorithm, one asset per signing key, and the keys in allowed-signers files; `git-signature-weak-hash` and `git-commits-unsigned`. Tested on real repositories with GnuPG. Not yet: signatures from ssh-keygen and gitsign themselves in CI. |
 | Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |
 
 ### AI agent

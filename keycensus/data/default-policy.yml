@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.23"         # bump on every change; every scan and finding records it
+version: "2026.12.24"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -94,6 +94,8 @@ rules:
   quantum-vulnerable-key-exchange: {enabled: true, severity: medium}  # TLS / SSH: harvest-now-decrypt-later
   hybrid-key-exchange:       {enabled: true, severity: info}   # allowed by NIST IR 8547, but temporary
   quic-key-exchange-differs: {enabled: true, severity: medium}  # HTTP/3 and TCP disagree on post-quantum key exchange
+  git-signature-weak-hash:   {enabled: true, severity: medium}  # commits or tags signed over SHA-1 or MD5
+  git-commits-unsigned:      {enabled: true, severity: info}    # unsigned commits where others are signed
   ssh-weak-algorithm:        {enabled: true, severity: high}
   ssh-key-policy-weak:       {enabled: true, severity: medium}  # GitLab still lets users add DSA or short RSA keys
   cnsa-not-compliant:        {enabled: false, severity: medium}   # NSA CNSA 2.0; on in the cnsa pack (--policy cnsa)
