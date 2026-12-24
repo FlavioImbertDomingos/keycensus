@@ -20,6 +20,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Feature | Status | Notes |
 |---|---|---|
 | SARIF in NCCoE's common output format | implemented | `fullDescription`, `messageStrings`, `helpUri`, `downloadUri`, and `message.id` with the three arguments SP 1800-38B (preliminary draft) defines ([SARIF.md](SARIF.md#the-nccoe-common-output-format)); SSDF tasks on code findings. |
+| OpenPGP key files on disk | implemented | See [Software supply chain and CI](#software-supply-chain-and-ci). |
 
 ## Now: 0.33.0, commit and tag signatures
 
@@ -227,7 +228,7 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 |---|---|---|
 | Commit and tag signatures | implemented | A `git` source reads local clones and reports how commits and tags are signed (OpenPGP, SSH including the ML-DSA hybrid, X.509 from gitsign) with counts per month and per algorithm, one asset per signing key, and the keys in allowed-signers files; `git-signature-weak-hash` and `git-commits-unsigned`. Tested on real repositories with GnuPG. Not yet: signatures from ssh-keygen and gitsign themselves in CI. |
 | Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |
-| OpenPGP key files on disk | planned | The `files` source reads `.asc`, `.gpg`, `.pgp` and `pubring.kbx` files: each primary key and subkey with its algorithm, size, expiry and usage flags, including the post-quantum composite codes, with the parser the GitHub and GitLab sources already use. Closes the one keystore format in NCCoE SP 1800-38B's tests C.3 and C.4 that keycensus does not read. |
+| OpenPGP key files on disk | implemented | The `files` source reads `.asc`, `.gpg`, `.pgp`, keyrings and `pubring.kbx`: each primary key and subkey with its algorithm, size, usage flags, expiry and revocation, and for exported secret keys whether a passphrase protects them. Tested with keys GnuPG makes in CI. |
 
 ### AI agent
 

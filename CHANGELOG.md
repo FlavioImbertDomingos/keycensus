@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- OpenPGP key files on disk: the `files` source reads armored and binary exports (`*.asc`, `*.gpg`, `*.pgp`),
+  keyrings (`pubring.gpg`, `secring.gpg`, `trustedkeys.gpg`) and GnuPG keyboxes (`pubring.kbx`). Each primary key
+  and subkey is a key asset with its algorithm, size or curve, fingerprint, user IDs, usage flags, expiry and
+  revocation, read from the key's own signatures. For an exported secret key only the S2K usage octet is read:
+  one with no passphrase is `in_clear`, so the private key file rules apply. This was the one keystore format in
+  NCCoE SP 1800-38B's tests C.3 and C.4 that keycensus did not read.
 - SARIF follows the common output format NIST's NCCoE proposes for cryptographic discovery tools (SP 1800-38B,
   preliminary draft, Tables 7 to 10): the tool's `downloadUri`; each rule's `fullDescription` (from the rule
   table in POLICY.md, copied into `keycensus/data/rule-descriptions.json` and checked by a test), its

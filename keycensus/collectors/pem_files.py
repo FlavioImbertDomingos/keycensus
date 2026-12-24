@@ -20,6 +20,9 @@ What it reads (see keycensus.collectors.keyfiles):
 * SSH: private keys (algorithm and whether a passphrase protects them, read without the passphrase),
   `*.pub`, `authorized_keys`, `known_hosts`, host keys (`ssh_host_*_key`) and OpenSSH certificates.
   Each SSH key carries `extra.ssh_role`: host-key, user-key, authorized-key or known-host.
+* OpenPGP: `*.asc`, `*.gpg`, `*.pgp`, keyrings (`pubring.gpg`, `secring.gpg`, `trustedkeys.gpg`) and
+  keyboxes (`pubring.kbx`): each primary key and subkey, with its usage flags, expiry and revocation;
+  for an exported secret key, only whether a passphrase protects it.
 * WireGuard: `wg*.conf` and `wireguard/*.conf` (wg-quick and `wg setconf` files): one protocol
   asset per tunnel with its peers and whether each adds a preshared key, and the interface's
   private key, which these files hold in the clear.
@@ -60,6 +63,7 @@ DEFAULT_PATTERNS = [
     "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "id_ecdsa_sk", "id_ed25519_sk", "id_mldsa44_ed25519", "*-cert.pub",
     "authorized_keys", "authorized_keys2", "known_hosts", "ssh_host_*_key",
     "wg*.conf", "wireguard/*.conf",
+    "*.asc", "*.gpg", "*.pgp", "*.kbx", "pubring.*", "secring.*", "trustedkeys.*",
 ]  # fmt: skip
 
 

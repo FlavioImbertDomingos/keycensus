@@ -13,6 +13,7 @@ Used by the `pem` collector (files on disk), the `kubernetes` collector (secret 
   without a password. The integrity digest is checked against the configured and well-known passwords.
 * OpenSSH: private keys (the public half and the cipher are readable without the passphrase),
   public keys, authorized_keys, known_hosts and OpenSSH certificates.
+* OpenPGP key files, keyrings and keyboxes: primary keys and subkeys (see openpgp.py).
 * WireGuard configuration files (wg0.conf): the tunnel and its peers, and the interface's private
   key (see wireguard.py).
 
@@ -35,7 +36,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 
 from ..model import ALG_ML_DSA, KIND_CERTIFICATE, KIND_KEY, STATE_ACTIVE, STATE_DEACTIVATED, STATE_UNKNOWN, utcnow
-from . import wireguard
+from . import openpgp, wireguard
 from .x509util import certificate_fields, describe_public_key, spki_sha256
 
 WELL_KNOWN_PASSWORDS = ["", "changeit", "changeme", "password", "secret", "123456"]
@@ -658,12 +659,66 @@ class UnsupportedSsh(Exception):  # noqa: N818
 
 
 # ---------------------------------------------------------------- dispatch
+# --------------------------------------------------------------- OpenPGP
+def openpgp_entries(data: bytes, name: str) -> list[Entry]:
+    """Each primary key and subkey in an OpenPGP key file, keyring (pubring.gpg, secring.gpg) or keybox (pubring.kbx).
+
+    A secret key's material is never read: only whether it is protected by a passphrase (its S2K usage octet)."""
+    try:
+        ring = openpgp.read_keyring(data)
+    except (openpgp.OpenPgpError, IndexError, struct.error, ValueError):
+        return []
+    uids = {rk.key.fingerprint: rk.user_ids for rk in ring if not rk.subkey}
+    out: list[Entry] = []
+    for rk in ring:
+        k = rk.key
+        private = rk.secret
+        purposes: list[str] = []
+        if set(rk.flags) & {"C", "S", "A"} or not rk.flags:
+            purposes += ["sign"] if private else ["verify"]
+        if "E" in rk.flags:
+            purposes += ["decrypt"] if private else ["encrypt"]
+        names = rk.user_ids or uids.get(rk.primary_fingerprint) or []
+        uid = names[0] if names else None
+        who = uid or f"key {rk.primary_fingerprint[-16:]}"
+        label = f"OpenPGP {'subkey of ' if rk.subkey else ''}{who} ({k.fingerprint[-16:]})"
+        extra = {"pgp_fingerprint": k.fingerprint, "pgp_flags": rk.flags or None, **k.extra,
+                 "pgp_user_ids": rk.user_ids[:5] or None,
+                 "pgp_primary_fingerprint": rk.primary_fingerprint if rk.subkey else None,
+                 "revoked": rk.revoked or None}  # fmt: skip
+        if private:
+            extra["passphrase_protected"] = rk.protected
+            if rk.protected is False:
+                extra["in_clear"] = True
+        expired = rk.expires is not None and rk.expires < datetime.now(UTC)
+        out.append(Entry(f"pgp:{k.fingerprint[-16:]}", {
+            "kind": KIND_KEY,
+            "name": label,
+            "algorithm": k.algorithm,
+            "key_size": k.key_size,
+            "curve": k.curve,
+            "key_type": "private-key" if private else "public-key",
+            "purposes": purposes,
+            "created": k.created,
+            "expires": rk.expires,
+            "state": STATE_DEACTIVATED if rk.revoked or expired else STATE_ACTIVE,
+            "exportable": True if private else None,
+            "hardware_backed": False if private else None,
+            "extra": {x: v for x, v in extra.items() if v is not None},
+        }))  # fmt: skip
+    return out
+
+
 def parse(data: bytes, name: str, passwords: list[str] | None = None) -> list[Entry]:
     """Everything recognisable in `data`. `name` is the file name or secret key (used for SSH roles
     and as the display name). `passwords` are tried before the well-known ones."""
     pw = list(dict.fromkeys([*(passwords or []), *WELL_KNOWN_PASSWORDS]))
     if len(data) >= 4 and struct.unpack(">I", data[:4])[0] in (JKS_MAGIC, JCEKS_MAGIC):
         return jks_entries(data, name, pw)
+    if openpgp.looks_like_keyring(data):
+        entries = openpgp_entries(data, name)
+        if entries:
+            return entries
     if b"-----BEGIN " in data:
         return _pem_entries(data, name, pw)
     if wireguard.looks_like_wireguard(data):
@@ -695,7 +750,7 @@ def looks_like_key_material(data: bytes) -> bool:
         return False
     if data[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce") or b"-----BEGIN " in data[:65536]:
         return True
-    if looks_like_pkcs12(data) or wireguard.looks_like_wireguard(data):
+    if looks_like_pkcs12(data) or wireguard.looks_like_wireguard(data) or openpgp.looks_like_keyring(data):
         return True
     try:
         return bool(SSH_LINE.search(data[:8192].decode("utf-8")))

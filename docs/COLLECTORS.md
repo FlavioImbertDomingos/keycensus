@@ -564,7 +564,8 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   recursive: true
   # patterns: [...]                # default: PEM/DER extensions, *.p12 *.pfx *.jks *.jceks *.keystore
   #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
-  #                                # wg*.conf, wireguard/*.conf
+  #                                # wg*.conf, wireguard/*.conf, *.asc, *.gpg, *.pgp, *.kbx,
+  #                                # pubring.*, secring.*, trustedkeys.*
   keystore_passwords:              # tried on PKCS#12, JKS/JCEKS and encrypted PEM keys, then the well-known ones
     - password_env: KAFKA_KEYSTORE_PASSWORD
     - password_vault: secret/data/keystores#payments
@@ -580,6 +581,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
 | `*.pub`, `authorized_keys`, `known_hosts` | Every key, with options, host patterns (hashed ones as `(hashed)`) and `@cert-authority` markers | No |
 | OpenSSH certificates (`*-cert.pub`) | Principals, user or host, validity, the signing CA's fingerprint | No |
 | Hybrid post-quantum SSH keys and certificates (`ssh-mldsa44-ed25519`) | All of the above, as `ML-DSA` 44 with `extra.composite: Ed25519` | No |
+| OpenPGP (`*.asc`, `*.gpg`, `*.pgp`, `pubring.gpg`, `secring.gpg`, `pubring.kbx`) | Each primary key and subkey: algorithm, size or curve (the post-quantum composites included), fingerprint, user IDs, usage flags (certify, sign, encrypt, authenticate), expiry and revocation from the key's own signatures. An exported secret key shows only whether a passphrase protects it; its key material is not read | No |
 | WireGuard (`wg0.conf`, `/etc/wireguard/*.conf`) | The tunnel and each peer (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private key | No |
 
 Private keys become `key` assets marked `exportable: true`, `hardware_backed: false`, `created: null`:

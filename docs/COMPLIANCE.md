@@ -48,7 +48,7 @@ when the config or policy changed, and who read the inventory.
 | Use case in SP 1800-38B (section 3.2.2) | keycensus |
 |---|---|
 | Quantum-vulnerable crypto in code, binaries and dependencies in a CI/CD pipeline | `code` source, the merge request gate (`--fail-on-quantum-increase`), SARIF and the GitLab security report ([CI.md](CI.md)); `crypto-libs` for programs and images; dependencies are on the roadmap |
-| In end-user and server assets and libraries (keystores, key files, executables) | `files`, `crypto-libs`, the macOS and Windows certificate stores; their keystore formats (PKCS#12, Java, PKCS#1, PKCS#8, OpenSSH) are read; OpenPGP key files on disk are on the roadmap |
+| In end-user and server assets and libraries (keystores, key files, executables) | `files`, `crypto-libs`, the macOS and Windows certificate stores; every keystore format its tests C.3 and C.4 use is read: PKCS#12, Java (JKS, JCEKS), PKCS#1, PKCS#8, OpenSSH and OpenPGP |
 | In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Captures (pcap, Zeek logs) are on the roadmap |
 
 ## US federal
