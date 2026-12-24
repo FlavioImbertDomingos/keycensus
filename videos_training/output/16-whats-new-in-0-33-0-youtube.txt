@@ -1,0 +1,17 @@
+KeyCensus training 16: What's new in 0.33.0
+
+KeyCensus 0.33.0: a git source that shows how each repository signs its commits and tags (OpenPGP, SSH including the hybrid ML-DSA key, X.509 from gitsign), month by month, with one asset per signing key and rules for SHA-1 signatures and unsigned commits.
+
+Recorded with KeyCensus 0.33.0.
+
+Chapters
+0:00 Welcome
+0:17 The changes
+0:25 Three signature formats
+0:54 What you get
+1:43 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+The git source: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
