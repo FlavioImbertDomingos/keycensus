@@ -1164,7 +1164,8 @@ Each package and version found is a `library` asset with `extra.does`, `extra.al
 came from, and `extra.pq`: `provides` (a post-quantum library), `yes` (this version has ML-KEM or ML-DSA),
 `upgrade` (a later version does: `pq_from` names it) or `none`. The project the lockfile belongs to (the name
 in `package.json`, `pyproject.toml` or `go.mod`, else the folder; for an SBOM, its `metadata.component`) is the
-asset's consumer, `used_by: app:<name>`, so an application declared under that name links to it.
+asset's consumer (`used_by`, type `application`, id the project name), so an application declared under
+that name links to it.
 
 | Rule | When |
 |---|---|
