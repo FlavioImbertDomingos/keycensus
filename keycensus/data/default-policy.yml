@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.24"         # bump on every change; every scan and finding records it
+version: "2026.12.25"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -115,6 +115,9 @@ rules:
   crypto-library-end-of-support: {enabled: true, severity: high}  # crypto-libs: OpenSSL past upstream support
   crypto-library-no-pq-hybrid:   {enabled: true, severity: low}   # crypto-libs: cannot offer X25519MLKEM768
   crypto-library-pq-not-default: {enabled: true, severity: info}  # crypto-libs: only if enabled or built in
+  crypto-dependency-unmaintained: {enabled: true, severity: medium} # dependencies: a crypto package no longer developed
+  crypto-dependency-pq-upgrade:   {enabled: true, severity: info}  # dependencies: below the version with ML-KEM / ML-DSA
+  crypto-dependency-quantum-vulnerable: {enabled: true, severity: info}  # dependencies: classical public-key only
   ct-unexpected-issuer:      {enabled: true, severity: high}     # CT: a public certificate from a CA you did not list
   ldap-cleartext:            {enabled: true, severity: medium}   # network: LDAP on 389 that refuses StartTLS
   key-reuse-on-renewal:      {enabled: true, severity: low}      # cert-manager rotationPolicy: Never

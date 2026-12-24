@@ -12,6 +12,7 @@ from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
 from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
+from .dependencies import DependenciesCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
 from .git_history import GitCollector
@@ -60,6 +61,7 @@ REGISTRY: dict[str, type[Collector]] = {
         AtallaCollector,
         NetScalerCollector,
         CryptoLibsCollector,
+        DependenciesCollector,
         KeychainCollector,
         WindowsCertStoreCollector,
     )
@@ -84,6 +86,7 @@ DESCRIPTIONS = {
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), chain; HTTP/3",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
+    "dependencies": "Lockfiles and SBOMs: the cryptography packages applications depend on, and their PQ status",
     "git": "Git repositories: how commits and tags are signed (OpenPGP, SSH, X.509) and with which keys",
     "github": "GitHub: members' SSH, SSH signing and GPG keys, and repositories' deploy keys",
     "gitlab": "GitLab: users' SSH and GPG keys, deploy keys, and the instance's SSH key restrictions",

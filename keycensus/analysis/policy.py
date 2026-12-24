@@ -1118,6 +1118,43 @@ def rule_ignore_without_reason(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
 
 
+def rule_crypto_dependency(p: Policy, a: CryptoAsset):
+    """A cryptography package an application depends on: unmaintained, behind its post-quantum release, or
+    offering only classical public-key algorithms."""
+    if a.kind != KIND_LIBRARY or a.source_type != "dependencies":
+        return
+    ex = a.extra or {}
+    where = ", ".join(ex.get("projects") or []) or a.location
+    controls = ["PCI-DSS-4.0:12.3.4", "NIST-SP-800-218:PW.4.1"]
+    if ex.get("unmaintained"):
+        yield _f(p, "crypto-dependency-unmaintained", a, f"{a.name}: the package is no longer maintained",
+                 f"{where} depends on {ex.get('package')} ({ex.get('does')}): {ex['unmaintained']}.",
+                 "Replace the package; its successor is named above. Unmaintained cryptography gets no fixes for "
+                 "new attacks and no post-quantum algorithms.",
+                 controls, default_sev="medium")  # fmt: skip
+    if ex.get("pq") == "upgrade":
+        yield _f(p, "crypto-dependency-pq-upgrade", a,
+                 f"{a.name}: post-quantum algorithms need {ex.get('package')} {ex.get('pq_from')}",
+                 f"{where} uses {ex.get('package')} {ex.get('version')}. {ex.get('pq_note') or ''}".strip(),
+                 f"Upgrade to {ex.get('pq_from')} or later before the code can move to ML-KEM or ML-DSA.",
+                 ["NIST-IR-8547"] + controls, default_sev="info")  # fmt: skip
+    elif ex.get("pq") == "none" and ex.get("public_key") and not ex.get("unmaintained"):
+        algs = (
+            ", ".join(x for x in ex.get("algorithms") or [] if x in _CLASSICAL_PK) or "classical public-key algorithms"
+        )
+        yield _f(p, "crypto-dependency-quantum-vulnerable", a,
+                 f"{a.name} brings only classical public-key algorithms",
+                 f"{where} depends on {ex.get('package')} ({ex.get('does')}), which offers {algs} and, as far "
+                 "as keycensus knows, no ML-KEM or ML-DSA in any version.",
+                 "Note it in the migration plan: the code that uses it will need another library, or this one's "
+                 "post-quantum release when it comes. `keycensus pqc-plan` ranks the applications.",
+                 ["NIST-IR-8547"] + controls, default_sev="info")  # fmt: skip
+
+
+_CLASSICAL_PK = {"RSA", "RSA-PSS", "ECDSA", "EdDSA", "Ed25519", "ECDH", "ECDH-ES", "X25519", "DH", "DSA", "ECC",
+                 "ECIES"}  # fmt: skip
+
+
 def rule_crypto_library(p: Policy, a: CryptoAsset):
     """A crypto library a program carries: past its end of support, or unable to offer post-quantum TLS."""
     if a.kind != KIND_LIBRARY:
@@ -1171,6 +1208,7 @@ RULES: dict[str, Rule] = {
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned
+    "crypto-dependency": rule_crypto_dependency,  # emits crypto-dependency-*
     "opcua": rule_opcua,  # emits opcua-no-security / opcua-deprecated-policy / opcua-cleartext-sign-in
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key

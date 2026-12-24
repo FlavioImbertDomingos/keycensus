@@ -39,6 +39,21 @@
   "markdown": "off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20))",
   "text": "off by default, on with --policy cnsa: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively (CNSA 2.0)"
  },
+ "crypto-dependency-pq-upgrade": {
+  "default": "info",
+  "markdown": "`dependencies` collector: the version in use is older than the first one with ML-KEM or ML-DSA (Bouncy Castle 1.79, pyca/cryptography 49.0.0 …)",
+  "text": "dependencies collector: the version in use is older than the first one with ML-KEM or ML-DSA (Bouncy Castle 1.79, pyca/cryptography 49.0.0 …)"
+ },
+ "crypto-dependency-quantum-vulnerable": {
+  "default": "info",
+  "markdown": "`dependencies` collector: a package that offers classical public-key algorithms and, as far as keycensus knows, no ML-KEM or ML-DSA in any version (JWT libraries, node-forge, pycryptodome …)",
+  "text": "dependencies collector: a package that offers classical public-key algorithms and, as far as keycensus knows, no ML-KEM or ML-DSA in any version (JWT libraries, node-forge, pycryptodome …)"
+ },
+ "crypto-dependency-unmaintained": {
+  "default": "medium",
+  "markdown": "`dependencies` collector: a lockfile or SBOM pins a cryptography package that is no longer developed (pycrypto, crypto-js, `dgrijalva/jwt-go`, `bcprov-jdk15on` …); the finding names its successor",
+  "text": "dependencies collector: a lockfile or SBOM pins a cryptography package that is no longer developed (pycrypto, crypto-js, dgrijalva/jwt-go, bcprov-jdk15on …); the finding names its successor"
+ },
  "crypto-library-end-of-support": {
   "default": "high",
   "markdown": "`crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes",

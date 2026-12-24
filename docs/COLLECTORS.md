@@ -564,7 +564,8 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   recursive: true
   # patterns: [...]                # default: PEM/DER extensions, *.p12 *.pfx *.jks *.jceks *.keystore
   #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
-  #                                # wg*.conf, wireguard/*.conf
+  #                                # wg*.conf, wireguard/*.conf, *.asc, *.gpg, *.pgp, *.kbx,
+  #                                # pubring.*, secring.*, trustedkeys.*
   keystore_passwords:              # tried on PKCS#12, JKS/JCEKS and encrypted PEM keys, then the well-known ones
     - password_env: KAFKA_KEYSTORE_PASSWORD
     - password_vault: secret/data/keystores#payments
@@ -580,6 +581,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
 | `*.pub`, `authorized_keys`, `known_hosts` | Every key, with options, host patterns (hashed ones as `(hashed)`) and `@cert-authority` markers | No |
 | OpenSSH certificates (`*-cert.pub`) | Principals, user or host, validity, the signing CA's fingerprint | No |
 | Hybrid post-quantum SSH keys and certificates (`ssh-mldsa44-ed25519`) | All of the above, as `ML-DSA` 44 with `extra.composite: Ed25519` | No |
+| OpenPGP (`*.asc`, `*.gpg`, `*.pgp`, `pubring.gpg`, `secring.gpg`, `pubring.kbx`) | Each primary key and subkey: algorithm, size or curve (the post-quantum composites included), fingerprint, user IDs, usage flags (certify, sign, encrypt, authenticate), expiry and revocation from the key's own signatures. An exported secret key shows only whether a passphrase protects it; its key material is not read | No |
 | WireGuard (`wg0.conf`, `/etc/wireguard/*.conf`) | The tunnel and each peer (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private key | No |
 
 Private keys become `key` assets marked `exportable: true`, `hardware_backed: false`, `created: null`:
@@ -1130,6 +1132,51 @@ rebuild the image.
 
 Without docker on the scanning host, `images:` is a coverage gap; save the image elsewhere and list the tar
 under `image_archives:`. Only the first platform of a multi-platform index is read.
+
+## `dependencies`: cryptography packages in lockfiles and SBOMs
+
+```yaml
+- name: deps
+  type: dependencies
+  paths: [/srv/git/payments-api, /srv/git]   # repositories or folders: lockfiles are found inside
+  sboms: [sboms/payments-api.cdx.json]        # CycloneDX JSON SBOMs (optional)
+  depth: 6                                    # how far below each path to look
+```
+
+The `code` source sees the crypto calls an application makes; this one sees the cryptography packages it
+pulls in, including ones no call in the repository names directly. Lockfiles and SBOM components are matched
+against a list of cryptography packages, `keycensus/data/crypto-packages.yml`: JWT and JOSE libraries, Bouncy
+Castle, pyca/cryptography, pycryptodome, node-forge, `golang.org/x/crypto`, SSH libraries, and the
+post-quantum libraries (`@noble/post-quantum`, Cloudflare CIRCL, liboqs bindings, RustCrypto `ml-kem` and
+`ml-dsa`).
+
+| Ecosystem | Read from |
+|---|---|
+| npm | `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock` (classic and Berry), `pnpm-lock.yaml` |
+| PyPI | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements*.txt` (pinned with `==`) |
+| Maven | `gradle.lockfile`, `pom.xml` (versions written in the file or its properties) |
+| Go | `go.mod` |
+| NuGet | `packages.lock.json`, `*.csproj` (`PackageReference`) |
+| Cargo | `Cargo.lock` |
+| any | CycloneDX JSON SBOMs, from each component's purl |
+
+Each package and version found is a `library` asset with `extra.does`, `extra.algorithms`, the lockfiles it
+came from, and `extra.pq`: `provides` (a post-quantum library), `yes` (this version has ML-KEM or ML-DSA),
+`upgrade` (a later version does: `pq_from` names it) or `none`. The project the lockfile belongs to (the name
+in `package.json`, `pyproject.toml` or `go.mod`, else the folder; for an SBOM, its `metadata.component`) is the
+asset's consumer, `used_by: app:<name>`, so an application declared under that name links to it.
+
+| Rule | When |
+|---|---|
+| `crypto-dependency-unmaintained` (medium) | the package is no longer developed; the finding names its successor |
+| `crypto-dependency-pq-upgrade` (info) | the version in use predates the package's first post-quantum release |
+| `crypto-dependency-quantum-vulnerable` (info) | the package offers only classical public-key algorithms, in every version keycensus knows of |
+
+Nothing is installed, resolved or fetched. Node's `node_modules`, virtual environments and build folders are
+skipped. A version range in a manifest is not a version, so a project without a lockfile is read only where
+it pins exact versions. In a merge request, `--fail-on-new-rule 'crypto-dependency-*'` stops a change that adds
+one ([CI.md](CI.md)). The list is short on purpose; additions are welcome with a link to the package's release
+notes.
 
 ## `keychain`: macOS Keychain
 

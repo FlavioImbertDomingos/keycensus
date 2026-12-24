@@ -1,0 +1,134 @@
+# Cryptography packages the `dependencies` source recognises, by ecosystem.
+#
+#   does:        what it is for, in a few words
+#   algorithms:  the public-key and other algorithms it brings
+#   public_key:  true when it offers classical public-key cryptography (RSA, ECDSA, EdDSA, ECDH, DH)
+#   pq:          true when it provides ML-KEM, ML-DSA or SLH-DSA itself
+#   pq_from:     the first version with ML-KEM or ML-DSA, where the project has said so (pq_note says how)
+#   unmaintained: why the package should be replaced, when it is no longer developed
+#
+# Only versions a project has published are written here; a package without pq_from has no post-quantum
+# algorithms that keycensus knows of. Corrections welcome, with a link to the release notes.
+
+npm:
+  jsonwebtoken: {does: JWT signing and verification, algorithms: [HMAC, RSA, ECDSA, RSA-PSS], public_key: true}
+  jose: {does: JOSE (JWT, JWS, JWE, JWK), algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES], public_key: true}
+  node-forge: {does: TLS, PKI, PKCS#12 and ciphers in pure JavaScript, algorithms: [RSA, AES, 3DES, SHA-1, MD5], public_key: true}
+  node-rsa: {does: RSA in pure JavaScript, algorithms: [RSA], public_key: true}
+  jsrsasign: {does: RSA, ECDSA, JWT and X.509 in pure JavaScript, algorithms: [RSA, ECDSA, DSA], public_key: true}
+  elliptic: {does: elliptic-curve signatures and key exchange in pure JavaScript, algorithms: [ECDSA, EdDSA, ECDH], public_key: true}
+  "@noble/curves": {does: elliptic-curve signatures and key exchange, algorithms: [ECDSA, EdDSA, ECDH, X25519], public_key: true}
+  "@noble/post-quantum": {does: post-quantum algorithms, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
+  tweetnacl: {does: NaCl box and sign, algorithms: [X25519, Ed25519, XSalsa20-Poly1305], public_key: true}
+  libsodium-wrappers: {does: libsodium for JavaScript, algorithms: [X25519, Ed25519, XChaCha20-Poly1305], public_key: true}
+  openpgp: {does: OpenPGP, algorithms: [RSA, ECDSA, EdDSA, ECDH, AES], public_key: true}
+  ssh2: {does: SSH client and server, algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
+  crypto-js:
+    does: hashes, HMAC and symmetric ciphers in pure JavaScript
+    algorithms: [AES, 3DES, MD5, SHA-1, SHA-256, PBKDF2]
+    public_key: false
+    unmaintained: its author stopped development in 2023 (4.2.0 is the last release); use the Web Crypto API or Node's crypto module
+
+pypi:
+  cryptography:
+    does: the main cryptography library for Python
+    algorithms: [RSA, ECDSA, EdDSA, X25519, DH, AES, ChaCha20-Poly1305]
+    public_key: true
+    pq_from: "49.0.0"
+    pq_note: ML-KEM and ML-DSA with OpenSSL 3.5 or later from 49.0.0; 47 and 48 had them only in builds against AWS-LC or BoringSSL
+  pycryptodome: {does: cryptography primitives (PyCrypto's successor), algorithms: [RSA, DSA, ECC, AES, 3DES, ChaCha20], public_key: true}
+  pycryptodomex: {does: cryptography primitives (PyCrypto's successor, Cryptodome namespace), algorithms: [RSA, DSA, ECC, AES, 3DES, ChaCha20], public_key: true}
+  pycrypto:
+    does: cryptography primitives
+    algorithms: [RSA, DSA, AES, DES, 3DES, ARC4]
+    public_key: true
+    unmaintained: no release since 2.6.1 in 2013, with known vulnerabilities; move to cryptography or pycryptodome
+  pyjwt: {does: JWT signing and verification, algorithms: [HMAC, RSA, ECDSA, EdDSA, RSA-PSS], public_key: true}
+  python-jose: {does: JOSE (JWT, JWS, JWE), algorithms: [HMAC, RSA, ECDSA, AES], public_key: true}
+  ecdsa: {does: ECDSA and EdDSA in pure Python, algorithms: [ECDSA, EdDSA], public_key: true}
+  rsa: {does: RSA in pure Python, algorithms: [RSA], public_key: true}
+  paramiko: {does: SSH client and server, algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
+  pynacl: {does: libsodium for Python, algorithms: [X25519, Ed25519, XSalsa20-Poly1305], public_key: true}
+  pyopenssl: {does: OpenSSL bindings (TLS contexts and X.509), algorithms: [RSA, ECDSA, ECDH], public_key: true}
+  liboqs-python: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
+
+maven:
+  org.bouncycastle:bcprov-jdk18on:
+    does: Bouncy Castle provider
+    algorithms: [RSA, ECDSA, EdDSA, DH, ECDH, AES, ML-KEM, ML-DSA, SLH-DSA]
+    public_key: true
+    pq_from: "1.79"
+    pq_note: ML-KEM, ML-DSA and SLH-DSA as finalised in FIPS 203, 204 and 205 from 1.79
+  org.bouncycastle:bctls-jdk18on:
+    does: Bouncy Castle TLS (JSSE)
+    algorithms: [RSA, ECDSA, ECDH, X25519]
+    public_key: true
+    pq_from: "1.81"
+    pq_note: ML-KEM and hybrid ML-KEM key exchange in TLS from 1.81
+  org.bouncycastle:bcpg-jdk18on: {does: Bouncy Castle OpenPGP, algorithms: [RSA, ECDSA, EdDSA, ECDH], public_key: true}
+  org.bouncycastle:bcprov-jdk15on:
+    does: Bouncy Castle provider (Java 5 to 8 build)
+    algorithms: [RSA, ECDSA, EdDSA, DH, ECDH, AES]
+    public_key: true
+    unmaintained: replaced by bcprov-jdk18on; the jdk15on line stopped at 1.70 in 2021 and has none of the post-quantum standards
+  org.bouncycastle:bcpkix-jdk15on:
+    does: Bouncy Castle PKIX (Java 5 to 8 build)
+    algorithms: [RSA, ECDSA]
+    public_key: true
+    unmaintained: replaced by bcpkix-jdk18on; the jdk15on line stopped at 1.70 in 2021
+  io.jsonwebtoken:jjwt-api: {does: JWT (JJWT), algorithms: [HMAC, RSA, ECDSA, EdDSA, RSA-PSS], public_key: true}
+  io.jsonwebtoken:jjwt-impl: {does: JWT (JJWT), algorithms: [HMAC, RSA, ECDSA, EdDSA, RSA-PSS], public_key: true}
+  io.jsonwebtoken:jjwt: {does: JWT (JJWT, before 0.10 split it up), algorithms: [HMAC, RSA, ECDSA], public_key: true}
+  com.auth0:java-jwt: {does: JWT, algorithms: [HMAC, RSA, ECDSA], public_key: true}
+  com.nimbusds:nimbus-jose-jwt: {does: JOSE and JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES], public_key: true}
+  com.google.crypto.tink:tink: {does: Tink, algorithms: [ECDSA, Ed25519, ECIES, AES-GCM, HPKE], public_key: true}
+  com.jcraft:jsch:
+    does: SSH client
+    algorithms: [RSA, DSA, ECDSA, DH]
+    public_key: true
+    unmaintained: the original JSch has had no release since 0.1.55 in 2018; the maintained fork is com.github.mwiede:jsch
+  com.github.mwiede:jsch: {does: SSH client (maintained JSch fork), algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
+  org.apache.sshd:sshd-core: {does: SSH client and server (Apache MINA SSHD), algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
+
+go:
+  golang.org/x/crypto: {does: Go's extended crypto (ssh, nacl, acme, openpgp and more), algorithms: [RSA, ECDSA, Ed25519, X25519, ChaCha20-Poly1305], public_key: true}
+  github.com/golang-jwt/jwt/v5: {does: JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA, RSA-PSS], public_key: true}
+  github.com/golang-jwt/jwt/v4: {does: JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA, RSA-PSS], public_key: true}
+  github.com/dgrijalva/jwt-go:
+    does: JWT
+    algorithms: [HMAC, RSA, ECDSA]
+    public_key: true
+    unmaintained: archived, with an unfixed audience-check flaw (CVE-2020-26160); continued as github.com/golang-jwt/jwt
+  github.com/go-jose/go-jose/v4: {does: JOSE, algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES], public_key: true}
+  gopkg.in/square/go-jose.v2:
+    does: JOSE
+    algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES]
+    public_key: true
+    unmaintained: moved to github.com/go-jose/go-jose; the square repository is archived
+  github.com/lestrrat-go/jwx/v2: {does: JOSE and JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES], public_key: true}
+  github.com/cloudflare/circl: {does: Cloudflare's post-quantum and elliptic-curve library, algorithms: [ML-KEM, ML-DSA, SLH-DSA, X25519, Ed25519, HPKE], public_key: true, pq: true}
+  github.com/open-quantum-safe/liboqs-go: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
+
+nuget:
+  bouncycastle.cryptography: {does: Bouncy Castle for .NET, algorithms: [RSA, ECDSA, EdDSA, DH, ECDH, AES], public_key: true}
+  portable.bouncycastle:
+    does: Bouncy Castle for .NET (portable build)
+    algorithms: [RSA, ECDSA, DH, ECDH, AES]
+    public_key: true
+    unmaintained: replaced by BouncyCastle.Cryptography; the portable package stopped at 1.9.0
+  system.identitymodel.tokens.jwt: {does: JWT for .NET, algorithms: [HMAC, RSA, ECDSA, RSA-PSS], public_key: true}
+  jose-jwt: {does: JOSE and JWT, algorithms: [HMAC, RSA, ECDSA, AES], public_key: true}
+  nsec.cryptography: {does: libsodium for .NET, algorithms: [X25519, Ed25519, ChaCha20-Poly1305], public_key: true}
+  ssh.net: {does: SSH client, algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
+
+cargo:
+  ring: {does: cryptography primitives (BoringSSL-derived), algorithms: [RSA, ECDSA, Ed25519, X25519, AES-GCM], public_key: true}
+  rsa: {does: RSA in pure Rust, algorithms: [RSA], public_key: true}
+  openssl: {does: OpenSSL bindings, algorithms: [RSA, ECDSA, EdDSA, ECDH, DH, AES], public_key: true}
+  ed25519-dalek: {does: Ed25519 signatures, algorithms: [Ed25519], public_key: true}
+  x25519-dalek: {does: X25519 key exchange, algorithms: [X25519], public_key: true}
+  p256: {does: NIST P-256 (ECDSA, ECDH), algorithms: [ECDSA, ECDH], public_key: true}
+  jsonwebtoken: {does: JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA], public_key: true}
+  ml-kem: {does: ML-KEM (RustCrypto), algorithms: [ML-KEM], public_key: false, pq: true}
+  ml-dsa: {does: ML-DSA (RustCrypto), algorithms: [ML-DSA], public_key: false, pq: true}
+  oqs: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}

@@ -65,6 +65,7 @@ CREDENTIALS = {
     "github": "a token that can list the organization's members (read:org) and read repository settings "
               "(Administration: read) for deploy keys",
     "gitlab": "a read_api token; an administrator's token for every user, deploy key and the SSH key rules",
+    "dependencies": "read access to the repositories' lockfiles and the SBOM files (no network)",
     "git": "git on the PATH and read access to the repositories (no network, no credentials)",
 }  # fmt: skip
 
@@ -303,6 +304,11 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
                        "approve it for the organization if it uses SAML single sign-on")  # fmt: skip
         return Fix("these users' keys could not be read; check the login names, or retry if GitHub rate limited "
                    "the scan (a token raises the limit)")  # fmt: skip
+    if stype == "dependencies":
+        if unavailable:
+            return Fix("the path does not exist; fix paths: or sboms: in the source")
+        return Fix("a lockfile or SBOM could not be parsed; check it is the file its name says (a CycloneDX JSON "
+                   "SBOM for sboms:) and not truncated")  # fmt: skip
     if stype == "git":
         if unavailable:
             return Fix("git is not installed here, or the path holds no repository; install git, fix paths:, or "

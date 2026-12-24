@@ -209,6 +209,12 @@ sources:
     type: opcua
     endpoints: ["plc-gw.plant.example", "opc.tcp://historian:4840/UA/Server"]
 
+  # ---- Cryptography packages in lockfiles and SBOMs (no network): JWT libraries, Bouncy Castle, node-forge ...
+  - name: deps
+    type: dependencies
+    paths: [/srv/git]
+    # sboms: [sboms/payments-api.cdx.json]
+
   # ---- How commits and tags are signed, from local clones or mirrors (no network, no credentials).
   - name: repos
     type: git
