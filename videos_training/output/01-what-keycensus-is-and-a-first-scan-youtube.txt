@@ -2,7 +2,7 @@ KeyCensus training 1: What KeyCensus is, and your first scan
 
 What KeyCensus does, why a cryptographic inventory matters now (PCI DSS 4.0.1 requirement 12.3.3 and the NIST IR 8547 post-quantum dates), how to install it, and a first scan of the demo estate, read line by line.
 
-Recorded with KeyCensus 0.30.0.
+Recorded with KeyCensus 0.31.0.
 
 Chapters
 0:00 Welcome

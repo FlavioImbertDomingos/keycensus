@@ -107,23 +107,30 @@ The code paths are real; only the backends are stand-ins.
 | `vault` | A real HashiCorp Vault dev server with Transit keys and a PKI mount | Exportable key, rotation off, short-lived certificate, AES-128 |
 | `fake-aws` | moto, an AWS API emulator that `boto3` cannot tell apart | Rotation disabled, disabled key, quantum-vulnerable signing keys |
 | `voltage` | A mock export in Voltage's inventory shape | Rotation overdue (800 days), 3DES, software-only keys |
-| `app-certs` | A folder of deliberately flawed PEM files | Expired certificate, one expiring soon, RSA-1024, an orphan private key |
-| `edges` | The mock's HTTPS port, scanned like any TLS endpoint | Self-signed, expiring, hybrid post-quantum key exchange |
+| `app-certs` | A folder of deliberately flawed PEM files, and a site-to-site WireGuard tunnel | Expired certificate, one expiring soon, RSA-1024, an orphan private key; a quantum-vulnerable tunnel where one peer has no preshared key |
+| `edges` | The mock's HTTPS port, and a website whose HTTP/3 lags its TLS (`probe_quic`) | Self-signed, expiring, hybrid post-quantum key exchange on TCP; classical x25519 over QUIC (`quic-key-exchange-differs`) |
+| `plant` | A pretend filling-line controller: an OPC UA server (asyncua) | No security offered, the deprecated Basic256 policy, a quantum-vulnerable key exchange |
 | applications | Two CycloneDX SBOMs and a declared app, linked to the keys above; `payments-api` is tagged as PCI DSS scope with a `risk:` block | The applications table, `unlinked-asset` findings for orphan keys, the PCI DSS scope section, the migration order |
 
 ```
 $ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
 
-assets:   46  (key=34, certificate=11, protocol=1)
-sources:  6/6 complete, 0 partial, 0 failed
-findings: critical=2, high=5, medium=18, low=39, info=50
+assets:   49  (key=31, certificate=13, protocol=5)
+sources:  7/7 complete, 0 partial, 0 failed
+findings: critical=1, high=8, medium=20, low=40, info=53
 
-7 problems to fix now. 2 critical and 5 high. Most serious: Certificate has EXPIRED (legacy.batch, and
-1 more like it); RSA-1024 is below the strong-cryptography minimum (old.reporting, and 1 more like it) ...
+9 problems to fix now. 1 critical and 8 high. Most serious: Certificate has EXPIRED (legacy.batch); RSA-1024
+is below the strong-cryptography minimum (old.reporting, and 1 more like it); Private key file is readable by
+every account on the host (orphan-rsa.key).
+Partly done: 2 of 5 connections checked protect their traffic against future quantum computers. Traffic
+recorded today on the other 3 could be read later.
 
   [critical] legacy.batch — Certificate has EXPIRED
   [high    ] old.reporting — RSA-1024 is below the strong-cryptography minimum
   [high    ] orphan-rsa.key — Private key file is readable by every account on the host
+  [high    ] plant:4840 — OPC UA server accepts sessions with no security and no sign-in
+  [high    ] plant:4840 — OPC UA server offers deprecated Basic256
+  [medium  ] WireGuard wg0 — WireGuard key exchange x25519 is quantum-vulnerable
   ...
 ```
 

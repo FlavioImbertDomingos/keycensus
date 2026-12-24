@@ -2,7 +2,7 @@ KeyCensus training 6: Code, libraries and host certificate stores
 
 Committed private keys and crypto API calls in source code, OpenSSL and other TLS library versions in programs and container images, and the macOS Keychain and Windows certificate stores.
 
-Recorded with KeyCensus 0.30.0.
+Recorded with KeyCensus 0.31.0.
 
 Chapters
 0:00 Welcome

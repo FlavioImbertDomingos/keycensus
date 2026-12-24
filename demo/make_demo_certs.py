@@ -15,13 +15,15 @@ Creates:
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
+import os
 import sys
 from pathlib import Path
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa, x25519
 from cryptography.x509.oid import NameOID
 
 
@@ -125,7 +127,44 @@ def main(out: Path):
             serialization.NoEncryption(),
         )
     )
+    wireguard(out / "wireguard")
     print(f"wrote demo certificates to {out}")
+
+
+def wireguard(d: Path) -> None:
+    """A site-to-site tunnel: one peer with a preshared key, one without (a branch office added later)."""
+
+    def b64(raw: bytes) -> str:
+        return base64.b64encode(raw).decode()
+
+    def public() -> str:
+        k = x25519.X25519PrivateKey.generate().public_key()
+        return b64(k.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw))
+
+    priv = x25519.X25519PrivateKey.generate().private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    d.mkdir(parents=True, exist_ok=True)
+    conf = d / "wg0.conf"
+    conf.write_text(
+        "[Interface]\n"
+        f"PrivateKey = {b64(priv)}\n"
+        "Address = 10.20.0.1/24\n"
+        "ListenPort = 51820\n\n"
+        "[Peer]\n"
+        "# data centre 2\n"
+        f"PublicKey = {public()}\n"
+        f"PresharedKey = {b64(os.urandom(32))}\n"
+        "Endpoint = dc2.demo.bank:51820\n"
+        "AllowedIPs = 10.20.0.2/32, 10.60.0.0/16\n\n"
+        "[Peer]\n"
+        "# branch office, added without a preshared key\n"
+        f"PublicKey = {public()}\n"
+        "Endpoint = branch7.demo.bank:51820\n"
+        "AllowedIPs = 10.20.0.7/32, 192.168.70.0/24\n"
+        "PersistentKeepalive = 25\n"
+    )
+    conf.chmod(0o600)
 
 
 if __name__ == "__main__":

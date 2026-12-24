@@ -25,7 +25,8 @@
 #
 #  Sources in the demo: a real Vault, a SoftHSM token (real PKCS#11),
 #  a faithful AWS KMS mock (moto, real boto3), a mock Voltage export,
-#  a folder of imperfect PEM files, and one TLS endpoint.
+#  a folder of imperfect PEM files and a WireGuard tunnel, two TLS endpoints
+#  (one with HTTP/3 over QUIC), and a plant controller speaking OPC UA.
 # ------------------------------------------------------------------
 
 services:
@@ -121,6 +122,22 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  # A pretend plant controller: an OPC UA server (asyncua) that still offers no security and the
+  # deprecated Basic256 next to Basic256Sha256. Not published on the host; keycensus reaches it as plant:4840.
+  plant:
+    build: ./mock-plant
+    image: keycensus-mock-plant:local
+    pull_policy: build
+    container_name: plant
+
+  # A pretend public website mid-migration: HTTPS on TCP negotiates the hybrid X25519MLKEM768, HTTP/3 on
+  # the same UDP port is still classical. Reached as web:8444 (TCP and UDP); not published on the host.
+  web:
+    build: ./mock-web
+    image: keycensus-mock-web:local
+    pull_policy: build
+    container_name: web
 
   # ---------------- optional: --profile monitoring ----------------
   prometheus:

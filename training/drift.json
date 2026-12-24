@@ -61,9 +61,9 @@
      "deps": [
       {
        "file": "config/keycensus.demo.yml",
-       "first": 8,
+       "first": 9,
        "kind": "lines",
-       "last": 41,
+       "last": 42,
        "sha": "406363a0d3f0bd61"
       }
      ],
@@ -71,31 +71,31 @@
      "text": "This is the demo's configuration file. It names a policy pack, and then lists the sources. Each source has a name you choose, which shows on every asset it finds, a type, and options for that type. Look at the PIN for the HSM: the file holds only the name of an environment variable, pin underscore env, never the PIN itself. That pattern is the same for every credential."
     },
     {
-     "content": "bc9fcd147dd1aeec",
+     "content": "d7211b5a766263c0",
      "deps": [],
      "image": "10-scan-run.png",
      "text": "Now run a scan by hand. Inside the demo container, keycensus scan takes the config file and an output folder. Each source runs on its own, so a broken one is reported and the rest still finish. Then the applications declared in the config are linked to the keys they use, and the output files are written."
     },
     {
-     "content": "76c370becf6ae81c",
+     "content": "812b4f7def5f7e8f",
      "deps": [],
      "image": "11-scan-summary.png",
      "text": "The summary starts with counts: assets by kind, how many are linked to the applications declared in the config, how many no application claims yet, and the sources. Here every source completed in full. That line matters more than it looks: if a source were only partly reached, because a permission was missing for example, it would say partial here, and the report would say what was missed."
     },
     {
-     "content": "76c370becf6ae81c",
+     "content": "812b4f7def5f7e8f",
      "deps": [],
      "image": "12-scan-findings.png",
      "text": "Next, the findings by severity. The policy line names the pack and its version, so every result says which rules produced it. The PCI line counts the assets tagged as being in PCI DSS scope, and warns about any endpoint not yet tagged in or out."
     },
     {
-     "content": "8456672b541f3e0b",
+     "content": "41dd5cef9bf02ac1",
      "deps": [],
      "image": "13-scan-brief.png",
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "45ed4033b4432ed0",
+     "content": "a5d5c09ad990fca2",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, what must move to post-quantum key establishment by the end of 2030, to post-quantum signatures by the end of 2031, and everything by 2035. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -107,7 +107,7 @@
      "text": "These files come out of every scan. The HTML report is for people. The inventory JSON file is the source of truth: every other output can be rendered from it again without rescanning. The CBOM is a CycloneDX cryptographic bill of materials that other tools, such as Dependency-Track, can read. And the CSV file has one row per asset for anyone who prefers a spreadsheet. Episode eleven covers the other outputs you can turn on."
     },
     {
-     "content": "047aafb98959c97c",
+     "content": "159b91bf9517d881",
      "deps": [
       {
        "end": "h2:Post-quantum readiness",
@@ -220,9 +220,9 @@
      "deps": [
       {
        "file": "config/keycensus.demo.yml",
-       "first": 50,
+       "first": 57,
        "kind": "lines",
-       "last": 70,
+       "last": 77,
        "sha": "448c9ce1bf604133"
       }
      ],
@@ -230,12 +230,12 @@
      "text": "The applications block says which application uses which key. Each entry can point at the application's software bill of materials, in CycloneDX or SPDX, which gives its name and version. Owner names the team. The uses list holds selectors: by source and name pattern, by tag, by kind, or by the principal that is allowed to use the key. KeyCensus also links keys automatically when a KMS grant or a Vault policy names the application. Keys nobody claims get an unlinked-asset finding, so you can see what has no owner. Episode ten goes deeper into linking and the CMDB."
     },
     {
-     "content": "5dee6ff64a09d492",
+     "content": "09913db7b579f4cd",
      "deps": [
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "65f05f47909492f4"
+       "sha": "a9eef68bb29c2ce0"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -313,7 +313,7 @@
      "text": "A few things to know. PKCS#11 is a library loaded into the process, so KeyCensus has to run on a host where the vendor's client is installed and registered with the HSM, usually a crypto operations host. Give it a Crypto User role, which can read, never a Crypto Officer. It finds objects and reads their attributes, and it never asks for a key's value, and never wraps or exports anything. One gap is in the standard itself: PKCS#11 has no mandatory creation date, so unless your HSM sets a start date, keys come back without one and get an informational no-creation-date finding. That is a real gap in your records, and worth fixing at the source."
     },
     {
-     "content": "434b6bd1791c545a",
+     "content": "01e400be24c9c2dd",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -612,7 +612,7 @@
      "text": "The files source, also called pem, walks folders and reads every certificate and key format you are likely to meet: PEM and DER, PKCS#12, Java keystores, OpenSSH private and public keys, authorized keys, known hosts and SSH certificates. Keystore passwords come from the same credential references as everything else; a PKCS#12 file without its password is still reported, with its protection. Java keystores store entries readably, so their contents are listed without a password. Key material is never stored."
     },
     {
-     "content": "ac0a2c1da3da5fb6",
+     "content": "3130371d6d9397ca",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -658,7 +658,7 @@
      "text": "For TLS 1.3, KeyCensus finds out whether an endpoint uses classical, hybrid or pure post-quantum key exchange. It sends its own ClientHello and reads the server's first reply, which names the group, and never finishes the handshake. One probe offers what browsers offer, to learn what real clients get today. A second offers only post-quantum groups, to learn what the server supports. A server that supports X25519MLKEM768 but prefers X25519 needs a change to its preference order, not an upgrade, and the finding says so."
     },
     {
-     "content": "1144be79eed16fa5",
+     "content": "4d7550ada7ac36db",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -928,7 +928,7 @@
      "text": "The HTML report is the output most people will see. In this episode we read it from top to bottom, using the demo estate plus a source code repository, an application server's libraries and a CMDB export, so every section has something in it. It is one self-contained file: you can email it, archive it as evidence, or open it from keycensus serve."
     },
     {
-     "content": "a04e4316099b03ce",
+     "content": "03f23603722aa2ad",
      "deps": [
       {
        "end": "h2:At a glance",
@@ -956,7 +956,7 @@
      "text": "At a glance gives the counts: distinct assets, findings by severity, quantum-vulnerable keys and certificates, and how many sources completed. The severity tiles count what is yours to fix, like the summary above. Findings that belong to someone else, such as the operating system vendor, are shown under the tile as plus some number for others to fix, and they link to their own list."
     },
     {
-     "content": "1a31f0a9f8037188",
+     "content": "e67dc85adbdcdc0b",
      "deps": [
       {
        "end": "h3:Migration order",
@@ -984,7 +984,7 @@
      "text": "Migration order ranks applications by Mosca's inequality: how long the data must stay confidential plus how long the move takes, against the years until a quantum computer that matters. Each row says why it ranks where it does, and which values were assumed because nobody declared them. Declare them under the application's risk block and the ranking gets sharper."
     },
     {
-     "content": "f57ee3e5caed8acb",
+     "content": "2b840d889ea26518",
      "deps": [
       {
        "end": "h2:Findings",
@@ -998,7 +998,7 @@
      "text": "The PCI DSS scope section answers two requirements directly. 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect card data in transit; 12.3.3, for the protocols, cipher suites and algorithms in use. Only assets tagged as in scope are listed, and the box at the top says how complete the tagging is: here, an endpoint is not tagged in or out yet, so the scope is not complete. Episode ten covers how to tag."
     },
     {
-     "content": "62582e30644b3959",
+     "content": "3c6871dde4d38af3",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1024,7 +1024,7 @@
      "text": "Below your findings, a folded list holds the ones for someone else to fix: certificates in an operating system trust store, CA bundles shipped inside products, public CAs' own certificates, provider-managed keys, and here, libraries the operating system installed. Each one says whose fix it is and why. You cannot change them yourself; an update or the provider does. Keeping them apart stops them burying what you can act on."
     },
     {
-     "content": "d60e8ee7c52a7346",
+     "content": "43280dca344aff2e",
      "deps": [
       {
        "end": "h2:Assets",
@@ -1038,7 +1038,7 @@
      "text": "Compliance controls touched counts findings per control. It is the page an assessor asks for: which requirements have open findings, and how many. Every control has its framework and a one-line reminder of what it requires."
     },
     {
-     "content": "c6ced7d47b40dc3c",
+     "content": "4c4642bbf69251fe",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1093,7 +1093,7 @@
      "text": "Applications lists each application with its owner, its SBOM, how many assets it uses and its worst finding. The worst finding on any key an application uses is that application's exposure. The line below counts assets no application claims."
     },
     {
-     "content": "bfd1e817a58ebf86",
+     "content": "38e12f9f2db25172",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1106,7 +1106,7 @@
      "text": "Owners from the CMDB shows how the ServiceNow export matched. Here two rows both list the host voltage, so its endpoint and certificate are ambiguous, and KeyCensus lists both candidates with the reason each matched rather than guessing. A person settles it with one line under applications. Below that, the assets nothing matched."
     },
     {
-     "content": "fe48e6b6b13dd6bf",
+     "content": "d4b6d94e8ddac2cf",
      "deps": [
       {
        "end": "h2:Sources",
@@ -1120,7 +1120,7 @@
      "text": "The link helper is for those unclaimed assets. Pick an asset, type its application and owner, and copy the applications entry it writes into your config; the next scan links it. The page only writes text; it changes nothing."
     },
     {
-     "content": "52b55195d46b225f",
+     "content": "90b5f9af7c758be4",
      "deps": [
       {
        "end": "h2:Ignored lines",
@@ -1151,7 +1151,7 @@
      "text": "Every finding in KeyCensus comes from a rule in a policy pack. In this episode you will see what a finding contains, the rules and their severities, how to write your own pack, how to check and compare packs before rolling them out, and how to use a pack as a gate in CI."
     },
     {
-     "content": "df5b0966e9c80770",
+     "content": "9f5fbf8887aa25d1",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1373,7 +1373,7 @@
      "text": "Every key, certificate and endpoint gets a quantum class. Quantum-vulnerable covers RSA, elliptic-curve and Diffie-Hellman at any size. Hybrid is classical plus ML-KEM key exchange: allowed, but temporary. Quantum-safe covers the new standards and strong symmetric crypto. Classically weak is already broken today. And reduced is AES-128 and AES-192, a note for data that must stay secret for decades; NIST does not ask you to move off them, so you can switch that rule off."
     },
     {
-     "content": "1a31f0a9f8037188",
+     "content": "e67dc85adbdcdc0b",
      "deps": [
       {
        "end": "h3:Migration order",
@@ -1547,7 +1547,7 @@
      "text": "Configure the logs under a usage block and they are read on every scan, or read them later against an existing inventory with keycensus usage. Two results matter most. Keys covered by a log but not used in the window are candidates for retirement, with a key-not-used finding. And consumers allowed to use a key that never did are candidates for removing a grant."
     },
     {
-     "content": "eabf21391b79b948",
+     "content": "0813dc88dae66216",
      "deps": [],
      "image": "08-triage.png",
      "text": "Now triage. keycensus triage writes a remediation plan for each asset with a high or critical finding: the asset, its due date, its owner, what uses it, every finding on it, where the same problem appears elsewhere, the steps, and what a scan must show for it to be done. It uses no model and no network; the same scan always gives the same plan."
@@ -1581,19 +1581,19 @@
      "text": "tickets sync is a dry run until you add apply; that flag is the approval. Each finding has a fingerprint, carried as a Jira label or a ServiceNow correlation ID, so a finding never gets two tickets however often the sync runs. A ticket closes only when its finding is gone from a complete scan; after a partial scan it is held, because the scan could not show the fix. KeyCensus creates and closes, and never edits or reassigns, so what people write in a ticket stays theirs."
     },
     {
-     "content": "e207b86c433ee0fc",
+     "content": "19eed1f1c066bc1f",
      "deps": [],
      "image": "11-export.png",
      "text": "For GRC tools, tickets export writes every open finding as CSV, or as an OSCAL plan of action and milestones with stable identifiers, so an assessor's tool can import the same items scan after scan."
     },
     {
-     "content": "04620b2ecb6a8f54",
+     "content": "e6862e2143b69580",
      "deps": [],
      "image": "12-diff.png",
      "text": "Last, change. Scan with a baseline, the previous inventory, and KeyCensus writes a diff. Between these two scans someone removed a private key file, added an RSA-1024 certificate for a partner, and rotated a Vault key. The diff lists assets added, removed and changed, new findings, and resolved ones."
     },
     {
-     "content": "b0a2b52c690de2c5",
+     "content": "ae21a21072ddff1b",
      "deps": [],
      "image": "13-urgency.png",
      "text": "Then it sorts the changes by urgency. A key that disappeared and a new high finding page someone now. A new asset, low findings and a rotation wait for the weekly digest. You can re-map any kind, post page-worthy changes to Slack or Teams through a webhook, or alert on the Prometheus metrics that keycensus serve exports."
@@ -1650,7 +1650,7 @@
      "text": "keycensus upload dtrack sends the CBOM to OWASP Dependency-Track, where it sits next to each application's SBOM. Dependency-Track keeps the history, so you can see an application's cryptography change version by version."
     },
     {
-     "content": "b4985ed437595798",
+     "content": "3e90688849075483",
      "deps": [],
      "image": "05-metrics.png",
      "text": "keycensus serve rescans on an interval and serves Prometheus metrics: findings by rule, severity and source, the quantum-vulnerable ratio, days left to each post-quantum date, scan duration and failures, and changes by urgency. A Grafana dashboard ships in the repository. The report, the CBOM and the inventory are served too, but only with a token, or through your identity provider with OIDC; metrics stay public by default."
@@ -1662,7 +1662,7 @@
      "text": "For evidence, sign the scan. keycensus keygen creates a signing key pair with two algorithms in it: Ed25519, and ML-DSA-65, the post-quantum signature standard. Point signing at the private key and every scan writes a manifest with the hash of each output, signed with both. Add a timestamp authority and the manifest also gets an RFC 3161 timestamp, which proves when the scan ran."
     },
     {
-     "content": "8a07ad0c24115480",
+     "content": "d6f573a05465b172",
      "deps": [],
      "image": "07-verify.png",
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
