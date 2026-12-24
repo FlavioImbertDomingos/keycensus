@@ -117,7 +117,7 @@ $ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
 
 assets:   49  (key=31, certificate=13, protocol=5)
 sources:  7/7 complete, 0 partial, 0 failed
-findings: critical=1, high=8, medium=20, low=40, info=53
+findings: critical=1, high=8, medium=18, low=40, info=53
 
 9 problems to fix now. 1 critical and 8 high. Most serious: Certificate has EXPIRED (legacy.batch); RSA-1024
 is below the strong-cryptography minimum (old.reporting, and 1 more like it); Private key file is readable by
