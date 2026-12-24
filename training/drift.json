@@ -2292,7 +2292,84 @@
     }
    ],
    "title": "KeyCensus training 16: What's new in 0.33.0"
+  },
+  "17": {
+   "segments": [
+    {
+     "content": "064d725b906fbe78",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.34.0. A new source lists the cryptography packages your applications pull in, the files source now reads OpenPGP keys, and the SARIF output follows the common format NIST's NCCoE proposes for discovery tools."
+    },
+    {
+     "content": "390511d531ffa288",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.34.0 ",
+       "sha": "b185253f3eea2c62"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. We'll take the three main changes in turn."
+    },
+    {
+     "content": "612da3118da089aa",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `dependencies`",
+       "sha": "d27e24c618d4c8c3",
+       "upto": "Each package and version found"
+      }
+     ],
+     "image": "03-deps-sources.png",
+     "text": "The code source sees the crypto calls an application makes. The new dependencies source sees the cryptography packages it pulls in, including ones no line of its own code names. It reads lockfiles for npm, Python, Java, Go, .NET and Rust, and CycloneDX SBOMs, and matches them against a list of cryptography packages that ships with KeyCensus."
+    },
+    {
+     "content": "01a869e08afc1c2b",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "Each package and version found",
+       "sha": "01a869e08afc1c2b",
+       "upto": "Nothing is installed"
+      }
+     ],
+     "image": "04-deps-assets.png",
+     "text": "Each match is a library asset, linked to the project it came from, with the algorithms the package brings and whether the version in use has ML-KEM or ML-DSA. If a later version does, the finding names it. A package nobody maintains any more is a medium finding. Only exact versions count, so point it at lockfiles, not at manifests with version ranges."
+    },
+    {
+     "content": "459d3da18dc60f2a",
+     "deps": [],
+     "image": "05-openpgp.png",
+     "text": "The files source now reads OpenPGP keys: exported key files, old style keyrings and GnuPG's keybox. Each primary key and subkey becomes an asset with its algorithm, fingerprint, user IDs, what it may do, and when it expires. For a secret key, only one byte is read, the one that says whether a passphrase protects it, so a key left without one is flagged like any private key in the clear."
+    },
+    {
+     "content": "82c4b9abbc855612",
+     "deps": [
+      {
+       "file": "docs/SARIF.md",
+       "kind": "doc",
+       "section": "## The NCCoE common output format",
+       "sha": "f95d3e18721e62e6"
+      }
+     ],
+     "image": "06-sarif.png",
+     "text": "NIST's National Cybersecurity Center of Excellence proposes a common SARIF profile, so results from several discovery tools can be merged. KeyCensus now follows it: every rule carries its full description and a link, and every result names the algorithm by its OID name and the asset by a unique identifier, such as a certificate's hash or a key's fingerprint. The text GitHub shows is unchanged."
+    },
+    {
+     "content": "6165e7a848ea1248",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "To stop a merge request that adds an unmaintained crypto package, gate on the new rules, as the CI guide shows. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 17: What's new in 0.34.0"
   }
  },
- "recorded_with": "0.33.0"
+ "recorded_with": "0.34.0"
 }

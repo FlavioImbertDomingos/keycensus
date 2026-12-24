@@ -17,13 +17,17 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | SARIF in NCCoE's common output format | implemented | `fullDescription`, `messageStrings`, `helpUri`, `downloadUri`, and `message.id` with the three arguments SP 1800-38B (preliminary draft) defines ([SARIF.md](SARIF.md#the-nccoe-common-output-format)); SSDF tasks on code findings. |
 | OpenPGP key files on disk | implemented | See [Software supply chain and CI](#software-supply-chain-and-ci). |
 | Crypto in language dependencies | implemented | See [Software supply chain and CI](#software-supply-chain-and-ci). |
 
-## Now: 0.33.0, commit and tag signatures
+## Shipped in 0.33.0, commit and tag signatures
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.33.0: how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.34.0: the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.33.0
+keycensus, version 0.34.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -938,6 +938,8 @@ Reads PEM and DER certificates and keys, PKCS#12, JKS and JCEKS keystores, SSH k
 
 From 0.32 it also reads WireGuard configuration files (`wg0.conf` and the other files wg-quick uses). Each tunnel becomes an asset with its peers and whether each one has a preshared key. WireGuard is always Curve25519, so every tunnel gets the quantum key exchange finding; the advice says which peers lack a `PresharedKey`, the symmetric layer WireGuard mixes into the handshake. The interface's private key, held in the clear in the file, gets the usual file checks. Neither it nor any preshared key is kept.
 
+From 0.34 it also reads OpenPGP key files: armored and binary exports (`*.asc`, `*.gpg`, `*.pgp`), keyrings (`pubring.gpg`, `secring.gpg`, `trustedkeys.gpg`) and GnuPG keyboxes (`pubring.kbx`). Each primary key and subkey is an asset with its algorithm, size or curve, fingerprint, user IDs, what it may do (certify, sign, encrypt, authenticate), expiry and revocation. For an exported secret key only one byte is read, the one that says whether a passphrase protects it; a key with none gets the same findings as any private key file in the clear. Add `~/.gnupg` or a release-signing folder to `paths` to include them.
+
 #### TLS, SSH and LDAP endpoints you know about
 
 ```console
@@ -1012,6 +1014,17 @@ Every SSH key, SSH signing key and GPG key your developers have added, and every
 ```
 
 For each repository, KeyCensus counts the commits in the window by how they are signed: unsigned, or by the signing key's algorithm (RSA-4096, Ed25519, ECDSA P-256, the hybrid ML-DSA-44 SSH key), month by month, so a move from RSA to ML-DSA signing shows over time. It reads all three formats git writes: OpenPGP, SSH and X.509 (gitsign and smimesign). Each signing key becomes an asset with the repositories, commits and tags it signed and who used it, and keys in an SSH allowed-signers file are listed even if they never signed. A key that signed over SHA-1 gets `git-signature-weak-hash` (medium); a repository that signs some commits but not others gets `git-commits-unsigned` (info). Signatures are described, not verified, and git runs read-only: no fetch, no hooks, no network.
+
+#### Cryptography packages in dependencies (0.34)
+
+```console
+- name: deps
+  type: dependencies
+  paths: [/srv/git]                 # repositories or folders: lockfiles are found inside
+  sboms: [sboms/payments-api.cdx.json]
+```
+
+The `code` source sees the calls an application makes; this one sees the cryptography packages it pulls in, from lockfiles (npm, Yarn, pnpm, Poetry, uv, Pipfile, pinned requirements, Gradle, POM, go.mod, NuGet, Cargo) and CycloneDX SBOMs. Each match against the package list in `keycensus/data/crypto-packages.yml` is a `library` asset with the algorithms the package brings and whether the version in use has ML-KEM or ML-DSA, linked to the project it came from. A package nobody maintains any more gets `crypto-dependency-unmaintained` (medium); a version older than the package's first post-quantum release gets `crypto-dependency-pq-upgrade` (info), with the version to move to. Only exact versions count: a range such as `cryptography>=42` is skipped, so point it at lockfiles, or try it on your own environment with `pip freeze > /tmp/req/requirements.txt`. Nothing is installed or fetched.
 
 #### Source code
 
@@ -1424,6 +1437,8 @@ jobs:
 ```
 
 Code findings then show on the pull request diff and in the repository's Security tab, at the file and line. The scan must run from the repository root so the paths match. Pin the actions to a commit in your own workflows.
+
+From 0.34 the SARIF file also follows the common output format NIST's NCCoE proposes for discovery tools (SP 1800-38B, preliminary draft). Each rule carries its full description and a link, and each result names the algorithm by its OID name and the asset by a unique identifier, such as the certificate's SHA-256 or the key's fingerprint, so results from several tools can be merged. `docs/SARIF.md` lists every property.
 
 #### Step 3. A scheduled scan of the estate
 
@@ -2080,6 +2095,8 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Merge request gates and GitLab security reports | `docs/CI.md` |
 | Plant networks, OT and OPC UA | `docs/OT.md` |
 | Commit and tag signing | `docs/COLLECTORS.md`, the `git` section |
+| Cryptography packages in dependencies | `docs/COLLECTORS.md`, the `dependencies` section |
+| SARIF and the NCCoE profile | `docs/SARIF.md` |
 | Training videos | `training/README.md` |
 
 ## Module 18. Command cheat sheet
