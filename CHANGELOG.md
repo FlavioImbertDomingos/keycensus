@@ -31,6 +31,10 @@
   - the `code` source did not report `KeyFactory.getInstance` in Java.
 - `ssh-weak-algorithm` covers every key exchange method RFC 9142 says not to use: `rsa1024-sha1`,
   `ecmqv-sha2` and the SHA-1 GSS-API methods, besides the SHA-1 Diffie-Hellman ones.
+- Windows: every file keycensus reads or writes is UTF-8. It used the system's code page before, so on Windows
+  `scan --baseline` failed writing `diff.md` and `review.md` (their arrows and dashes are not in cp1252), and a
+  config, policy pack or export with non-ASCII text could fail to load. A test now checks every text read and
+  write in the package; the NCCoE Windows job found it.
 - `tls-no-forward-secrecy` and `tls-weak-cipher` read IANA cipher suite names (`TLS_RSA_WITH_...`,
   `TLS_RSA_WITH_DES_CBC_SHA`) as well as OpenSSL's, as captures and Zeek report them.
 - `--offline` accepts the `dependencies` source, which reads only files.

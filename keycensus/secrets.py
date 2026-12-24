@@ -124,7 +124,7 @@ def resolve(options: dict[str, Any], key: str, owner: str = "", required: bool =
             p = Path(ref)
             if not p.exists():
                 raise SecretError(f"{where}{key}_file {p} does not exist")
-            return p.read_text().strip()
+            return p.read_text(encoding="utf-8").strip()
         try:
             return _cached(f"{backend}:{ref}", lambda b=backend, r=ref: _FETCH[b](r))
         except SecretError:
@@ -181,7 +181,7 @@ def _cfg_value(cfg: dict[str, Any], key: str, what: str, inline: bool) -> str | 
         p = Path(str(cfg[f"{key}_file"]))
         if not p.exists():
             raise SecretError(f"Vault {what}: {key}_file {p} does not exist")
-        return p.read_text().strip()
+        return p.read_text(encoding="utf-8").strip()
     if cfg.get(key) is not None:
         if not inline:
             raise SecretError(f"Vault {what}: {key} must come from {key}_env or {key}_file, not the config file")
@@ -195,14 +195,14 @@ def _login(s: requests.Session, url: str, cfg: dict[str, Any]) -> tuple[str, flo
     if auth == "token":
         token = os.environ.get(str(cfg.get("token_env", "VAULT_TOKEN")))
         if not token and cfg.get("token_file"):
-            token = Path(str(cfg["token_file"])).read_text().strip()
+            token = Path(str(cfg["token_file"])).read_text(encoding="utf-8").strip()
         if not token:
             raise SecretError("Vault auth: token, but no token in token_env / token_file / $VAULT_TOKEN")
         return token, None
     if auth == "kubernetes":
         jwt_path = str(cfg.get("jwt_file", "/var/run/secrets/kubernetes.io/serviceaccount/token"))
         mount = str(cfg.get("mount", "kubernetes")).strip("/")
-        body = {"role": cfg.get("role", "keycensus"), "jwt": Path(jwt_path).read_text().strip()}
+        body = {"role": cfg.get("role", "keycensus"), "jwt": Path(jwt_path).read_text(encoding="utf-8").strip()}
     elif auth == "approle":
         mount = str(cfg.get("mount", "approle")).strip("/")
         role_id = _cfg_value(cfg, "role_id", "approle role_id", inline=True)  # an identifier, not a secret

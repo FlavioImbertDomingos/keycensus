@@ -205,7 +205,7 @@ class AtallaCollector(Collector):
         path = self.opt.get("key_inventory")
         if not path:
             return []
-        text = Path(path).expanduser().read_text()
+        text = Path(path).expanduser().read_text(encoding="utf-8")
         data = json.loads(text) if str(path).endswith(".json") else yaml.safe_load(text)
         if isinstance(data, dict):
             data = data.get("keys") or []

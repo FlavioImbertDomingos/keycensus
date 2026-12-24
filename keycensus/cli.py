@@ -168,7 +168,7 @@ def scan(
     written: list[str] = []
     for fmt in formats:
         _, filename = FORMATS[fmt]
-        (out / filename).write_text(render_format(fmt, inv, cbom_version or config.cbom_version))
+        (out / filename).write_text(render_format(fmt, inv, cbom_version or config.cbom_version), encoding="utf-8")
         written.append(filename)
         click.echo(f"wrote {out / filename}", err=True)
 
@@ -254,15 +254,16 @@ def scan(
 
         d = diff_inventories(baseline, inv)
         classified = classify(d, config.change_urgency)
-        (out / "diff.json").write_text(render_json(d))
-        (out / "diff.md").write_text(render_markdown(d))
+        (out / "diff.json").write_text(render_json(d), encoding="utf-8")
+        (out / "diff.md").write_text(render_markdown(d), encoding="utf-8")
         after_dict = inv.to_dict()
         (out / "review.md").write_text(
-            review.render(baseline, after_dict, d, fail_on_new_rule, fail_on_quantum_increase)
+            review.render(baseline, after_dict, d, fail_on_new_rule, fail_on_quantum_increase), encoding="utf-8"
         )
         (out / "changes.json").write_text(
             _json.dumps({"summary": summarize(classified), "changes": [c.to_dict() for c in classified]},
-                        indent=2, default=str) + "\n"
+                        indent=2, default=str) + "\n",
+            encoding="utf-8",
         )  # fmt: skip
         written += ["diff.json", "diff.md", "changes.json", "review.md"]
         click.echo(f"wrote {out / 'diff.json'}, diff.md, changes.json and review.md", err=True)
@@ -310,7 +311,9 @@ def scan(
         if redact_map:
             import json as _json
 
-            Path(redact_map).write_text(_json.dumps({v: k for k, v in sorted(mapping.items())}, indent=2) + "\n")
+            Path(redact_map).write_text(
+                _json.dumps({v: k for k, v in sorted(mapping.items())}, indent=2) + "\n", encoding="utf-8"
+            )
             os.chmod(redact_map, 0o600)
     meta = _manifest_meta(config, policy_path, inv)
     if offline:
@@ -463,7 +466,7 @@ def init(ctx, output_path, source_types, assume_yes, force, run_first_scan, out_
             answers[q.key] = value
         blocks.append(setup.source_block(t, name, answers))
 
-    out.write_text(setup.render_config(blocks))
+    out.write_text(setup.render_config(blocks), encoding="utf-8")
     click.echo(f"\nwrote {out}")
     try:
         config = load(out)
@@ -657,7 +660,7 @@ def doctor(config_path, inventory_path, names, as_json, verbose):
     if bool(config_path) == bool(inventory_path):
         raise click.UsageError("give either --config (run the sources) or --inventory (explain an earlier scan)")
     if inventory_path:
-        records = json.loads(Path(inventory_path).read_text()).get("sources") or []
+        records = json.loads(Path(inventory_path).read_text(encoding="utf-8")).get("sources") or []
         if names:
             records = [r for r in records if r.get("name") in names]
     else:
@@ -825,7 +828,7 @@ def diff(before, after, fmt, output, fail_on_new, fail_on_new_rule, fail_on_quan
     else:
         text = RENDERERS[fmt](d)
     if output:
-        Path(output).write_text(text)
+        Path(output).write_text(text, encoding="utf-8")
         click.echo(f"wrote {output}", err=True)
     else:
         click.echo(text.rstrip())
@@ -900,7 +903,7 @@ def link(config_path, inventory_path, output_dir, formats, policy_path, sboms, c
     out.mkdir(parents=True, exist_ok=True)
     for fmt in formats:
         _, filename = FORMATS[fmt]
-        (out / filename).write_text(render_format(fmt, inv, cbom_version or config.cbom_version))
+        (out / filename).write_text(render_format(fmt, inv, cbom_version or config.cbom_version), encoding="utf-8")
         click.echo(f"wrote {out / filename}", err=True)
     click.echo("")
     for row in impact(inv):
@@ -950,7 +953,7 @@ def usage(config_path, inventory_path, log_specs, window_days, output_dir, forma
     version = cbom_version or (config.cbom_version if config else "1.6")
     for fmt in formats:
         _, filename = FORMATS[fmt]
-        (out / filename).write_text(render_format(fmt, inv, version))
+        (out / filename).write_text(render_format(fmt, inv, version), encoding="utf-8")
         click.echo(f"wrote {out / filename}", err=True)
     click.echo("")
     for lg in (inv.usage or {}).get("logs") or []:
@@ -992,7 +995,7 @@ def upload_dtrack(url, api_key_env, api_key_file, cbom_path, project, project_ve
 
     from .dtrack import DependencyTrack, DependencyTrackError
 
-    api_key = Path(api_key_file).read_text().strip() if api_key_file else os.environ.get(api_key_env)
+    api_key = Path(api_key_file).read_text(encoding="utf-8").strip() if api_key_file else os.environ.get(api_key_env)
     if not api_key:
         raise click.ClickException(f"no API key: set {api_key_env} or pass --api-key-file")
     dt = DependencyTrack(url, api_key, verify_tls=not insecure)
@@ -1058,7 +1061,7 @@ def actions_propose(config_path, inventory_path, rule_id, asset_id):
 
     try:
         settings, audit = _actions_ctx(config_path)
-        d = _json.loads(Path(inventory_path).read_text())
+        d = _json.loads(Path(inventory_path).read_text(encoding="utf-8"))
         pairs = [(rule_id, asset_id)] if rule_id or asset_id else [
             (f["rule_id"], f["asset_id"]) for _, f, _ in candidates(d, settings)]  # fmt: skip
         if (rule_id is None) != (asset_id is None):
@@ -1222,7 +1225,7 @@ def tickets_sync(config_path, inventory_path, apply, fmt):
         config = load(config_path)
         if not config.tickets:
             raise click.ClickException(f"{config_path} has no tickets: block (docs/TICKETS.md)")
-        d = _json.loads(Path(inventory_path).read_text())
+        d = _json.loads(Path(inventory_path).read_text(encoding="utf-8"))
         audit = AuditLog.from_config(config.audit) if config.audit else None
         res = sync(d, config.tickets, apply=apply, audit=audit)
     except (ConfigError, TicketError, SecretError, OSError, ValueError) as exc:
@@ -1276,13 +1279,13 @@ def tickets_export(inventory_path, fmt, min_severity, fix_owner, output):
     from .tickets import dumps_oscal, export_csv, export_oscal
 
     try:
-        d = _json.loads(Path(inventory_path).read_text())
+        d = _json.loads(Path(inventory_path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
     text = (export_csv(d, min_severity, fix_owner) if fmt == "csv"
             else dumps_oscal(export_oscal(d, min_severity, fix_owner)))  # fmt: skip
     if output:
-        Path(output).write_text(text)
+        Path(output).write_text(text, encoding="utf-8")
         click.echo(f"wrote {output}", err=True)
     else:
         click.echo(text.rstrip())
@@ -1315,13 +1318,13 @@ def pqc_plan(inventory_path, crqc_year, fmt, output):
     from .model import Inventory
 
     try:
-        inv = Inventory.from_dict(_json.loads(Path(inventory_path).read_text()))
+        inv = Inventory.from_dict(_json.loads(Path(inventory_path).read_text(encoding="utf-8")))
     except (OSError, ValueError) as exc:
         raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
     p = plan(inv, today=inv.generated_at.date(), crqc_year=crqc_year)
     text = _json.dumps(p, indent=2) + "\n" if fmt == "json" else render_text(p)
     if output:
-        Path(output).write_text(text)
+        Path(output).write_text(text, encoding="utf-8")
         click.echo(f"wrote the migration order for {len(p['applications'])} application(s) to {output}", err=True)
     else:
         click.echo(text.rstrip())
@@ -1360,7 +1363,7 @@ def triage(inventory_path, asset_ids, min_severity, top, everyone, fmt, output):
     from .triage import TriageError, plan_for, queue, render_markdown
 
     try:
-        d = _json.loads(Path(inventory_path).read_text())
+        d = _json.loads(Path(inventory_path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
     try:
@@ -1369,7 +1372,7 @@ def triage(inventory_path, asset_ids, min_severity, top, everyone, fmt, output):
         raise click.ClickException(str(exc)) from exc
     text = _json.dumps(plans, indent=2, default=str) + "\n" if fmt == "json" else render_markdown(plans)
     if output:
-        Path(output).write_text(text)
+        Path(output).write_text(text, encoding="utf-8")
         click.echo(f"wrote {len(plans)} plan(s) to {output}", err=True)
     else:
         click.echo(text.rstrip())
@@ -1468,7 +1471,7 @@ def audit_verify(path, hmac_key_env, hmac_key_file):
 
     key = None
     if hmac_key_file:
-        key = Path(hmac_key_file).read_text().strip().encode()
+        key = Path(hmac_key_file).read_text(encoding="utf-8").strip().encode()
     elif hmac_key_env:
         val = os.environ.get(hmac_key_env)
         if not val:

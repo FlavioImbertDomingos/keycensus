@@ -88,7 +88,7 @@ def read_codeowners(root: Path) -> list[tuple[re.Pattern, list[str]]]:
     else:
         return []
     rules = []
-    for raw in path.read_text(errors="replace").splitlines():
+    for raw in path.read_text(errors="replace", encoding="utf-8").splitlines():
         line = raw.split(" #", 1)[0].strip()
         if not line or line.startswith("#"):
             continue

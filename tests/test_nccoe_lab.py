@@ -24,6 +24,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import ssl
 import subprocess
@@ -61,9 +62,10 @@ def need(*tools: str) -> dict[str, str]:
 
 
 def need_openssl3(path: str) -> None:
-    """genpkey's DH groups, X448 and -traditional are OpenSSL 3; macOS's /usr/bin/openssl is LibreSSL."""
+    """genpkey's DH groups, X448 and -traditional need OpenSSL 3 or later; macOS's /usr/bin/openssl is LibreSSL."""
     out = subprocess.run([path, "version"], capture_output=True, text=True).stdout
-    if not out.startswith("OpenSSL 3"):
+    m = re.match(r"OpenSSL (\d+)\.", out)
+    if not m or int(m.group(1)) < 3:
         if REQUIRE:
             pytest.fail(f"KEYCENSUS_REQUIRE_LAB_TOOLS is set and {path} is {out.strip() or 'not OpenSSL'}")
         pytest.skip(f"needs OpenSSL 3, not {out.strip()}")

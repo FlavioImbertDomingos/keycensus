@@ -102,7 +102,7 @@ class Policy:
     # ------------------------------------------------------------ loading
     @classmethod
     def default(cls) -> Policy:
-        return cls(yaml.safe_load(builtin_packs()["default"].read_text()))
+        return cls(yaml.safe_load(builtin_packs()["default"].read_text(encoding="utf-8")))
 
     @classmethod
     def load(cls, path: str | Path | None) -> Policy:
@@ -113,10 +113,10 @@ class Policy:
         if ref == "default":
             return cls.default()
         if ref in packs and not Path(ref).exists():
-            override, source = yaml.safe_load(packs[ref].read_text()) or {}, f"builtin:{ref}"
+            override, source = yaml.safe_load(packs[ref].read_text(encoding="utf-8")) or {}, f"builtin:{ref}"
         else:
             try:
-                with open(ref) as fh:
+                with open(ref, encoding="utf-8") as fh:
                     override = yaml.safe_load(fh) or {}
             except FileNotFoundError:
                 raise PolicyError(f"no policy file {ref}, and no built-in pack of that name "

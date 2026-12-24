@@ -259,7 +259,7 @@ class Queue:
 
     def read(self, kind: str, rid: str) -> dict[str, Any] | None:
         p = self._p(kind, rid)
-        return json.loads(p.read_text()) if p.is_file() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
     def write(self, kind: str, rid: str, body: dict[str, Any], exclusive: bool = True) -> Path:
         p = self._p(kind, rid)
@@ -405,7 +405,7 @@ def _ran_in_audit(audit: Any, rid: str) -> str | None:
     path = getattr(audit, "path", None)
     if not path or not Path(path).is_file():
         return None
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         try:
             e = json.loads(line)
         except ValueError:
