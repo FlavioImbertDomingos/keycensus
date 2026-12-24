@@ -73,7 +73,11 @@ def need_openssl3(path: str) -> None:
 
 def run(*cmd, **kw):
     env = {**os.environ, "JAVA_TOOL_OPTIONS": ""}
-    return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, env=env, **kw)
+    try:
+        return subprocess.run([str(c) for c in cmd], check=True, capture_output=True, env=env, **kw)
+    except subprocess.CalledProcessError as exc:  # say what the tool said, not only its exit status
+        err = (exc.stderr or b"").decode("utf-8", "replace").strip()
+        raise AssertionError(f"{' '.join(str(c) for c in cmd)} exited {exc.returncode}: {err}") from None
 
 
 def quantum_rules(assets) -> dict[str, set[str]]:
@@ -276,9 +280,10 @@ def make_keystores(d: Path) -> dict[str, list[tuple[str, str, int | None]]]:
     run(sk, "-q", "-t", "ed25519", "-N", "lab pass", "-f", d / "id_ed25519_protected")
     want["id_ed25519_protected"] = [("key", "Ed25519", 256)]
     base = "/tmp" if os.name != "nt" and Path("/tmp").is_dir() else None  # gpg-agent's socket path is short
-    home = Path(tempfile.mkdtemp(prefix="g", dir=base))
+    home = Path(tempfile.mkdtemp(prefix="g", dir=base)).resolve()  # resolve: no RUNNER~1 short names on Windows
     home.chmod(0o700)
-    gp = [g, "--homedir", home, "--batch", "--pinentry-mode", "loopback", "--passphrase", ""]
+    # Git for Windows' gpg is an MSYS program: it takes C:/Users/... but not every backslash path
+    gp = [g, "--homedir", home.as_posix(), "--batch", "--pinentry-mode", "loopback", "--passphrase", ""]
     try:
         for uid, algo in (("Lab RSA <rsa@lab.test>", "rsa3072"), ("Lab Ed25519 <ed@lab.test>", "ed25519"),
                           ("Lab P-256 <p256@lab.test>", "nistp256")):  # fmt: skip
@@ -287,7 +292,9 @@ def make_keystores(d: Path) -> dict[str, list[tuple[str, str, int | None]]]:
         (d / "lab-secret.gpg").write_bytes(run(*gp, "--export-secret-keys").stdout)
     finally:
         if shutil.which("gpgconf"):
-            subprocess.run([shutil.which("gpgconf"), "--homedir", str(home), "--kill", "all"], capture_output=True)
+            subprocess.run(
+                [shutil.which("gpgconf"), "--homedir", home.as_posix(), "--kill", "all"], capture_output=True
+            )
         shutil.rmtree(home, ignore_errors=True)
     pgp = [("key", "RSA", 3072), ("key", "Ed25519", 256), ("key", "EC", 256)]
     want["lab-public.asc"], want["lab-secret.gpg"] = pgp, pgp
