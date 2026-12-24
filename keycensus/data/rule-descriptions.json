@@ -1,0 +1,327 @@
+{
+ "adcs-template-weak-key-size": {
+  "default": "medium",
+  "markdown": "an AD CS CA publishes a template whose minimum key size is weak by the `weak-key-size` test",
+  "text": "an AD CS CA publishes a template whose minimum key size is weak by the weak-key-size test"
+ },
+ "cert-expired": {
+  "default": "critical",
+  "markdown": "notAfter in the past",
+  "text": "notAfter in the past"
+ },
+ "cert-expiring-critical": {
+  "default": "high",
+  "markdown": "< `expiring_critical_days` (7)",
+  "text": "< expiring_critical_days (7)"
+ },
+ "cert-expiring-soon": {
+  "default": "medium",
+  "markdown": "< `expiring_soon_days` (30)",
+  "text": "< expiring_soon_days (30)"
+ },
+ "cert-long-validity": {
+  "default": "info",
+  "markdown": "end-entity validity > `max_validity_days`; CA certificates are exempt. The default follows the CA/B Forum limits for public TLS by issue date: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. keycensus cannot always tell a private CA from a public one, so give one number (`max_validity_days: 365`) if yours issues for longer",
+  "text": "end-entity validity > max_validity_days; CA certificates are exempt. The default follows the CA/B Forum limits for public TLS by issue date: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. keycensus cannot always tell a private CA from a public one, so give one number (max_validity_days: 365) if yours issues for longer"
+ },
+ "cert-self-signed": {
+  "default": "info",
+  "markdown": "subject == issuer (not Vault PKI roots)",
+  "text": "subject == issuer (not Vault PKI roots)"
+ },
+ "chrome-p256-ca": {
+  "default": "high, critical from the earliest date that applies",
+  "markdown": "a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA ([CHROME-P256.md](CHROME-P256.md))",
+  "text": "a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA (CHROME-P256.md)"
+ },
+ "cnsa-not-compliant": {
+  "default": "medium (low for CNSA 1.0), high after the category's date",
+  "markdown": "off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20))",
+  "text": "off by default, on with --policy cnsa: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively (CNSA 2.0)"
+ },
+ "crypto-library-end-of-support": {
+  "default": "high",
+  "markdown": "`crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes",
+  "text": "crypto-libs collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes"
+ },
+ "crypto-library-no-pq-hybrid": {
+  "default": "low",
+  "markdown": "`crypto-libs` collector: a library version that cannot offer post-quantum hybrid key exchange (OpenSSL before 3.5, Go before 1.24, NSS before 3.105, Mbed TLS)",
+  "text": "crypto-libs collector: a library version that cannot offer post-quantum hybrid key exchange (OpenSSL before 3.5, Go before 1.24, NSS before 3.105, Mbed TLS)"
+ },
+ "crypto-library-pq-not-default": {
+  "default": "info",
+  "markdown": "`crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown",
+  "text": "crypto-libs collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown"
+ },
+ "ct-unexpected-issuer": {
+  "default": "high",
+  "markdown": "`ct` collector: a public certificate from a CA not in `expected_issuers`",
+  "text": "ct collector: a public certificate from a CA not in expected_issuers"
+ },
+ "deprecated-signature-hash": {
+  "default": "high",
+  "markdown": "certificate signed with MD5/SHA-1",
+  "text": "certificate signed with MD5/SHA-1"
+ },
+ "git-commits-unsigned": {
+  "default": "info",
+  "markdown": "a repository with signed commits also has unsigned commits in the window",
+  "text": "a repository with signed commits also has unsigned commits in the window"
+ },
+ "git-signature-weak-hash": {
+  "default": "medium",
+  "markdown": "a git signing key signed commits or tags over SHA-1, MD5 or RIPEMD-160",
+  "text": "a git signing key signed commits or tags over SHA-1, MD5 or RIPEMD-160"
+ },
+ "hardcoded-private-key": {
+  "default": "critical",
+  "markdown": "`code` collector: a private key or keystore in the source tree (keys under test paths are flagged in the detail). For these keys `key-exportable`, `key-software-backed` and `no-creation-date` are not raised: this finding covers them",
+  "text": "code collector: a private key or keystore in the source tree (keys under test paths are flagged in the detail). For these keys key-exportable, key-software-backed and no-creation-date are not raised: this finding covers them"
+ },
+ "hsm-mfk-mismatch": {
+  "default": "critical",
+  "markdown": "`atalla`: a unit whose MFK is not the one most of its fleet holds (every unit when no MFK has a majority), or not `expect_mfk_check`",
+  "text": "atalla: a unit whose MFK is not the one most of its fleet holds (every unit when no MFK has a majority), or not expect_mfk_check"
+ },
+ "hsm-pending-mfk": {
+  "default": "medium",
+  "markdown": "`atalla`: a pending MFK is loaded, an MFK change under way or abandoned",
+  "text": "atalla: a pending MFK is loaded, an MFK change under way or abandoned"
+ },
+ "hsm-self-test-failed": {
+  "default": "critical",
+  "markdown": "`atalla`: `9A CRYPTO` did not answer PASS",
+  "text": "atalla: 9A CRYPTO did not answer PASS"
+ },
+ "hybrid-key-exchange": {
+  "default": "info",
+  "markdown": "TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary",
+  "text": "TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary"
+ },
+ "ignore-without-reason": {
+  "default": "low",
+  "markdown": "`code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it",
+  "text": "code collector, off by default: a keycensus:ignore marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it"
+ },
+ "ike-weak-algorithm": {
+  "default": "high",
+  "markdown": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers",
+  "text": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers"
+ },
+ "key-exportable": {
+  "default": "medium",
+  "markdown": "extractable / exportable / imported material",
+  "text": "extractable / exportable / imported material"
+ },
+ "key-not-active": {
+  "default": "info",
+  "markdown": "state is disabled / pending deletion / destroyed",
+  "text": "state is disabled / pending deletion / destroyed"
+ },
+ "key-not-used": {
+  "default": "info",
+  "markdown": "an active key that an audit log covers has had no successful call in the window ([OBSERVED-USE.md](OBSERVED-USE.md))",
+  "text": "an active key that an audit log covers has had no successful call in the window (OBSERVED-USE.md)"
+ },
+ "key-reuse-on-renewal": {
+  "default": "low",
+  "markdown": "`kubernetes` collector: a cert-manager Certificate with `privateKey.rotationPolicy: Never`",
+  "text": "kubernetes collector: a cert-manager Certificate with privateKey.rotationPolicy: Never"
+ },
+ "key-software-backed": {
+  "default": "low",
+  "markdown": "`hardware_backed: false` with a protective purpose",
+  "text": "hardware_backed: false with a protective purpose"
+ },
+ "keystore-weak-protection": {
+  "default": "medium",
+  "markdown": "JKS or JCEKS; PKCS#12 with RC2, RC4, DES or 3DES, a SHA-1/MD5 MAC or under 1000 MAC iterations; or a keystore that opens with no password or a well-known one",
+  "text": "JKS or JCEKS; PKCS#12 with RC2, RC4, DES or 3DES, a SHA-1/MD5 MAC or under 1000 MAC iterations; or a keystore that opens with no password or a well-known one"
+ },
+ "ldap-cleartext": {
+  "default": "medium",
+  "markdown": "`network` collector: an LDAP server on 389 that refuses StartTLS",
+  "text": "network collector: an LDAP server on 389 that refuses StartTLS"
+ },
+ "networking": {
+  "default": "2026",
+  "markdown": "Traditional networking equipment (VPNs, routers)",
+  "text": "Traditional networking equipment (VPNs, routers)"
+ },
+ "niche": {
+  "default": "2030",
+  "markdown": "Niche equipment",
+  "text": "Niche equipment"
+ },
+ "no-creation-date": {
+  "default": "info",
+  "markdown": "key has no created/rotated timestamp",
+  "text": "key has no created/rotated timestamp"
+ },
+ "opcua-cleartext-sign-in": {
+  "default": "high",
+  "markdown": "OPC UA server takes user names and passwords on an endpoint with no security, and the token policy does not encrypt them",
+  "text": "OPC UA server takes user names and passwords on an endpoint with no security, and the token policy does not encrypt them"
+ },
+ "opcua-deprecated-policy": {
+  "default": "high",
+  "markdown": "OPC UA server offers Basic128Rsa15 or Basic256 (RSA PKCS#1 v1.5, SHA-1)",
+  "text": "OPC UA server offers Basic128Rsa15 or Basic256 (RSA PKCS#1 v1.5, SHA-1)"
+ },
+ "opcua-no-security": {
+  "default": "high",
+  "markdown": "OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption",
+  "text": "OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption"
+ },
+ "os": {
+  "default": "2027",
+  "markdown": "Operating systems",
+  "text": "Operating systems"
+ },
+ "p256-private-root": {
+  "default": "info",
+  "markdown": "a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it",
+  "text": "a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it"
+ },
+ "private-key-copied": {
+  "default": "medium",
+  "markdown": "the same private key (same public key) in more than one place: files, keystores, secrets, code. One finding per copy, naming the others; a copy outside an HSM that holds the same key says so. Keys whose public half cannot be read (encrypted, locked, non-exportable) cannot be matched",
+  "text": "the same private key (same public key) in more than one place: files, keystores, secrets, code. One finding per copy, naming the others; a copy outside an HSM that holds the same key says so. Keys whose public half cannot be read (encrypted, locked, non-exportable) cannot be matched"
+ },
+ "private-key-no-passphrase": {
+  "default": "medium",
+  "markdown": "`pem` / `files` collector: a private key with no passphrase in a home directory or a git working tree, or an SSH user key with none. Any program running as that user can use it, AI coding agents included. Server keys in system folders are left out: the service has to read them unattended",
+  "text": "pem / files collector: a private key with no passphrase in a home directory or a git working tree, or an SSH user key with none. Any program running as that user can use it, AI coding agents included. Server keys in system folders are left out: the service has to read them unattended"
+ },
+ "private-key-world-readable": {
+  "default": "high",
+  "markdown": "`pem` / `files` collector: a private key file every account on the host can read (the file is o+r and every directory above it is o+x; ACLs are not read)",
+  "text": "pem / files collector: a private key file every account on the host can read (the file is o+r and every directory above it is o+x; ACLs are not read)"
+ },
+ "quantum-reduced": {
+  "default": "info",
+  "markdown": "AES-128/192, short HMAC (margin note; NIST keeps AES-128/192)",
+  "text": "AES-128/192, short HMAC (margin note; NIST keeps AES-128/192)"
+ },
+ "quantum-vulnerable": {
+  "default": "low",
+  "markdown": "RSA/EC/DH/Ed used for signatures, or any certificate",
+  "text": "RSA/EC/DH/Ed used for signatures, or any certificate"
+ },
+ "quantum-vulnerable-encryption": {
+  "default": "medium",
+  "markdown": "RSA/EC/DH **key** used to encrypt/wrap/derive",
+  "text": "RSA/EC/DH **key** used to encrypt/wrap/derive"
+ },
+ "quantum-vulnerable-host-key": {
+  "default": "low",
+  "markdown": "SSH server offers no hybrid post-quantum host key (`ssh-mldsa44-ed25519`): its signature could be forged by a quantum computer",
+  "text": "SSH server offers no hybrid post-quantum host key (ssh-mldsa44-ed25519): its signature could be forged by a quantum computer"
+ },
+ "quantum-vulnerable-key-exchange": {
+  "default": "medium",
+  "markdown": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)",
+  "text": "TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …)"
+ },
+ "quic-key-exchange-differs": {
+  "default": "medium",
+  "markdown": "HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one",
+  "text": "HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one"
+ },
+ "rotation-disabled": {
+  "default": "low",
+  "markdown": "source supports auto-rotation and it's off",
+  "text": "source supports auto-rotation and it's off"
+ },
+ "rotation-overdue": {
+  "default": "medium",
+  "markdown": "active key older than its cryptoperiod",
+  "text": "active key older than its cryptoperiod"
+ },
+ "signing": {
+  "default": "2025",
+  "markdown": "Software and firmware signing",
+  "text": "Software and firmware signing"
+ },
+ "ssh-experimental-pq-key": {
+  "default": "medium",
+  "markdown": "SSH key, certificate or server host key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.4, 10.5), which OpenSSH 10.6+ and GitLab reject",
+  "text": "SSH key, certificate or server host key in the experimental ssh-mldsa44-ed25519@openssh.com format (OpenSSH 10.4, 10.5), which OpenSSH 10.6+ and GitLab reject"
+ },
+ "ssh-key-policy-weak": {
+  "default": "medium",
+  "markdown": "a GitLab instance whose SSH key restrictions let users add DSA keys or RSA keys under 2048 bits",
+  "text": "a GitLab instance whose SSH key restrictions let users add DSA keys or RSA keys under 2048 bits"
+ },
+ "ssh-weak-algorithm": {
+  "default": "high",
+  "markdown": "SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs",
+  "text": "SSH server offers SHA-1 kex or ssh-rsa, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs"
+ },
+ "tls-no-forward-secrecy": {
+  "default": "low",
+  "markdown": "non-(EC)DHE suite",
+  "text": "non-(EC)DHE suite"
+ },
+ "tls-versions-not-tested": {
+  "default": "info",
+  "markdown": "the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not \"no\"",
+  "text": "the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not \"no\""
+ },
+ "tls-weak-cipher": {
+  "default": "high",
+  "markdown": "RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA",
+  "text": "RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA"
+ },
+ "tls-weak-protocol": {
+  "default": "high",
+  "markdown": "negotiates or accepts SSLv3/TLS 1.0/1.1",
+  "text": "negotiates or accepts SSLv3/TLS 1.0/1.1"
+ },
+ "tls13-not-offered": {
+  "default": "info",
+  "markdown": "the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3",
+  "text": "the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3"
+ },
+ "unknown-algorithm": {
+  "default": "info",
+  "markdown": "collector could not identify the algorithm",
+  "text": "collector could not identify the algorithm"
+ },
+ "unlinked-asset": {
+  "default": "info",
+  "markdown": "a key or certificate no declared application uses, when `applications:` are declared ([LINKING.md](LINKING.md))",
+  "text": "a key or certificate no declared application uses, when applications: are declared (LINKING.md)"
+ },
+ "weak-algorithm": {
+  "default": "high",
+  "markdown": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code)",
+  "text": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code)"
+ },
+ "weak-cipher-mode": {
+  "default": "high",
+  "markdown": "`code` collector: ECB mode, including Java's `Cipher.getInstance(\"AES\")`",
+  "text": "code collector: ECB mode, including Java's Cipher.getInstance(\"AES\")"
+ },
+ "weak-hash": {
+  "default": "medium",
+  "markdown": "`code` collector: MD5 or SHA-1 calls",
+  "text": "code collector: MD5 or SHA-1 calls"
+ },
+ "weak-key-size": {
+  "default": "high",
+  "markdown": "RSA/DSA/DH < 2048, ECC < 224, AES/HMAC < 128 (keys, certificates, key generation in code)",
+  "text": "RSA/DSA/DH < 2048, ECC < 224, AES/HMAC < 128 (keys, certificates, key generation in code)"
+ },
+ "web": {
+  "default": "2025",
+  "markdown": "Web browsers, servers and cloud services",
+  "text": "Web browsers, servers and cloud services"
+ },
+ "working-key-not-reconciled": {
+  "default": "high",
+  "markdown": "`atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits",
+  "text": "atalla: an AKB from the key inventory that does not open on a unit, or opens to other check digits"
+ }
+}

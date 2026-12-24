@@ -2,7 +2,7 @@ KeyCensus training 11: Outputs, automation and AI agents
 
 The CycloneDX CBOM, SARIF and Dependency-Track, Prometheus metrics and keycensus serve, signed scan evidence with Ed25519 and ML-DSA-65, offline scans, CI exit codes, the Helm chart, and MCP access for AI agents, and actions after approval.
 
-Recorded with KeyCensus 0.30.0.
+Recorded with KeyCensus 0.33.0.
 
 Chapters
 0:00 Welcome

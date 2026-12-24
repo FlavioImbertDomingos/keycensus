@@ -122,3 +122,56 @@ def test_empty_inventory_is_still_valid(validator):
     inv = Inventory(generated_at=utcnow(), sources=[SourceResult(name="x", type="pem", assets=[])])
     log = json.loads(sarif.render(inv))
     assert not list(validator.iter_errors(log)) and log["runs"][0]["results"] == []
+
+
+# ---------------------------------------------------------------- the NCCoE SP 1800-38B profile (Tables 7 to 10)
+
+
+def test_nccoe_profile_tool_rules_and_results(repo_inv, validator):
+    inv, repo = repo_inv
+    log = json.loads(sarif.render(inv, cwd=repo))
+    validator.validate(log)
+    driver = log["runs"][0]["tool"]["driver"]
+    assert driver["version"] and driver["informationUri"] and driver["downloadUri"].startswith("https://pypi.org/")
+    for rule in driver["rules"]:
+        assert rule["fullDescription"]["text"] and rule["helpUri"].endswith("POLICY.md#rules")
+        assert "default" in rule["messageStrings"]
+    for r in log["runs"][0]["results"]:
+        msg = r["message"]
+        assert msg["id"] == "default" and len(msg["arguments"]) == 3 and msg["text"] and r["locations"]
+    hard = next(r for r in log["runs"][0]["results"] if r["ruleId"] == "hardcoded-private-key")
+    algorithm, identifier, context = hard["message"]["arguments"]
+    assert algorithm == "rsaEncryption" and identifier.startswith("sha256:") and "private key" in context
+
+
+def test_code_findings_cite_the_ssdf_tasks(repo_inv):
+    inv, _ = repo_inv
+    code = [f for f in inv.findings if f.source == "repo"]
+    assert code and all({"NIST-SP-800-218:PW.7.2", "NIST-SP-800-218:RV.1.2"} <= set(f.controls) for f in code)
+
+
+def test_algorithm_names():
+    from .conftest import make_asset
+
+    assert sarif.algorithm_name(make_asset(algorithm="EC", curve="P-256")) == "id-ecPublicKey (P-256)"
+    assert sarif.algorithm_name(make_asset(algorithm="ML-DSA", key_size=65)) == "id-ml-dsa-65"
+    assert sarif.algorithm_name(make_asset(kind="protocol", key_exchange="x25519")) == "x25519"
+
+
+def test_rule_descriptions_match_the_policy_doc():
+    from pathlib import Path
+
+    import yaml
+
+    from keycensus.analysis.rule_text import descriptions, extract
+
+    root = Path(__file__).resolve().parent.parent
+    doc = root / "docs" / "POLICY.md"
+    if not doc.exists():
+        pytest.skip("no docs in this checkout")
+    assert extract(doc.read_text()) == descriptions(), (
+        "docs/POLICY.md and keycensus/data/rule-descriptions.json differ; run: "
+        "python -m keycensus.analysis.rule_text docs/POLICY.md"
+    )
+    rules = yaml.safe_load((root / "keycensus" / "data" / "default-policy.yml").read_text())["rules"]
+    assert not [r for r in rules if r not in descriptions()], "a rule in the default pack has no row in POLICY.md"

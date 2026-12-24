@@ -1421,13 +1421,13 @@
      "text": "Now the order. keycensus pqc-plan ranks applications, not keys, because applications are what teams migrate. Each application gets a priority, start now, next or later, and the lines under it are the reasons: how many keys must move by which date, how much work that is and where the keys live, and how much margin is left. An application that holds card data can still rank later, when its key-establishment keys are already post-quantum."
     },
     {
-     "content": "fbf2eeaa4a6dd354",
+     "content": "5683f326ace0d82b",
      "deps": [
       {
        "file": "docs/PQC-TIMELINE.md",
        "kind": "doc",
        "section": "## Migration order",
-       "sha": "6454ffbb83cd3876",
+       "sha": "3de22f5f7cd86202",
        "upto": "```yaml"
       }
      ],
@@ -1622,13 +1622,13 @@
      "text": "The CBOM is a CycloneDX 1.6 cryptographic bill of materials, or 1.7 if you ask. Each key, certificate, protocol and algorithm is a component with its crypto properties: here a key's type, size, state, dates, whether it is in hardware, and a reference to its algorithm component. KeyCensus properties carry what CycloneDX has no field for, such as the source and the quantum class. Findings become vulnerabilities with their controls. Dependency-Track and other CycloneDX tools read it as it is."
     },
     {
-     "content": "8e87b5f78e164180",
+     "content": "186ece23103d2d98",
      "deps": [
       {
        "file": "docs/SARIF.md",
        "kind": "doc",
        "section": "# SARIF output",
-       "sha": "cd54cc4e8d53b1c4",
+       "sha": "baf2d75cb44558ec",
        "upto": "## Locations"
       }
      ],

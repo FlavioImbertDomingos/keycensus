@@ -150,6 +150,17 @@ A code change needs a release; a configuration change needs a deployment, once t
 support post-quantum algorithms. It does not change the order. See
 [CODE-ANALYSIS.md](CODE-ANALYSIS.md#where-the-algorithm-comes-from).
 
+## Other ways to rank
+
+Mosca's inequality is one of several methods NCCoE surveys for prioritising the migration (SP 1800-38B,
+preliminary draft, section 3.4.3): the Quantum Threat Timeline and Mosca's theorem, CARAF (the Crypto Agility
+Risk Assessment Framework), the FS-ISAC cryptographic agility index for financial institutions, the GSMA's
+guidance for telecoms operators, the factors in the CISA/DHS post-quantum roadmap ("how long does the data
+need to be protected?") and threat modelling for cyber-physical systems. keycensus implements Mosca because
+its inputs (how long data must stay confidential, how long the move takes) map onto what the inventory
+already knows. The others ask for judgements an inventory cannot make, such as business impact, but the
+plan's inputs (`classification`, `exposure`, `replacement`, the effort) are the same facts they start from.
+
 ## CNSA 2.0
 
 For U.S. national security systems, and those who supply them, the NSA's CNSA 2.0 sets a stricter target
@@ -178,5 +189,7 @@ by 2033). `keycensus scan --policy cnsa` grades against it; see [POLICY.md](POLI
   to Push Toward Post-Quantum*, 2 December 2026: https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/
 - DigiCert, *Quantum Readiness Outlook*, 23 July 2026:
   https://www.digicert.com/news/quantum-security-deployment-remains-stuck
+- NIST SP 1800-38B, *Migration to Post-Quantum Cryptography: Quantum Readiness: Cryptographic Discovery*, Volume B, preliminary draft, December 2023
+  https://www.nccoe.nist.gov/sites/default/files/2023-12/pqc-migration-nist-sp-1800-38b-preliminary-draft.pdf
 
 Dates and requirements are paraphrased. Read the source before you rely on one.

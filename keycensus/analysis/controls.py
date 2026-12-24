@@ -131,6 +131,24 @@ CONTROLS: dict[str, dict[str, str]] = {
         "why": "Use the security a protocol offers (OPC UA SignAndEncrypt), segment OT networks and remove "
         "insecure or legacy protocol options.",
     },
+    # ---- NIST SSDF (SP 800-218), as NCCoE SP 1800-38B maps code discovery ---------
+    "NIST-SP-800-218:PS.1.1": {
+        "framework": "NIST SP 800-218 (SSDF) v1.1",
+        "title": "PS.1.1: store all forms of code so that only authorized people and tools can change it",
+        "why": "Signed commits tie each change to a key, so a change no authorized developer made can be told apart.",
+    },
+    "NIST-SP-800-218:PW.7.2": {
+        "framework": "NIST SP 800-218 (SSDF) v1.1",
+        "title": "PW.7.2: review or analyze code, and record and triage what is found",
+        "why": "A weak or quantum-vulnerable call found in the code is a finding the team should triage in its "
+        "own workflow, such as the merge request gate or the issue tracker.",
+    },
+    "NIST-SP-800-218:RV.1.2": {
+        "framework": "NIST SP 800-218 (SSDF) v1.1",
+        "title": "RV.1.2: review, analyze or test code to find vulnerabilities not found before",
+        "why": "Each scan of the code looks again for weak and quantum-vulnerable cryptography, including in code "
+        "that was already released.",
+    },
     "NIST-FIPS-140-3": {
         "framework": "FIPS 140-3",
         "title": "Security requirements for cryptographic modules",

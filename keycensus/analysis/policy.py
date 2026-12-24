@@ -714,7 +714,8 @@ def rule_git_signatures(p: Policy, a: CryptoAsset):
                      "Set the signer's preferred digest to SHA-256 or SHA-512 (GnuPG: `personal-digest-preferences "
                      "SHA512 SHA384 SHA256` in gpg.conf), or move to an SSH signing key (`gpg.format ssh`), which "
                      "always uses SHA-256 or SHA-512.",
-                     ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="medium")  # fmt: skip
+                     ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1", "NIST-SP-800-218:PS.1.1"],
+                     default_sev="medium")  # fmt: skip
         return
     info = ex.get("git_signing") if a.kind == KIND_PROTOCOL else None
     if info and info.get("unsigned") and info.get("signed"):
@@ -1212,6 +1213,18 @@ def public_halves(assets: Iterable[CryptoAsset]) -> set[str]:
     return out
 
 
+# NIST SSDF tasks NCCoE SP 1800-38B (preliminary draft, section 3.2.1) maps code discovery to
+_SSDF_CODE = ["NIST-SP-800-218:PW.7.2", "NIST-SP-800-218:RV.1.2"]
+
+
+def _add_ssdf(findings: list[Finding], assets: list[CryptoAsset]) -> None:
+    """Findings on what the code source found (call sites, hard-coded keys) also cite the SSDF tasks."""
+    code = {a.id for a in assets if a.source_type == "code"}
+    for f in findings:
+        if f.asset_id in code:
+            f.controls = f.controls + [c for c in _SSDF_CODE if c not in f.controls]
+
+
 def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None = None) -> list[Finding]:
     """Every finding the pack produces for these assets, as of `today` (the scan date; default: now)."""
     assets = list(assets)
@@ -1236,6 +1249,7 @@ def evaluate(assets: Iterable[CryptoAsset], policy: Policy, today: date | None =
     from .cnsa import findings as cnsa_findings  # noqa: PLC0415 (categories can come from applications later)
 
     findings += cnsa_findings(assets, policy, skip)
+    _add_ssdf(findings, assets)
     from .fix_owner import annotate  # noqa: PLC0415
 
     annotate(findings, assets)

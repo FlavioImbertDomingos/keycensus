@@ -40,6 +40,16 @@ when the config or policy changed, and who read the inventory.
 | IR 8547 (final, Oct 2026) | PQC transition: RSA, ECDSA, EdDSA, DH and ECDH deprecated after 2030 and disallowed after 2035, at every security strength; SHA-1 disallowed in FIPS modules after 2030; AES and SHA-2 stay; ML-KEM-768 is the default; hybrids allowed but temporary | `quantum-vulnerable(-encryption)`, `deprecated-signature-hash`, `quantum-vulnerable-key-exchange` and `hybrid-key-exchange` for TLS / SSH endpoints; `nistQuantumSecurityLevel` in the CBOM; the PQC readiness bar in the report. See [PQC-TIMELINE.md](PQC-TIMELINE.md) |
 | FIPS 140-3 | Validated modules | `fipsValidated` / `certificationLevel` where the source tells us (AWS KMS, or your `fips_validated: true` on a PKCS#11 source) |
 | FIPS 203 / 204 / 205 | ML-KEM, ML-DSA, SLH-DSA | Recognised as `quantum-safe`; Vault `ml-dsa-*` and KMS `ML_DSA_*` specs are mapped |
+| SP 800-218 (SSDF) v1.1 | Secure software development practices. NCCoE SP 1800-38B maps cryptographic discovery in code to PS.3.2, PW.6.1, PW.7.2 and RV.1.2 | Findings on what the `code` source finds cite PW.7.2 and RV.1.2; commit signing findings cite PS.1.1. The CBOM, kept with each release, is the provenance record PS.3.2 asks for |
+| SP 1800-38B (preliminary draft, Dec 2023) | NCCoE *Quantum Readiness: Cryptographic Discovery*: discovery in code and CI, on hosts, and in network protocols; a common SARIF output format; risk prioritisation methods | All three discovery areas are covered (see the table below). SARIF follows its output format ([SARIF.md](SARIF.md)). Its proposed CWE, "Use of a quantum-vulnerable algorithm" under CWE-327, has no number yet, so the GitLab report keeps CWE-327 |
+
+### NCCoE SP 1800-38B discovery areas
+
+| Use case in SP 1800-38B (section 3.2.2) | keycensus |
+|---|---|
+| Quantum-vulnerable crypto in code, binaries and dependencies in a CI/CD pipeline | `code` source, the merge request gate (`--fail-on-quantum-increase`), SARIF and the GitLab security report ([CI.md](CI.md)); `crypto-libs` for programs and images; dependencies are on the roadmap |
+| In end-user and server assets and libraries (keystores, key files, executables) | `files`, `crypto-libs`, the macOS and Windows certificate stores; their keystore formats (PKCS#12, Java, PKCS#1, PKCS#8, OpenSSH) are read; OpenPGP key files on disk are on the roadmap |
+| In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Captures (pcap, Zeek logs) are on the roadmap |
 
 ## US federal
 
