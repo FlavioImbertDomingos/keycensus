@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.34.0 — 2026-12-23
+
+The cryptography packages each application pulls in, OpenPGP key files on disk, and SARIF in the common
+output format NIST's NCCoE proposes for discovery tools.
+
 - Cryptography packages in dependencies: a new `dependencies` source reads lockfiles (npm, Yarn, pnpm, Poetry,
   uv, Pipfile, requirements, Gradle, POM, go.mod, NuGet, Cargo) and CycloneDX SBOMs and matches them against a
   list of cryptography packages (`keycensus/data/crypto-packages.yml`): JWT and JOSE libraries, Bouncy Castle,
@@ -29,6 +34,8 @@
   prioritisation methods it surveys; SARIF.md describes the profile. ROADMAP: traffic captures, OpenPGP key
   files on disk, the NCCoE lab tests as a qualification set, CPE 2.3 names, and watching for the proposed CWE
   and the final guide.
+- Training: episode 17, what's new in 0.34.0. The training guide covers 0.34.0, with the `dependencies`
+  source and OpenPGP files in module 8 and the NCCoE profile in module 11.
 
 ## 0.33.0 — 2026-12-23
 
