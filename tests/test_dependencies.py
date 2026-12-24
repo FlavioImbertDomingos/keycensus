@@ -166,10 +166,16 @@ def test_every_ecosystem_is_read(repos):
         "cargo:rsa@0.9.6", "cargo:ml-kem@0.2.1",
     }  # fmt: skip
     jwt = by["npm:jsonwebtoken@9.0.2"]
-    assert jwt.kind == "library" and jwt.used_by == ["app:storefront"] and "RSA" in jwt.extra["algorithms"]
-    assert by["pypi:cryptography@46.0.3"].used_by == ["app:payments-api"]
-    assert by["go:golang.org/x/crypto@v0.36.0"].used_by == ["app:gateway"]
-    assert by["maven:org.bouncycastle:bcprov-jdk18on@1.78"].used_by == ["app:billing"]
+    assert (
+        jwt.kind == "library"
+        and jwt.used_by == [{"type": "application", "id": "storefront", "via": "lockfile"}]
+        and "RSA" in jwt.extra["algorithms"]
+    )
+    assert by["pypi:cryptography@46.0.3"].used_by == [{"type": "application", "id": "payments-api", "via": "lockfile"}]
+    assert by["go:golang.org/x/crypto@v0.36.0"].used_by == [{"type": "application", "id": "gateway", "via": "lockfile"}]
+    assert by["maven:org.bouncycastle:bcprov-jdk18on@1.78"].used_by == [
+        {"type": "application", "id": "billing", "via": "lockfile"}
+    ]
 
 
 def test_post_quantum_status(repos):
@@ -213,3 +219,15 @@ def test_catalogue_and_versions():
             assert "public_key" in info, (eco, name)
     assert version_key("1.78.1") < version_key("1.79") < version_key("1.80")
     assert version_key("v3.2.0+incompatible") == (3, 2, 0)
+
+
+def test_every_output_renders(repos, tmp_path):
+    from keycensus.exporters import FORMATS, render_format
+    from keycensus.model import Inventory, utcnow
+
+    root, sbom = repos
+    r, _ = scan(root, sbom)
+    inv = Inventory(generated_at=utcnow(), sources=[r])
+    inv.findings = evaluate(inv.assets, Policy.default())
+    for fmt in FORMATS:
+        assert render_format(fmt, inv)

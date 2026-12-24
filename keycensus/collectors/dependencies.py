@@ -11,8 +11,8 @@ cryptography packages (keycensus/data/crypto-packages.yml): JWT and JOSE librari
 pycryptodome, node-forge, golang.org/x/crypto, the post-quantum libraries and others. Every match is a
 `library` asset with the version in use, what the package is for, the algorithms it brings and, where
 the project has published one, the first version with ML-KEM or ML-DSA. The project the lockfile belongs
-to is recorded as the asset's consumer (`used_by: app:<name>`), so an application of that name links to
-it.
+to is recorded as the asset's consumer (`used_by`, type `application`), so an application of that name
+links to it.
 
 | Ecosystem | Read from |
 |---|---|
@@ -380,6 +380,6 @@ class DependenciesCollector(Collector):
             algorithm=f.name,  # as crypto-libs does: a library is named, its algorithms are in extra
             state=STATE_ACTIVE,
             location=files[0] + (f" (+{len(files) - 1} more)" if len(files) > 1 else ""),
-            used_by=[f"app:{p}" for p in sorted(f.projects)],
+            used_by=[{"type": "application", "id": p, "via": "lockfile"} for p in sorted(f.projects)],
             extra={k: v for k, v in extra.items() if v is not None},
         )
