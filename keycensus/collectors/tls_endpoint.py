@@ -12,6 +12,7 @@
       probe_pqc: true         # which TLS 1.3 key exchange group: classical, hybrid or ML-KEM
       probe_quic: false       # also read the key exchange HTTP/3 gets over QUIC on the same UDP port
                               # (or give a port: probe_quic: 443); see quic_probe.py
+      probe_http: false       # also send one HEAD / and keep the Server header, for the CPE name
 
 Produces one `protocol` asset per endpoint (negotiated version + cipher suite,
 plus which legacy versions the server *also* accepts, plus the TLS 1.3 key
@@ -76,6 +77,7 @@ class TlsCollector(Collector):
         probe_legacy = bool(self.opt.get("probe_legacy", True))
         probe_pqc = bool(self.opt.get("probe_pqc", True))
         probe_quic = self.opt.get("probe_quic", False)
+        probe_http = bool(self.opt.get("probe_http", False))
         assets: list[CryptoAsset] = []
         for ep in endpoints:
             host, port, starttls = _parse_endpoint(str(ep))
@@ -97,6 +99,10 @@ class TlsCollector(Collector):
                     )  # fmt: skip
                 ]
             assets += found
+            if probe_http and not starttls and found and found[0].state == STATE_ACTIVE:
+                server = http_server(host, port, timeout)
+                if server:
+                    found[0].extra["http_server"] = server
             if probe_quic and not starttls:
                 udp = port if probe_quic is True else int(probe_quic)
                 quic = quic_asset(self, host, udp, quic_probe.probe(host, udp, timeout), found[0])
@@ -137,6 +143,35 @@ def quic_asset(collector: Collector, host: str, port: int, reply: quic_probe.Qui
         key_exchange=reply.group_name,
         extra=info,
     )
+
+
+def http_server(host: str, port: int, timeout: float) -> str | None:
+    """The Server header of the answer to one HEAD /, over TLS; None if there is no HTTP there."""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    ctx.set_alpn_protocols(["http/1.1"])
+    head = (f"HEAD / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: keycensus\r\nAccept: */*\r\n"
+            "Connection: close\r\n\r\n").encode()  # fmt: skip
+    try:
+        with open_socket(host, port, timeout, None) as sock, ctx.wrap_socket(sock, server_hostname=host) as tls:
+            tls.sendall(head)
+            data = b""
+            while b"\r\n\r\n" not in data and len(data) < 16384:
+                chunk = tls.recv(4096)
+                if not chunk:
+                    break
+                data += chunk
+    except (OSError, ssl.SSLError):
+        return None
+    lines = data.split(b"\r\n\r\n", 1)[0].decode("latin-1").split("\r\n")
+    if not lines or not lines[0].startswith("HTTP/"):
+        return None
+    for line in lines[1:]:
+        key, _, value = line.partition(":")
+        if key.strip().lower() == "server" and value.strip():
+            return value.strip()[:200]
+    return None
 
 
 def _port_of(asset: CryptoAsset | None) -> int | None:

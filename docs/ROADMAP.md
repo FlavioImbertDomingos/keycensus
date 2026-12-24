@@ -20,6 +20,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 | Feature | Status | Notes |
 |---|---|---|
 | Traffic captures (passive discovery) | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
+| CPE 2.3 names on endpoints | implemented | See [Standards and interoperability](#standards-and-interoperability). |
 
 ## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
 
@@ -268,7 +269,7 @@ one signed approval per write, and every step in the audit log.
 |---|---|---|
 | CycloneDX 1.7, keeping 1.6 | integration-tested (0.13.0; read back by Dependency-Track 5.1.2 in CI) | `--cbom-version 1.7` output validates against the 1.7 schema; algorithm names are normalised with the CycloneDX Cryptography Registry. |
 | NIST / CISA minimum elements | planned | A mapping table from the CBOM to the minimum elements, once the guidance under EO 14412 is published. |
-| CPE 2.3 names on endpoints | planned | Network assets carry the CPE 2.3 names NCCoE SP 1800-38B lists for network discovery (application, operating system, device vendor) where the scan knows the product: F5 and NetScaler versions, OPC UA product URIs, SSH and HTTP server banners. Written to the CBOM so findings can be matched with vulnerability data. |
+| CPE 2.3 names on endpoints | implemented | Network assets carry CPE 2.3 names, as NCCoE SP 1800-38B (preliminary draft) lists them for network discovery, wherever the scan read the product: SSH banners (from the `ssh`, `network` and `capture` sources), HTTP `Server` headers (`probe_http`), F5 BIG-IP and NetScaler versions, OPC UA product URIs. Vendor and product names follow NVD; an unknown product gets none. In the CBOM as the component's `cpe` ([CBOM.md](CBOM.md#cpe-names)). Not yet: OPC UA server versions (they need a session), and matching the names against NVD in keycensus itself. |
 | A CWE for quantum-vulnerable algorithms | watching | NCCoE proposed "Use of a quantum-vulnerable algorithm" as a child of CWE-327. When MITRE assigns a number, the GitLab report and SARIF tags use it for the quantum rules instead of CWE-327. |
 | NCCoE SP 1800-38B final | watching | The guide is a preliminary draft (December 2023). When the final version or a later draft changes the common output format, SARIF follows it. |
 

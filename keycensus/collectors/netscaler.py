@@ -16,6 +16,9 @@ Reads, all GET:
   INTM_CERT, SRVR_CERT, CLNT_CERT), `password` (the key file is encrypted), `fipskey` (the key is in the
   appliance's FIPS HSM), `hsmkey` (the key is in an external HSM), `linkcertkeyname` (the issuing CA's pair).
   Each pair becomes a certificate asset, and a private key asset when it has a key.
+* `/nitro/v1/config/nsversion`: the firmware release and build, kept on every asset as
+  `extra.netscaler_version` and named as a CPE (`cpe:2.3:a:citrix:netscaler_application_delivery_controller:
+  14.1-29.72`, the form NVD's version ranges use). Optional: without it only the version is missing.
 * `/nitro/v1/config/sslcertkey_sslvserver_binding?bulkbindings=yes`: which SSL virtual servers each pair is
   bound to, for `used_by`. Refused, it is reported as an optional permission.
 * With `read_certificates: true`, `/nitro/v1/config/systemfile` for each certificate file, so the certificate
@@ -120,6 +123,7 @@ class NetScalerCollector(Collector):
         pairs = self._get("sslcertkey").get("sslcertkey") or []
         self.coverage.expect("certkeys", len(pairs))
         users = self._bindings()
+        self.version = self._version()
         read_files = bool(self.opt.get("read_certificates", False))
         assets: list[CryptoAsset] = []
         for p in pairs:
@@ -131,6 +135,18 @@ class NetScalerCollector(Collector):
                 assets.append(self._key(p, used_by, spki))
             self.coverage.ok("certkeys")
         return assets
+
+    def _version(self) -> str | None:
+        """'NetScaler NS14.1: Build 29.72.nc, ...' from nsversion; None if the account may not read it."""
+        try:
+            row = self._get("nsversion").get("nsversion") or {}
+        except (RuntimeError, requests.RequestException) as exc:
+            log.info("[%s] nsversion not read: %s", self.name, exc)
+            self.coverage.optional("nsversion")
+            return None
+        if isinstance(row, list):
+            row = row[0] if row else {}
+        return str(row.get("version") or "") or None
 
     def _bindings(self) -> dict[str, list[dict[str, str]]]:
         try:
@@ -177,6 +193,7 @@ class NetScalerCollector(Collector):
         extra = {"certkey": p.get("certkey"), "cert_file": p.get("cert"), "serial": p.get("serial"),
                  "certificate_type": types, "is_ca": any(t in ("ROOT_CERT", "INTM_CERT") for t in types),
                  "linked_ca": p.get("linkcertkeyname"), "netscaler": self.host,
+                 "netscaler_version": getattr(self, "version", None),
                  "virtual_servers": sorted({u["id"] for u in used_by})}  # fmt: skip
         fields: dict[str, Any] = {
             "kind": KIND_CERTIFICATE,
@@ -206,6 +223,7 @@ class NetScalerCollector(Collector):
         encrypted = bool(p.get("password"))
         extra = {"certkey": p.get("certkey"), "key_file": p.get("key"), "fipskey": p.get("fipskey"),
                  "hsmkey": p.get("hsmkey"), "encrypted": encrypted, "netscaler": self.host,
+                 "netscaler_version": getattr(self, "version", None),
                  "virtual_servers": sorted({u["id"] for u in used_by})}  # fmt: skip
         if not hsm and not encrypted:
             extra["in_clear"] = True

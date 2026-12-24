@@ -27,6 +27,7 @@ What each read needs:
 | Client SSL profiles | `GET ltm/profile/client-ssl` | virtual servers are missing from `used_by` |
 | Server SSL profiles | `GET ltm/profile/server-ssl` | back-end client certificates are not linked to virtual servers |
 | Virtual servers | `GET ltm/virtual` | `used_by` is empty |
+| Version | `GET sys/version` | the TMOS version and the CPE name are missing |
 
 The Auditor role can read all of them. Some older BIG-IP versions accept iControl REST only from the
 Administrator role; there the login answers 401 for an Auditor. Upgrade rather than giving keycensus

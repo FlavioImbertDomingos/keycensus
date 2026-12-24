@@ -77,6 +77,28 @@ When audit logs are read (from 0.19.0), a key also carries `keycensus:observedUs
 `keycensus:authorizedNotSeen` per authorised consumer that made no call. See
 [OBSERVED-USE.md](OBSERVED-USE.md).
 
+## CPE names
+
+Network assets, and the keys and certificates on a load balancer, carry CPE 2.3 names for the products the
+scan identified, the way NCCoE SP 1800-38B (preliminary draft) lists them for network discovery, so findings
+can be matched with vulnerability data (NVD, Dependency-Track). A name comes only from evidence the scan
+already read, never from a guess about what usually runs on a port:
+
+| Evidence | Read by | Example |
+|---|---|---|
+| SSH banner | `ssh`, `network`, `capture` | `SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3`: `cpe:2.3:a:openbsd:openssh:9.2:p1:*:*:*:*:*:*` and `cpe:2.3:o:debian:debian_linux:12:*:*:*:*:*:*:*` |
+| HTTP `Server` header | `tls` and `network` with `probe_http: true` | `nginx/1.27.3`: `cpe:2.3:a:f5:nginx:1.27.3:*:*:*:*:*:*:*` |
+| Device version | `f5-bigip` (`sys/version`), `netscaler` (`nsversion`) | `cpe:2.3:a:citrix:netscaler_application_delivery_controller:14.1-29.72:*:*:*:*:*:*:*` |
+| Product URI | `opcua` | `http://open62541.org`: `cpe:2.3:a:open62541:open62541:*:*:*:*:*:*:*:*` |
+
+Vendor and product names are NVD's. A product keycensus does not recognise gets no CPE rather than an
+invented one; an operating system from a banner gets its release only where the banner names it (Debian's
+`+debNNuM`), not from the OpenSSH version. The names are in the inventory as `extra.cpe`, with
+`extra.cpe_evidence` saying where each came from. In the CBOM, a protocol component's `cpe` is the first
+(the application) and every name is a `keycensus:cpe` property; a key or certificate on a BIG-IP or
+NetScaler gets `keycensus:platformCpe` properties instead, because the CPE names the device that holds it,
+not the asset.
+
 ## Extra properties
 
 Anything CycloneDX has no field for is carried as `properties` with a `keycensus:` prefix:

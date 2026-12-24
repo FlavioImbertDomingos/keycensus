@@ -18,6 +18,9 @@ Reads, all GET:
 * `/mgmt/tm/sys/file/ssl-key`: every key: `keyType`, `keySize`, `curveName`, `securityType` (`normal` is a
   file on the appliance, `password` a passphrase-protected file, `fips` the appliance's FIPS HSM, `netHSM`
   a network HSM). Key material is never requested.
+* `/mgmt/tm/sys/version`: the TMOS version and build, kept on every asset as `extra.bigip_version` and named
+  as a CPE (`cpe:2.3:a:f5:big-ip_local_traffic_manager:<version>`), so the appliance's own advisories can be
+  matched. Optional: an account that may not read it loses only the version.
 * `/mgmt/tm/ltm/profile/client-ssl` and `server-ssl`: which certificate and key each profile uses
   (`certKeyChain`, or the older `cert` / `key`), and `/mgmt/tm/ltm/virtual?expandSubcollections=true`:
   which profiles each virtual server attaches, and its destination. Together they fill `used_by` with the
@@ -177,6 +180,7 @@ class F5BigIpCollector(Collector):
         certs = self._items("/mgmt/tm/sys/file/ssl-cert", "certificates")
         keys = self._items("/mgmt/tm/sys/file/ssl-key", "keys")
         users = self._usage()
+        self.version = self._version()
         include_bundles = bool(self.opt.get("include_bundles", False))
         assets: list[CryptoAsset] = []
         for c in certs:
@@ -186,6 +190,21 @@ class F5BigIpCollector(Collector):
         for k in keys:
             assets.append(self._key(k, users.get(self._path(k), [])))
         return assets
+
+    def _version(self) -> dict[str, str]:
+        """Product, version and build from /mgmt/tm/sys/version; empty if the account may not read it."""
+        try:
+            data = self._get("/mgmt/tm/sys/version")
+        except (RuntimeError, requests.RequestException) as exc:
+            log.info("[%s] sys/version not read: %s", self.name, exc)
+            self.coverage.optional("sys/version")
+            return {}
+        for entry in (data.get("entries") or {}).values():
+            stats = (entry.get("nestedStats") or {}).get("entries") or {}
+            got = {k.lower(): str((v or {}).get("description", "")) for k, v in stats.items()}
+            if got.get("version"):
+                return {k: got[k] for k in ("product", "version", "build", "edition") if got.get(k)}
+        return {}
 
     @staticmethod
     def _path(item: dict) -> str:
@@ -235,6 +254,11 @@ class F5BigIpCollector(Collector):
             "extra": {
                 "partition": item.get("partition") or path.strip("/").split("/")[0],
                 "bigip": self.host,
+                **(
+                    {"bigip_version": self.version["version"], "bigip_build": self.version.get("build")}
+                    if getattr(self, "version", None)
+                    else {}
+                ),
             },  # fmt: skip
         }
 

@@ -49,7 +49,7 @@ when the config or policy changed, and who read the inventory.
 |---|---|
 | Quantum-vulnerable crypto in code, binaries and dependencies in a CI/CD pipeline | `code` source, the merge request gate (`--fail-on-quantum-increase`), SARIF and the GitLab security report ([CI.md](CI.md)); `crypto-libs` for programs and images; `dependencies` for cryptography packages in lockfiles and SBOMs |
 | In end-user and server assets and libraries (keystores, key files, executables) | `files`, `crypto-libs`, the macOS and Windows certificate stores; every keystore format its tests C.3 and C.4 use is read: PKCS#12, Java (JKS, JCEKS), PKCS#1, PKCS#8, OpenSSH and OpenPGP |
-| In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Passive: `capture`, from pcap and pcapng files and Zeek logs (TLS, SSH, IKEv2, QUIC), the way its tests C.1 and C.2 replay captures |
+| In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Passive: `capture`, from pcap and pcapng files and Zeek logs (TLS, SSH, IKEv2, QUIC), the way its tests C.1 and C.2 replay captures. The application, operating system and device it lists for network discovery are CPE 2.3 names where the scan read the product ([CBOM.md](CBOM.md#cpe-names)) |
 
 ## US federal
 

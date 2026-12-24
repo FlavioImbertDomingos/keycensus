@@ -13,6 +13,13 @@
   rules apply, and the key exchange finding says whether the server or the clients need to change. Client
   addresses are counted, not stored. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and
   aioquic, and on the logs Zeek 9.0 writes of it. The source runs offline.
+- CPE 2.3 names for the products the scan identified, as NCCoE SP 1800-38B lists them for network
+  discovery: from SSH banners (the `ssh`, `network` and `capture` sources), HTTP `Server` headers (new
+  `probe_http` option on `tls` and `network`: one `HEAD /`, off by default), the F5 BIG-IP version
+  (`sys/version`, optional) and the NetScaler firmware (`nsversion`, optional), and OPC UA product URIs.
+  Vendor and product names follow NVD; an unknown product gets none. Each asset carries `extra.cpe` and
+  `extra.cpe_evidence`; in the CBOM a protocol component's `cpe` is set, and keys and certificates on a load
+  balancer get `keycensus:platformCpe` properties.
 - `tls-no-forward-secrecy` and `tls-weak-cipher` read IANA cipher suite names (`TLS_RSA_WITH_...`,
   `TLS_RSA_WITH_DES_CBC_SHA`) as well as OpenSSL's, as captures and Zeek report them.
 - `--offline` accepts the `dependencies` source, which reads only files.

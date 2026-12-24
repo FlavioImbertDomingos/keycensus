@@ -41,8 +41,22 @@ def _f5_cert(name, cert, partition="Common", bundle=False, key_type="rsa-public"
     }  # fmt: skip
 
 
-def _f5_mock(monkeypatch, cert, extra_certs=(), profiles=True, virtuals=True):
+F5_VERSION = {"kind": "tm:sys:version:versionstats", "selfLink": "https://localhost/mgmt/tm/sys/version?ver=17.1.1.3",
+              "entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
+                  "Build": {"description": "0.0.5"}, "Date": {"description": "Fri Mar  8 16:07:05 PST 2024"},
+                  "Edition": {"description": "Point Release 3"}, "Product": {"description": "BIG-IP"},
+                  "Title": {"description": "Main Package"}, "Version": {"description": "17.1.1.3"}}}}}}  # fmt: skip
+NS_VERSION = {"errorcode": 0, "message": "Done", "severity": "NONE",
+              "nsversion": {"installedversion": False, "version": "NetScaler NS14.1: Build 29.72.nc, Date: Jun 20 "
+                            "2025, 07:11:38   (64-bit)", "mode": "1"}}  # fmt: skip
+
+
+def _f5_mock(monkeypatch, cert, extra_certs=(), profiles=True, virtuals=True, version=True):
     monkeypatch.setenv("F5P", "pw")
+    if version:
+        responses.add(responses.GET, f"{F5}/mgmt/tm/sys/version", json=F5_VERSION)
+    else:
+        responses.add(responses.GET, f"{F5}/mgmt/tm/sys/version", status=401, json={"code": 401})
     responses.add(responses.POST, f"{F5}/mgmt/shared/authn/login",
                   json={"username": "keycensus", "token": {"token": "TOK123", "timeout": 1200}})  # fmt: skip
     certs = [_f5_cert("shop.crt", cert), _f5_cert("ca-bundle.crt", cert, bundle=True), *extra_certs]
@@ -108,6 +122,9 @@ def test_f5_certificates_keys_and_virtual_servers(monkeypatch):
     assert p.hardware_backed and p.exportable is False and "in_clear" not in p.extra
     assert [u["id"] for u in p.used_by] == ["/Payments/vs_pay"]
 
+    cpe = "cpe:2.3:a:f5:big-ip_local_traffic_manager:17.1.1.3:*:*:*:*:*:*:*"
+    assert c.extra["bigip_version"] == "17.1.1.3" and c.extra["bigip_build"] == "0.0.5"
+    assert all(a.extra["cpe"] == [cpe] for a in res.assets)
     login = responses.calls[0].request
     assert json.loads(login.body) == {"username": "keycensus", "password": "pw", "loginProviderName": "tmos"}
     assert all(c.request.headers.get("X-F5-Auth-Token") == "TOK123" for c in responses.calls[1:])
@@ -117,11 +134,11 @@ def test_f5_certificates_keys_and_virtual_servers(monkeypatch):
 @responses.activate
 def test_f5_profiles_refused_is_optional_and_doctor_names_the_role(monkeypatch):
     _, cert = make_cert("shop.example.com")
-    _f5_mock(monkeypatch, cert, profiles=False)
+    _f5_mock(monkeypatch, cert, profiles=False, version=False)
     res = build(source("lb", "f5-bigip", url=F5, username="keycensus", password_env="F5P")).run()
     assert res.error is None and res.status == "complete"
-    assert all(not a.used_by for a in res.assets)
-    assert set(res.coverage.optional_denied) == {"ltm/profile/client-ssl", "ltm/profile/server-ssl"}
+    assert all(not a.used_by and "cpe" not in a.extra for a in res.assets)
+    assert set(res.coverage.optional_denied) == {"ltm/profile/client-ssl", "ltm/profile/server-ssl", "sys/version"}
     effect, fix = doctor.optional_fix("f5-bigip", "ltm/profile/client-ssl")
     assert "used_by" in effect and "Auditor" in fix.action and fix.file == "deploy/f5/README.md"
 
@@ -202,8 +219,13 @@ def _ns_pair(certkey, cert, key_file="x.key", **kw):
     return {k: v for k, v in row.items() if v is not None}
 
 
-def _ns_mock(monkeypatch, pairs, bindings=True, files=None):
+def _ns_mock(monkeypatch, pairs, bindings=True, files=None, version=True):
     monkeypatch.setenv("NSP", "pw")
+    if version:
+        responses.add(responses.GET, f"{NS}/nitro/v1/config/nsversion", json=NS_VERSION)
+    else:
+        responses.add(responses.GET, f"{NS}/nitro/v1/config/nsversion", status=403,
+                      json={"errorcode": 1044, "message": "Not authorized to execute this command"})  # fmt: skip
     responses.add(responses.GET, f"{NS}/nitro/v1/config/sslcertkey",
                   json={"errorcode": 0, "message": "Done", "severity": "NONE", "sslcertkey": pairs})  # fmt: skip
     if bindings:
@@ -250,6 +272,8 @@ def test_netscaler_pairs_bindings_and_hsm_keys(monkeypatch):
     assert by["certkey:pay-hsm"].algorithm == "EC" and by["certkey:pay-hsm"].signature_hash == "SHA384"
     assert by["certkey:corp-root"].extra["is_ca"] and by["certkey:corp-root"].self_signed
     assert by["key:legacy"].extra["in_clear"] and by["certkey:legacy"].state == "deactivated"
+    cpe = "cpe:2.3:a:citrix:netscaler_application_delivery_controller:14.1-29.72:*:*:*:*:*:*:*"
+    assert all(a.extra["cpe"] == [cpe] for a in res.assets)
     assert all(c.request.headers["X-NITRO-USER"] == "keycensus" for c in responses.calls)
     assert all(c.request.method == "GET" for c in responses.calls)
 
@@ -293,10 +317,10 @@ def test_netscaler_certificate_files_join_identities_and_find_a_copied_key(monke
 def test_netscaler_read_only_policy_refusals_are_optional(monkeypatch):
     _, cert = make_cert("shop.example.com")
     files = {"shop.crt": (403, {"errorcode": 1044, "message": "Not authorized to execute this command"})}
-    _ns_mock(monkeypatch, [_ns_pair("shop", cert)], bindings=False, files=files)
+    _ns_mock(monkeypatch, [_ns_pair("shop", cert)], bindings=False, files=files, version=False)
     res = build(source("adc", "netscaler", url=NS, username="u", password_env="NSP", read_certificates=True)).run()
     assert res.error is None and res.status == "complete"
-    assert set(res.coverage.optional_denied) == {"sslcertkey_sslvserver_binding", "systemfile"}
+    assert set(res.coverage.optional_denied) == {"sslcertkey_sslvserver_binding", "systemfile", "nsversion"}
     _, fix = doctor.optional_fix("netscaler", "systemfile")
     assert "show system file" in fix.action and fix.file == "deploy/netscaler/README.md"
 
@@ -334,6 +358,7 @@ def test_load_balancer_assets_render_in_every_output(monkeypatch, cdx_validator,
     validator17.validate(json.loads(cbom.render(inv, "1.7")))
     props = [p for c in bom["components"] for p in c.get("properties", [])]
     assert any(p["name"] == "keycensus:usedBy:virtual-server" and "/Common/vs_shop" in p["value"] for p in props)
+    assert any(p["name"] == "keycensus:platformCpe" and "big-ip" in p["value"] for p in props)
     assert "vs-shop-ssl" in html_report.render(inv) and "vs-shop-ssl" in csv_export.render(inv)
     json.loads(json_export.render(inv))
     json.loads(sarif.render(inv))

@@ -30,3 +30,4 @@ and their bindings to SSL virtual servers.
 | Certificate-key pairs | `sslcertkey` | the source fails |
 | Bindings | `sslcertkey_sslvserver_binding` | virtual servers are missing from `used_by` |
 | Certificate files | `systemfile` (`show system file`) | certificates have no fingerprint, SANs or key identifiers |
+| Firmware version | `nsversion` (`show ns version`) | the firmware version and the CPE name are missing |

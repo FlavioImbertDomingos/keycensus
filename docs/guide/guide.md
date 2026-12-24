@@ -954,6 +954,8 @@ From 0.29, an endpoint that answers a TLS 1.3 offer with TLS 1.2 gets `tls13-not
 
 HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and is often configured apart from TLS on TCP, so a site can be migrated on one path and not the other. With `probe_quic` (0.32), KeyCensus reads the server's first QUIC packets, whose keys anyone can derive, and records the key exchange HTTP/3 clients get as a second asset, `host:port/udp`. When TCP and QUIC disagree, one hybrid and one classical, the host gets `quic-key-exchange-differs` (medium). The demo's `web:8444` shows the common case: TCP migrated, HTTP/3 still on x25519.
 
+From 0.35, endpoints carry CPE 2.3 names for the software behind them, so a finding can be matched with the vulnerability data your team already uses: an SSH banner such as `OpenSSH_9.2p1 Debian-2+deb12u3` becomes `cpe:2.3:a:openbsd:openssh:9.2:p1:...` and `cpe:2.3:o:debian:debian_linux:12:...`, and F5 and NetScaler appliances are named with their versions. Add `probe_http: true` to read the web server's `Server` header too (one `HEAD /` per endpoint). A product KeyCensus does not recognise gets no name rather than a guessed one. The names are in the inventory as `extra.cpe` and in the CBOM as each component's `cpe`.
+
 #### Endpoints nobody listed: network discovery
 
 ```console

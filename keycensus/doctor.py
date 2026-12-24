@@ -376,10 +376,12 @@ _OPTIONAL = {
         "ltm/profile/client-ssl": "virtual servers are missing from used_by",
         "ltm/profile/server-ssl": "back-end client certificates are not linked to virtual servers",
         "ltm/virtual": "used_by is empty: no virtual server could be read",
+        "sys/version": "the TMOS version, and so the CPE name, is missing",
     },
     "netscaler": {
         "sslcertkey_sslvserver_binding": "virtual servers are missing from used_by",
         "systemfile": ("certificates have no fingerprint, SANs or key identifiers", "show system file"),
+        "nsversion": "the firmware version, and so the CPE name, is missing",
     },
     "kubernetes": {
         "pods/list": ("workloads that mount each secret are missing from used_by", 'resources: ["pods"]'),

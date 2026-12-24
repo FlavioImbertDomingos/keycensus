@@ -410,7 +410,10 @@ appliance (software, no passphrase), `password` a passphrase-protected file, `fi
 held in an HSM, recorded as `hardware_backed`. The client SSL and server SSL profiles say which
 certificate and key each profile uses (`certKeyChain`), and the virtual servers say which profiles they
 attach: each certificate and key gets a `used_by` entry of type `virtual-server` per virtual server, with
-the profile and the destination address, and `extra.virtual_servers`.
+the profile and the destination address, and `extra.virtual_servers`. `sys/version` gives the TMOS version
+and build (`extra.bigip_version`), named as a CPE 2.3 name for the appliance
+(`cpe:2.3:a:f5:big-ip_local_traffic_manager:17.1.1.3:...`, [CBOM.md](CBOM.md#cpe-names)); without it only
+the version is missing.
 
 **What it does not do:** it never reads key material. It does not grade the profile's cipher string;
 point the `tls` collector at the virtual servers for what clients actually get.
@@ -438,7 +441,10 @@ requests only.
 signature algorithm, public key type and size, status, and `certificatetype`, where ROOT_CERT and
 INTM_CERT mark CA certificates) and, when it has one, a private key. A key in the appliance's FIPS HSM
 (`fipskey`) or an external HSM (`hsmkey`) is `hardware_backed`; `password` marks an encrypted key file.
-`sslcertkey_sslvserver_binding` fills `used_by` with the SSL virtual servers.
+`sslcertkey_sslvserver_binding` fills `used_by` with the SSL virtual servers. `nsversion` gives the firmware
+release and build (`extra.netscaler_version`), named as a CPE 2.3 name for the appliance
+(`cpe:2.3:a:citrix:netscaler_application_delivery_controller:14.1-29.72:...`); without it only the version
+is missing.
 
 With `read_certificates: true` the collector also downloads each certificate file (`systemfile`), so the
 certificate is parsed in full: fingerprint, SANs, key identifiers and the public key. The pair's private
@@ -645,6 +651,7 @@ sources.
   probe_legacy: true      # also attempt TLS 1.0 / 1.1 handshakes
   probe_pqc: true         # TLS 1.3 key exchange group: classical, hybrid or ML-KEM
   probe_quic: false       # also the key exchange HTTP/3 gets over QUIC, on the same UDP port (or a port: 443)
+  probe_http: false       # also one HEAD / per endpoint, to read the Server header for the CPE name
 ```
 
 One `protocol` asset per endpoint (negotiated version, cipher suite, legacy versions the server
@@ -655,6 +662,11 @@ on purpose — we inventory, we don't trust. `probe_legacy` needs an OpenSSL tha
 (`@SECLEVEL=0`). keycensus first checks whether the local OpenSSL will send a TLS 1.0 or 1.1 hello at
 all; if it will not, those versions go in `extra.versions_not_tested` with a `tls-versions-not-tested`
 info finding, never in the accepted list and never counted as refused.
+
+With `probe_http`, keycensus sends one `HEAD /` over a second TLS connection and keeps the `Server` header
+in `extra.http_server`; a recognised product (nginx, Apache httpd, IIS, OpenResty, Caddy, Envoy, Jetty
+and others) gets a CPE 2.3 name in `extra.cpe` ([CBOM.md](CBOM.md#cpe-names)). It is off by default because
+it is the one request in the source that reaches the application behind the TLS port.
 
 An endpoint that answers with TLS 1.2 gets `tls13-not-offered` (info): hybrid ML-KEM key exchange exists only
 in TLS 1.3. If the scanning host's OpenSSL cannot offer TLS 1.3, `extra.client_offered_tls13` is `false` and
@@ -733,7 +745,9 @@ default order that the server offers), so a server offering `mlkem768x25519-sha2
 Findings: `quantum-vulnerable-key-exchange` / `hybrid-key-exchange` as for TLS, and `ssh-weak-algorithm`
 (high) when the server offers SHA-1 key exchange or `ssh-rsa` signatures, DSA, CBC/RC4/3DES/Blowfish
 ciphers, or MD5 / truncated SHA-1 MACs. The host key itself is not read (that needs a completed key
-exchange), only the host key algorithms offered. `extra.host_key.pq_offered` lists the hybrid post-quantum
+exchange), only the host key algorithms offered. The banner names the server software, and often the
+distribution that built it: a recognised one (OpenSSH, Dropbear, libssh, Cisco IOS, RouterOS and others) gets
+CPE 2.3 names in `extra.cpe` ([CBOM.md](CBOM.md#cpe-names)). `extra.host_key.pq_offered` lists the hybrid post-quantum
 ones (`ssh-mldsa44-ed25519`, OpenSSH 10.6+); a server with none gets `quantum-vulnerable-host-key` (low),
 and one that offers only the experimental `ssh-mldsa44-ed25519@openssh.com` of OpenSSH 10.4 and 10.5 also
 gets `ssh-experimental-pq-key` (medium), since current clients will not use it. Tested against sshd from
@@ -838,6 +852,7 @@ teams want to know about any traffic to their controllers.
   allow_public: false              # public addresses are refused unless you set this
   probe_legacy: false
   probe_pqc: true
+  probe_http: false                # one HEAD / on each TLS port, for the Server header and the CPE name
   resolve_names: false             # reverse DNS for each endpoint found
 ```
 
