@@ -9,6 +9,14 @@ file, so they get a logical location (source and native id) instead.
 
 Each result carries a partial fingerprint built from the rule and the asset id, so GitHub keeps one alert per
 finding across runs.
+
+The log also follows the common output format NCCoE proposes for cryptographic discovery tools (NIST SP
+1800-38B, preliminary draft, Tables 7 to 10), so it can be merged with other tools' results: the tool has a
+version, informationUri and downloadUri; each rule has a fullDescription (from the rule table in
+docs/POLICY.md) and a helpUri; each result names its message string (`message.id`) and gives its
+arguments: {0} the algorithm by its OID name (rsaEncryption, id-ecPublicKey …), {1} a unique identifier
+for the asset (the certificate's or public key's SHA-256 where there is one), {2} what the finding says.
+`message.text` stays, for viewers that only read text.
 """
 
 from __future__ import annotations
@@ -19,10 +27,17 @@ from pathlib import Path
 from typing import Any
 
 from .. import __version__
+from ..analysis.rule_text import describe
 from ..model import Inventory, iso
 
 SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 INFO_URI = "https://github.com/FlavioImbertDomingos/keycensus"
+HELP_URI = "https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/POLICY.md#rules"
+MESSAGE = {"default": {"text": "{2} (algorithm: {0}; asset: {1})"}}
+# The OID names (RFC 5280, RFC 8410, RFC 3279, FIPS 203/204 OIDs) NCCoE's placeholder {0} uses, e.g. rsaEncryption
+OID_NAMES = {"RSA": "rsaEncryption", "EC": "id-ecPublicKey", "ECDSA": "id-ecPublicKey", "DSA": "id-dsa",
+             "DH": "dhpublicnumber", "Ed25519": "id-Ed25519", "Ed448": "id-Ed448", "X25519": "id-X25519",
+             "X448": "id-X448"}  # fmt: skip
 LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
 # GitHub: > 9.0 critical, 7.0-8.9 high, 4.0-6.9 medium, 0.1-3.9 low; 0 or absent means no security severity
 SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "2.0"}
@@ -66,6 +81,36 @@ def _locations(a, cwd: Path) -> list[dict[str, Any]]:
     return [{"logicalLocations": [logical]}]
 
 
+def algorithm_name(a) -> str:
+    """Placeholder {0}: the algorithm by its OID name, or the negotiated group for a protocol."""
+    if a is None:
+        return "unknown"
+    if a.kind == "protocol" and a.key_exchange:
+        return str(a.key_exchange)
+    alg = a.algorithm or ""
+    if alg == "ML-DSA" and a.key_size:
+        return f"id-ml-dsa-{a.key_size}"
+    if alg == "ML-KEM" and a.key_size:
+        return f"id-alg-ml-kem-{a.key_size}"
+    name = OID_NAMES.get(alg, alg or "unknown")
+    return f"{name} ({a.curve})" if name == "id-ecPublicKey" and a.curve else name
+
+
+def asset_identifier(a, fallback: str) -> str:
+    """Placeholder {1}: a fingerprint where there is one, otherwise where the asset lives (source/native id)."""
+    if a is None:
+        return fallback
+    ex = a.extra or {}
+    for fp in (a.fingerprint_sha256, a.public_key_sha256):  # the certificate, or the key's public half (SPKI)
+        if fp:
+            return str(fp) if ":" in str(fp) else f"sha256:{fp}"
+    if ex.get("ssh_fingerprint"):
+        return str(ex["ssh_fingerprint"])  # already SHA256:...
+    if ex.get("pgp_fingerprint"):
+        return f"openpgp:{ex['pgp_fingerprint']}"
+    return f"{a.source}/{a.native_id}"
+
+
 def _rule(rule_id: str, findings: list, sources: set[str]) -> dict[str, Any]:
     first = findings[0]
     worst = min((f.severity for f in findings), key=lambda s: list(LEVEL).index(s) if s in LEVEL else 9)
@@ -73,10 +118,15 @@ def _rule(rule_id: str, findings: list, sources: set[str]) -> dict[str, Any]:
     props: dict[str, Any] = {"tags": tags[:20], "precision": "medium" if sources == {_CODE} else "high"}
     if worst in SECURITY_SEVERITY:
         props["security-severity"] = SECURITY_SEVERITY[worst]
+    desc = describe(rule_id)
+    full = {"text": desc["text"], "markdown": desc["markdown"]} if desc else {"text": first.title}
     return {
         "id": rule_id,
         "name": "".join(w.capitalize() for w in rule_id.split("-")),
         "shortDescription": {"text": first.title[:1024]},
+        "fullDescription": full,
+        "messageStrings": MESSAGE,
+        "helpUri": HELP_URI,
         "help": {"text": first.remediation or first.title},
         "defaultConfiguration": {"level": LEVEL.get(worst, "warning")},
         "properties": props,
@@ -110,7 +160,11 @@ def render(inv: Inventory, cwd: str | Path | None = None) -> str:
             "ruleId": f.rule_id,
             "ruleIndex": index[f.rule_id],
             "level": LEVEL.get(f.severity, "warning"),
-            "message": {"text": f"{f.title}: {f.detail}" if f.detail else f.title},
+            "message": {
+                "text": f"{f.title}: {f.detail}" if f.detail else f.title,
+                "id": "default",
+                "arguments": [algorithm_name(a), asset_identifier(a, f.asset_name), f.title],
+            },
             "locations": locs,
             "partialFingerprints": {"keycensusFinding/v1": fp},
             "properties": props,
@@ -120,7 +174,9 @@ def render(inv: Inventory, cwd: str | Path | None = None) -> str:
         "version": "2.1.0",
         "runs": [{
             "tool": {"driver": {"name": "keycensus", "version": __version__, "semanticVersion": __version__,
-                                "informationUri": INFO_URI, "rules": rules}},
+                                "informationUri": INFO_URI,
+                                "downloadUri": f"https://pypi.org/project/keycensus/{__version__}/",
+                                "rules": rules}},
             # one category for every scan: a new policy version must not open a second set of alerts
             "automationDetails": {"id": "keycensus/"},
             "results": results,

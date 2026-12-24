@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| SARIF in NCCoE's common output format | implemented | `fullDescription`, `messageStrings`, `helpUri`, `downloadUri`, and `message.id` with the three arguments SP 1800-38B (preliminary draft) defines ([SARIF.md](SARIF.md#the-nccoe-common-output-format)); SSDF tasks on code findings. |
 
 ## Now: 0.33.0, commit and tag signatures
 
@@ -214,6 +216,7 @@ These rows close that gap, most useful first.
 | DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
 | WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
+| Traffic captures (passive discovery) | planned | A `capture` source reads pcap files and Zeek `ssl.log`, `ssh.log` and `x509.log` and records the TLS, SSH and IKE versions, key exchange groups, signature algorithms and certificates seen, per server, without sending anything. Tested by replaying captures, the way NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do. |
 
 ### Software supply chain and CI
 
@@ -224,6 +227,7 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 |---|---|---|
 | Commit and tag signatures | implemented | A `git` source reads local clones and reports how commits and tags are signed (OpenPGP, SSH including the ML-DSA hybrid, X.509 from gitsign) with counts per month and per algorithm, one asset per signing key, and the keys in allowed-signers files; `git-signature-weak-hash` and `git-commits-unsigned`. Tested on real repositories with GnuPG. Not yet: signatures from ssh-keygen and gitsign themselves in CI. |
 | Crypto in language dependencies | planned | Lockfiles and SBOM components (npm, Maven and Gradle, PyPI, Go modules, NuGet) are matched against a list of crypto packages (`jsonwebtoken`, `node-forge`, Bouncy Castle, `pycryptodome`, `golang.org/x/crypto` and others) with the algorithms each brings, its default, and the first version with ML-KEM or ML-DSA. Each package is a `library` asset linked to the application whose SBOM lists it. |
+| OpenPGP key files on disk | planned | The `files` source reads `.asc`, `.gpg`, `.pgp` and `pubring.kbx` files: each primary key and subkey with its algorithm, size, expiry and usage flags, including the post-quantum composite codes, with the parser the GitHub and GitLab sources already use. Closes the one keystore format in NCCoE SP 1800-38B's tests C.3 and C.4 that keycensus does not read. |
 
 ### AI agent
 
@@ -248,6 +252,7 @@ one signed approval per write, and every step in the audit log.
 | Atalla against a real unit | planned | `9A ID`, `9A KEY` and `9A CRYPTO` replies and a few AKB headers from a real AT1000 or Ax160, redacted, checked into the test fixtures. |
 | F5 BIG-IP and NetScaler against real appliances | planned | A redacted `ssl-cert`, `ssl-key`, profile and virtual server listing from a BIG-IP, and `sslcertkey` and bindings from a NetScaler, checked into the test fixtures. |
 | AD CS against a live forest and CA export | planned | A run against a lab forest, with a real `certutil -view` export. |
+| NCCoE SP 1800-38B lab tests | planned | Tests C.1 to C.8 of the preliminary draft (Appendix C) rebuilt in CI where the data is public: the keystore set on Linux and Windows (C.3, C.4), executables (C.5, C.6) and the pull request scan (C.8), with results in QUALIFICATION.md. C.1 and C.2 follow the traffic capture source. The z/OS tests (Appendix D) need a mainframe and are out of reach. |
 
 ### Standards and interoperability
 
@@ -255,6 +260,9 @@ one signed approval per write, and every step in the audit log.
 |---|---|---|
 | CycloneDX 1.7, keeping 1.6 | integration-tested (0.13.0; read back by Dependency-Track 5.1.2 in CI) | `--cbom-version 1.7` output validates against the 1.7 schema; algorithm names are normalised with the CycloneDX Cryptography Registry. |
 | NIST / CISA minimum elements | planned | A mapping table from the CBOM to the minimum elements, once the guidance under EO 14412 is published. |
+| CPE 2.3 names on endpoints | planned | Network assets carry the CPE 2.3 names NCCoE SP 1800-38B lists for network discovery (application, operating system, device vendor) where the scan knows the product: F5 and NetScaler versions, OPC UA product URIs, SSH and HTTP server banners. Written to the CBOM so findings can be matched with vulnerability data. |
+| A CWE for quantum-vulnerable algorithms | watching | NCCoE proposed "Use of a quantum-vulnerable algorithm" as a child of CWE-327. When MITRE assigns a number, the GitLab report and SARIF tags use it for the quantum rules instead of CWE-327. |
+| NCCoE SP 1800-38B final | watching | The guide is a preliminary draft (December 2023). When the final version or a later draft changes the common output format, SARIF follows it. |
 
 ## Then: teams and scale
 

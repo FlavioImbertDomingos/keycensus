@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- SARIF follows the common output format NIST's NCCoE proposes for cryptographic discovery tools (SP 1800-38B,
+  preliminary draft, Tables 7 to 10): the tool's `downloadUri`; each rule's `fullDescription` (from the rule
+  table in POLICY.md, copied into `keycensus/data/rule-descriptions.json` and checked by a test), its
+  `messageStrings` and `helpUri`; and each result's `message.id` and `message.arguments`: the algorithm by its
+  OID name, a unique identifier for the asset, and the finding. `message.text` is unchanged.
+- Findings on what the `code` source finds also cite NIST SSDF (SP 800-218) tasks PW.7.2 and RV.1.2, as SP
+  1800-38B maps code discovery; `git-signature-weak-hash` cites PS.1.1. The SSDF tasks are in the controls
+  catalogue, with `git-commits-unsigned`'s PS.1.1, which was missing from it.
+- POLICY.md's rule table now lists `unlinked-asset` and `key-not-used`.
+- Docs: COMPLIANCE.md maps SP 1800-38B's three discovery areas to the sources; PQC-TIMELINE.md lists the other
+  prioritisation methods it surveys; SARIF.md describes the profile. ROADMAP: traffic captures, OpenPGP key
+  files on disk, the NCCoE lab tests as a qualification set, CPE 2.3 names, and watching for the proposed CWE
+  and the final guide.
+
 ## 0.33.0 — 2026-12-23
 
 How each repository signs its commits and tags, and with which keys.

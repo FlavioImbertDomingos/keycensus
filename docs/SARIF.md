@@ -26,6 +26,24 @@ keycensus link -c keycensus.yml -i out/inventory.json -o out -f sarif
 * `automationDetails.id` is `keycensus/` for every scan, so a new policy pack version updates the same set of
   alerts rather than opening a second set.
 
+## The NCCoE common output format
+
+NIST's NCCoE proposes a common SARIF profile for cryptographic discovery tools, so the results of several
+tools can be merged into one picture (SP 1800-38B, preliminary draft, section 4.1.4, Tables 7 to 10).
+keycensus follows it:
+
+| Where | Property | What keycensus writes |
+|---|---|---|
+| Tool | `name`, `version`, `informationUri`, `downloadUri` | keycensus, its version, the repository, and the PyPI page of that version |
+| Rule | `id`, `name`, `fullDescription`, `messageStrings`, `helpUri` | the rule id; the rule's description from [POLICY.md](POLICY.md#rules), as text and Markdown; one message string, `default`; a link to the rule table |
+| Result | `ruleId`, `message.id`, `message.arguments`, `locations` | `message.id` is `default`; the arguments are {0} the algorithm by its OID name (`rsaEncryption`, `id-ecPublicKey (P-256)`, `id-ml-dsa-65`, or the negotiated group for a TLS, SSH or QUIC endpoint), {1} a unique identifier (`sha256:` of the certificate or public key, the SSH or OpenPGP fingerprint, otherwise `source/native id`), {2} the finding's title |
+
+`message.text` is still written in full, because GitHub code scanning and most viewers show only the text.
+The rule descriptions are copied from POLICY.md into `keycensus/data/rule-descriptions.json`; a test fails
+when the two differ.
+
+The guide is a preliminary draft: if the final version changes the profile, keycensus will follow it.
+
 ## Locations
 
 | Finding on | Location |

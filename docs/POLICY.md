@@ -163,6 +163,8 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `crypto-library-pq-not-default` | `crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown | info | IR 8547, 12.3.3 |
 | `chrome-p256-ca` | a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA ([CHROME-P256.md](CHROME-P256.md)) | high, critical from the earliest date that applies | 4.2.1, 12.3.3 |
 | `p256-private-root` | a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it | info | 4.2.1, 12.3.3 |
+| `unlinked-asset` | a key or certificate no declared application uses, when `applications:` are declared ([LINKING.md](LINKING.md)) | info | 3.6.1.1 |
+| `key-not-used` | an active key that an audit log covers has had no successful call in the window ([OBSERVED-USE.md](OBSERVED-USE.md)) | info | 3.6.1.4, 3.7.5 |
 
 (`3.x` / `4.x` / `12.x` = PCI DSS v4.0.1 requirements.)
 
