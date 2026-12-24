@@ -125,6 +125,16 @@ QUESTIONS: dict[str, SourceType] = {
             note="Token: read_api; an administrator's token also reads every user and the SSH key restrictions",
         ),  # fmt: skip
         SourceType(
+            "dependencies",
+            "dependencies",
+            [
+                Question(
+                    "paths", "Repositories, or folders that hold them (lockfiles are found inside)", LIST, required=True
+                )
+            ],
+            note="Reads lockfiles and SBOMs only: nothing is installed or fetched",
+        ),  # fmt: skip
+        SourceType(
             "git",
             "repositories",
             [

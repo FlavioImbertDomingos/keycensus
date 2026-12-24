@@ -1133,6 +1133,51 @@ rebuild the image.
 Without docker on the scanning host, `images:` is a coverage gap; save the image elsewhere and list the tar
 under `image_archives:`. Only the first platform of a multi-platform index is read.
 
+## `dependencies`: cryptography packages in lockfiles and SBOMs
+
+```yaml
+- name: deps
+  type: dependencies
+  paths: [/srv/git/payments-api, /srv/git]   # repositories or folders: lockfiles are found inside
+  sboms: [sboms/payments-api.cdx.json]        # CycloneDX JSON SBOMs (optional)
+  depth: 6                                    # how far below each path to look
+```
+
+The `code` source sees the crypto calls an application makes; this one sees the cryptography packages it
+pulls in, including ones no call in the repository names directly. Lockfiles and SBOM components are matched
+against a list of cryptography packages, `keycensus/data/crypto-packages.yml`: JWT and JOSE libraries, Bouncy
+Castle, pyca/cryptography, pycryptodome, node-forge, `golang.org/x/crypto`, SSH libraries, and the
+post-quantum libraries (`@noble/post-quantum`, Cloudflare CIRCL, liboqs bindings, RustCrypto `ml-kem` and
+`ml-dsa`).
+
+| Ecosystem | Read from |
+|---|---|
+| npm | `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock` (classic and Berry), `pnpm-lock.yaml` |
+| PyPI | `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements*.txt` (pinned with `==`) |
+| Maven | `gradle.lockfile`, `pom.xml` (versions written in the file or its properties) |
+| Go | `go.mod` |
+| NuGet | `packages.lock.json`, `*.csproj` (`PackageReference`) |
+| Cargo | `Cargo.lock` |
+| any | CycloneDX JSON SBOMs, from each component's purl |
+
+Each package and version found is a `library` asset with `extra.does`, `extra.algorithms`, the lockfiles it
+came from, and `extra.pq`: `provides` (a post-quantum library), `yes` (this version has ML-KEM or ML-DSA),
+`upgrade` (a later version does: `pq_from` names it) or `none`. The project the lockfile belongs to (the name
+in `package.json`, `pyproject.toml` or `go.mod`, else the folder; for an SBOM, its `metadata.component`) is the
+asset's consumer, `used_by: app:<name>`, so an application declared under that name links to it.
+
+| Rule | When |
+|---|---|
+| `crypto-dependency-unmaintained` (medium) | the package is no longer developed; the finding names its successor |
+| `crypto-dependency-pq-upgrade` (info) | the version in use predates the package's first post-quantum release |
+| `crypto-dependency-quantum-vulnerable` (info) | the package offers only classical public-key algorithms, in every version keycensus knows of |
+
+Nothing is installed, resolved or fetched. Node's `node_modules`, virtual environments and build folders are
+skipped. A version range in a manifest is not a version, so a project without a lockfile is read only where
+it pins exact versions. In a merge request, `--fail-on-new-rule 'crypto-dependency-*'` stops a change that adds
+one ([CI.md](CI.md)). The list is short on purpose; additions are welcome with a link to the package's release
+notes.
+
 ## `keychain`: macOS Keychain
 
 ```yaml

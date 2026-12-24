@@ -34,6 +34,19 @@ sources:
     paths: ["."]
 ```
 
+Add a `dependencies` source to catch a change that brings in a cryptography package, and gate on its rules:
+
+```yaml
+  - name: deps
+    type: dependencies
+    paths: ["."]
+```
+
+```bash
+keycensus scan -c keycensus.yml -o out -f json --baseline main/inventory.json \
+  --fail-on-new-rule quantum-vulnerable --fail-on-new-rule 'crypto-dependency-*' --fail-on-quantum-increase
+```
+
 Scan from the same checkout path on main and in merge requests: code assets are keyed by the repository's
 path, so a different path makes every asset look new. Both examples below keep the CI system's default path.
 

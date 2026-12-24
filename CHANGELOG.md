@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Cryptography packages in dependencies: a new `dependencies` source reads lockfiles (npm, Yarn, pnpm, Poetry,
+  uv, Pipfile, requirements, Gradle, POM, go.mod, NuGet, Cargo) and CycloneDX SBOMs and matches them against a
+  list of cryptography packages (`keycensus/data/crypto-packages.yml`): JWT and JOSE libraries, Bouncy Castle,
+  pyca/cryptography, node-forge, `golang.org/x/crypto`, SSH libraries and the post-quantum libraries. Each match
+  is a `library` asset with the algorithms the package brings and whether the version in use has ML-KEM or
+  ML-DSA, linked to its project. New rules: `crypto-dependency-unmaintained` (medium),
+  `crypto-dependency-pq-upgrade` and `crypto-dependency-quantum-vulnerable` (info). In CI,
+  `--fail-on-new-rule 'crypto-dependency-*'` stops a merge request that adds one. Default policy 2026.12.25.
 - OpenPGP key files on disk: the `files` source reads armored and binary exports (`*.asc`, `*.gpg`, `*.pgp`),
   keyrings (`pubring.gpg`, `secring.gpg`, `trustedkeys.gpg`) and GnuPG keyboxes (`pubring.kbx`). Each primary key
   and subkey is a key asset with its algorithm, size or curve, fingerprint, user IDs, usage flags, expiry and

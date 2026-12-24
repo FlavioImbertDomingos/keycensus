@@ -47,6 +47,7 @@ SOURCE_LABELS = {
     "ssh": "SSH servers",
     "ike": "VPN gateways",
     "opcua": "OPC UA servers",
+    "dependencies": "crypto packages",
     "git": "commit signing",
     "github": "GitHub keys",
     "gitlab": "GitLab keys",

@@ -31,6 +31,7 @@ def test_registry_has_all_types():
         "windows-certstore",
         "atalla",
         "opcua",
+        "dependencies",
         "git",
         "github",
         "gitlab",

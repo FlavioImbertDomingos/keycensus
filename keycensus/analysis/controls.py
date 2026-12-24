@@ -149,6 +149,12 @@ CONTROLS: dict[str, dict[str, str]] = {
         "why": "Each scan of the code looks again for weak and quantum-vulnerable cryptography, including in code "
         "that was already released.",
     },
+    "NIST-SP-800-218:PW.4.1": {
+        "framework": "NIST SP 800-218 (SSDF) v1.1",
+        "title": "PW.4.1: acquire and maintain well-secured software components from third parties",
+        "why": "A cryptography package that is unmaintained, or has no post-quantum algorithms, is a component "
+        "to replace or plan around.",
+    },
     "NIST-FIPS-140-3": {
         "framework": "FIPS 140-3",
         "title": "Security requirements for cryptographic modules",
