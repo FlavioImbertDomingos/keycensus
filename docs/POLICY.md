@@ -122,10 +122,10 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `quantum-vulnerable-encryption` | RSA/EC/DH **key** used to encrypt/wrap/derive | medium | IR 8547, EO 14412, 12.3.3 |
 | `quantum-vulnerable` | RSA/EC/DH/Ed used for signatures, or any certificate | low | IR 8547, EO 14412, 12.3.3 |
 | `quantum-reduced` | AES-128/192, short HMAC (margin note; NIST keeps AES-128/192) | info | none |
-| `tls-weak-protocol` | negotiates or accepts SSLv3/TLS 1.0/1.1 | high | 4.2.1, 12.3.3 |
+| `tls-weak-protocol` | negotiates or accepts SSLv3/TLS 1.0/1.1, or DTLS 1.0 | high | 4.2.1, 12.3.3 |
 | `tls-weak-cipher` | RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA | high | 4.2.1, 12.3.3 |
 | `tls-no-forward-secrecy` | non-(EC)DHE suite | low | 4.2.1 |
-| `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2: it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 | info | 4.2.1, IR 8547 |
+| `tls13-not-offered` | the endpoint answered a client offering TLS 1.3 with TLS 1.2 (or DTLS 1.3 with DTLS 1.2): it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3 and DTLS 1.3 | info | 4.2.1, IR 8547 |
 | `tls-versions-not-tested` | the scanning host's OpenSSL will not offer TLS 1.0 or 1.1, so whether the server accepts them is unknown, not "no" | info | 4.2.1, 12.3.3 |
 | `quantum-vulnerable-key-exchange` | TLS 1.3 group (over TCP or QUIC), SSH kex, IKEv2 group, OPC UA key agreement or WireGuard tunnel is classical (x25519, P-256, curve25519-sha256, RSA-OAEP …) | medium | IR 8547, EO 14412, 12.3.3 |
 | `quic-key-exchange-differs` | HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one | medium | IR 8547, 12.3.3 |

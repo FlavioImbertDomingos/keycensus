@@ -65,6 +65,7 @@ CREDENTIALS = {
     "github": "a token that can list the organization's members (read:org) and read repository settings "
               "(Administration: read) for deploy keys",
     "gitlab": "a read_api token; an administrator's token for every user, deploy key and the SSH key rules",
+    "dtls": "UDP reachability to each endpoint (no credentials)",
     "capture": "read access to the capture files and Zeek logs (no network, no packet capture rights)",
     "dependencies": "read access to the repositories' lockfiles and the SBOM files (no network)",
     "git": "git on the PATH and read access to the repositories (no network, no credentials)",

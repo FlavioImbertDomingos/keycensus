@@ -37,7 +37,7 @@ from . import strength
 
 WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
-WEAK_TLS_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.0", "TLSv1.1"}
+WEAK_TLS_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.0", "TLSv1.1", "DTLSv1.0"}
 WEAK_CIPHER_MARKERS = ("RC4", "3DES", "DES-CBC", "DES_CBC", "DES40", "NULL", "EXPORT", "anon", "MD5", "RC2", "IDEA")
 # CA/Browser Forum ballot SC-081v3, by issue date. Used when a pack replaces `certificate:` without this key.
 DEFAULT_MAX_VALIDITY = [
@@ -651,6 +651,13 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
                        "preshared keys stay secret: keep them out of the configuration repository and rotate them "
                        "(Rosenpass does this automatically). The Curve25519 handshake itself has no post-quantum "
                        "replacement in WireGuard.")  # fmt: skip
+        elif proto == "DTLS":
+            fix = ("Hybrid key exchange needs DTLS 1.3: enable DTLS 1.3 and X25519MLKEM768 in the service's DTLS "
+                   "library (OpenSSL 4.1+ has DTLS 1.3 and, from 3.5, ML-KEM; wolfSSL 5.x has both), or take the "
+                   "vendor's release that adds them. DTLS 1.2 has no post-quantum key exchange.")  # fmt: skip
+            if a.protocol_version == "DTLSv1.3":
+                fix = ("The service already runs DTLS 1.3: offer X25519MLKEM768 in its group list (OpenSSL 3.5+ "
+                       "and wolfSSL 5.x have it) and put it first.")  # fmt: skip
         elif proto == "IKEv2":
             fix = ("Add ML-KEM-768 as an additional key exchange (RFC 9370) to the IKE proposal, keeping the (EC)DH "
                    "group: in strongSwan 6.0+ for example `proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768`; "
@@ -876,8 +883,10 @@ def rule_ssh_experimental_key(p: Policy, a: CryptoAsset):
 
 
 def rule_tls(p: Policy, a: CryptoAsset):
-    if a.kind != KIND_PROTOCOL or (a.protocol or "TLS") != "TLS":
+    """TLS, and DTLS (TLS over UDP), which follows the same rules one version number apart."""
+    if a.kind != KIND_PROTOCOL or (a.protocol or "TLS") not in ("TLS", "DTLS"):
         return
+    dtls = a.protocol == "DTLS"
     weak_versions = set(a.weak_versions_accepted) | (
         {a.protocol_version} if a.protocol_version in WEAK_TLS_VERSIONS else set()
     )
@@ -885,6 +894,7 @@ def rule_tls(p: Policy, a: CryptoAsset):
         yield _f(p, "tls-weak-protocol", a,
                  f"Endpoint accepts {', '.join(sorted(weak_versions))}",
                  f"{a.name} negotiates deprecated protocol versions.",
+                 "Disable everything below DTLS 1.2 in the service's DTLS settings." if dtls else
                  "Disable everything below TLS 1.2 on the server / load balancer.",
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
     not_tested = (a.extra or {}).get("versions_not_tested") or []
@@ -903,6 +913,16 @@ def rule_tls(p: Policy, a: CryptoAsset):
                  f"{a.name} negotiated or offers weak cipher suites.",
                  "Restrict to AEAD suites (AES-GCM, ChaCha20-Poly1305) with ECDHE key exchange.",
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+    if dtls and a.protocol_version == "DTLSv1.2" and (a.extra or {}).get("client_offered_tls13", True):
+        yield _f(p, "tls13-not-offered", a,
+                 "Endpoint does not offer DTLS 1.3",
+                 f"{a.name} answered a client that offered DTLS 1.3 with DTLS 1.2. Hybrid post-quantum key exchange "
+                 "(X25519MLKEM768) exists only in DTLS 1.3 (RFC 9147), so this service cannot move to it until it "
+                 "supports 1.3.",
+                 "Move the service to a DTLS library with DTLS 1.3: OpenSSL 4.1 or later, wolfSSL 5.x, or the "
+                 "vendor's release that adds it (VoIP gateways, VPN concentrators and IoT stacks each have their "
+                 "own). Keep DTLS 1.2 for older clients, then offer X25519MLKEM768.",
+                 ["PCI-DSS-4.0:4.2.1", "NIST-IR-8547"], default_sev="info")  # fmt: skip
     if a.protocol_version == "TLSv1.2" and (a.extra or {}).get("client_offered_tls13", True):
         yield _f(p, "tls13-not-offered", a,
                  "Endpoint does not offer TLS 1.3",

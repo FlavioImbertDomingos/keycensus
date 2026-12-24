@@ -14,6 +14,7 @@
         # 500: ike                           # IKEv2 VPN gateways, UDP; not in the default, add it on purpose
         # 4500: ike                          # IKEv2 with NAT traversal (RFC 3948)
         # 4840: opcua                        # OPC UA servers and discovery servers; not in the default
+        # "443/udp": dtls                    # DTLS (VPN, WebRTC); 5684/udp: dtls for CoAP. A key may be port/udp
       connect_timeout: 1.0                   # seconds per TCP connect
       timeout: 5                             # seconds per TLS / SSH probe
       concurrency: 64                        # parallel TCP connects
@@ -60,8 +61,9 @@ import ssl
 from concurrent.futures import ThreadPoolExecutor
 
 from ..model import KIND_PROTOCOL, STATE_ACTIVE, CryptoAsset
-from . import ike_probe, opcua_probe, ssh_probe
+from . import dtls_probe, ike_probe, opcua_probe, ssh_probe
 from .base import Collector, CollectorError
+from .dtls_endpoint import dtls_assets
 from .ike_endpoint import ike_asset
 from .opcua_endpoint import opcua_assets
 from .ssh_endpoint import ssh_asset
@@ -71,8 +73,8 @@ from .tls_endpoint import http_server, scan_endpoint
 log = logging.getLogger(__name__)
 
 DEFAULT_PORTS = {443: "tls", 8443: "tls", 389: "ldap-starttls", 636: "ldaps", 3269: "ldaps", 22: "ssh"}
-SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh", "ike", "opcua"}
-UDP_SERVICES = {"ike"}
+SERVICES = {"tls", "ldaps", "ldap-starttls", "ssh", "ike", "opcua", "dtls"}
+UDP_SERVICES = {"ike", "dtls"}
 
 
 def expand(cidrs: list, exclude: list, max_hosts: int, allow_public: bool) -> list[str]:
@@ -116,23 +118,26 @@ class NetworkCollector(Collector):
         cidrs = self.opt.get("cidrs") or []
         if not cidrs:
             raise CollectorError(f"[{self.name}] network collector needs 'cidrs'")
-        ports = {int(p): str(s).lower() for p, s in (self.opt.get("ports") or DEFAULT_PORTS).items()}
-        bad = {s for s in ports.values() if s not in SERVICES}
+        # a key is a port, or port/udp, so TLS and DTLS can share a number (443: tls, 443/udp: dtls)
+        plan = [
+            (int(str(p).split("/")[0]), str(s).lower()) for p, s in (self.opt.get("ports") or DEFAULT_PORTS).items()
+        ]
+        bad = {s for _, s in plan if s not in SERVICES}
         if bad:
             raise CollectorError(f"[{self.name}] unknown service(s) {sorted(bad)}; use {sorted(SERVICES)}")
         hosts = expand(cidrs, self.opt.get("exclude") or [], int(self.opt.get("max_hosts", 4096)),
                        bool(self.opt.get("allow_public", False)))  # fmt: skip
         connect_timeout = float(self.opt.get("connect_timeout", 1.0))
-        targets = [(h, p) for h in hosts for p in ports if ports[p] not in UDP_SERVICES]
+        targets = [(h, p, s) for h in hosts for p, s in plan if s not in UDP_SERVICES]
         with ThreadPoolExecutor(max_workers=max(1, int(self.opt.get("concurrency", 64)))) as pool:
-            open_flags = list(pool.map(lambda t: _open(*t, connect_timeout), targets))
+            open_flags = list(pool.map(lambda t: _open(t[0], t[1], connect_timeout), targets))
         found = [t for t, ok in zip(targets, open_flags, strict=True) if ok]
         log.info("[%s] %d host(s), %d port(s) checked, %d open", self.name, len(hosts), len(targets), len(found))
-        found += [(h, p) for h in hosts for p in ports if ports[p] in UDP_SERVICES]  # UDP: probed directly
+        found += [(h, p, s) for h in hosts for p, s in plan if s in UDP_SERVICES]  # UDP: probed directly
 
         assets: list[CryptoAsset] = []
         with ThreadPoolExecutor(max_workers=max(1, min(16, int(self.opt.get("concurrency", 64))))) as pool:
-            for result in pool.map(lambda t: self._probe(t[0], t[1], ports[t[1]]), found):
+            for result in pool.map(lambda t: self._probe(*t), found):
                 assets.extend(result)
         return assets
 
@@ -154,6 +159,10 @@ class NetworkCollector(Collector):
                     if server:
                         found[0].extra["http_server"] = server
                 return found
+            if service == "dtls":
+                info = dtls_probe.assess(host, port, timeout, bool(self.opt.get("probe_legacy", False)),
+                                         bool(self.opt.get("probe_pqc", True)))  # fmt: skip
+                return dtls_assets(self, host, port, info, extra)
             if service == "ike":
                 info = ike_probe.probe(host, port, timeout, bool(self.opt.get("probe_ike_weak", True)))
                 return [ike_asset(self, host, port, info, extra)]

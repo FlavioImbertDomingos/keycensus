@@ -14,6 +14,7 @@ from .code import CodeCollector
 from .crypto_libs import CryptoLibsCollector
 from .ct import CtCollector
 from .dependencies import DependenciesCollector
+from .dtls_endpoint import DtlsCollector
 from .f5 import F5BigIpCollector
 from .gcp_kms import GcpKmsCollector
 from .git_history import GitCollector
@@ -64,6 +65,7 @@ REGISTRY: dict[str, type[Collector]] = {
         CryptoLibsCollector,
         DependenciesCollector,
         CaptureCollector,
+        DtlsCollector,
         KeychainCollector,
         WindowsCertStoreCollector,
     )
@@ -87,6 +89,7 @@ DESCRIPTIONS = {
     "code": "Source code: hard-coded private keys and keystores, crypto API calls in Python, Java, Go, JS/TS, C#, C",
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), chain; HTTP/3",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
+    "dtls": "DTLS services (TLS over UDP: VoIP, WebRTC, VPN, CoAP): version, cipher, key exchange incl. ML-KEM",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
     "capture": "Packet captures and Zeek logs: the TLS, SSH, IKE and QUIC handshakes seen, without probing",
     "dependencies": "Lockfiles and SBOMs: the cryptography packages applications depend on, and their PQ status",

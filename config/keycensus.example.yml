@@ -192,6 +192,11 @@ sources:
     # probe_quic: true               # and what HTTP/3 gets over QUIC (UDP, same port)
     # probe_http: true               # and one HEAD / for the Server header: the CPE name of the web server
 
+  # ---- DTLS services (TLS over UDP: VoIP, WebRTC, VPN fast paths, CoAP); a ClientHello, no handshake completed
+  - name: udp-services
+    type: dtls
+    endpoints: ["sbc.example.com:5061", "vpn.example.com:443"]
+
   # ---- SSH servers (banner and offered algorithms; no login)
   - name: bastions
     type: ssh
