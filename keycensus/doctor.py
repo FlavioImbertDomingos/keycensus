@@ -65,6 +65,7 @@ CREDENTIALS = {
     "github": "a token that can list the organization's members (read:org) and read repository settings "
               "(Administration: read) for deploy keys",
     "gitlab": "a read_api token; an administrator's token for every user, deploy key and the SSH key rules",
+    "git": "git on the PATH and read access to the repositories (no network, no credentials)",
 }  # fmt: skip
 
 CARRIED = ("Assets in this part were not inventoried; ones seen before are carried forward as not observed "
@@ -302,6 +303,12 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
                        "approve it for the organization if it uses SAML single sign-on")  # fmt: skip
         return Fix("these users' keys could not be read; check the login names, or retry if GitHub rate limited "
                    "the scan (a token raises the limit)")  # fmt: skip
+    if stype == "git":
+        if unavailable:
+            return Fix("git is not installed here, or the path holds no repository; install git, fix paths:, or "
+                       "raise depth: if the repositories sit deeper in the folder")  # fmt: skip
+        return Fix("git could not read this repository; check the account that runs keycensus can read it, and "
+                   "that it is not a shallow or partial clone missing the commits in the window")  # fmt: skip
     if stype == "gitlab":
         if scope == "settings":
             return Fix("the SSH key restrictions need an administrator's token; use one, or set settings: false")

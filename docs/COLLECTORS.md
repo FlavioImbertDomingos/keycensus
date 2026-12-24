@@ -944,6 +944,48 @@ Tested against recorded API shapes with `responses` (an organization, a GitLab i
 administrator's token, denied repositories and settings), not yet against a live GitHub organization or GitLab
 instance.
 
+## `git` — how commits and tags are signed
+
+```yaml
+- name: repos
+  type: git
+  paths: [/srv/git/payments-api, /srv/git]   # a repository, or a folder that holds repositories
+  since: 365d             # the window of commits counted: a number of days, or a date (2026-01-01)
+  refs: head              # head: the checked-out branch; all: every local branch
+  max_commits: 20000      # per repository, newest first
+  depth: 2                # how far below a folder to look for repositories
+```
+
+git keeps each signature as an ASCII-armored block: in a commit's `gpgsig` header, or at the end of an annotated
+tag's message. All three formats git writes name the signer's key well enough for an inventory:
+
+| Format | Written by | What keycensus reads |
+|---|---|---|
+| OpenPGP | `gpg.format openpgp` (the default) | Public key algorithm, hash and issuer fingerprint from the signature packet. An RSA key's size comes from the signature value, which is as long as the modulus; an ECDSA curve from the length of r. The post-quantum composite codes are recognised. |
+| SSH (SSHSIG) | `gpg.format ssh` | The whole public key: type, size and fingerprint, including the hybrid `ssh-mldsa44-ed25519`. |
+| X.509 (CMS) | gitsign, smimesign | The signer's certificate: algorithm, size, subject and issuer; `sigstore: true` for gitsign's short-lived Fulcio certificates. |
+
+For each repository there is one `protocol` asset, `protocol: git signing`, whose `extra.git_signing` holds the
+commits in the window (`signed`, `unsigned`), the counts `by_format` and `by_algorithm` (`RSA-4096`, `Ed25519`,
+`ML-DSA-44`, `ECDSA P-256` …), the same counts per month in `monthly`, and the annotated and lightweight tags.
+`monthly` is what shows a repository moving from RSA signing to ML-DSA.
+
+Each signing key seen is a `key` asset (public key, purpose `verify`) with the repositories it signed in,
+`commits_signed`, `tags_signed`, `first_signed`, `last_signed`, the hashes its signatures used and the
+committers who used it. Keys in an SSH allowed-signers file (`gpg.ssh.allowedSignersFile`, or
+`.allowed_signers` / `.gitsigners` in the repository) are listed with their principals, so a key that may sign
+but never has shows up. The usual key rules apply (an RSA or ECDSA signing key is quantum-vulnerable), and:
+
+| Rule | When |
+|---|---|
+| `git-signature-weak-hash` (medium) | a key signed commits or tags over SHA-1, MD5 or RIPEMD-160 |
+| `git-commits-unsigned` (info) | a repository with signed commits also has unsigned ones in the window |
+
+Signatures are described, not verified: no keyring, allowed-signers file or trust store is consulted. git runs
+read-only (`rev-list`, `cat-file`, `for-each-ref`, `config --get`) with `safe.directory=*`, so it never
+fetches, changes refs or runs hooks, and can read repositories another account owns. Point it at mirrors or CI
+clones; a shallow clone only shows the commits it has.
+
 ## `ct` — Certificate Transparency
 
 ```yaml

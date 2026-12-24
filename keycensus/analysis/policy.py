@@ -455,7 +455,13 @@ def _hardcoded(a: CryptoAsset) -> bool:
 
 
 def rule_no_creation_date(p: Policy, a: CryptoAsset):
-    if a.kind == KIND_KEY and a.created is None and a.last_rotated is None and not _hardcoded(a):
+    if (
+        a.kind == KIND_KEY
+        and a.created is None
+        and a.last_rotated is None
+        and not _hardcoded(a)
+        and not (a.extra or {}).get("git_signing_key")
+    ):  # a signature does not carry its key's creation date
         yield _f(p, "no-creation-date", a,
                  "No creation date: cryptoperiod cannot be assessed",
                  f"{a.name} in {a.source} reports no creation/rotation timestamp.",
@@ -688,6 +694,37 @@ def rule_quic_key_exchange_differs(p: Policy, a: CryptoAsset):
                  "clients, API clients and most server-to-server traffic) get the classical key exchange.",
                  "Enable X25519MLKEM768 for TLS on TCP as well, so every client gets the hybrid.",
                  ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="medium")  # fmt: skip
+
+
+_WEAK_SIGNATURE_HASHES = {"MD5", "SHA-1", "RIPEMD-160"}
+
+
+def rule_git_signatures(p: Policy, a: CryptoAsset):
+    """Git signing keys that sign with a broken hash, and repositories with unsigned commits in the window."""
+    ex = a.extra or {}
+    if a.kind == KIND_KEY and ex.get("git_signing_key"):
+        weak = sorted(set(ex.get("signature_hashes") or []) & _WEAK_SIGNATURE_HASHES)
+        if weak:
+            n = ex.get("commits_signed", 0) + ex.get("tags_signed", 0)
+            yield _f(p, "git-signature-weak-hash", a,
+                     f"Commits signed with {', '.join(weak)}",
+                     f"{a.name} signed {n} commits or tags in {', '.join(ex.get('repositories') or [])} with "
+                     f"{', '.join(weak)}. SHA-1 collisions are practical (SHAttered, 2017; chosen-prefix, 2020), "
+                     "so a signature over a SHA-1 digest can be moved to different content.",
+                     "Set the signer's preferred digest to SHA-256 or SHA-512 (GnuPG: `personal-digest-preferences "
+                     "SHA512 SHA384 SHA256` in gpg.conf), or move to an SSH signing key (`gpg.format ssh`), which "
+                     "always uses SHA-256 or SHA-512.",
+                     ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="medium")  # fmt: skip
+        return
+    info = ex.get("git_signing") if a.kind == KIND_PROTOCOL else None
+    if info and info.get("unsigned") and info.get("signed"):
+        yield _f(p, "git-commits-unsigned", a,
+                 f"{info['unsigned']} of {info['commits']} commits are unsigned",
+                 f"{info['repository']} has signed commits, so signing is expected, but {info['unsigned']} of the "
+                 f"{info['commits']} commits since {info['since']} are unsigned and cannot be tied to a key.",
+                 "Require signed commits on the protected branches (GitHub and GitLab both have a rule for it) and "
+                 "set `commit.gpgsign true` for the people who commit here.",
+                 ["NIST-SP-800-218:PS.1.1"], default_sev="info")  # fmt: skip
 
 
 def rule_ssh(p: Policy, a: CryptoAsset):
@@ -1132,6 +1169,7 @@ RULES: dict[str, Rule] = {
     "ike": rule_ike,  # emits ike-weak-algorithm
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
+    "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned
     "opcua": rule_opcua,  # emits opcua-no-security / opcua-deprecated-policy / opcua-cleartext-sign-in
     "ssh-host-key": rule_ssh_host_key,  # emits quantum-vulnerable-host-key / ssh-experimental-pq-key
     "ssh-experimental-key": rule_ssh_experimental_key,  # emits ssh-experimental-pq-key

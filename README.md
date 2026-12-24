@@ -13,7 +13,7 @@ network endpoints. It grades every asset against PCI DSS 4.0.1, NIST SP 800-57 a
 8547 post-quantum timeline, and writes the result as a CycloneDX CBOM, an HTML report, Prometheus metrics
 and SARIF. It only reads: no collector changes a key store, and no key material leaves it.
 
-<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 26 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the P-256 CA check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
+<a href="https://flavioimbertdomingos.github.io/keycensus/3d/"><img width="960" alt="keycensus as four levels turning in 3D: 27 kinds of source on the ground, the inventory above them, then evidence and analysis (policy packs, the P-256 CA check, linking, observed use, PCI DSS scope), and the outputs on top (CBOM, report, SARIF, metrics, diff, triage, tickets, AI agent access over MCP)" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/keycensus-3d.gif" /></a>
 
 <sub>Click the map to turn it and open any stop ([docs/3d](docs/3d/index.html)).</sub>
 
@@ -61,7 +61,7 @@ full list in a format auditors and other tools can read.
 
 | Capability | Details |
 |---|---|
-| Discovers | 26 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, GitHub and GitLab developer and deploy keys, TLS, LDAP and SSH endpoints, HTTP/3 over QUIC, IPsec VPN gateways and WireGuard tunnels, OPC UA servers, whole network ranges |
+| Discovers | 27 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, Certificate Transparency, GitHub and GitLab developer and deploy keys, how commits and tags are signed, TLS, LDAP and SSH endpoints, HTTP/3 over QUIC, IPsec VPN gateways and WireGuard tunnels, OPC UA servers, whole network ranges |
 | Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547, and an NSA CNSA 2.0 pack; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
@@ -281,6 +281,7 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | Key managers | HashiCorp Vault (Transit, PKI), Thales CipherTrust Manager, Entrust KeySafe 5, OpenText Voltage (export) | Vault integration-tested; others implemented |
 | Cloud KMS | AWS KMS and CloudHSM key stores, Azure Key Vault and Managed HSM, Google Cloud KMS; one account or the whole organization | AWS integration-tested (emulator); Azure and GCP implemented |
 | Source control | GitHub and GitLab: members' SSH, signing and GPG keys, deploy keys, and GitLab's SSH key restrictions | Implemented |
+| Commit signing | Local clones: how commits and tags are signed (OpenPGP, SSH, X.509 and the ML-DSA hybrid SSH key), month by month, and with which keys | Implemented (real repositories and GnuPG in CI) |
 | PKI | Microsoft AD CS (CA certificates, templates, issued certificates), Certificate Transparency logs | CT integration-tested; AD CS implemented |
 | Load balancers | F5 BIG-IP (iControl REST), NetScaler (NITRO), with the virtual servers that serve each certificate | Implemented |
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |

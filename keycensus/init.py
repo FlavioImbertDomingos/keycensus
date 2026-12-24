@@ -125,6 +125,15 @@ QUESTIONS: dict[str, SourceType] = {
             note="Token: read_api; an administrator's token also reads every user and the SSH key restrictions",
         ),  # fmt: skip
         SourceType(
+            "git",
+            "repositories",
+            [
+                Question("paths", "Git repositories, or folders that hold them", LIST, required=True),
+                Question("since", "How far back to count commits (days, e.g. 365d)", TEXT, "365d"),
+            ],
+            note="Reads local clones only: no fetch, no credentials",
+        ),  # fmt: skip
+        SourceType(
             "opcua",
             "opcua-servers",
             [Question("endpoints", "OPC UA servers (host, host:port or opc.tcp:// URL)", LIST, required=True)],

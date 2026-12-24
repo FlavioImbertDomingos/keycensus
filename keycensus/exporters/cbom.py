@@ -250,7 +250,7 @@ def _cert_component(asset: CryptoAsset, sig_ref: str | None, v17: bool = False) 
 
 def _protocol_component(asset: CryptoAsset) -> dict:
     pp: dict = {
-        "type": {"SSH": "ssh", "IKEV2": "ike", "OPC UA": "other", "WIREGUARD": "other"}.get(
+        "type": {"SSH": "ssh", "IKEV2": "ike", "OPC UA": "other", "WIREGUARD": "other", "GIT SIGNING": "other"}.get(
             (asset.protocol or "").upper(), "tls"
         )
     }

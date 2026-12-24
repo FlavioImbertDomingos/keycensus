@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Commit and tag signatures: a new `git` source reads local clones and mirrors and reports how each repository
+  signs its history: OpenPGP (key algorithm, size and hash from the signature packet), SSH (the whole key,
+  including the hybrid `ssh-mldsa44-ed25519`) or X.509 (gitsign and smimesign certificates). Each repository gets
+  counts by format and algorithm, month by month, so a move from RSA to ML-DSA shows; each signing key is an
+  asset with the repositories, commits and tags it signed. Keys in SSH allowed-signers files are listed too. New
+  rules: `git-signature-weak-hash` (medium, SHA-1 or MD5 signatures) and `git-commits-unsigned` (info). Read
+  only, no network. Default policy 2026.12.24.
+
 ## 0.32.0 — 2026-12-23
 
 HTTP/3 over QUIC and WireGuard tunnels, and a demo with a plant controller, a half-migrated website and a VPN
