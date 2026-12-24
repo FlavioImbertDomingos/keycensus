@@ -9,16 +9,18 @@ import hashlib
 from typing import Any
 
 from cryptography import x509
-from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed448, ed25519, rsa, x448, x25519
+from cryptography.hazmat.primitives.asymmetric import dh, dsa, ec, ed448, ed25519, rsa, x448, x25519
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from ..model import (
+    ALG_DH,
     ALG_DSA,
     ALG_EC,
     ALG_ED448,
     ALG_ED25519,
     ALG_RSA,
     ALG_UNKNOWN,
+    ALG_X448,
     ALG_X25519,
     KIND_CERTIFICATE,
     STATE_ACTIVE,
@@ -49,9 +51,11 @@ def describe_public_key(key: Any) -> tuple[str, int | None, str | None]:
     if isinstance(key, x25519.X25519PublicKey | x25519.X25519PrivateKey):
         return ALG_X25519, 256, "X25519"
     if isinstance(key, x448.X448PublicKey | x448.X448PrivateKey):
-        return "X448", 448, "X448"
+        return ALG_X448, 448, "X448"
     if isinstance(key, dsa.DSAPublicKey | dsa.DSAPrivateKey):
         return ALG_DSA, key.key_size, None
+    if isinstance(key, dh.DHPublicKey | dh.DHPrivateKey):
+        return ALG_DH, key.key_size, None
     return ALG_UNKNOWN, None, None
 
 

@@ -101,7 +101,7 @@ class InventoryStore:
         except FileNotFoundError as exc:
             raise ToolError(f"no inventory at {self.path}: run `keycensus scan -o {self.path.parent}` first") from exc
         if mtime != self._mtime:
-            self.data = json.loads(self.path.read_text())
+            self.data = json.loads(self.path.read_text(encoding="utf-8"))
             self._mtime = mtime
             if self.redact_paths:
                 from .model import Inventory  # noqa: PLC0415
@@ -112,7 +112,7 @@ class InventoryStore:
 
     def sibling(self, name: str) -> dict[str, Any] | None:
         p = self.path.parent / name
-        return json.loads(p.read_text()) if p.is_file() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
     def render(self, result: dict[str, Any]) -> str:
         text = json.dumps(clean(result), indent=1, default=str)

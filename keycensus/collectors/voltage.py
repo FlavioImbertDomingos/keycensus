@@ -168,7 +168,7 @@ class VoltageCollector(Collector):
     def _load_rows(self) -> list[dict]:
         if self.opt.get("file"):
             path = Path(self.opt["file"])
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             if path.suffix.lower() == ".csv":
                 return list(csv.DictReader(io.StringIO(text)))
             data = json.loads(text)

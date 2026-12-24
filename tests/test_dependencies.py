@@ -231,3 +231,10 @@ def test_every_output_renders(repos, tmp_path):
     inv.findings = evaluate(inv.assets, Policy.default())
     for fmt in FORMATS:
         assert render_format(fmt, inv)
+
+
+def test_a_missing_path_counts_as_a_gap(repos, tmp_path):
+    root, sbom = repos
+    r = build(source("deps", "dependencies", paths=[str(root), str(tmp_path / "gone")], sboms=[str(sbom)])).run()
+    cov = r.coverage.to_dict()["scopes"]["files"]
+    assert cov["expected"] == cov["scanned"] + 1 and [g["id"] for g in cov["gaps"]] == [f"files:{tmp_path / 'gone'}"]

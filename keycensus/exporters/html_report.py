@@ -45,7 +45,7 @@ def _pci(inv: Inventory) -> dict | None:
 
 
 def render(inv: Inventory) -> str:
-    template_text = resources.files("keycensus.templates").joinpath("report.html").read_text()
+    template_text = resources.files("keycensus.templates").joinpath("report.html").read_text(encoding="utf-8")
     tpl = _env().from_string(template_text)
 
     assets = []

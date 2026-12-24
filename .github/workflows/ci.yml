@@ -41,7 +41,34 @@ jobs:
       - name: Pytest
         env:
           KEYCENSUS_REQUIRE_SLAPD: "1"   # the StartTLS tests must run here, not skip
+          KEYCENSUS_REQUIRE_LAB_TOOLS: "1"   # the NCCoE lab tests too: openssl, keytool, ssh-keygen, gpg, git
         run: python -m pytest -q
+
+  nccoe-windows:
+    # NCCoE SP 1800-38B tests C.3 and C.5 are the Windows cases: keystores made on Windows by the tools there,
+    # and the TLS libraries Windows programs ship. C.1, C.2, C.7 and C.8 run here too. See docs/QUALIFICATION.md.
+    name: NCCoE lab tests on Windows (keystores, programs, code)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e . pytest jsonschema
+      - name: Lab tests (Git for Windows' openssl, ssh-keygen and gpg; the runner's JDK keytool)
+        env:
+          KEYCENSUS_REQUIRE_LAB_TOOLS: "1"
+        run: |
+          if [ -n "${JAVA_HOME_21_X64:-}" ]; then export PATH="$(cygpath "$JAVA_HOME_21_X64")/bin:$PATH"; fi
+          command -v openssl ssh-keygen gpg keytool git
+          python -m pytest -q tests/test_nccoe_lab.py
 
   offline:
     # `scan --offline` in a network namespace with no interfaces, under strace: no IP traffic at all, and the
@@ -64,6 +91,28 @@ jobs:
         run: pip install -e .
       - name: Offline scan, traced
         run: tests/integration/offline_check.sh
+
+  capture:
+    # Passive discovery: real TLS, SSH and QUIC traffic recorded with tcpdump on loopback, read by the capture
+    # source from the pcap and from the logs Zeek writes of it (TSV and JSON). See docs/COLLECTORS.md, `capture`.
+    name: Traffic capture (tcpdump, OpenSSH, Zeek)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump openssh-server
+      - name: Install
+        run: pip install -e . "aioquic>=1.2"
+      - name: Record, then read the capture and Zeek's logs
+        run: tests/integration/capture_check.sh
 
   atalla:
     # The atalla collector against the atalla-hsm-toolkit's mock HSM, pinned to one commit: a fleet of three, an

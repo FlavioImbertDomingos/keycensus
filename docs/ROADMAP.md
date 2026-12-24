@@ -17,7 +17,11 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| Traffic captures (passive discovery) | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
+| CPE 2.3 names on endpoints | implemented | See [Standards and interoperability](#standards-and-interoperability). |
+| NCCoE SP 1800-38B lab tests | integration-tested | See [Collector qualification](#collector-qualification). |
 
 ## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
 
@@ -222,7 +226,7 @@ These rows close that gap, most useful first.
 | DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
 | WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
-| Traffic captures (passive discovery) | planned | A `capture` source reads pcap files and Zeek `ssl.log`, `ssh.log` and `x509.log` and records the TLS, SSH and IKE versions, key exchange groups, signature algorithms and certificates seen, per server, without sending anything. Tested by replaying captures, the way NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do. |
+| Traffic captures (passive discovery) | integration-tested (tcpdump, OpenSSH, Zeek 9.0) | A `capture` source reads pcap and pcapng files and Zeek `ssl.log`, `ssh.log`, `x509.log` and `quic.log`, and records the TLS, SSH, IKEv2 and QUIC versions, key exchange groups, cipher suites, signature algorithms and certificates seen, per server, without sending anything, with how many clients offered a post-quantum group the server turned down. Tested on traffic recorded in CI with tcpdump, and on Zeek's logs of it, as NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do with replayed captures. Not yet: a large real capture. |
 
 ### Software supply chain and CI
 
@@ -258,7 +262,7 @@ one signed approval per write, and every step in the audit log.
 | Atalla against a real unit | planned | `9A ID`, `9A KEY` and `9A CRYPTO` replies and a few AKB headers from a real AT1000 or Ax160, redacted, checked into the test fixtures. |
 | F5 BIG-IP and NetScaler against real appliances | planned | A redacted `ssl-cert`, `ssl-key`, profile and virtual server listing from a BIG-IP, and `sslcertkey` and bindings from a NetScaler, checked into the test fixtures. |
 | AD CS against a live forest and CA export | planned | A run against a lab forest, with a real `certutil -view` export. |
-| NCCoE SP 1800-38B lab tests | planned | Tests C.1 to C.8 of the preliminary draft (Appendix C) rebuilt in CI where the data is public: the keystore set on Linux and Windows (C.3, C.4), executables (C.5, C.6) and the pull request scan (C.8), with results in QUALIFICATION.md. C.1 and C.2 follow the traffic capture source. The z/OS tests (Appendix D) need a mainframe and are out of reach. |
+| NCCoE SP 1800-38B lab tests | integration-tested | Tests C.1 to C.8 of the preliminary draft (Appendix C) run in CI on Ubuntu and Windows: traffic replay for TLS 1.2 and SSH (with tcpdump and Zeek), the keystore set made by OpenSSL, keytool, ssh-keygen and gpg, the TLS libraries host programs ship, and the Java dataset in a pull request through the gate; results in [QUALIFICATION.md](QUALIFICATION.md#nccoe-sp-1800-38b-lab-tests). Not yet: the guide's own campus TLS and AZSecure SSH captures, its Windows 11 application set, and the z/OS tests (Appendix D), which need a mainframe. |
 
 ### Standards and interoperability
 
@@ -266,7 +270,7 @@ one signed approval per write, and every step in the audit log.
 |---|---|---|
 | CycloneDX 1.7, keeping 1.6 | integration-tested (0.13.0; read back by Dependency-Track 5.1.2 in CI) | `--cbom-version 1.7` output validates against the 1.7 schema; algorithm names are normalised with the CycloneDX Cryptography Registry. |
 | NIST / CISA minimum elements | planned | A mapping table from the CBOM to the minimum elements, once the guidance under EO 14412 is published. |
-| CPE 2.3 names on endpoints | planned | Network assets carry the CPE 2.3 names NCCoE SP 1800-38B lists for network discovery (application, operating system, device vendor) where the scan knows the product: F5 and NetScaler versions, OPC UA product URIs, SSH and HTTP server banners. Written to the CBOM so findings can be matched with vulnerability data. |
+| CPE 2.3 names on endpoints | implemented | Network assets carry CPE 2.3 names, as NCCoE SP 1800-38B (preliminary draft) lists them for network discovery, wherever the scan read the product: SSH banners (from the `ssh`, `network` and `capture` sources), HTTP `Server` headers (`probe_http`), F5 BIG-IP and NetScaler versions, OPC UA product URIs. Vendor and product names follow NVD; an unknown product gets none. In the CBOM as the component's `cpe` ([CBOM.md](CBOM.md#cpe-names)). Not yet: OPC UA server versions (they need a session), and matching the names against NVD in keycensus itself. |
 | A CWE for quantum-vulnerable algorithms | watching | NCCoE proposed "Use of a quantum-vulnerable algorithm" as a child of CWE-327. When MITRE assigns a number, the GitLab report and SARIF tags use it for the quantum rules instead of CWE-327. |
 | NCCoE SP 1800-38B final | watching | The guide is a preliminary draft (December 2023). When the final version or a later draft changes the common output format, SARIF follows it. |
 

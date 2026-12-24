@@ -28,6 +28,7 @@ ALG_EC = "EC"  # ECDSA / ECDH on Weierstrass curves (P-256 ...)
 ALG_ED25519 = "Ed25519"
 ALG_ED448 = "Ed448"
 ALG_X25519 = "X25519"
+ALG_X448 = "X448"
 ALG_DSA = "DSA"
 ALG_DH = "DH"
 ALG_AES = "AES"

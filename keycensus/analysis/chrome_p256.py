@@ -72,7 +72,7 @@ ROOT_STORES = {"root", "authroot", "localmachine\\root", "localmachine\\authroot
 
 @lru_cache(maxsize=1)
 def data() -> dict[str, Any]:
-    d = json.loads(resources.files("keycensus.data").joinpath("chrome-p256-cas.json").read_text())
+    d = json.loads(resources.files("keycensus.data").joinpath("chrome-p256-cas.json").read_text(encoding="utf-8"))
     if "trusted_skis" not in d:  # a list built before the other programs were added: Chrome only
         d["trusted_skis"] = {"chrome": d.pop("chrome_trusted_skis", [])}
     d.setdefault("programs", sorted(d["trusted_skis"]))

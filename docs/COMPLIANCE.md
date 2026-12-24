@@ -41,7 +41,7 @@ when the config or policy changed, and who read the inventory.
 | FIPS 140-3 | Validated modules | `fipsValidated` / `certificationLevel` where the source tells us (AWS KMS, or your `fips_validated: true` on a PKCS#11 source) |
 | FIPS 203 / 204 / 205 | ML-KEM, ML-DSA, SLH-DSA | Recognised as `quantum-safe`; Vault `ml-dsa-*` and KMS `ML_DSA_*` specs are mapped |
 | SP 800-218 (SSDF) v1.1 | Secure software development practices. NCCoE SP 1800-38B maps cryptographic discovery in code to PS.3.2, PW.6.1, PW.7.2 and RV.1.2 | Findings on what the `code` source finds cite PW.7.2 and RV.1.2; commit signing findings cite PS.1.1. The CBOM, kept with each release, is the provenance record PS.3.2 asks for |
-| SP 1800-38B (preliminary draft, Dec 2023) | NCCoE *Quantum Readiness: Cryptographic Discovery*: discovery in code and CI, on hosts, and in network protocols; a common SARIF output format; risk prioritisation methods | All three discovery areas are covered (see the table below). SARIF follows its output format ([SARIF.md](SARIF.md)). Its proposed CWE, "Use of a quantum-vulnerable algorithm" under CWE-327, has no number yet, so the GitLab report keeps CWE-327 |
+| SP 1800-38B (preliminary draft, Dec 2023) | NCCoE *Quantum Readiness: Cryptographic Discovery*: discovery in code and CI, on hosts, and in network protocols; a common SARIF output format; risk prioritisation methods | All three discovery areas are covered (see the table below), and its eight functional tests (Appendix C) run in CI on Ubuntu and Windows ([QUALIFICATION.md](QUALIFICATION.md#nccoe-sp-1800-38b-lab-tests)). SARIF follows its output format ([SARIF.md](SARIF.md)). Its proposed CWE, "Use of a quantum-vulnerable algorithm" under CWE-327, has no number yet, so the GitLab report keeps CWE-327 |
 
 ### NCCoE SP 1800-38B discovery areas
 
@@ -49,7 +49,7 @@ when the config or policy changed, and who read the inventory.
 |---|---|
 | Quantum-vulnerable crypto in code, binaries and dependencies in a CI/CD pipeline | `code` source, the merge request gate (`--fail-on-quantum-increase`), SARIF and the GitLab security report ([CI.md](CI.md)); `crypto-libs` for programs and images; `dependencies` for cryptography packages in lockfiles and SBOMs |
 | In end-user and server assets and libraries (keystores, key files, executables) | `files`, `crypto-libs`, the macOS and Windows certificate stores; every keystore format its tests C.3 and C.4 use is read: PKCS#12, Java (JKS, JCEKS), PKCS#1, PKCS#8, OpenSSH and OpenPGP |
-| In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Captures (pcap, Zeek logs) are on the roadmap |
+| In network protocols, by active scanning and from historical captures | Active: `tls` (with HTTP/3), `ssh`, `ike`, `opcua`, `network`. Passive: `capture`, from pcap and pcapng files and Zeek logs (TLS, SSH, IKEv2, QUIC), the way its tests C.1 and C.2 replay captures. The application, operating system and device it lists for network discovery are CPE 2.3 names where the scan read the product ([CBOM.md](CBOM.md#cpe-names)) |
 
 ## US federal
 

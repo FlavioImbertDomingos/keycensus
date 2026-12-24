@@ -190,6 +190,7 @@ sources:
     probe_legacy: true
     probe_pqc: true                  # TLS 1.3 key exchange: classical, hybrid (X25519MLKEM768) or ML-KEM
     # probe_quic: true               # and what HTTP/3 gets over QUIC (UDP, same port)
+    # probe_http: true               # and one HEAD / for the Server header: the CPE name of the web server
 
   # ---- SSH servers (banner and offered algorithms; no login)
   - name: bastions
@@ -208,6 +209,11 @@ sources:
   - name: plant-opcua
     type: opcua
     endpoints: ["plc-gw.plant.example", "opc.tcp://historian:4840/UA/Server"]
+
+  # ---- Recorded traffic (no network, nothing sent): pcap/pcapng files from a SPAN port or tcpdump, and Zeek logs.
+  - name: span-port
+    type: capture
+    paths: [/data/pcap, /opt/zeek/logs/current]
 
   # ---- Cryptography packages in lockfiles and SBOMs (no network): JWT libraries, Bouncy Castle, node-forge ...
   - name: deps

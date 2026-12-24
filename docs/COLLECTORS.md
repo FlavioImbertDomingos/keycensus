@@ -410,7 +410,10 @@ appliance (software, no passphrase), `password` a passphrase-protected file, `fi
 held in an HSM, recorded as `hardware_backed`. The client SSL and server SSL profiles say which
 certificate and key each profile uses (`certKeyChain`), and the virtual servers say which profiles they
 attach: each certificate and key gets a `used_by` entry of type `virtual-server` per virtual server, with
-the profile and the destination address, and `extra.virtual_servers`.
+the profile and the destination address, and `extra.virtual_servers`. `sys/version` gives the TMOS version
+and build (`extra.bigip_version`), named as a CPE 2.3 name for the appliance
+(`cpe:2.3:a:f5:big-ip_local_traffic_manager:17.1.1.3:...`, [CBOM.md](CBOM.md#cpe-names)); without it only
+the version is missing.
 
 **What it does not do:** it never reads key material. It does not grade the profile's cipher string;
 point the `tls` collector at the virtual servers for what clients actually get.
@@ -438,7 +441,10 @@ requests only.
 signature algorithm, public key type and size, status, and `certificatetype`, where ROOT_CERT and
 INTM_CERT mark CA certificates) and, when it has one, a private key. A key in the appliance's FIPS HSM
 (`fipskey`) or an external HSM (`hsmkey`) is `hardware_backed`; `password` marks an encrypted key file.
-`sslcertkey_sslvserver_binding` fills `used_by` with the SSL virtual servers.
+`sslcertkey_sslvserver_binding` fills `used_by` with the SSL virtual servers. `nsversion` gives the firmware
+release and build (`extra.netscaler_version`), named as a CPE 2.3 name for the appliance
+(`cpe:2.3:a:citrix:netscaler_application_delivery_controller:14.1-29.72:...`); without it only the version
+is missing.
 
 With `read_certificates: true` the collector also downloads each certificate file (`systemfile`), so the
 certificate is parsed in full: fingerprint, SANs, key identifiers and the public key. The pair's private
@@ -562,7 +568,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   type: files                      # `pem` is the same collector
   paths: [/etc/ssl/app, /opt/kafka/config, /etc/ssh, /home]
   recursive: true
-  # patterns: [...]                # default: PEM/DER extensions, *.p12 *.pfx *.jks *.jceks *.keystore
+  # patterns: [...]                # default: PEM/DER extensions, *.p8 *.pk8, *.p12 *.pfx *.jks *.jceks *.keystore
   #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
   #                                # wg*.conf, wireguard/*.conf, *.asc, *.gpg, *.pgp, *.kbx,
   #                                # pubring.*, secring.*, trustedkeys.*
@@ -645,6 +651,7 @@ sources.
   probe_legacy: true      # also attempt TLS 1.0 / 1.1 handshakes
   probe_pqc: true         # TLS 1.3 key exchange group: classical, hybrid or ML-KEM
   probe_quic: false       # also the key exchange HTTP/3 gets over QUIC, on the same UDP port (or a port: 443)
+  probe_http: false       # also one HEAD / per endpoint, to read the Server header for the CPE name
 ```
 
 One `protocol` asset per endpoint (negotiated version, cipher suite, legacy versions the server
@@ -655,6 +662,11 @@ on purpose — we inventory, we don't trust. `probe_legacy` needs an OpenSSL tha
 (`@SECLEVEL=0`). keycensus first checks whether the local OpenSSL will send a TLS 1.0 or 1.1 hello at
 all; if it will not, those versions go in `extra.versions_not_tested` with a `tls-versions-not-tested`
 info finding, never in the accepted list and never counted as refused.
+
+With `probe_http`, keycensus sends one `HEAD /` over a second TLS connection and keeps the `Server` header
+in `extra.http_server`; a recognised product (nginx, Apache httpd, IIS, OpenResty, Caddy, Envoy, Jetty
+and others) gets a CPE 2.3 name in `extra.cpe` ([CBOM.md](CBOM.md#cpe-names)). It is off by default because
+it is the one request in the source that reaches the application behind the TLS port.
 
 An endpoint that answers with TLS 1.2 gets `tls13-not-offered` (info): hybrid ML-KEM key exchange exists only
 in TLS 1.3. If the scanning host's OpenSSL cannot offer TLS 1.3, `extra.client_offered_tls13` is `false` and
@@ -733,7 +745,9 @@ default order that the server offers), so a server offering `mlkem768x25519-sha2
 Findings: `quantum-vulnerable-key-exchange` / `hybrid-key-exchange` as for TLS, and `ssh-weak-algorithm`
 (high) when the server offers SHA-1 key exchange or `ssh-rsa` signatures, DSA, CBC/RC4/3DES/Blowfish
 ciphers, or MD5 / truncated SHA-1 MACs. The host key itself is not read (that needs a completed key
-exchange), only the host key algorithms offered. `extra.host_key.pq_offered` lists the hybrid post-quantum
+exchange), only the host key algorithms offered. The banner names the server software, and often the
+distribution that built it: a recognised one (OpenSSH, Dropbear, libssh, Cisco IOS, RouterOS and others) gets
+CPE 2.3 names in `extra.cpe` ([CBOM.md](CBOM.md#cpe-names)). `extra.host_key.pq_offered` lists the hybrid post-quantum
 ones (`ssh-mldsa44-ed25519`, OpenSSH 10.6+); a server with none gets `quantum-vulnerable-host-key` (low),
 and one that offers only the experimental `ssh-mldsa44-ed25519@openssh.com` of OpenSSH 10.4 and 10.5 also
 gets `ssh-experimental-pq-key` (medium), since current clients will not use it. Tested against sshd from
@@ -838,6 +852,7 @@ teams want to know about any traffic to their controllers.
   allow_public: false              # public addresses are refused unless you set this
   probe_legacy: false
   probe_pqc: true
+  probe_http: false                # one HEAD / on each TLS port, for the Server header and the CPE name
   resolve_names: false             # reverse DNS for each endpoint found
 ```
 
@@ -860,6 +875,56 @@ certificate.
 loopback and link-local ranges only, at most 4096 addresses, six ports. Raising `max_hosts` or setting
 `allow_public` should be a written decision. A /22 with the default ports is about 6,000 connects; if every
 port is filtered (each connect waits out `connect_timeout`) that is roughly 100 seconds at the defaults.
+
+## `capture`: recorded traffic and Zeek logs
+
+```yaml
+- name: span-port
+  type: capture
+  paths: [/data/pcap, /opt/zeek/logs/current]   # pcap and pcapng files (gzip too), and Zeek logs
+  depth: 4                                      # how far below each path to look
+  max_packets: 20000000                         # per file; a larger capture is read up to here
+```
+
+The `tls`, `ssh`, `ike` and `network` sources ask each server what it offers. This one sends nothing: it
+reads what clients and servers actually negotiated, from recordings someone else made. That is the way to
+inventory networks where probing is not allowed (plant networks, production segments behind a change
+freeze), to find servers nobody listed because nobody knew they were busy, and to see what the clients bring:
+how many already offer a post-quantum group, and how many servers turn them down.
+
+| Input | What is read |
+|---|---|
+| pcap, pcapng (`*.pcap`, `*.pcapng`, `*.cap`, gzipped too) | Each TCP connection is put back together far enough to read its handshake. TLS: the ClientHello (versions, groups, signature schemes, server name) and the ServerHello (version, cipher suite, group), a HelloRetryRequest included; in TLS 1.2 and earlier also the certificate chain and the ServerKeyExchange (group and signature). SSH: both banners and both KEXINIT messages, so the negotiated key exchange, host key, cipher and MAC are the ones RFC 4253 picks. IKEv2: IKE_SA_INIT on UDP 500 and 4500, with ML-KEM as an additional key exchange (RFC 9370). QUIC v1: the Initial packets of HTTP/3, whose keys come from the connection ID (RFC 9001), so the ClientHello and ServerHello inside are read without any secret. Ethernet (with VLAN tags), Linux cooked capture, loopback and raw IP; IPv4 and IPv6 |
+| Zeek `ssl.log` | Version, cipher suite, group (`curve`), server name and the certificate chain (`cert_chain_fps`, or `cert_chain_fuids` in older Zeek) |
+| Zeek `x509.log` | The certificates: key type and size, curve, signature algorithm, validity, SANs |
+| Zeek `ssh.log` | The server's banner, and the key exchange, host key, cipher and MAC negotiated |
+| Zeek `quic.log` | Which `ssl.log` entries were HTTP/3 |
+
+Zeek logs are read in TSV or JSON, rotated and gzipped (`ssl.2026-12-24-09-00-00.log.gz`) included.
+Detection in a pcap is by content, not port: TLS on 8443 or SSH on 2222 is found like any other.
+
+One `protocol` asset per server address and port (protocol `TLS`, `SSH`, `IKEv2` or `QUIC`), with
+`extra.capture`: the number of sessions and of distinct clients, first and last seen, and counts of the
+versions, cipher suites and key exchanges negotiated. `key_exchange` is the classical group if any session
+used one, so one classical session is enough for `quantum-vulnerable-key-exchange`; the groups negotiated are
+in `extra.key_exchange.seen`. Where the ClientHello or the client's KEXINIT was seen, it also counts the
+clients that offered a post-quantum group (`clients_offering_pq_key_exchange`) and the sessions where the
+server chose a classical one anyway (`pq_offered_but_not_chosen`). The finding's advice follows from that: if
+clients offered the hybrid and the server declined, the server is the one to change; if the server already
+negotiates it with clients that offer it, the classical sessions come from old clients.
+
+Certificates from TLS 1.2 handshakes and from `x509.log` become `certificate` assets, with the endpoints
+that served them in `extra.served_by`, and get the certificate rules. TLS 1.3 encrypts the certificate, so
+for a TLS 1.3 server it comes only from the `tls` source (Zeek cannot see it either). The existing rules
+apply as they do to probed endpoints: `tls-weak-protocol`, `tls-weak-cipher`, `tls-no-forward-secrecy`,
+`tls13-not-offered` (only when a client offered TLS 1.3 and got 1.2), `ssh-weak-algorithm`,
+`ike-weak-algorithm`, `quic-key-exchange-differs`.
+
+Client addresses are counted, never stored, and nothing beyond QUIC Initial packets is decrypted (their keys
+are public by design). A capture that starts mid-connection still works: the side that sends the ClientHello
+is the client. Fragmented IP packets and connections whose first segments are missing are skipped. The
+source runs offline. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and aioquic, and on
+the logs Zeek 9.0 writes from the same capture.
 
 ## `kubernetes` — secrets and cert-manager
 
@@ -1051,7 +1116,7 @@ the measured accuracy.
 | Language | Recognised |
 |---|---|
 | Python | `hashlib`, `cryptography` (hashes, ciphers and modes, RSA/EC/DSA/Ed25519/X25519 key generation), pycryptodome (`AES.new` with its mode, DES, DES3, ARC4, RSA, ECC, `MD5.new` and the other hashes) |
-| Java, Kotlin, Scala, Groovy | `Cipher.getInstance` (a bare `"AES"` is AES/ECB in SunJCE, and reported so), `MessageDigest`, `KeyPairGenerator` with the `initialize` size or curve, `KeyGenerator`, `Signature` (SHA1withRSA reports SHA-1 too), `KeyAgreement`, `KEM` (ML-KEM) |
+| Java, Kotlin, Scala, Groovy | `Cipher.getInstance` (a bare `"AES"` is AES/ECB in SunJCE, and reported so), `MessageDigest`, `KeyPairGenerator` with the `initialize` size or curve, `KeyFactory`, `KeyGenerator`, `Signature` (SHA1withRSA reports SHA-1 too), `KeyAgreement`, `KEM` (ML-KEM) |
 | Go | `crypto/md5`, `sha1`, `sha256`, `sha512`, `des`, `rc4`, `rsa.GenerateKey` size, `ecdsa`/`ecdh` curves, `ed25519`, `crypto/mlkem` |
 | JavaScript, TypeScript | Node `createHash`, `createCipheriv`/`createCipher` cipher strings, `generateKeyPair(Sync)` with modulus or curve; WebCrypto algorithm objects |
 | C# | `MD5`/`SHA1`/... `.Create()` and `*CryptoServiceProvider`, `DES`, `TripleDES`, `RC2`, `Aes`, `CipherMode.ECB` set on a cipher created just above, `RSA.Create(size)`, `ECDsa` curves, `HashAlgorithm.Create` and `SymmetricAlgorithm.Create` by name |

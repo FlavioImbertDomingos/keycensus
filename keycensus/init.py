@@ -125,6 +125,12 @@ QUESTIONS: dict[str, SourceType] = {
             note="Token: read_api; an administrator's token also reads every user and the SSH key restrictions",
         ),  # fmt: skip
         SourceType(
+            "capture",
+            "recorded traffic",
+            [Question("paths", "Packet captures (pcap, pcapng) or Zeek log folders", LIST, required=True)],
+            note="Reads files only: nothing is sent, and no capture rights are needed",
+        ),  # fmt: skip
+        SourceType(
             "dependencies",
             "dependencies",
             [

@@ -422,6 +422,15 @@ def build(inv: Inventory, version: str = DEFAULT_VERSION) -> dict:
             components[a.id] = _code_algorithm_component(a, v17)
         elif a.kind == KIND_LIBRARY:
             components[a.id] = _library_component(a)
+        cpes = (a.extra or {}).get("cpe") or []
+        if a.id in components and cpes and a.kind in (KIND_PROTOCOL, KIND_LIBRARY):
+            # CycloneDX has one cpe per component: the application's; the rest (the operating system) as properties
+            components[a.id]["cpe"] = cpes[0]
+            components[a.id].setdefault("properties", []).extend({"name": "keycensus:cpe", "value": c} for c in cpes)
+        elif a.id in components and cpes:
+            # a certificate or key on a device: the CPE names the platform that holds it, not the asset
+            components[a.id].setdefault("properties", []).extend(
+                {"name": "keycensus:platformCpe", "value": c} for c in cpes)  # fmt: skip
         if a.id in components and a.source:
             # Tools such as Dependency-Track identify a component by group, name and version. Without a group,
             # a key named "Ed25519" and the shared Ed25519 algorithm component are merged into one, and so are

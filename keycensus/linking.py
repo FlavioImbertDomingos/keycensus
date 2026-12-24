@@ -119,7 +119,7 @@ def read_sbom(path: str | Path) -> dict:
     """Load a CycloneDX or SPDX JSON SBOM; raise LinkingError with a useful message otherwise."""
     p = Path(path)
     try:
-        doc = json.loads(p.read_text())
+        doc = json.loads(p.read_text(encoding="utf-8"))
     except OSError as exc:
         raise LinkingError(f"cannot read SBOM {p}: {exc}") from exc
     except ValueError as exc:

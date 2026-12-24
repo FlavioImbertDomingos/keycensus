@@ -32,6 +32,7 @@ def test_registry_has_all_types():
         "atalla",
         "opcua",
         "dependencies",
+        "capture",
         "git",
         "github",
         "gitlab",

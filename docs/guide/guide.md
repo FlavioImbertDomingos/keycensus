@@ -954,6 +954,8 @@ From 0.29, an endpoint that answers a TLS 1.3 offer with TLS 1.2 gets `tls13-not
 
 HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and is often configured apart from TLS on TCP, so a site can be migrated on one path and not the other. With `probe_quic` (0.32), KeyCensus reads the server's first QUIC packets, whose keys anyone can derive, and records the key exchange HTTP/3 clients get as a second asset, `host:port/udp`. When TCP and QUIC disagree, one hybrid and one classical, the host gets `quic-key-exchange-differs` (medium). The demo's `web:8444` shows the common case: TCP migrated, HTTP/3 still on x25519.
 
+From 0.35, endpoints carry CPE 2.3 names for the software behind them, so a finding can be matched with the vulnerability data your team already uses: an SSH banner such as `OpenSSH_9.2p1 Debian-2+deb12u3` becomes `cpe:2.3:a:openbsd:openssh:9.2:p1:...` and `cpe:2.3:o:debian:debian_linux:12:...`, and F5 and NetScaler appliances are named with their versions. Add `probe_http: true` to read the web server's `Server` header too (one `HEAD /` per endpoint). A product KeyCensus does not recognise gets no name rather than a guessed one. The names are in the inventory as `extra.cpe` and in the CBOM as each component's `cpe`.
+
 #### Endpoints nobody listed: network discovery
 
 ```console
@@ -965,6 +967,16 @@ HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and is often configured apart from TL
 ```
 
 A plain TCP connect to each host and port in the range, then a TLS, LDAP or SSH probe on what is open. VPN (`500: ike`) and OPC UA (`4840: opcua`) ports are probed only when you add them to `ports:`. Public addresses are refused unless you set `allow_public: true`. Only scan networks you are authorized to scan.
+
+#### Recorded traffic: packet captures and Zeek logs (0.35)
+
+```console
+- name: span-port
+  type: capture
+  paths: [/data/pcap, /opt/zeek/logs/current]   # pcap, pcapng (gzip too) and Zeek logs
+```
+
+Where nobody may probe, read what was recorded instead: a tcpdump file, a SPAN port or cloud traffic mirror, or the logs a Zeek sensor already writes. KeyCensus sends nothing. From a capture it reads each TLS handshake (version, cipher suite, key exchange group, and in TLS 1.2 the certificate), both sides of each SSH key exchange, IKEv2 on UDP 500 and 4500, and the first packets of HTTP/3. From Zeek it reads `ssl.log`, `x509.log`, `ssh.log` and `quic.log`. Each server becomes one asset with counts over every session seen, and the usual TLS, SSH and VPN findings. Because it sees the clients too, it can tell you something a probe cannot: how many clients already offered X25519MLKEM768 and were turned down by the server. When that number is above zero, the key exchange finding says the server is the one to change. Client addresses are counted, not kept.
 
 #### VPN gateways: IPsec and IKEv2 (0.29)
 
@@ -2095,6 +2107,8 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Merge request gates and GitLab security reports | `docs/CI.md` |
 | Plant networks, OT and OPC UA | `docs/OT.md` |
 | Commit and tag signing | `docs/COLLECTORS.md`, the `git` section |
+| Recorded traffic and Zeek logs | `docs/COLLECTORS.md`, the `capture` section |
+| How each part was tested, and the NCCoE lab tests | `docs/QUALIFICATION.md` |
 | Cryptography packages in dependencies | `docs/COLLECTORS.md`, the `dependencies` section |
 | SARIF and the NCCoE profile | `docs/SARIF.md` |
 | Training videos | `training/README.md` |

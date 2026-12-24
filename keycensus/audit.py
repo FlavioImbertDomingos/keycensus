@@ -69,13 +69,13 @@ class AuditLog:
         self.head = self.path.with_name(self.path.name + ".head")  # last seq + hash, survives rotation
         if not self.path.exists() and self.head.exists():
             try:
-                h = json.loads(self.head.read_text())
+                h = json.loads(self.head.read_text(encoding="utf-8"))
                 self.prev, self.seq = str(h["hash"]), int(h["seq"])
                 self.last_hashes = h.get("last_hashes") or {}
             except (ValueError, KeyError):
                 log.warning("audit: %s is unreadable; starting a new chain", self.head)
         if self.path.exists():
-            for line in self.path.read_text().splitlines():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
                     continue
                 try:
@@ -111,7 +111,9 @@ class AuditLog:
             if event == "scan.start":
                 self.last_hashes = {"config": fields.get("config_sha256"), "policy": fields.get("policy_sha256")}
             tmp = self.head.with_name(self.head.name + ".tmp")
-            tmp.write_text(json.dumps({"seq": self.seq, "hash": self.prev, "last_hashes": self.last_hashes}))
+            tmp.write_text(
+                json.dumps({"seq": self.seq, "hash": self.prev, "last_hashes": self.last_hashes}), encoding="utf-8"
+            )
             tmp.replace(self.head)
             return entry
 
@@ -136,7 +138,7 @@ class AuditLog:
 def verify(path: str | Path, key: bytes | None = None) -> tuple[bool, int, str]:
     """(ok, entries checked, message). Stops at the first broken link."""
     prev, n, expected_seq, anchor = None, 0, None, ""
-    for lineno, line in enumerate(Path(path).read_text().splitlines(), 1):
+    for lineno, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         try:

@@ -8,6 +8,7 @@ from .atalla import AtallaCollector
 from .aws_kms import AwsKmsCollector
 from .azure_keyvault import AzureKeyVaultCollector
 from .base import Collector, CollectorError
+from .capture import CaptureCollector
 from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
 from .crypto_libs import CryptoLibsCollector
@@ -62,6 +63,7 @@ REGISTRY: dict[str, type[Collector]] = {
         NetScalerCollector,
         CryptoLibsCollector,
         DependenciesCollector,
+        CaptureCollector,
         KeychainCollector,
         WindowsCertStoreCollector,
     )
@@ -86,6 +88,7 @@ DESCRIPTIONS = {
     "tls": "Live TLS endpoints: protocol, cipher, key exchange (classical / hybrid / ML-KEM), chain; HTTP/3",
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
+    "capture": "Packet captures and Zeek logs: the TLS, SSH, IKE and QUIC handshakes seen, without probing",
     "dependencies": "Lockfiles and SBOMs: the cryptography packages applications depend on, and their PQ status",
     "git": "Git repositories: how commits and tags are signed (OpenPGP, SSH, X.509) and with which keys",
     "github": "GitHub: members' SSH, SSH signing and GPG keys, and repositories' deploy keys",

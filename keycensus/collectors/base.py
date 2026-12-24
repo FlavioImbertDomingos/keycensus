@@ -84,6 +84,9 @@ class Collector(ABC):
         result = SourceResult(name=self.name, type=self.type_name, coverage=self.coverage)
         try:
             result.assets = self.collect()
+            from ..analysis.cpe import annotate  # noqa: PLC0415 - analysis imports collectors' helpers
+
+            annotate(result.assets)
             log.info("[%s] %s: %d assets", self.name, self.type_name, len(result.assets))
         except ImportError as exc:
             hint = f" (pip install 'keycensus[{self.requires_extra}]')" if self.requires_extra else ""

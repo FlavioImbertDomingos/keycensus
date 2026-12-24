@@ -179,7 +179,7 @@ def _tag_elsewhere(records: list[dict], other: dict[str, dict]) -> None:
 
 # ------------------------------------------------------------------ core
 def load_inventory_dict(path: str | Path) -> dict:
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     if data.get("tool") != "keycensus" or "assets" not in data:
         raise ValueError(f"{path}: not a keycensus inventory.json")

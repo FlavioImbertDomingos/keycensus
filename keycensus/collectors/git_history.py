@@ -300,7 +300,7 @@ class GitCollector(Collector):
             path = next((git.repo / n for n in (".allowed_signers", ".gitsigners") if (git.repo / n).is_file()), None)
         if path is None or not path.is_file():
             return None
-        for line in path.read_text(errors="replace").splitlines():
+        for line in path.read_text(errors="replace", encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith("#"):
                 continue

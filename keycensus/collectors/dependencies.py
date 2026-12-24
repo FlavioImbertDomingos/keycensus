@@ -323,14 +323,16 @@ class DependenciesCollector(Collector):
             raise ValueError("dependencies collector needs 'paths' or 'sboms'")
         depth = int(self.opt.get("depth", 6))
         files: list[tuple[Path, bool]] = []
+        missing: list[Path] = []
         for root in paths:
             if not root.exists():
-                self.coverage.expect("files", 1)
-                self.coverage.gap("files", str(root), "no such path", GAP_UNAVAILABLE)
+                missing.append(root)
                 continue
             files += [(f, False) for f in find_lockfiles(root, depth)]
         files += [(s, True) for s in sboms]
-        self.coverage.expect("files", len(files))
+        self.coverage.expect("files", len(files) + len(missing))
+        for root in missing:
+            self.coverage.gap("files", str(root), "no such path", GAP_UNAVAILABLE)
         found: dict[tuple[str, str, str | None], _Found] = {}
         cat = catalogue()
         for f, is_sbom in files:

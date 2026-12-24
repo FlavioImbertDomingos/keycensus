@@ -21,6 +21,7 @@
       allow_public: false                    # refuse public addresses unless set
       probe_legacy: false                    # also try TLS 1.0 / 1.1 (two extra handshakes per endpoint)
       probe_pqc: true                        # TLS 1.3 key exchange group: classical, hybrid or ML-KEM
+      probe_http: false                      # one HEAD / on each tls port, for the Server header (CPE name)
       resolve_names: false                   # reverse DNS for each endpoint found
 
 Two passes. First a TCP connect to every host and port in range (no raw packets, no root, no
@@ -65,7 +66,7 @@ from .ike_endpoint import ike_asset
 from .opcua_endpoint import opcua_assets
 from .ssh_endpoint import ssh_asset
 from .starttls import StartTlsError
-from .tls_endpoint import scan_endpoint
+from .tls_endpoint import http_server, scan_endpoint
 
 log = logging.getLogger(__name__)
 
@@ -145,9 +146,14 @@ class NetworkCollector(Collector):
                 pass
         try:
             if service in ("tls", "ldaps", "ldap-starttls"):
-                return scan_endpoint(self, host, port, timeout, bool(self.opt.get("probe_legacy", False)),
-                                     bool(self.opt.get("probe_pqc", True)), extra=extra,
-                                     starttls="ldap" if service == "ldap-starttls" else None)  # fmt: skip
+                found = scan_endpoint(self, host, port, timeout, bool(self.opt.get("probe_legacy", False)),
+                                      bool(self.opt.get("probe_pqc", True)), extra=extra,
+                                      starttls="ldap" if service == "ldap-starttls" else None)  # fmt: skip
+                if service == "tls" and self.opt.get("probe_http") and found:
+                    server = http_server(host, port, timeout)
+                    if server:
+                        found[0].extra["http_server"] = server
+                return found
             if service == "ike":
                 info = ike_probe.probe(host, port, timeout, bool(self.opt.get("probe_ike_weak", True)))
                 return [ike_asset(self, host, port, info, extra)]

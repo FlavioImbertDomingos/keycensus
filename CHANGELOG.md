@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+- Recorded traffic: a new `capture` source reads packet captures (pcap and pcapng, gzipped too) and Zeek logs
+  (`ssl.log`, `x509.log`, `ssh.log`, `quic.log`, in TSV or JSON) and reports what clients and servers actually
+  negotiated, without sending a packet. From a capture it reassembles each connection far enough to read the
+  TLS ClientHello and ServerHello (HelloRetryRequests too), the TLS 1.2 certificate chain and key exchange,
+  both SSH KEXINIT messages, IKEv2 IKE_SA_INIT on UDP 500 and 4500, and the QUIC Initial packets of HTTP/3,
+  whose keys are public. Each server is a `protocol` asset with counts of sessions, clients, versions, cipher
+  suites and groups, and how many clients offered a post-quantum group the server turned down; certificates
+  seen become `certificate` assets with the endpoints that served them. The existing TLS, SSH, IKE and QUIC
+  rules apply, and the key exchange finding says whether the server or the clients need to change. Client
+  addresses are counted, not stored. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and
+  aioquic, and on the logs Zeek 9.0 writes of it. The source runs offline.
+- CPE 2.3 names for the products the scan identified, as NCCoE SP 1800-38B lists them for network
+  discovery: from SSH banners (the `ssh`, `network` and `capture` sources), HTTP `Server` headers (new
+  `probe_http` option on `tls` and `network`: one `HEAD /`, off by default), the F5 BIG-IP version
+  (`sys/version`, optional) and the NetScaler firmware (`nsversion`, optional), and OPC UA product URIs.
+  Vendor and product names follow NVD; an unknown product gets none. Each asset carries `extra.cpe` and
+  `extra.cpe_evidence`; in the CBOM a protocol component's `cpe` is set, and keys and certificates on a load
+  balancer get `keycensus:platformCpe` properties.
+- The NCCoE SP 1800-38B lab tests: its eight functional tests (Appendix C) run in CI on Ubuntu and on a new
+  Windows job, from TLS 1.2 and SSH traffic replay to keystores made by OpenSSL, keytool, ssh-keygen and gpg,
+  the TLS libraries host programs ship, and a Java dataset scanned in a pull request through the gate.
+  Results in QUALIFICATION.md. Running them found, and this release fixes:
+  - the `files` source read finite-field DH keys as `unknown`; they are `DH` with their size, and X448 keys
+    are quantum-vulnerable like X25519;
+  - OpenSSH keys named anything but `id_rsa`, `id_ecdsa` and the other standard names were not read; the
+    default patterns now take `id_*`, and `*.p8` and `*.pk8` PKCS#8 files;
+  - the `code` source did not report `KeyFactory.getInstance` in Java.
+- `ssh-weak-algorithm` covers every key exchange method RFC 9142 says not to use: `rsa1024-sha1`,
+  `ecmqv-sha2` and the SHA-1 GSS-API methods, besides the SHA-1 Diffie-Hellman ones.
+- Windows: every file keycensus reads or writes is UTF-8. It used the system's code page before, so on Windows
+  `scan --baseline` failed writing `diff.md` and `review.md` (their arrows and dashes are not in cp1252), and a
+  config, policy pack or export with non-ASCII text could fail to load. A test now checks every text read and
+  write in the package; the NCCoE Windows job found it.
+- `tls-no-forward-secrecy` and `tls-weak-cipher` read IANA cipher suite names (`TLS_RSA_WITH_...`,
+  `TLS_RSA_WITH_DES_CBC_SHA`) as well as OpenSSL's, as captures and Zeek report them.
+- `--offline` accepts the `dependencies` source, which reads only files.
+- The `dependencies` source counted a path that does not exist as a gap but then dropped it from the files
+  expected; coverage now shows it.
+
 ## 0.34.0 — 2026-12-23
 
 The cryptography packages each application pulls in, OpenPGP key files on disk, and SARIF in the common
