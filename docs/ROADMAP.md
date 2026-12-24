@@ -17,13 +17,17 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.35.0, recorded traffic, CPE names and the NCCoE lab tests
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | Traffic captures (passive discovery) | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 | CPE 2.3 names on endpoints | implemented | See [Standards and interoperability](#standards-and-interoperability). |
 | NCCoE SP 1800-38B lab tests | integration-tested | See [Collector qualification](#collector-qualification). |
 
-## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
+## Shipped in 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.35.0 — 2026-12-24
+
+Passive discovery from packet captures and Zeek logs, CPE names for the products behind each endpoint, and
+NIST NCCoE's eight lab tests running in CI on Ubuntu and Windows.
+
 - Recorded traffic: a new `capture` source reads packet captures (pcap and pcapng, gzipped too) and Zeek logs
   (`ssl.log`, `x509.log`, `ssh.log`, `quic.log`, in TSV or JSON) and reports what clients and servers actually
   negotiated, without sending a packet. From a capture it reassembles each connection far enough to read the
@@ -40,6 +45,9 @@
 - `--offline` accepts the `dependencies` source, which reads only files.
 - The `dependencies` source counted a path that does not exist as a gap but then dropped it from the files
   expected; coverage now shows it.
+
+- Training: episode 18, what's new in 0.35.0; episodes 1, 2, 5, 6 and 11 refreshed for the new source and
+  the changed docs. The training guide covers 0.35.0, with the `capture` source and CPE names in module 8.
 
 ## 0.34.0 — 2026-12-23
 

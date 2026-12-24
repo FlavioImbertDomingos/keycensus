@@ -1,0 +1,148 @@
+1
+00:00:00,350 --> 00:00:03,491
+This is what changed in KeyCensus 0.35.0.
+
+2
+00:00:03,491 --> 00:00:07,245
+A new source reads packet captures and Zeek logs,
+
+3
+00:00:07,245 --> 00:00:11,305
+so you can inventory networks where nobody may probe.
+
+4
+00:00:11,305 --> 00:00:15,978
+Endpoints now carry C P E names for the software behind them.
+
+5
+00:00:15,978 --> 00:00:21,341
+And the eight lab tests in NIST's NCCoE discovery guide now run in CI.
+
+6
+00:00:22,341 --> 00:00:24,574
+Here is the release's changelog entry.
+
+7
+00:00:24,574 --> 00:00:28,099
+We'll take the main changes in turn, starting with captures.
+
+8
+00:00:29,099 --> 00:00:33,683
+The other network sources ask each server what it offers.
+
+9
+00:00:33,683 --> 00:00:36,336
+The capture source sends nothing.
+
+10
+00:00:36,336 --> 00:00:42,367
+It reads what clients and servers actually negotiated, from a tcpdump file,
+
+11
+00:00:42,367 --> 00:00:45,423
+a SPAN port or a cloud traffic mirror,
+
+12
+00:00:45,423 --> 00:00:49,122
+or from the logs a Zeek sensor already writes.
+
+13
+00:00:49,122 --> 00:00:55,555
+From a capture it reads each TLS handshake, both sides of each SSH key exchange,
+
+14
+00:00:55,555 --> 00:01:01,747
+IKE on the VPN ports, and the first packets of HTTP/3, whose keys are public.
+
+15
+00:01:02,747 --> 00:01:06,644
+Each server becomes one asset with counts over every session seen.
+
+16
+00:01:06,644 --> 00:01:11,014
+Because it sees the clients too, it can tell you something a probe cannot:
+
+17
+00:01:11,014 --> 00:01:15,975
+how many clients already offered the hybrid post-quantum group and were turned down.
+
+18
+00:01:15,975 --> 00:01:19,991
+When that happens, the finding says the server is the one to change.
+
+19
+00:01:19,991 --> 00:01:22,530
+Client addresses are counted, never stored.
+
+20
+00:01:23,530 --> 00:01:29,805
+Endpoints now carry C P E names, the identifiers vulnerability databases use,
+
+21
+00:01:29,805 --> 00:01:35,020
+so a finding can be matched with the data your team already has.
+
+22
+00:01:35,020 --> 00:01:38,198
+They come only from what the scan read:
+
+23
+00:01:38,198 --> 00:01:43,739
+SSH banners, the web server's header with the new probe HTTP option,
+
+24
+00:01:43,739 --> 00:01:47,895
+F5 and NetScaler versions, and OPC UA product URIs.
+
+25
+00:01:47,895 --> 00:01:53,762
+A product KeyCensus does not recognise gets no name rather than a guess.
+
+26
+00:01:54,762 --> 00:01:59,866
+NIST's NCCoE describes eight functional tests for discovery tools.
+
+27
+00:01:59,866 --> 00:02:03,732
+All eight now run in CI, on Ubuntu and on Windows,
+
+28
+00:02:03,732 --> 00:02:07,599
+and the results are in the qualification document.
+
+29
+00:02:07,599 --> 00:02:11,697
+Building them found real gaps, fixed in this release:
+
+30
+00:02:11,697 --> 00:02:16,569
+Diffie-Hellman and X448 keys, SSH keys with unusual file names,
+
+31
+00:02:16,569 --> 00:02:18,347
+and Java's Key Factory.
+
+32
+00:02:18,347 --> 00:02:23,992
+The Windows job also found that the merge request gate failed on Windows,
+
+33
+00:02:23,992 --> 00:02:26,621
+because of how files were written.
+
+34
+00:02:26,621 --> 00:02:28,013
+That is fixed too.
+
+35
+00:02:29,013 --> 00:02:33,686
+If a SPAN port or a Zeek sensor already exists on a network you cannot scan,
+
+36
+00:02:33,686 --> 00:02:36,023
+point the capture source at its files.
+
+37
+00:02:36,023 --> 00:02:37,744
+That's all for this release.
+

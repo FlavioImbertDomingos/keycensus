@@ -2369,7 +2369,84 @@
     }
    ],
    "title": "KeyCensus training 17: What's new in 0.34.0"
+  },
+  "18": {
+   "segments": [
+    {
+     "content": "1021808dbc73bb3b",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.35.0. A new source reads packet captures and Zeek logs, so you can inventory networks where nobody may probe. Endpoints now carry C P E names for the software behind them. And the eight lab tests in NIST's NCCoE discovery guide now run in CI."
+    },
+    {
+     "content": "94aa4749a0dcaeda",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.35.0 ",
+       "sha": "cdc6ef847927682b"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. We'll take the main changes in turn, starting with captures."
+    },
+    {
+     "content": "e18326680bb76684",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `capture`",
+       "sha": "49bd69fff0bccd45",
+       "upto": "Zeek logs are read in TSV"
+      }
+     ],
+     "image": "03-capture-inputs.png",
+     "text": "The other network sources ask each server what it offers. The capture source sends nothing. It reads what clients and servers actually negotiated, from a tcpdump file, a SPAN port or a cloud traffic mirror, or from the logs a Zeek sensor already writes. From a capture it reads each TLS handshake, both sides of each SSH key exchange, IKE on the VPN ports, and the first packets of HTTP/3, whose keys are public."
+    },
+    {
+     "content": "d9488de5a0c70813",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "One `protocol` asset per server address",
+       "sha": "eb86036cfc16c40a",
+       "upto": "Certificates from TLS 1.2"
+      }
+     ],
+     "image": "04-capture-assets.png",
+     "text": "Each server becomes one asset with counts over every session seen. Because it sees the clients too, it can tell you something a probe cannot: how many clients already offered the hybrid post-quantum group and were turned down. When that happens, the finding says the server is the one to change. Client addresses are counted, never stored."
+    },
+    {
+     "content": "c4c9ca8a5e37c170",
+     "deps": [
+      {
+       "file": "docs/CBOM.md",
+       "kind": "doc",
+       "section": "## CPE names",
+       "sha": "9e80f196056f6bd2"
+      }
+     ],
+     "image": "05-cpe.png",
+     "text": "Endpoints now carry C P E names, the identifiers vulnerability databases use, so a finding can be matched with the data your team already has. They come only from what the scan read: SSH banners, the web server's header with the new probe HTTP option, F5 and NetScaler versions, and OPC UA product URIs. A product KeyCensus does not recognise gets no name rather than a guess."
+    },
+    {
+     "content": "a0e2accd8121115e",
+     "deps": [],
+     "image": "06-nccoe.png",
+     "text": "NIST's NCCoE describes eight functional tests for discovery tools. All eight now run in CI, on Ubuntu and on Windows, and the results are in the qualification document. Building them found real gaps, fixed in this release: Diffie-Hellman and X448 keys, SSH keys with unusual file names, and Java's Key Factory. The Windows job also found that the merge request gate failed on Windows, because of how files were written. That is fixed too."
+    },
+    {
+     "content": "5df43f491259e20a",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "If a SPAN port or a Zeek sensor already exists on a network you cannot scan, point the capture source at its files. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 18: What's new in 0.35.0"
   }
  },
- "recorded_with": "0.34.0"
+ "recorded_with": "0.35.0"
 }

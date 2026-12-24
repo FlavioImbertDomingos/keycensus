@@ -1,7 +1,7 @@
 # KeyCensus training videos
 
 The `output/` folder holds the current training videos, ready to download. They are built by the pipeline in
-[`training/`](../training/README.md) and copied here, and they match KeyCensus 0.34.0.
+[`training/`](../training/README.md) and copied here, and they match KeyCensus 0.35.0.
 
 | # | Episode |
 |---|---|
@@ -22,6 +22,7 @@ The `output/` folder holds the current training videos, ready to download. They 
 | 15 | What's new in 0.32.0 |
 | 16 | What's new in 0.33.0 |
 | 17 | What's new in 0.34.0 |
+| 18 | What's new in 0.35.0 |
 
 Each episode comes as three files:
 
