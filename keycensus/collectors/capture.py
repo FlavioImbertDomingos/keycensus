@@ -996,7 +996,7 @@ class CaptureCollector(Collector):
                                                      if a in ssh_probe.PQ_HOST_KEY_EXPERIMENTAL]}  # fmt: skip
             else:
                 used = {v for k, v in (x.split(":", 1) for x in neg)}
-                info["weak_algorithms"] = sorted(a for a in used if a in ssh_probe.WEAK)
+                info["weak_algorithms"] = sorted(a for a in used if ssh_probe.is_weak(a))
             info["ssh_negotiated"] = dict(neg.most_common())
             banner = versions.most_common(1)[0][0] if versions else ""
             ver = banner.split("-", 2)[1] if banner.count("-") >= 2 else None

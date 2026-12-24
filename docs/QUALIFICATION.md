@@ -23,7 +23,7 @@ Last updated for 0.34.0. Every row runs in CI on every push unless it says other
 | `voltage` | JSON and CSV exports | implemented | complete or failed | Voltage has no public inventory API. |
 | `adcs` | An in-memory LDAP directory with real attribute names and encodings; CSVs shaped like `certutil -view` | implemented | directory, exports | Not run against a live forest or CA. `certutil` headers are localised. |
 | `files` / `pem` | Files made by `openssl`, `keytool` (JKS, JCEKS, PKCS#12) and `ssh-keygen`; SSH fingerprints compared with `ssh-keygen -l`; WireGuard files written by hand in the `wg-quick` format; OpenPGP exports, keyrings, keyboxes and exported secret keys (with and without a passphrase) made by GnuPG, as in NCCoE SP 1800-38B's tests C.3 and C.4 | integration-tested | paths, files | PKCS#12 contents need the password. |
-| `tls` | OpenSSL 3.5 and Go 1.24 TLS servers; OpenLDAP `slapd` for StartTLS; for `probe_quic`, the aioquic server with and without X25519MLKEM768 and with Retry, in CI, and the Initial keys against RFC 9001 appendix A | integration-tested | complete or failed | Live internet endpoints are not part of CI (the CI network intercepts TLS). QUIC not yet run against nginx, Caddy or a CDN. |
+| `tls` | OpenSSL 3.5 and Go 1.24 TLS servers; OpenLDAP `slapd` for StartTLS; for `probe_quic`, the aioquic server with and without X25519MLKEM768 and with Retry, in CI, and the Initial keys against RFC 9001 appendix A; for `probe_http`, an HTTPS server answering HEAD with its Server header | integration-tested | complete or failed | Live internet endpoints are not part of CI (the CI network intercepts TLS). QUIC not yet run against nginx, Caddy or a CDN. |
 | `ssh` | OpenSSH 9.6 | integration-tested | complete or failed | |
 | `ike` | strongSwan 6.0.4 with and without ML-KEM (RFC 9370), weak proposals, ports 500 and 4500, cookies; a fake gateway in CI | integration-tested | complete or failed | UDP cannot tell a filtered port from a closed one. |
 | `opcua` | The asyncua 3.0 server with None, Basic128Rsa15, Basic256, Basic256Sha256 and Aes256_Sha256_RsaPss endpoints, in CI; a fake server for ECC policies, chunked responses and ERR messages | integration-tested | complete or failed | Not yet run against a PLC or a vendor server (open62541, Unified Automation, Kepware); ECC policies only against the fake server. |
@@ -41,6 +41,27 @@ Last updated for 0.34.0. Every row runs in CI on every push unless it says other
 
 "Complete or failed" means the collector does not break its scope down. Its assets are still carried
 forward if it fails, because a failed source never removes anything.
+
+## NCCoE SP 1800-38B lab tests
+
+NIST's NCCoE describes eight functional tests for cryptographic discovery tools in SP 1800-38B (preliminary
+draft, December 2023, Appendix C). keycensus runs each one in CI, with the guide's data where it is public
+and data made the way the guide describes where it is not. `tests/test_nccoe_lab.py` holds them; with
+`KEYCENSUS_REQUIRE_LAB_TOOLS=1`, as in CI, a missing tool fails the test instead of skipping it.
+
+| Test | What the guide asks | What keycensus runs | Where | Result |
+|---|---|---|---|---|
+| C.1 | TLS 1.2 traffic replayed onto a monitored segment; the tool reports the quantum-vulnerable key exchange and authentication | Real OpenSSL TLS 1.2 handshakes with ECDHE (RSA and ECDSA certificates), DHE (ffdhe2048) and RSA key transport, written to a pcap and read by the `capture` source. Live traffic recorded with tcpdump, and Zeek's logs of it, in the `capture` CI job | Ubuntu, Windows; tcpdump and Zeek 9.0.2 on Ubuntu | Every key exchange (x25519, ffdhe2048, RSA) gets `quantum-vulnerable-key-exchange`; every certificate (RSA, ECDSA) and the server's signature scheme are reported |
+| C.2 | SSH 2.0 traffic replayed; the tool reports vulnerable key exchange methods, by their RFC 9142 names | One recorded session per RFC 9142 method (22 names, GSS-API included) and the two hybrids; OpenSSH 9.6 itself in the `capture` job | Ubuntu, Windows | Every RFC 9142 method is quantum-vulnerable and reported by name; the SHA-1 ones, `ecmqv-sha2` and `rsa1024-sha1` also get `ssh-weak-algorithm`; `mlkem768x25519-sha256` and `sntrup761x25519-sha512` are hybrid |
+| C.3, C.4 | Keystores for the Table 3 algorithms, on Windows and on Ubuntu: PKCS#12 and PKCS#1 and PKCS#8 (OpenSSL), Java keystores (keytool), OpenSSH (ssh-keygen), OpenPGP (gpg) | 28 keystores and key files made by those tools at test time (and the `.pub` files ssh-keygen writes): RSA 2048 and 3072, DSA 2048, ECDSA P-256 and P-384, Ed25519, Ed448, X25519, X448 and DH (ffdhe2048) as PKCS#8 (PEM, DER, encrypted); PKCS#1 private and public; X.509 (PEM, DER); PKCS#12 with RSA, ECDSA and Ed25519; a JKS with RSA, EC, DSA and Ed25519 entries; OpenSSH RSA, ECDSA, Ed25519 and a passphrase-protected key; OpenPGP RSA, Ed25519 and P-256, public and secret | Ubuntu (OpenSSL 3.0, OpenJDK, OpenSSH 9.6, GnuPG 2.4); Windows (Git for Windows' OpenSSL, OpenSSH and GnuPG, the runner's JDK) | Every file is found, with the algorithm and size; every key and certificate is quantum-vulnerable and has a finding |
+| C.5 | Executables on a Windows 11 client (Chrome, Java, VLC, OpenVPN, GRR, Slack) | The `crypto-libs` source on the OpenSSL DLLs that Git for Windows and Python ship on the runner | Windows | OpenSSL found with its version. Not the guide's application set: Chrome's BoringSSL has no version to report, and Java uses its own JCA providers, not a native library |
+| C.6 | Executables on an Ubuntu 22.04 server image | `crypto-libs` on the runner's libcrypto, libssl, GnuTLS and NSS and the `openssl` binary | Ubuntu 24.04 | OpenSSL found with the version its own CLI reports |
+| C.7 | Source code with RSA encryption and ECDSA signing (`KeyPairGenerator`, `KeyFactory`, `Signature`, `SignatureException`), scanned by an IDE plug-in | The same code in `tests/fixtures/nccoe/java`, compiled with `javac` when present, scanned by the `code` source from the command line | Ubuntu, Windows | Every `getInstance` call is found at its file and line (RSA and EC); the `SignatureException` handler is not a crypto call and is not reported. keycensus has no IDE plug-in |
+| C.8 | The same code in a repository; a pull request with a "hello world" change is scanned automatically | The dataset in a git repository, scanned on `main`, then a branch with the "hello world" change and one that adds an RSA key pair, each through `--baseline` and `--fail-on-quantum-increase` | Ubuntu, Windows | SARIF reports every call at its file and line; the "hello world" change passes the gate, the RSA change fails it with the new line in `review.md` |
+
+Running the set found three gaps, fixed in the same release: the `files` source read a finite-field DH key as
+`unknown` and X448 keys had no quantum class; an OpenSSH key with a name other than the standard `id_<type>`
+was not read; and the `code` source did not report `KeyFactory`.
 
 ## Server features
 

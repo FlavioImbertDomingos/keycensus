@@ -123,7 +123,7 @@ def _use(a: CryptoAsset) -> str:
     if a.kind == KIND_CERTIFICATE or a.algorithm in SIGNATURE_ONLY_ALGORITHMS:
         return "signature"
     purposes = {p.lower() for p in a.purposes}
-    if a.algorithm in (ALG_DH, ALG_X25519) or purposes & KEY_ESTABLISHMENT_PURPOSES:
+    if a.algorithm in (ALG_DH, ALG_X25519, "X448") or purposes & KEY_ESTABLISHMENT_PURPOSES:
         return "key-establishment"  # an RSA key that both signs and decrypts falls due at the earlier date
     if purposes & SIGNATURE_PURPOSES:
         return "signature"

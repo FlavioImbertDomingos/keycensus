@@ -65,7 +65,7 @@ These APIs take the algorithm as a string, so a variable there hides it:
 | Language | APIs |
 |---|---|
 | Python | `hashlib.new` |
-| Java, Kotlin | `Cipher`, `MessageDigest`, `KeyPairGenerator`, `KeyGenerator`, `Signature`, `KeyAgreement`, `KEM` `.getInstance` |
+| Java, Kotlin | `Cipher`, `MessageDigest`, `KeyPairGenerator`, `KeyFactory`, `KeyGenerator`, `Signature`, `KeyAgreement`, `KEM` `.getInstance` |
 | JavaScript, TypeScript | `createHash`, `createCipheriv`, `createDecipheriv`, `generateKeyPair(Sync)` |
 | C# | `HashAlgorithm.Create`, `SymmetricAlgorithm.Create` |
 | C, C++ | `EVP_get_digestbyname`, `EVP_get_cipherbyname`, `EVP_MD_fetch`, `EVP_CIPHER_fetch` |

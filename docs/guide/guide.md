@@ -2108,6 +2108,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Plant networks, OT and OPC UA | `docs/OT.md` |
 | Commit and tag signing | `docs/COLLECTORS.md`, the `git` section |
 | Recorded traffic and Zeek logs | `docs/COLLECTORS.md`, the `capture` section |
+| How each part was tested, and the NCCoE lab tests | `docs/QUALIFICATION.md` |
 | Cryptography packages in dependencies | `docs/COLLECTORS.md`, the `dependencies` section |
 | SARIF and the NCCoE profile | `docs/SARIF.md` |
 | Training videos | `training/README.md` |

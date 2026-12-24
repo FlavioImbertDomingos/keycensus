@@ -20,6 +20,17 @@
   Vendor and product names follow NVD; an unknown product gets none. Each asset carries `extra.cpe` and
   `extra.cpe_evidence`; in the CBOM a protocol component's `cpe` is set, and keys and certificates on a load
   balancer get `keycensus:platformCpe` properties.
+- The NCCoE SP 1800-38B lab tests: its eight functional tests (Appendix C) run in CI on Ubuntu and on a new
+  Windows job, from TLS 1.2 and SSH traffic replay to keystores made by OpenSSL, keytool, ssh-keygen and gpg,
+  the TLS libraries host programs ship, and a Java dataset scanned in a pull request through the gate.
+  Results in QUALIFICATION.md. Running them found, and this release fixes:
+  - the `files` source read finite-field DH keys as `unknown`; they are `DH` with their size, and X448 keys
+    are quantum-vulnerable like X25519;
+  - OpenSSH keys named anything but `id_rsa`, `id_ecdsa` and the other standard names were not read; the
+    default patterns now take `id_*`, and `*.p8` and `*.pk8` PKCS#8 files;
+  - the `code` source did not report `KeyFactory.getInstance` in Java.
+- `ssh-weak-algorithm` covers every key exchange method RFC 9142 says not to use: `rsa1024-sha1`,
+  `ecmqv-sha2` and the SHA-1 GSS-API methods, besides the SHA-1 Diffie-Hellman ones.
 - `tls-no-forward-secrecy` and `tls-weak-cipher` read IANA cipher suite names (`TLS_RSA_WITH_...`,
   `TLS_RSA_WITH_DES_CBC_SHA`) as well as OpenSSL's, as captures and Zeek report them.
 - `--offline` accepts the `dependencies` source, which reads only files.

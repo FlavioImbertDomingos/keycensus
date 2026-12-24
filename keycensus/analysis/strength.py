@@ -43,6 +43,7 @@ from ..model import (
     ALG_RC4,
     ALG_RSA,
     ALG_SLH_DSA,
+    ALG_X448,
     ALG_X25519,
     CryptoAsset,
 )
@@ -59,7 +60,7 @@ BROKEN_HASHES = {"MD2", "MD4", "MD5", "SHA-1"}
 HASHES = BROKEN_HASHES | {"SHA-224", "SHA-256", "SHA-384", "SHA-512", "SHA3-224", "SHA3-256", "SHA3-384", "SHA3-512"}
 _HASH = re.compile(r"(SHA|SHA3)-(\d{3}(?:/\d{3})?)")
 
-PUBLIC_KEY_CLASSICAL = {ALG_RSA, ALG_EC, ALG_DSA, ALG_DH, ALG_ED25519, ALG_ED448, ALG_X25519}
+PUBLIC_KEY_CLASSICAL = {ALG_RSA, ALG_EC, ALG_DSA, ALG_DH, ALG_ED25519, ALG_ED448, ALG_X25519, ALG_X448}
 PQC = {ALG_ML_KEM, ALG_ML_DSA, ALG_SLH_DSA}
 SYMMETRIC = {ALG_AES, ALG_3DES, ALG_DES, ALG_RC4, ALG_CHACHA20, ALG_HMAC}
 
@@ -156,7 +157,7 @@ def assess(asset: CryptoAsset) -> Strength:
             0,
             "Broken by Shor's algorithm; migrate to ML-KEM / ML-DSA (NIST IR 8547: deprecated 2030, disallowed 2035).",
         )
-    if alg in (ALG_EC, ALG_ED25519, ALG_ED448, ALG_X25519):
+    if alg in (ALG_EC, ALG_ED25519, ALG_ED448, ALG_X25519, ALG_X448):
         bits = _table_lookup(size or 0, _EC_STRENGTH) if size else None
         return Strength(
             bits,
@@ -271,7 +272,7 @@ def primitive_for(asset: CryptoAsset) -> str:
         return "signature"
     if alg == ALG_EC:
         return "signature" if "derive" not in asset.purposes else "key-agree"
-    if alg in (ALG_X25519, ALG_DH):
+    if alg in (ALG_X25519, ALG_X448, ALG_DH):
         return "key-agree"
     if alg == ALG_ML_KEM:
         return "kem"

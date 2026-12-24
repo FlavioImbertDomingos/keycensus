@@ -60,7 +60,8 @@ log = logging.getLogger(__name__)
 DEFAULT_PATTERNS = [
     "*.pem", "*.crt", "*.cer", "*.key", "*.der", "*.pub",
     "*.p12", "*.pfx", "*.jks", "*.jceks", "*.keystore", "*.truststore", "*.bcfks",
-    "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "id_ecdsa_sk", "id_ed25519_sk", "id_mldsa44_ed25519", "*-cert.pub",
+    "*.p8", "*.pk8",
+    "id_*", "*-cert.pub",
     "authorized_keys", "authorized_keys2", "known_hosts", "ssh_host_*_key",
     "wg*.conf", "wireguard/*.conf",
     "*.asc", "*.gpg", "*.pgp", "*.kbx", "pubring.*", "secring.*", "trustedkeys.*",

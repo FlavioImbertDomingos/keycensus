@@ -363,6 +363,10 @@ PATTERNS: dict[str, list[Pattern]] = {
           lambda m, L, i: (lambda c: c and dict(c, key_size=_size_ahead(L, i, r"\.init\(\s*(\d{2,3})")
                                                 or c["key_size"]))(cipher_spec(m[1]))),
         P("Signature", r"\bSignature\.getInstance\(\s*\"([^\"]+)\"", lambda m, L, i: _java_sig(m[1])),
+        # KeyFactory turns encoded keys into key objects: the algorithm is in use even where the key pair is made
+        # elsewhere (NCCoE SP 1800-38B test C.7 lists it with KeyPairGenerator and Signature)
+        P("KeyFactory", r"\bKeyFactory\.getInstance\(\s*\"(RSA|EC|DSA|Ed25519|EdDSA|X25519|XDH|DH|ML-DSA[-\d]*|ML-KEM[-\d]*)\"",
+          lambda m, L, i: _java_kpg(m[1], [], 0)),
         P("KeyAgreement", r"\bKeyAgreement\.getInstance\(\s*\"(ECDH|DH|X25519|XDH|DiffieHellman)\"",
           lambda m, L, i: _pk({"ECDH": "EC", "X25519": "X25519", "XDH": "X25519"}.get(m[1], "DH"), purpose="derive")),
         P("KEM", r"\bKEM\.getInstance\(\s*\"(ML-KEM(?:-\d+)?)\"", lambda m, L, i: _java_kpg(m[1], L, i)),

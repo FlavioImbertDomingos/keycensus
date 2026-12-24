@@ -40,12 +40,21 @@ CLIENT_KEX_ORDER = [
 # Algorithms with a known weakness (SHA-1, small DH groups, CBC/RC4/3DES, MD5 MACs, DSA).
 WEAK = {
     "diffie-hellman-group1-sha1", "diffie-hellman-group14-sha1", "diffie-hellman-group-exchange-sha1",
+    "rsa1024-sha1", "ecmqv-sha2",  # RFC 9142: MUST NOT and SHOULD NOT
     "ssh-dss", "ssh-rsa",  # ssh-rsa is the SHA-1 signature; rsa-sha2-256/512 are fine
     "3des-cbc", "blowfish-cbc", "cast128-cbc", "arcfour", "arcfour128", "arcfour256", "des-cbc",
     "aes128-cbc", "aes192-cbc", "aes256-cbc", "rijndael-cbc@lysator.liu.se",
     "hmac-md5", "hmac-md5-96", "hmac-sha1-96", "hmac-md5-etm@openssh.com", "hmac-md5-96-etm@openssh.com",
     "hmac-sha1-96-etm@openssh.com",
 }  # fmt: skip
+# GSS-API key exchange names end in a hash of the mechanism OID; the SHA-1 ones are weak (RFC 9142)
+WEAK_PREFIXES = ("gss-group1-sha1-", "gss-gex-sha1-", "gss-group14-sha1-")
+
+
+def is_weak(name: str) -> bool:
+    return name in WEAK or name.startswith(WEAK_PREFIXES)
+
+
 # Hybrid post-quantum host key algorithms (ML-DSA-44 + Ed25519, draft-ietf-sshm-composite-sigs), plain and
 # certificate. OpenSSH 10.6 enabled the first pair; 10.4 and 10.5 offered the experimental @openssh.com pair,
 # which 10.6 clients and GitLab no longer accept.
@@ -72,7 +81,7 @@ class SshInfo:
     @property
     def weak(self) -> list[str]:
         everything = self.kex + self.host_key_algorithms + self.ciphers + self.macs
-        return sorted({a for a in everything if a in WEAK})
+        return sorted({a for a in everything if is_weak(a)})
 
     @property
     def pq_host_keys(self) -> list[str]:

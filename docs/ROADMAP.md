@@ -21,6 +21,7 @@ Every item moves through four stages. The roadmap names the stage an item has re
 |---|---|---|
 | Traffic captures (passive discovery) | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 | CPE 2.3 names on endpoints | implemented | See [Standards and interoperability](#standards-and-interoperability). |
+| NCCoE SP 1800-38B lab tests | integration-tested | See [Collector qualification](#collector-qualification). |
 
 ## Now: 0.34.0, cryptography packages, OpenPGP key files and the NCCoE SARIF profile
 
@@ -261,7 +262,7 @@ one signed approval per write, and every step in the audit log.
 | Atalla against a real unit | planned | `9A ID`, `9A KEY` and `9A CRYPTO` replies and a few AKB headers from a real AT1000 or Ax160, redacted, checked into the test fixtures. |
 | F5 BIG-IP and NetScaler against real appliances | planned | A redacted `ssl-cert`, `ssl-key`, profile and virtual server listing from a BIG-IP, and `sslcertkey` and bindings from a NetScaler, checked into the test fixtures. |
 | AD CS against a live forest and CA export | planned | A run against a lab forest, with a real `certutil -view` export. |
-| NCCoE SP 1800-38B lab tests | planned | Tests C.1 to C.8 of the preliminary draft (Appendix C) rebuilt in CI where the data is public: the keystore set on Linux and Windows (C.3, C.4), executables (C.5, C.6) and the pull request scan (C.8), with results in QUALIFICATION.md. C.1 and C.2 follow the traffic capture source. The z/OS tests (Appendix D) need a mainframe and are out of reach. |
+| NCCoE SP 1800-38B lab tests | integration-tested | Tests C.1 to C.8 of the preliminary draft (Appendix C) run in CI on Ubuntu and Windows: traffic replay for TLS 1.2 and SSH (with tcpdump and Zeek), the keystore set made by OpenSSL, keytool, ssh-keygen and gpg, the TLS libraries host programs ship, and the Java dataset in a pull request through the gate; results in [QUALIFICATION.md](QUALIFICATION.md#nccoe-sp-1800-38b-lab-tests). Not yet: the guide's own campus TLS and AZSecure SSH captures, its Windows 11 application set, and the z/OS tests (Appendix D), which need a mainframe. |
 
 ### Standards and interoperability
 
