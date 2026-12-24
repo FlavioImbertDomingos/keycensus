@@ -83,10 +83,16 @@ def openvpn_run(d: Path, name: str, proto: str, extra: str) -> str:
     client.wait()
     server.wait()
     text = log.read_text()
-    m = re.search(r"peer temporary key: \d+ bits (\w+)", text)
-    if not m:
+    if "Initialization Sequence Completed" not in text:
         sys.exit(f"OpenVPN {name} did not connect:\n{text[-1500:]}")
-    return {"X25519": "x25519", "ECsecp384r1": "secp384r1", "ECprime256v1": "secp256r1"}.get(m.group(1), m.group(1))
+    # OpenVPN prints the group as "peer temporary key: 253 bits X25519" or, built against a newer OpenSSL,
+    # "key agreement: X25519"
+    m = re.search(r"(?:peer temporary key: \d+ bits|key agreement:) (?:EC)?([\w-]+)", text)
+    if not m:
+        line = next((ln for ln in text.splitlines() if "Control Channel:" in ln), "(no Control Channel line)")
+        sys.exit(f"OpenVPN {name}: no key exchange in its log:\n{line}")
+    group = m.group(1).lower()
+    return {"prime256v1": "secp256r1"}.get(group, group)
 
 
 def wireguard(d: Path) -> None:
@@ -155,8 +161,9 @@ def main() -> None:
     by = {(a.protocol, a.name): a for a in res.assets if a.kind == "protocol"}
     udp, tcp = by[("OpenVPN", f"{SERVER}:1194/udp")], by[("OpenVPN", f"{SERVER}:1194")]
     assert udp.extra["openvpn"]["control_channel"] == {"none": 1, "tls-crypt": 1}, udp.extra
-    assert udp.key_exchange == want["udp"], (udp.key_exchange, want)
-    assert tcp.key_exchange == want["tcp"] and tcp.extra["openvpn"]["control_channel"] == {"none": 1}
+    assert (udp.key_exchange or "").lower() == want["udp"], (udp.key_exchange, want)
+    assert (tcp.key_exchange or "").lower() == want["tcp"], (tcp.key_exchange, want)
+    assert tcp.extra["openvpn"]["control_channel"] == {"none": 1}
     wg = by[("WireGuard", f"{SERVER}:51821/udp")]
     assert wg.key_exchange == "x25519" and wg.extra["capture"]["handshakes"] >= 1
     assert by[("HTTP", f"{SERVER}:80")].extra["cleartext"]["sessions_with_credentials"] == 1
