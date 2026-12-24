@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.32.0 — 2026-12-23
+
+HTTP/3 over QUIC and WireGuard tunnels, and a demo with a plant controller, a half-migrated website and a VPN
+tunnel.
+
 - HTTP/3 and QUIC: `probe_quic: true` on a `tls` source also reads the key exchange HTTP/3 clients get. keycensus
   sends a QUIC version 1 Initial with the same browser-like ClientHello, decrypts the server's Initial packets
   (whose keys come from the connection ID, RFC 9001) and records the group and cipher suite as a QUIC
@@ -12,7 +17,14 @@
 - WireGuard: the `files` source reads `wg*.conf` and `wireguard/*.conf`. Each tunnel is a protocol asset with
   its peers (public key, endpoint, allowed IPs, whether it has a preshared key), and the interface's private
   key is a key asset with the usual file checks. Every tunnel gets `quantum-vulnerable-key-exchange`, with
-  advice on preshared keys and Rosenpass. No private or preshared key is kept.
+  advice on preshared keys and Rosenpass. No private or preshared key is kept. The interface key gets only the
+  file checks (who can read it, home directory, git working tree): the tunnel carries the quantum finding.
+- Demo: two new services. `plant` is a pretend filling-line controller, an OPC UA server that still offers no
+  security and the deprecated Basic256 next to Basic256Sha256. `web` is a website whose TLS on TCP negotiates
+  X25519MLKEM768 while HTTP/3 on the same UDP port is still x25519. The demo files now include a site-to-site
+  WireGuard tunnel with one peer missing its preshared key. The demo scan finds 49 assets from 7 sources.
+- Training: episode 15, what's new in 0.32.0; episodes 1, 2, 5 and 8 refreshed for the new demo and rules. The
+  training guide covers 0.32.0: WireGuard and `probe_quic` in module 8 and the new demo scan in module 2.
 
 ## 0.31.0 — 2026-12-23
 

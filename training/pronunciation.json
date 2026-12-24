@@ -104,5 +104,8 @@
  "OPC Classic": "O P C Classic",
  "DNP3": "D N P three",
  "PROFINET": "Profi-net",
- "asyncua": "async U A"
+ "asyncua": "async U A",
+ "HTTP/3": "H T T P 3",
+ "QUIC": "quick",
+ "CDN": "C D N"
 }
