@@ -12,7 +12,9 @@ import os
 import shutil
 import struct
 import subprocess
+import tempfile
 import textwrap
+from pathlib import Path
 
 import pytest
 from cryptography import x509
@@ -33,14 +35,20 @@ HAS_GPG = shutil.which("gpg") is not None
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    """An isolated git and GnuPG: no global or system config, a keyring of our own."""
-    gnupg = tmp_path / "gnupg"
-    gnupg.mkdir(mode=0o700)
+    """An isolated git and GnuPG: no global or system config, a keyring of our own.
+
+    The keyring lives under /tmp, not tmp_path: gpg-agent's socket goes in it, and a Unix socket path may be
+    at most 104 bytes on macOS, which pytest's temporary folders there already exceed."""
+    gnupg = Path(tempfile.mkdtemp(prefix="kc-gpg-", dir="/tmp" if os.path.isdir("/tmp") else None))
+    gnupg.chmod(0o700)
     for k, v in {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GNUPGHOME": str(gnupg),
                  "GIT_AUTHOR_NAME": "Dev", "GIT_AUTHOR_EMAIL": "dev@example.com", "GIT_COMMITTER_NAME": "Dev",
                  "GIT_COMMITTER_EMAIL": "dev@example.com"}.items():  # fmt: skip
         monkeypatch.setenv(k, v)
-    return tmp_path
+    yield tmp_path
+    if HAS_GPG:
+        subprocess.run(["gpgconf", "--kill", "gpg-agent"], capture_output=True, check=False)
+    shutil.rmtree(gnupg, ignore_errors=True)
 
 
 def git(repo, *args, stdin=None, **env):
@@ -62,8 +70,10 @@ def commit(repo, msg, *sign, **env):
 
 
 def gpg_key(uid, algo):
-    subprocess.run(["gpg", "--batch", "--passphrase", "", "--quick-gen-key", uid, algo, "sign", "never"],
-                   check=True, capture_output=True)  # fmt: skip
+    res = subprocess.run(["gpg", "--batch", "--pinentry-mode", "loopback", "--passphrase", "", "--quick-gen-key",
+                          uid, algo, "sign", "never"], capture_output=True, check=False)  # fmt: skip
+    if res.returncode != 0:
+        pytest.skip(f"this GnuPG cannot make a test key: {res.stderr.decode(errors='replace').strip()[-300:]}")
 
 
 def scan(root, **opt):
@@ -169,7 +179,7 @@ def test_gpg_signed_history_tags_and_keys(env):
 @pytest.mark.skipif(not HAS_GPG, reason="GnuPG is not installed")
 def test_sha1_signatures_are_a_finding(env):
     gpg_key("Old <old@example.com>", "rsa2048")
-    (env / "gnupg" / "gpg.conf").write_text("digest-algo SHA1\n")
+    (Path(os.environ["GNUPGHOME"]) / "gpg.conf").write_text("digest-algo SHA1\n")
     repo = new_repo(env)
     commit(repo, "old", "-S", "--gpg-sign=old@example.com")
     r, by = scan(env)
