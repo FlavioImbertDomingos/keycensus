@@ -21,12 +21,12 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "3f64e56c0b11898f",
+     "content": "073d3cd64776669f",
      "deps": [
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "6bab1ab731b90c60"
+       "sha": "b9e393695b6a94a4"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "805f462b047e36a3"
+       "sha": "b18a1ad5874119c9"
       }
      ],
      "image": "03-collectors.png",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "9041a7c97092184e"
+       "sha": "3f6ad10e1af892c8"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -599,13 +599,13 @@
      "text": "Certificates and private keys are the part of an estate that sprawls the most. This episode covers where KeyCensus finds them: files and keystores on servers, live TLS and SSH endpoints, network ranges nobody listed, public Certificate Transparency logs, Microsoft certificate services, load balancers, and Kubernetes."
     },
     {
-     "content": "133f2bba54aec5a1",
+     "content": "f4bce68153de614d",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "d559d3ba30c32102"
+       "sha": "9af6d2df7f1395e1"
       }
      ],
      "image": "02-files-doc.png",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "ce7528539b006988"
+       "sha": "b4e99a7da7dbd0db"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "f21a752e9f764ac3"
+       "sha": "2c9e26a61f6d254d"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "654fca8367b41f79"
+       "sha": "d4f916cc008dd1f1"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "9f265d7baf211c8c"
+       "sha": "b756c377f131f519"
       }
      ],
      "image": "10-asof.png",
