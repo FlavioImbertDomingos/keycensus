@@ -21,12 +21,12 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "073d3cd64776669f",
+     "content": "84db5f235c954f95",
      "deps": [
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "b9e393695b6a94a4"
+       "sha": "3134fef225062495"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "b18a1ad5874119c9"
+       "sha": "d0173ce1d481671d"
       }
      ],
      "image": "03-collectors.png",
@@ -599,13 +599,13 @@
      "text": "Certificates and private keys are the part of an estate that sprawls the most. This episode covers where KeyCensus finds them: files and keystores on servers, live TLS and SSH endpoints, network ranges nobody listed, public Certificate Transparency logs, Microsoft certificate services, load balancers, and Kubernetes."
     },
     {
-     "content": "f4bce68153de614d",
+     "content": "234d9fd23905254b",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "9af6d2df7f1395e1"
+       "sha": "be929471d0447238"
       }
      ],
      "image": "02-files-doc.png",
@@ -631,13 +631,13 @@
      "text": "For each private key file, KeyCensus also records who can reach it. A key every account on the host can read is high. A key with no passphrase in a home folder or a git working tree is medium, because any program running as that user can use it, AI coding agents included. The same key found in two places gets a finding for each copy, naming the others. And keystores that are JKS, use legacy PKCS#12 protection, or open with changeit or another well-known password are flagged too."
     },
     {
-     "content": "145748e0be6c8b89",
+     "content": "d967dd6f912c13a8",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `tls`",
-       "sha": "ffa86bd8425eef8c",
+       "sha": "d8c1632e344f27f4",
        "upto": "### Key exchange"
       }
      ],
@@ -671,26 +671,26 @@
      "text": "The demo endpoint negotiates TLS 1.3 with the hybrid group X25519MLKEM768, so it is counted as protected against future quantum computers, with an informational note that hybrids are allowed but temporary. Its self-signed certificate is close to expiry, so it has a finding of its own."
     },
     {
-     "content": "06cc57e75152e6d5",
+     "content": "804c700846b8852e",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `ssh`",
-       "sha": "cf0887ab10860e82"
+       "sha": "1b0175f00a7c41b4"
       }
      ],
      "image": "08-ssh-doc.png",
      "text": "SSH servers send their banner and their algorithm lists in the clear before any login. KeyCensus reads exactly that and disconnects: no authentication. It records the key exchange a current OpenSSH client would choose, so a server offering mlkem768x25519 or sntrup761x25519 is hybrid, and it flags SHA-1 key exchange, ssh-rsa signatures, DSA, CBC ciphers and weak MACs."
     },
     {
-     "content": "c6c37d04ec1f7b86",
+     "content": "1a427714327fa593",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `network`",
-       "sha": "8892651e98542a77"
+       "sha": "44714c581054edbb"
       }
      ],
      "image": "09-network-doc.png",
@@ -724,26 +724,26 @@
      "text": "Microsoft Active Directory Certificate Services is read two ways. Over LDAP, any domain user can read the forest's CA certificates and certificate templates. The certificates a CA has issued live in its own database, so those come from certutil exports, one CSV per CA. Templates that still allow weak keys get their own finding. Issued certificates go through the same expiry, key size and signature rules as any other certificate, so the internal PKI that rarely gets audited is counted too."
     },
     {
-     "content": "ea71a1dd64597a18",
+     "content": "6e1cc99196070c8e",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `f5-bigip`",
-       "sha": "71dd835530633a07"
+       "sha": "5c4d33cce4cc1333"
       }
      ],
      "image": "12-f5-doc.png",
      "text": "F5 BIG-IP is read over iControl REST with GET requests only, by a user with the Auditor role. Every certificate and key in every partition, the key's protection, normal, passphrase, FIPS or network HSM, and which virtual servers serve each certificate, through their SSL profiles. The certificate's fingerprint means the same certificate on the appliance, on its address as seen by the tls source, and in a file is one asset."
     },
     {
-     "content": "843429ad8610785c",
+     "content": "5c3b577d8f7d2977",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `netscaler`",
-       "sha": "5fcc139559dfbfcf"
+       "sha": "4a529039f752d34b"
       }
      ],
      "image": "13-netscaler-doc.png",
@@ -794,13 +794,13 @@
      "text": "The code source scans repositories for two things. First, committed private keys: PEM blocks, including ones pasted into string literals or split across concatenated strings, OpenSSH keys, and keystore files. Each becomes a key asset with the file and line, and a critical finding. Keys under test folders are reported too, with a note, because test keys sometimes are production keys. Text that only looks like a key, such as a REPLACE ME placeholder, is ignored."
     },
     {
-     "content": "18bbadbb2651787b",
+     "content": "cd2d33353d0a76f7",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "**API usage.**",
-       "sha": "9757a61d4eb31d47",
+       "sha": "50191372d429cf2d",
        "upto": "When a repository has a `CODEOWNERS`"
       }
      ],
@@ -1668,13 +1668,13 @@
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
     },
     {
-     "content": "1bae117760286a9a",
+     "content": "d7c2c1d51a7a585c",
      "deps": [
       {
        "file": "docs/OFFLINE.md",
        "kind": "doc",
        "section": "# Offline",
-       "sha": "c2efb54925166038",
+       "sha": "75a218bfd44af1fa",
        "upto": "## The proof"
       }
      ],
