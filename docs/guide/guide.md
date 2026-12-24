@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.31.0: developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.32.0: HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -18,13 +18,13 @@
 
 The guide has 18 modules. Modules 1 to 5 get you from nothing to a first scan of your own. Modules 6 to 16 each teach one part of KeyCensus and can be read in any order once the first five are done. Module 17 is a troubleshooting reference and module 18 a one-page list of commands.
 
-Every lab runs against the demo stack that ships with KeyCensus: a real HashiCorp Vault, an AWS KMS emulator, a mock Voltage export, a TLS endpoint, a folder of flawed certificate files and a small code repository. Nothing in the labs touches a real system, so you can break things and start again.
+Every lab runs against the demo stack that ships with KeyCensus: a real HashiCorp Vault, an AWS KMS emulator, a mock Voltage export, two TLS endpoints (one with HTTP/3), a pretend plant controller speaking OPC UA, a folder of flawed certificate files with a WireGuard tunnel, and a small code repository. Nothing in the labs touches a real system, so you can break things and start again.
 
 ##### How each module is laid out
 
 - *What you will learn* says what the module is for.
 - Steps are numbered. Type the commands in order.
-- Grey blocks are commands. Blocks with a dark green edge are what KeyCensus printed when this guide was written. Your numbers can differ a little (dates, key ids, the policy version), the shape will not. Most of the output was recorded with 0.28 and 0.29; the parts new in 0.30 were recorded with 0.30. The parts new in 0.31 have commands and configuration only, because they read a live GitHub or GitLab, or open in GitLab.
+- Grey blocks are commands. Blocks with a dark green edge are what KeyCensus printed when this guide was written. Your numbers can differ a little (dates, key ids, the policy version), the shape will not. Most of the output was recorded with 0.28 and 0.29; the parts new in 0.30 were recorded with 0.30. The parts new in 0.31 have commands and configuration only, because they read a live GitHub or GitLab, or open in GitLab. The demo scan in module 2 was recorded with 0.32.
 - *Why it works this way* explains the design, so you can use the feature on your own estate. *Check yourself* has two or three questions. The answers are at the end of the module.
 
 A few conventions:
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.31.0
+keycensus, version 0.32.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -233,16 +233,19 @@ docker compose exec keycensus keycensus scan -c /config/keycensus.yml -o /out
 `docker compose exec keycensus` runs a command inside the container named `keycensus`. The rest is a normal scan: `-c` is the config file, `-o` the output folder. The end of the output looks like this:
 
 ```output
-assets:   46  (key=34, certificate=11, protocol=1)
-sources:  6/6 complete, 0 partial, 0 failed
-findings: critical=2, high=5, medium=18, low=39, info=50
+assets:   49  (key=31, certificate=13, protocol=5)
+sources:  7/7 complete, 0 partial, 0 failed
+findings: critical=1, high=8, medium=18, low=40, info=53
 
-7 problems to fix now. 2 critical and 5 high. Most serious: Certificate has EXPIRED (legacy.batch, and
-1 more like it); RSA-1024 is below the strong-cryptography minimum (old.reporting, and 1 more like it) ...
+9 problems to fix now. 1 critical and 8 high. Most serious: Certificate has EXPIRED (legacy.batch);
+RSA-1024 is below the strong-cryptography minimum (old.reporting, and 1 more like it); Private key file
+is readable by every account on the host (orphan-rsa.key).
 
   [critical] legacy.batch — Certificate has EXPIRED
   [high    ] old.reporting — RSA-1024 is below the strong-cryptography minimum
   [high    ] orphan-rsa.key — Private key file is readable by every account on the host
+  [high    ] plant:4840 — OPC UA server accepts sessions with no security and no sign-in
+  [high    ] plant:4840 — OPC UA server offers deprecated Basic256
 ```
 
 #### Step 5. Optional: Prometheus and Grafana
@@ -927,11 +930,13 @@ Each certificate comes with the virtual servers that serve it, which answers "wh
 ```console
 - name: app-certs
   type: pem                         # `files` is the same
-  paths: [/etc/ssl/app, /opt/kafka/config, /etc/ssh]
+  paths: [/etc/ssl/app, /opt/kafka/config, /etc/ssh, /etc/wireguard]
   keystore_passwords: [{password_env: KAFKA_KEYSTORE_PASSWORD}]
 ```
 
 Reads PEM and DER certificates and keys, PKCS#12, JKS and JCEKS keystores, SSH keys and certificates. It also flags private keys that every account on the host can read.
+
+From 0.32 it also reads WireGuard configuration files (`wg0.conf` and the other files wg-quick uses). Each tunnel becomes an asset with its peers and whether each one has a preshared key. WireGuard is always Curve25519, so every tunnel gets the quantum key exchange finding; the advice says which peers lack a `PresharedKey`, the symmetric layer WireGuard mixes into the handshake. The interface's private key, held in the clear in the file, gets the usual file checks. Neither it nor any preshared key is kept.
 
 #### TLS, SSH and LDAP endpoints you know about
 
@@ -940,9 +945,12 @@ Reads PEM and DER certificates and keys, PKCS#12, JKS and JCEKS keystores, SSH k
   type: tls
   endpoints: ["api.example.com:443", "ldap://dc01.corp.example.com"]   # ldap:// is StartTLS on 389
   probe_legacy: true                # also test whether old TLS versions are accepted
+  probe_quic: true                  # 0.32: also what HTTP/3 clients get over QUIC, same UDP port
 ```
 
 From 0.29, an endpoint that answers a TLS 1.3 offer with TLS 1.2 gets `tls13-not-offered` (info): it cannot use hybrid ML-KEM key exchange, which exists only in TLS 1.3. A certificate whose chain includes a publicly trusted P-256 CA key gets `chrome-p256-ca`, which names each client that will reject it and when: Windows for P-256 roots from 2027-02-23, Chrome, Edge, Firefox and Apple from 2027-03-15. It is high now and critical from the first of those dates that applies.
+
+HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and is often configured apart from TLS on TCP, so a site can be migrated on one path and not the other. With `probe_quic` (0.32), KeyCensus reads the server's first QUIC packets, whose keys anyone can derive, and records the key exchange HTTP/3 clients get as a second asset, `host:port/udp`. When TCP and QUIC disagree, one hybrid and one classical, the host gets `quic-key-exchange-differs` (medium). The demo's `web:8444` shows the common case: TCP migrated, HTTP/3 still on x25519.
 
 #### Endpoints nobody listed: network discovery
 

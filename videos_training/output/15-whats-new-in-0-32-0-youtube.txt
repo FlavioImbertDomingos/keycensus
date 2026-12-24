@@ -1,0 +1,18 @@
+KeyCensus training 15: What's new in 0.32.0
+
+KeyCensus 0.32.0: the key exchange HTTP/3 clients get over QUIC, compared with TLS on TCP; WireGuard tunnels, peers and preshared keys from configuration files; and a demo with an OPC UA plant controller, a half-migrated website and a VPN tunnel.
+
+Recorded with KeyCensus 0.32.0.
+
+Chapters
+0:00 Welcome
+0:21 The changes
+0:27 HTTP/3 over QUIC
+1:30 WireGuard tunnels
+1:59 The demo
+2:24 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Sources: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md

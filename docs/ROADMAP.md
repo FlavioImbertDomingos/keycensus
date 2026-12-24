@@ -17,12 +17,16 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
-|---|---|---|
-| QUIC and HTTP/3 | implemented | See [UDP and OT links](#udp-and-ot-links). |
-| WireGuard | implemented | See [UDP and OT links](#udp-and-ot-links). |
+Nothing yet.
 
-## Now: 0.31.0, developer and deploy keys, GitLab security reports and plant networks
+## Now: 0.32.0, HTTP/3 over QUIC and WireGuard
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| QUIC and HTTP/3 | integration-tested (aioquic) | `probe_quic` records the group and cipher suite HTTP/3 clients get and `quic-key-exchange-differs` fires when QUIC and TCP disagree; see [UDP and OT links](#udp-and-ot-links). |
+| WireGuard | implemented | Tunnels, peers and preshared keys from `wg*.conf`; see [UDP and OT links](#udp-and-ot-links). |
+
+## Shipped in 0.31.0, developer and deploy keys, GitLab security reports and plant networks
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

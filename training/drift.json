@@ -2134,7 +2134,93 @@
     }
    ],
    "title": "KeyCensus training 14: What's new in 0.31.0"
+  },
+  "15": {
+   "segments": [
+    {
+     "content": "ebd4aedae67ac0fa",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.32.0. KeyCensus now reads the key exchange HTTP/3 clients get over QUIC, and the WireGuard tunnels configured on your servers. The demo gains a plant controller, a website partway through its migration, and a VPN tunnel to try them on."
+    },
+    {
+     "content": "54c9609543fe844e",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.32.0 ",
+       "sha": "33a0cf14ba12b798"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. We will go through each change, and where to read more."
+    },
+    {
+     "content": "8c8260fa6d9ad9f7",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "### HTTP/3 and QUIC",
+       "sha": "8b2a048fb6a56e94",
+       "upto": "An endpoint that answers"
+      }
+     ],
+     "image": "03-quic.png",
+     "text": "HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and it is often configured apart from TLS on TCP: a separate module in the web server, or a CDN's QUIC edge. Browsers switch to HTTP/3 as soon as a site offers it. With probe quic on a TLS source, KeyCensus reads the server's first QUIC packets, whose keys anyone can derive, and records the group HTTP/3 clients get. It completes no handshake and sends no HTTP request."
+    },
+    {
+     "content": "c403c81a48149274",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "An endpoint that answers gets a second",
+       "sha": "20825fb6d2d522ae",
+       "upto": "## `ssh`"
+      }
+     ],
+     "image": "04-quic-finding.png",
+     "text": "Each host that answers gets a second asset, named with slash U D P, next to the TCP one. When the two paths disagree, one hybrid and one classical, the host gets a new finding, QUIC key exchange differs. The usual case is a migrated TLS configuration with HTTP/3 left on x25519, so much of the site's traffic can still be recorded now and read later."
+    },
+    {
+     "content": "f2fea24b1fb2c70b",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "### WireGuard",
+       "sha": "27ac389a5c75b14c",
+       "upto": "## `tls`"
+      }
+     ],
+     "image": "05-wireguard.png",
+     "text": "The files source now reads WireGuard configuration files. Each tunnel becomes an asset with its peers and whether each one has a preshared key. WireGuard is always Curve25519, so every tunnel gets the quantum key exchange finding, and the advice says which peers lack a preshared key, the symmetric layer WireGuard mixes into the handshake. The interface's private key gets the usual file checks, and no private or preshared key is kept."
+    },
+    {
+     "content": "e32d09180af5ac15",
+     "deps": [
+      {
+       "file": "README.md",
+       "kind": "doc",
+       "section": "| Source | What it is |",
+       "sha": "4ae43cd6d23091a8",
+       "upto": "Every finding says what is wrong"
+      }
+     ],
+     "image": "06-demo.png",
+     "text": "The demo now has something for each of these. Plant is a pretend filling-line controller speaking OPC UA, which still offers no security and a deprecated policy. Web is a website whose TCP side is hybrid while its HTTP/3 is still classical. And the demo files include a WireGuard tunnel with one peer missing its preshared key. Start the demo and look for them in the report."
+    },
+    {
+     "content": "01869804728a9271",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "The core episodes of the series still apply; this release adds to them. Each change has its own section in the documentation, and the full notes are in the changelog."
+    }
+   ],
+   "title": "KeyCensus training 15: What's new in 0.32.0"
   }
  },
- "recorded_with": "0.31.0"
+ "recorded_with": "0.32.0"
 }
