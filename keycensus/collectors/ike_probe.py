@@ -174,6 +174,22 @@ class Answer:
     ke_group: int | None = None
 
 
+def notify_types(msg: bytes) -> set[int]:
+    """The notify types in any IKEv2 message (request or response); an empty set for anything malformed."""
+    out: set[int] = set()
+    if len(msg) < 28:
+        return out
+    nxt, length, p = msg[16], min(struct.unpack(">I", msg[24:28])[0], len(msg)), 28
+    while nxt and p + 4 <= length:
+        kind, (nxt, _crit, plen) = nxt, struct.unpack(">BBH", msg[p : p + 4])
+        if plen < 4:
+            break
+        if kind == PL_NOTIFY and plen >= 8:
+            out.add(struct.unpack(">H", msg[p + 6 : p + 8])[0])
+        p += plen
+    return out
+
+
 def parse(spi: bytes, msg: bytes) -> Answer:
     if len(msg) < 28 or msg[:8] != spi:
         raise IkeError("not an answer to this request")

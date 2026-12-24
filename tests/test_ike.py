@@ -212,6 +212,22 @@ def test_the_ike_source_and_its_findings(gateway):
     assert comp["cryptoProperties"]["protocolProperties"]["type"] == "ike"
 
 
+def test_a_gateway_without_ike_fragmentation(gateway):
+    gw = gateway(HYBRID)  # the fake gateway agrees to IKE_INTERMEDIATE but not to fragmentation
+    a = build(source("vpn", "ike", endpoints=[f"127.0.0.1:{gw.port}"], timeout=2, probe_weak=False)).run().assets[0]
+    assert a.extra["ike"]["intermediate"] is True and a.extra["ike"]["fragmentation"] is False
+    f = {f.rule_id: f for f in evaluate([a], Policy.default())}["ike-pq-extensions-missing"]
+    assert f.severity == "info" and "RFC 7383" in f.title and "RFC 9242" not in f.title
+    a.extra["ike"]["fragmentation"] = True
+    assert "ike-pq-extensions-missing" not in {f.rule_id for f in evaluate([a], Policy.default())}
+
+
+def test_notify_types_reads_requests_and_answers():
+    offer = P.build(b"\x05" * 8, [[(P.T_ENCR, 20, 256), (P.T_PRF, 7, None), (P.T_KE, 31, None)]], 31)
+    assert {P.INTERMEDIATE_SUPPORTED, P.FRAGMENTATION_SUPPORTED} <= P.notify_types(offer)
+    assert P.notify_types(b"short") == set() and P.notify_types(offer[:40]) <= {P.INTERMEDIATE_SUPPORTED}
+
+
 def test_the_cbom_validates(gateway, cdx_validator):
     gw = gateway(HYBRID)
     assets = build(source("vpn", "ike", endpoints=[f"127.0.0.1:{gw.port}"], timeout=2)).run().assets

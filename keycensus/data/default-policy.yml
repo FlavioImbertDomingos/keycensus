@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.25"         # bump on every change; every scan and finding records it
+version: "2026.12.26"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -100,6 +100,8 @@ rules:
   ssh-key-policy-weak:       {enabled: true, severity: medium}  # GitLab still lets users add DSA or short RSA keys
   cnsa-not-compliant:        {enabled: false, severity: medium}   # NSA CNSA 2.0; on in the cnsa pack (--policy cnsa)
   ike-weak-algorithm:        {enabled: true, severity: high}    # VPN gateway accepts DH 1/2/5, DES, 3DES, MD5 or SHA-1
+  ike-pq-extensions-missing: {enabled: true, severity: info}    # no IKE_INTERMEDIATE or fragmentation for ML-KEM/ML-DSA
+  openvpn-weak-setting:      {enabled: true, severity: high}    # BF-CBC, MD5, TLS 1.0/1.1, compression, static-key mode
   opcua-no-security:         {enabled: true, severity: high}    # OPC UA endpoint with security mode None
   opcua-deprecated-policy:   {enabled: true, severity: high}    # OPC UA Basic128Rsa15 or Basic256
   opcua-cleartext-sign-in:   {enabled: true, severity: high}    # OPC UA user name and password with no encryption

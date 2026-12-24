@@ -150,7 +150,9 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
     for a in vulnerable:
         by_use[_use(a)].append(a)
 
-    endpoints = [a for a in inv.assets if a.kind == KIND_PROTOCOL]
+    # a configuration that leaves the groups to its TLS library (OpenVPN with no tls-groups) was not a failed probe
+    endpoints = [a for a in inv.assets
+                 if a.kind == KIND_PROTOCOL and not (a.extra or {}).get("key_exchange_library_default")]  # fmt: skip
     ep_class = {a.id: strength.assess(a).quantum_class for a in endpoints if a.key_exchange}
     classical_eps = [a for a in endpoints if ep_class.get(a.id) == strength.QUANTUM_VULNERABLE]
     hybrid_eps = [a for a in endpoints if ep_class.get(a.id) == strength.QUANTUM_HYBRID]

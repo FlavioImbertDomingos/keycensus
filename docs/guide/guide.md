@@ -940,6 +940,8 @@ From 0.32 it also reads WireGuard configuration files (`wg0.conf` and the other 
 
 From 0.34 it also reads OpenPGP key files: armored and binary exports (`*.asc`, `*.gpg`, `*.pgp`), keyrings (`pubring.gpg`, `secring.gpg`, `trustedkeys.gpg`) and GnuPG keyboxes (`pubring.kbx`). Each primary key and subkey is an asset with its algorithm, size or curve, fingerprint, user IDs, what it may do (certify, sign, encrypt, authenticate), expiry and revocation. For an exported secret key only one byte is read, the one that says whether a passphrase protects it; a key with none gets the same findings as any private key file in the clear. Add `~/.gnupg` or a release-signing folder to `paths` to include them.
 
+From 0.36 it also reads OpenVPN configurations: client profiles (`*.ovpn`, with their certificates and key inline) and the server and client files under `/etc/openvpn`. Each is a tunnel asset with its data channel ciphers, TLS groups, minimum TLS version, compression and whether `tls-auth` or `tls-crypt` protects the control channel. Each static key (`ta.key`, an inline `<tls-crypt>`) is an asset recorded by a digest, never the key, so one key shared by a hundred client profiles shows up as one value. A profile that pins `tls-groups` to classical groups gets the quantum key exchange finding; BF-CBC, `auth MD5`, TLS 1.0, compression or static-key mode get `openvpn-weak-setting`.
+
 #### TLS, SSH and LDAP endpoints you know about
 
 ```console
@@ -997,7 +999,7 @@ Where nobody may probe, read what was recorded instead: a tcpdump file, a SPAN p
   probe_weak: true          # three more requests: weak DH groups, weak ciphers, weak hashes
 ```
 
-A gateway answers the first IKEv2 exchange before anyone signs in. From that answer KeyCensus reads the encryption, the integrity check and the Diffie-Hellman group the gateway picks, and whether it adds ML-KEM as an additional key exchange (RFC 9370), which makes the tunnel a hybrid. With `probe_weak`, three more offers made only of weak choices show whether it would accept DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1; if it does, the gateway gets `ike-weak-algorithm` (high). No tunnel is set up and nothing is authenticated, but the requests show in the gateway's log, so agree the scan with the gateway's owner.
+A gateway answers the first IKEv2 exchange before anyone signs in. From that answer KeyCensus reads the encryption, the integrity check and the Diffie-Hellman group the gateway picks, and whether it adds ML-KEM as an additional key exchange (RFC 9370), which makes the tunnel a hybrid. With `probe_weak`, three more offers made only of weak choices show whether it would accept DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1; if it does, the gateway gets `ike-weak-algorithm` (high). From 0.36 a gateway that does not agree to IKE_INTERMEDIATE or IKE fragmentation gets `ike-pq-extensions-missing` (info): ML-KEM key shares and ML-DSA signatures need both, so such a gateway cannot move to post-quantum IKE until it is upgraded. No tunnel is set up and nothing is authenticated, but the requests show in the gateway's log, so agree the scan with the gateway's owner.
 
 #### OPC UA servers on plant networks (0.30)
 
@@ -1143,7 +1145,7 @@ keycensus policy validate my-policy.yml
 ```
 
 ```output
-ok: acme-crypto@2027.1, 45 rules in effect, digest b457438c2fee
+ok: acme-crypto@2027.1, 62 rules in effect, digest 4d90fa0d90df
 ```
 
 A typo is caught, with a suggestion:

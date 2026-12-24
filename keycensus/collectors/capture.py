@@ -345,6 +345,7 @@ class Session:
     ssh_client: ssh_probe.SshInfo | None = None
     ssh_negotiated: dict[str, str] = field(default_factory=dict)
     ike: ike_probe.Chosen | None = None
+    ike_notify: dict[str, tuple[bool, bool]] = field(default_factory=dict)  # name: (client offered, server agreed)
     complete: bool = True
 
 
@@ -660,7 +661,8 @@ def _ike(pkt: pcap.Packet, msg: bytes, state: dict, sessions: list, path: Path) 
         return
     spi = msg[:8]
     if not msg[19] & ike_probe.FLAG_RESPONSE:
-        state.setdefault(("ike", spi), {"client": pkt.src, "server": (pkt.dst, pkt.dport), "ts": pkt.ts})
+        state.setdefault(("ike", spi), {"client": pkt.src, "server": (pkt.dst, pkt.dport), "ts": pkt.ts,
+                                        "notify": ike_probe.notify_types(msg)})  # fmt: skip
         return
     req = state.pop(("ike", spi), None)
     try:
@@ -675,6 +677,11 @@ def _ike(pkt: pcap.Packet, msg: bytes, state: dict, sessions: list, path: Path) 
                 ts=req["ts"] if req else pkt.ts, file=str(path), version="2", group=chosen.key_exchange,
                 cipher=" ".join(n for n in chosen.names if n not in (chosen.group, *chosen.additional)) or None,
                 ike=chosen)  # fmt: skip
+    if req:
+        offered, answered = req.get("notify") or set(), set(ans.notify)
+        s.ike_notify = {name: (code in offered, code in answered) for name, code in
+                        (("fragmentation", ike_probe.FRAGMENTATION_SUPPORTED),
+                         ("intermediate", ike_probe.INTERMEDIATE_SUPPORTED))}  # fmt: skip
     sessions.append(s)
 
 
@@ -1099,5 +1106,9 @@ class CaptureCollector(Collector):
         groups_used = {g for c in chosen for g in (c.group, *c.additional)}
         info["weak_algorithms"] = sorted(n for n in names if n in ike_probe.WEAK)
         info["ike"] = {"chosen": dict(ciphers.most_common())}
+        for name in ("fragmentation", "intermediate"):
+            seen = [s.ike_notify[name] for s in ss if name in s.ike_notify and s.ike_notify[name][0]]
+            if seen:  # a gateway only answers these when the client offered them
+                info["ike"][name] = any(agreed for _offered, agreed in seen)
         return self.asset(protocol="IKEv2", protocol_version="2", extra=info,
                           cipher_suites=[n for n in names if n not in groups_used], **common)  # fmt: skip
