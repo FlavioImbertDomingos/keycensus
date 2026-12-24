@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.32.0: HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.33.0: how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.32.0
+keycensus, version 0.33.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -1001,6 +1001,17 @@ Before scanning a plant, read `docs/OT.md`. It explains OT in IT terms, how OPC 
 ```
 
 Every SSH key, SSH signing key and GPG key your developers have added, and every deploy key, joins the inventory with its usage, expiry and last use. The keys are read with the same code as SSH key files, so the usual rules apply: RSA and ECDSA keys are quantum-vulnerable, short RSA keys and DSA keys are weak, and the hybrid `ssh-mldsa44-ed25519` key counts as post-quantum. This is how you count the RSA keys left before you can require post-quantum ones. With an administrator's token, the `gitlab` source also reads which key types the instance still accepts; if it allows DSA or RSA under 2048 bits, it gets `ssh-key-policy-weak` (medium). The source reads only, through the API.
+
+#### How commits and tags are signed (0.33)
+
+```console
+- name: repos
+  type: git
+  paths: [/srv/git]                 # a repository, or a folder of them (local clones or mirrors)
+  since: 365d                       # the window of commits counted
+```
+
+For each repository, KeyCensus counts the commits in the window by how they are signed: unsigned, or by the signing key's algorithm (RSA-4096, Ed25519, ECDSA P-256, the hybrid ML-DSA-44 SSH key), month by month, so a move from RSA to ML-DSA signing shows over time. It reads all three formats git writes: OpenPGP, SSH and X.509 (gitsign and smimesign). Each signing key becomes an asset with the repositories, commits and tags it signed and who used it, and keys in an SSH allowed-signers file are listed even if they never signed. A key that signed over SHA-1 gets `git-signature-weak-hash` (medium); a repository that signs some commits but not others gets `git-commits-unsigned` (info). Signatures are described, not verified, and git runs read-only: no fetch, no hooks, no network.
 
 #### Source code
 
@@ -2068,6 +2079,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Code analysis and crypto-agility | `docs/CODE-ANALYSIS.md` |
 | Merge request gates and GitLab security reports | `docs/CI.md` |
 | Plant networks, OT and OPC UA | `docs/OT.md` |
+| Commit and tag signing | `docs/COLLECTORS.md`, the `git` section |
 | Training videos | `training/README.md` |
 
 ## Module 18. Command cheat sheet

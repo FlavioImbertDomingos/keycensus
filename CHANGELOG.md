@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.33.0 — 2026-12-23
+
+How each repository signs its commits and tags, and with which keys.
+
 - Commit and tag signatures: a new `git` source reads local clones and mirrors and reports how each repository
   signs its history: OpenPGP (key algorithm, size and hash from the signature packet), SSH (the whole key,
   including the hybrid `ssh-mldsa44-ed25519`) or X.509 (gitsign and smimesign certificates). Each repository gets
@@ -9,6 +13,10 @@
   asset with the repositories, commits and tags it signed. Keys in SSH allowed-signers files are listed too. New
   rules: `git-signature-weak-hash` (medium, SHA-1 or MD5 signatures) and `git-commits-unsigned` (info). Read
   only, no network. Default policy 2026.12.24.
+- The GnuPG tests keep their keyring under /tmp, so they run on macOS, where pytest's temporary folders are too
+  long for gpg-agent's socket.
+- Training: episode 16, what's new in 0.33.0; episodes 1, 2 and 8 refreshed for the new source and rules. The
+  training guide covers 0.33.0, with the `git` source in module 8.
 
 ## 0.32.0 — 2026-12-23
 
