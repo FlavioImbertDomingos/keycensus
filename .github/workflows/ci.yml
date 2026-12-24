@@ -114,6 +114,29 @@ jobs:
       - name: Record, then read the capture and Zeek's logs
         run: tests/integration/capture_check.sh
 
+  tunnels:
+    # VPN tunnels and plaintext protocols recorded live between two network namespaces: OpenVPN (UDP with no
+    # control channel protection and with tls-crypt, TCP), wireguard-go, an HTTP login and an SNMP v2c request,
+    # read back by the capture source. See docs/COLLECTORS.md, `capture`.
+    name: Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump openvpn wireguard-tools wireguard-go snmp snmpd iproute2
+      - name: Install
+        run: pip install -e .
+      - name: Record live tunnels and logins, then read the capture
+        run: sudo -E env PATH="$PATH" python tests/integration/tunnels_check.py
+
   dtls:
     # DTLS against live servers: OpenSSL 4.1 built from the release tarball (DTLS 1.3, with and without ML-KEM)
     # and Ubuntu's OpenSSL 3.0 (DTLS 1.2 and 1.0). The probes are also recorded with tcpdump and read back from

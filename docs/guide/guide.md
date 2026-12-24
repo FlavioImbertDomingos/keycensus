@@ -990,6 +990,8 @@ A plain TCP connect to each host and port in the range, then a TLS, LDAP or SSH 
 
 Where nobody may probe, read what was recorded instead: a tcpdump file, a SPAN port or cloud traffic mirror, or the logs a Zeek sensor already writes. KeyCensus sends nothing. From a capture it reads each TLS handshake (version, cipher suite, key exchange group, and in TLS 1.2 the certificate), both sides of each SSH key exchange, IKEv2 on UDP 500 and 4500, and the first packets of HTTP/3. From Zeek it reads `ssl.log`, `x509.log`, `ssh.log` and `quic.log`. Each server becomes one asset with counts over every session seen, and the usual TLS, SSH and VPN findings. Because it sees the clients too, it can tell you something a probe cannot: how many clients already offered X25519MLKEM768 and were turned down by the server. When that number is above zero, the key exchange finding says the server is the one to change. Client addresses are counted, not kept.
 
+From 0.37 the same captures also show VPN tunnels and protocols with no encryption. OpenVPN and WireGuard handshakes become tunnel assets, and where OpenVPN's TLS handshake is not hidden by `tls-crypt`, its key exchange is read and graded like any other. Servers seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP without TLS get `cleartext-protocol`, and those that received passwords, tokens or community strings in the clear get `cleartext-credentials` (high). Sessions that moved to TLS with STARTTLS, redirects to HTTPS and certificate revocation downloads are left out, and only counts are kept.
+
 #### VPN gateways: IPsec and IKEv2 (0.29)
 
 ```console
@@ -1145,7 +1147,7 @@ keycensus policy validate my-policy.yml
 ```
 
 ```output
-ok: acme-crypto@2027.1, 62 rules in effect, digest 4d90fa0d90df
+ok: acme-crypto@2027.1, 64 rules in effect, digest 7ae9b2927005
 ```
 
 A typo is caught, with a suggestion:

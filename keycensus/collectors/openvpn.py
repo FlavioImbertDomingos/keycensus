@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import struct
 from typing import Any
 
 from ..model import ALG_AES, ALG_HMAC, KIND_KEY, KIND_PROTOCOL, STATE_ACTIVE
@@ -181,3 +182,57 @@ def static_key_file(data: bytes, name: str) -> list[Any]:
         if kind == "tls-auth":
             out[-1].fields["extra"]["use"] = "an OpenVPN static key (tls-auth or tls-crypt: the configuration says)"
     return out
+
+
+# ---------------------------------------------------------------- on the wire (for the capture source)
+# The first byte of every OpenVPN packet: opcode in the high five bits, key id in the low three.
+P_CONTROL_HARD_RESET_CLIENT_V2, P_CONTROL_HARD_RESET_SERVER_V2, P_CONTROL_V1 = 7, 8, 4
+P_CONTROL_HARD_RESET_CLIENT_V3, P_CONTROL_WKC_V1 = 10, 11
+CLIENT_RESETS = (P_CONTROL_HARD_RESET_CLIENT_V2, P_CONTROL_HARD_RESET_CLIENT_V3)
+TLS_AUTH_HMAC = (20, 32, 48, 64, 16)  # SHA-1 (the default), SHA-256, SHA-384, SHA-512, MD5
+
+
+def _counter_and_time(data: bytes, at: int, ts: float | None, any_pid: bool = False) -> bool:
+    """A replay packet id (1 in a first packet) followed by a Unix time close to the capture's.
+
+    OpenVPN 2.6 sets flag bits in the high byte of a tls-crypt-v2 client's first packet id, hence `any_pid`.
+    """
+    if len(data) < at + 8:
+        return False
+    pid, when = struct.unpack(">II", data[at : at + 8])
+    return (any_pid or 0 < pid < 64) and (ts is None or abs(when - ts) < 2 * 86400)
+
+
+def wire_reset(data: bytes, ts: float | None) -> tuple[str, int] | None:
+    """(control channel protection, HMAC length) if `data` is an OpenVPN client's first packet, else None.
+
+    No protection: opcode, session id, an empty ACK list and packet id 0. `tls-auth` puts an HMAC, a packet id
+    and a time before the ACK list; `tls-crypt` puts the packet id and time first and encrypts the rest, and
+    `tls-crypt-v2` uses its own opcode.
+    """
+    if len(data) < 14 or data[0] >> 3 not in CLIENT_RESETS:
+        return None
+    if data[0] >> 3 == P_CONTROL_HARD_RESET_CLIENT_V3:
+        return ("tls-crypt-v2", 0) if _counter_and_time(data, 9, ts, any_pid=True) else None
+    if data[9] == 0 and data[10:14] == b"\0\0\0\0":
+        return "none", 0
+    if _counter_and_time(data, 9, ts) and len(data) >= 9 + 8 + 32:
+        return "tls-crypt", 0
+    for h in TLS_AUTH_HMAC:
+        if _counter_and_time(data, 9 + h, ts) and len(data) >= 9 + h + 8 + 1 + 4 and data[9 + h + 8] == 0:
+            return "tls-auth", h
+    return None
+
+
+def control_payload(data: bytes, wrap: str, hmac_len: int) -> tuple[int, bytes] | None:
+    """(message packet id, TLS bytes) of a P_CONTROL_V1 packet, when the TLS in it is readable."""
+    if not data or data[0] >> 3 != P_CONTROL_V1 or wrap not in ("none", "tls-auth"):
+        return None
+    at = 9 if wrap == "none" else 9 + hmac_len + 8
+    if len(data) < at + 1:
+        return None
+    acks = data[at]
+    at += 1 + 4 * acks + (8 if acks else 0)
+    if len(data) < at + 4:
+        return None
+    return struct.unpack(">I", data[at : at + 4])[0], data[at + 4 :]

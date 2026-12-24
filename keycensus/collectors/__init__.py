@@ -92,7 +92,8 @@ DESCRIPTIONS = {
     "ssh": "SSH servers: offered key exchange (incl. post-quantum hybrids), host key, cipher and MAC algorithms",
     "dtls": "DTLS services (TLS over UDP: VoIP, WebRTC, VPN, CoAP): version, cipher, key exchange incl. ML-KEM",
     "ike": "IPsec / IKEv2 VPN gateways: encryption, integrity, DH group and ML-KEM (RFC 9370), before any login",
-    "capture": "Packet captures and Zeek logs: the TLS, SSH, IKE and QUIC handshakes seen, without probing",
+    "capture": "Packet captures and Zeek logs: TLS, SSH, IKE, QUIC and VPN handshakes, and protocols with no "
+    "encryption",
     "dependencies": "Lockfiles and SBOMs: the cryptography packages applications depend on, and their PQ status",
     "git": "Git repositories: how commits and tags are signed (OpenPGP, SSH, X.509) and with which keys",
     "github": "GitHub: members' SSH, SSH signing and GPG keys, and repositories' deploy keys",

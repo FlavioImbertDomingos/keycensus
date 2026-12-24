@@ -65,7 +65,7 @@ def render(inv: Inventory) -> str:
                                      "no": strength.QUANTUM_VULNERABLE}.get(pq, ""), "")  # fmt: skip
             eol = str((a.extra or {}).get("end_of_support") or "")
             d["state"] = "past end of support" if eol and eol < (iso(inv.generated_at) or "")[:10] else "—"
-        if a.kind == KIND_PROTOCOL:
+        if a.kind == KIND_PROTOCOL and not (a.extra or {}).get("cleartext"):
             kex[{strength.QUANTUM_VULNERABLE: "classical", strength.QUANTUM_HYBRID: "hybrid",
                  strength.QUANTUM_SAFE: "pqc"}.get(s.quantum_class, "unprobed")] += 1  # fmt: skip
         d["created"] = (iso(a.created) or "")[:10] or None

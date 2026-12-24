@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- VPN tunnels in recorded traffic: the `capture` source recognises OpenVPN, over UDP and TCP on any port, and
+  WireGuard handshakes. Each OpenVPN server is a protocol asset with the number of sessions per control
+  channel protection (none, `tls-auth`, `tls-crypt`, `tls-crypt-v2`); where the TLS handshake inside is not
+  encrypted it is read, so the version, cipher suite and key exchange group are recorded and the key exchange
+  rules apply. Each WireGuard peer that answered a handshake is an asset with the handshake and peer counts.
+- Protocols with no encryption in recorded traffic: HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c and
+  Modbus/TCP. The new `cleartext-protocol` (medium) reports a server seen carrying them without TLS, and
+  `cleartext-credentials` (high) one that received passwords, HTTP Basic or Bearer credentials or SNMP
+  community strings in the clear. Sessions that moved to TLS (STARTTLS, `AUTH TLS`, LDAP StartTLS), HTTP
+  redirects to HTTPS and CRL or OCSP downloads are not counted. Only counts are kept, never what was sent.
+- A new CI job records OpenVPN (no protection, `tls-crypt`, TCP), wireguard-go, an HTTP login and an SNMP
+  request live between two network namespaces and reads the capture back; recordings of OpenVPN with
+  `tls-auth` and `tls-crypt-v2` and of real FTP, SMTP, Telnet, LDAP and Modbus servers are in the unit tests.
+- Default policy 2026.12.27: the two new rules. PCI DSS 2.2.7 and NIST SP 800-52 join the control catalogue.
+
 ## 0.36.0 — 2026-12-24
 
 TLS over UDP (DTLS 1.2 and 1.3), OpenVPN configurations and their keys, and a check that IKEv2 gateways can
