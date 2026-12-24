@@ -49,6 +49,7 @@ SOURCE_LABELS = {
     "opcua": "OPC UA servers",
     "dependencies": "crypto packages",
     "capture": "recorded traffic",
+    "dtls": "DTLS services",
     "git": "commit signing",
     "github": "GitHub keys",
     "gitlab": "GitLab keys",

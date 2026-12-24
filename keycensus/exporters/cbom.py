@@ -250,12 +250,17 @@ def _cert_component(asset: CryptoAsset, sig_ref: str | None, v17: bool = False) 
 
 def _protocol_component(asset: CryptoAsset) -> dict:
     pp: dict = {
-        "type": {"SSH": "ssh", "IKEV2": "ike", "OPC UA": "other", "WIREGUARD": "other", "GIT SIGNING": "other"}.get(
-            (asset.protocol or "").upper(), "tls"
-        )
+        "type": {
+            "SSH": "ssh",
+            "IKEV2": "ike",
+            "OPC UA": "other",
+            "WIREGUARD": "other",
+            "GIT SIGNING": "other",
+            "DTLS": "tls",
+        }.get((asset.protocol or "").upper(), "tls")
     }
     if asset.protocol_version:
-        pp["version"] = asset.protocol_version.replace("TLSv", "")
+        pp["version"] = asset.protocol_version.replace("DTLSv", "DTLS ").replace("TLSv", "")
     if asset.cipher_suites:
         pp["cipherSuites"] = [{"name": c} for c in asset.cipher_suites]
     return {

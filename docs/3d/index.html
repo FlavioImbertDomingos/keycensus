@@ -74,7 +74,7 @@ h2.sec{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
   <div class="top">
     <div>
       <h1>keycensus, level by level</h1>
-      <p class="lede">From 29 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
+      <p class="lede">From 30 kinds of source to one inventory, three kinds of evidence and the reports people use. Drag to turn it, pick a level, click any stop to see what it does.</p>
     </div>
     <div class="levels" id="levels"></div>
   </div>
@@ -121,6 +121,7 @@ const N = [
   S("kubernetes", "Kubernetes", "TLS and Opaque secrets, cert-manager Certificates, and the pods and ingresses that use them."),
   S("pem", "Files", "PEM and DER certificates and keys, PKCS#12 and Java keystores, SSH keys (also called files)."),
   S("code", "Source code", "Hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C# and C."),
+  S("dtls", "DTLS services", "TLS over UDP for VoIP, WebRTC, VPNs and IoT: version, cipher suite and key exchange, ML-KEM included."),
   S("capture", "Recorded traffic", "TLS, SSH, IKE and QUIC handshakes read from packet captures and Zeek logs, without sending a packet."),
   S("dependencies", "Crypto packages", "JWT libraries, Bouncy Castle, node-forge and other cryptography packages in lockfiles and SBOMs, and which can do post-quantum."),
   S("crypto-libs", "Crypto libraries", "OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images, and whether each can do post-quantum key exchange."),

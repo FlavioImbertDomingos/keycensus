@@ -956,6 +956,16 @@ HTTP/3 runs TLS 1.3 inside QUIC, over UDP, and is often configured apart from TL
 
 From 0.35, endpoints carry CPE 2.3 names for the software behind them, so a finding can be matched with the vulnerability data your team already uses: an SSH banner such as `OpenSSH_9.2p1 Debian-2+deb12u3` becomes `cpe:2.3:a:openbsd:openssh:9.2:p1:...` and `cpe:2.3:o:debian:debian_linux:12:...`, and F5 and NetScaler appliances are named with their versions. Add `probe_http: true` to read the web server's `Server` header too (one `HEAD /` per endpoint). A product KeyCensus does not recognise gets no name rather than a guessed one. The names are in the inventory as `extra.cpe` and in the CBOM as each component's `cpe`.
 
+#### DTLS: TLS over UDP (0.36)
+
+```console
+- name: udp-services
+  type: dtls
+  endpoints: ["sbc.example.com:5061", "vpn.example.com"]   # UDP; the port defaults to 443
+```
+
+VoIP and WebRTC calls, the fast path of OpenConnect and AnyConnect VPNs, and CoAP on IoT gateways all use DTLS, the UDP version of TLS, and migration plans that cover TLS often miss it. KeyCensus sends the ClientHello a current client would, answers the server's cookie, and records the version, cipher suite and key exchange group, X25519MLKEM768 included for DTLS 1.3 servers, plus the DTLS 1.2 certificate and whether DTLS 1.0 is still accepted. The TLS findings apply. Hybrid key exchange needs DTLS 1.3, which OpenSSL has had since 4.1, so a DTLS 1.2 service gets `tls13-not-offered`. In a `network` scan, mark the UDP port `dtls` (`443/udp: dtls` next to `443: tls`).
+
 #### Endpoints nobody listed: network discovery
 
 ```console
@@ -2108,6 +2118,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Plant networks, OT and OPC UA | `docs/OT.md` |
 | Commit and tag signing | `docs/COLLECTORS.md`, the `git` section |
 | Recorded traffic and Zeek logs | `docs/COLLECTORS.md`, the `capture` section |
+| DTLS services | `docs/COLLECTORS.md`, the `dtls` section |
 | How each part was tested, and the NCCoE lab tests | `docs/QUALIFICATION.md` |
 | Cryptography packages in dependencies | `docs/COLLECTORS.md`, the `dependencies` section |
 | SARIF and the NCCoE profile | `docs/SARIF.md` |

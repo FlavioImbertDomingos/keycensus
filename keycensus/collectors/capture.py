@@ -70,9 +70,10 @@ from .x509util import certificate_fields
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------- names
-VERSIONS = {0x0300: "SSLv3", 0x0301: "TLSv1", 0x0302: "TLSv1.1", 0x0303: "TLSv1.2", 0x0304: "TLSv1.3"}
-VERSION_ORDER = ["SSLv2", "SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"]
-WEAK_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.1"}
+VERSIONS = {0x0300: "SSLv3", 0x0301: "TLSv1", 0x0302: "TLSv1.1", 0x0303: "TLSv1.2", 0x0304: "TLSv1.3",
+            0xFEFF: "DTLSv1.0", 0xFEFD: "DTLSv1.2", 0xFEFC: "DTLSv1.3"}  # fmt: skip
+VERSION_ORDER = ["SSLv2", "SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3", "DTLSv1.0", "DTLSv1.2", "DTLSv1.3"]
+WEAK_VERSIONS = {"SSLv2", "SSLv3", "TLSv1", "TLSv1.1", "DTLSv1.0"}
 
 CIPHERS = {
     **tls_groups.CIPHERS,
@@ -145,7 +146,7 @@ PQ_SIGNATURE_SCHEMES = {0x0904, 0x0905, 0x0906}
 
 # Zeek's names for TLS versions, and for groups it does not know by name ("unknown-4588")
 ZEEK_VERSIONS = {"SSLv2": "SSLv2", "SSLv3": "SSLv3", "TLSv10": "TLSv1", "TLSv11": "TLSv1.1", "TLSv12": "TLSv1.2",
-                 "TLSv13": "TLSv1.3"}  # fmt: skip
+                 "TLSv13": "TLSv1.3", "DTLSv10": "DTLSv1.0", "DTLSv12": "DTLSv1.2", "DTLSv13": "DTLSv1.3"}  # fmt: skip
 ZEEK_CURVES = {"prime256v1": "secp256r1", "secp256r1": "secp256r1", "secp384r1": "secp384r1",
                "secp521r1": "secp521r1", "x25519": "x25519", "x448": "x448"}  # fmt: skip
 
@@ -504,6 +505,12 @@ def read_capture(path: Path, max_packets: int) -> tuple[list[Session], dict[str,
     for f in flows.values():
         if not f.done and f.kind:
             _finish(f, sessions, path, final=True)
+    for key, conn in udp.items():
+        if key[0] == "dtls" and not conn["done"] and conn["client"] is not None:
+            s = _dtls_session(conn, final=True)
+            if s is not None:
+                s.file = str(path)
+                sessions.append(s)
     stats["sessions"] = len(sessions)
     return sessions, dict(stats)
 
@@ -565,8 +572,87 @@ def _udp(pkt: pcap.Packet, state: dict, sessions: list, path: Path) -> None:
             data = data[4:]
         _ike(pkt, data, state, sessions, path)
         return
+    if len(data) >= 13 and data[0] in (21, 22) and data[1] == 0xFE and data[2] in (0xFF, 0xFD, 0xFC):
+        _dtls(pkt, data, state, sessions, path)
+        return
     if len(data) >= 1200 or (data and data[0] & 0xC0 == 0xC0):
         _quic(pkt, data, state, sessions, path)
+
+
+def _dtls_client_hello(body: bytes) -> ClientHello:
+    """A DTLS ClientHello is a TLS one with a cookie after the session id."""
+    sid = body[34]
+    cookie = body[35 + sid]
+    return parse_client_hello(body[: 35 + sid] + body[35 + sid + 1 + cookie :])
+
+
+def _dtls(pkt: pcap.Packet, data: bytes, state: dict, sessions: list, path: Path) -> None:
+    from .dtls_probe import Flight  # noqa: PLC0415 - the probe's reassembly of handshake fragments
+
+    a, b = (pkt.src, pkt.sport), (pkt.dst, pkt.dport)
+    conn = state.get(("dtls", a, b)) or state.get(("dtls", b, a))
+    if conn is None:
+        conn = {"client": None, "flights": {a: Flight(), b: Flight()}, "ts": pkt.ts, "done": False, "ends": (a, b)}
+        state[("dtls", a, b)] = conn
+    if conn["done"]:
+        return
+    conn["flights"][a].add(data)
+    if conn["client"] is None:
+        if any(m[0] == 1 for m in conn["flights"][a].parts.values()):  # it sent a ClientHello
+            conn["client"] = a
+        else:
+            return
+    if a == conn["client"]:
+        return
+    s = _dtls_session(conn, final=False)
+    if s is not None:
+        s.file = str(path)
+        sessions.append(s)
+        conn["done"] = True
+
+
+def _dtls_session(conn: dict, final: bool) -> Session | None:
+    client = conn["client"]
+    server = next(e for e in conn["ends"] if e != client)
+    sflight = conn["flights"][server]
+    msgs = sflight.messages()
+    hello = None
+    for kind, body in msgs:  # after a HelloVerifyRequest or a HelloRetryRequest, the real ServerHello follows
+        if kind == 2:
+            try:
+                sh = parse_server_hello(body)
+            except (IndexError, struct.error):
+                continue
+            if not sh.retry:
+                hello = sh
+    if hello is None:
+        return None
+    done = hello.version == "DTLSv1.3" or any(k == 14 for k, _ in msgs) or sflight.encrypted
+    if not done and not final:
+        return None
+    s = Session("DTLS", server[0], server[1], transport="udp", client=client[0], ts=conn["ts"],
+                version=hello.version, cipher=hello.cipher, group=hello.group, complete=done)  # fmt: skip
+    for kind, body in msgs:
+        try:
+            if kind == 11 and hello.version != "DTLSv1.3":
+                s.certificates = parse_certificates(body)
+            elif kind == 12:
+                s.group, s.signature = parse_server_key_exchange(body, hello.cipher)
+        except (IndexError, struct.error):
+            continue
+    if s.group is None:
+        s.group = _rsa_transport(hello.cipher)
+    for kind, body in conn["flights"][client].messages():
+        if kind == 1:
+            try:
+                ch = _dtls_client_hello(body)
+            except (IndexError, struct.error):
+                break
+            s.client_versions, s.server_name = ch.versions, ch.server_name
+            s.client_groups = list(dict.fromkeys(ch.groups + ch.share_groups))
+            s.client_pq_signatures = any(c in PQ_SIGNATURE_SCHEMES for c in ch.signature_schemes)
+            break
+    return s
 
 
 def _ike(pkt: pcap.Packet, msg: bytes, state: dict, sessions: list, path: Path) -> None:
@@ -730,7 +816,9 @@ def zeek_sessions(name: str, rows: list[dict], path: Path, quic_uids: set[str] |
             if not version:
                 continue  # no ServerHello seen
             is_quic = r.get("uid") in quic_uids
-            s = Session("QUIC" if is_quic else "TLS", server, port, transport="udp" if is_quic else "tcp",
+            is_dtls = str(version).startswith("DTLS")
+            proto = "QUIC" if is_quic else "DTLS" if is_dtls else "TLS"
+            s = Session(proto, server, port, transport="udp" if is_quic or is_dtls else "tcp",
                         client=r.get("id.orig_h"), ts=ts, file=str(path),
                         version=ZEEK_VERSIONS.get(version, version), cipher=r.get("cipher"),
                         group=_zeek_group(r.get("curve")) or _rsa_transport(r.get("cipher")),
@@ -970,13 +1058,16 @@ class CaptureCollector(Collector):
         version = (
             max(versions, key=lambda v: VERSION_ORDER.index(v) if v in VERSION_ORDER else -1) if versions else None
         )
-        common = dict(kind=KIND_PROTOCOL, name=where if proto in ("QUIC", "IKEv2") else ep, native_id=where,
+        common = dict(kind=KIND_PROTOCOL, name=where if proto in ("QUIC", "IKEv2", "DTLS") else ep, native_id=where,
                       state=STATE_ACTIVE, location=where, key_exchange=kex)  # fmt: skip
-        if proto == "TLS":
-            info["client_offered_tls13"] = any("TLSv1.3" in s.client_versions for s in hellos) or (
-                not hellos and "TLSv1.3" in versions
+        if proto in ("TLS", "DTLS"):
+            v13 = "DTLSv1.3" if proto == "DTLS" else "TLSv1.3"
+            info["client_offered_tls13"] = any(v13 in s.client_versions for s in hellos) or (
+                not hellos and v13 in versions
             )
-            return self.asset(protocol="TLS", protocol_version=version, cipher_suites=sorted(ciphers),
+            if proto == "DTLS":
+                info["transport"] = "udp"
+            return self.asset(protocol=proto, protocol_version=version, cipher_suites=sorted(ciphers),
                               weak_versions_accepted=sorted(v for v in versions if v in WEAK_VERSIONS),
                               extra=info, **common)  # fmt: skip
         if proto == "QUIC":

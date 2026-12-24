@@ -125,6 +125,12 @@ QUESTIONS: dict[str, SourceType] = {
             note="Token: read_api; an administrator's token also reads every user and the SSH key restrictions",
         ),  # fmt: skip
         SourceType(
+            "dtls",
+            "DTLS services",
+            [Question("endpoints", "DTLS endpoints, host:port (UDP; the port defaults to 443)", LIST, required=True)],
+            note="Sends ClientHellos and reads the first answer; no session is completed",
+        ),  # fmt: skip
+        SourceType(
             "capture",
             "recorded traffic",
             [Question("paths", "Packet captures (pcap, pcapng) or Zeek log folders", LIST, required=True)],

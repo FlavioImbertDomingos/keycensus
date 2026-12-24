@@ -21,12 +21,12 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "84db5f235c954f95",
+     "content": "cd92ea5fd2a211ab",
      "deps": [
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "3134fef225062495"
+       "sha": "63cc1d5164582954"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "d0173ce1d481671d"
+       "sha": "f78732d7af419e64"
       }
      ],
      "image": "03-collectors.png",
@@ -684,13 +684,13 @@
      "text": "SSH servers send their banner and their algorithm lists in the clear before any login. KeyCensus reads exactly that and disconnects: no authentication. It records the key exchange a current OpenSSH client would choose, so a server offering mlkem768x25519 or sntrup761x25519 is hybrid, and it flags SHA-1 key exchange, ssh-rsa signatures, DSA, CBC ciphers and weak MACs."
     },
     {
-     "content": "1a427714327fa593",
+     "content": "ec9531ad77f8d5b5",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `network`",
-       "sha": "44714c581054edbb"
+       "sha": "af3d9e9aef1f4964"
       }
      ],
      "image": "09-network-doc.png",
@@ -2392,13 +2392,13 @@
      "text": "Here is the release's changelog entry. We'll take the main changes in turn, starting with captures."
     },
     {
-     "content": "e18326680bb76684",
+     "content": "5c62ff82cac78fe3",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `capture`",
-       "sha": "49bd69fff0bccd45",
+       "sha": "0a27d05ff1cb88e6",
        "upto": "Zeek logs are read in TSV"
       }
      ],
@@ -2406,13 +2406,13 @@
      "text": "The other network sources ask each server what it offers. The capture source sends nothing. It reads what clients and servers actually negotiated, from a tcpdump file, a SPAN port or a cloud traffic mirror, or from the logs a Zeek sensor already writes. From a capture it reads each TLS handshake, both sides of each SSH key exchange, IKE on the VPN ports, and the first packets of HTTP/3, whose keys are public."
     },
     {
-     "content": "d9488de5a0c70813",
+     "content": "be823eaee14afd29",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "One `protocol` asset per server address",
-       "sha": "eb86036cfc16c40a",
+       "sha": "c08bd5cf6cfdb274",
        "upto": "Certificates from TLS 1.2"
       }
      ],

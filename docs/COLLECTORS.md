@@ -790,6 +790,43 @@ Tested against strongSwan 6.0.4 with `aes256gcm16-prfsha384-x25519-ke1_mlkem768`
 CI the same cases run against a fake gateway that answers as strongSwan does; `KEYCENSUS_STRONGSWAN=host:port`
 runs the test against a real one.
 
+## `dtls`: DTLS services (TLS over UDP)
+
+```yaml
+- name: voip-and-vpn
+  type: dtls
+  endpoints:
+    - sbc.example.com:5061             # SIP and WebRTC gateways
+    - vpn.example.com                  # OpenConnect / AnyConnect DTLS; the port defaults to 443
+    - coap-gw.plant.example:5684       # CoAP over DTLS on IoT gateways
+  timeout: 5
+  probe_legacy: true                   # also offer DTLS 1.0 alone, to see whether it is still accepted
+  probe_pqc: true                      # a DTLS 1.3 server on a classical group: does it accept ML-KEM at all?
+```
+
+DTLS is TLS for UDP: the media keys of VoIP and WebRTC calls (DTLS-SRTP), the fast path of OpenConnect and
+AnyConnect VPNs, CoAP on IoT gateways, RDP over UDP, TURN relays. Migration plans that cover TLS on TCP tend
+to miss it. keycensus sends a DTLS ClientHello, as a current client would (DTLS 1.3 and 1.2, X25519MLKEM768
+first), answers the server's address check (the cookie in a DTLS 1.2 HelloVerifyRequest or a DTLS 1.3
+HelloRetryRequest) and reads the server's first flight. No handshake is completed and nothing is sent after
+it. The ClientHello is split into fragments of at most 1,100 bytes, one per datagram, so the ML-KEM key share
+crosses any network without IP fragmentation.
+
+One `protocol` asset per endpoint (protocol `DTLS`, name `host:port/udp`): the version, cipher suite and key
+exchange group negotiated, `extra.address_validation` (`hvr`, `hrr`, or none), and in `extra.dtls` each
+offer's answer. A DTLS 1.2 server's certificate chain is in the clear and each certificate becomes a
+`certificate` asset; DTLS 1.3 encrypts it, so for a DTLS 1.3 server keycensus also offers DTLS 1.2 alone
+and records the certificate, and the group, from that answer (`extra.dtls12_key_exchange`) when the server
+still accepts it. With `probe_legacy`, DTLS 1.0 alone: a server that accepts it gets it in
+`weak_versions_accepted`. With `probe_pqc`, a DTLS 1.3 server that chose a classical group is offered only
+post-quantum groups, to see whether it accepts one at all.
+
+The TLS rules apply: `tls-weak-protocol` (DTLS 1.0), `tls-weak-cipher`, `tls-no-forward-secrecy`,
+`tls13-not-offered` (a DTLS 1.2 answer to a client that offered DTLS 1.3), and the key exchange rules, whose
+advice for DTLS says that a hybrid needs DTLS 1.3 (OpenSSL 4.1 or later, wolfSSL 5.x, or the vendor's own
+release). Tested in CI against OpenSSL 4.1 (DTLS 1.3 with and without ML-KEM) and OpenSSL 3.0 (DTLS 1.2 and
+1.0). A server that does not answer becomes an asset in state `unknown` with the error.
+
 ## `opcua` — OPC UA servers
 
 What OT and OPC UA are, how to agree a scan with a plant, and what the findings mean there:
@@ -862,7 +899,9 @@ handshake and key exchange probe (a `protocol` asset and the leaf `certificate`)
 collector's KEXINIT read. `ldap-starttls` (389) sends the LDAP StartTLS request first, then runs the TLS
 probes. A port marked `ike` (UDP 500 or 4500, not in the default) has no connect pass: every host in range
 gets the `ike` collector's requests (`probe_ike_weak: false` to send one), and the ones that answer are VPN
-gateways. A port marked `opcua` (4840, not in the default) gets the `opcua` collector's GetEndpoints. Every
+gateways. A port marked `dtls` gets the `dtls` collector's offers in the same way; to probe DTLS on a port
+that `tls` also uses, write the key as `443/udp: dtls`. A port marked `opcua` (4840, not in the default) gets
+the `opcua` collector's GetEndpoints. Every
 asset carries `extra.service` and `extra.discovered_by: network`. A port that is open but does
 not speak the expected protocol is logged and skipped.
 
@@ -894,8 +933,8 @@ how many already offer a post-quantum group, and how many servers turn them down
 
 | Input | What is read |
 |---|---|
-| pcap, pcapng (`*.pcap`, `*.pcapng`, `*.cap`, gzipped too) | Each TCP connection is put back together far enough to read its handshake. TLS: the ClientHello (versions, groups, signature schemes, server name) and the ServerHello (version, cipher suite, group), a HelloRetryRequest included; in TLS 1.2 and earlier also the certificate chain and the ServerKeyExchange (group and signature). SSH: both banners and both KEXINIT messages, so the negotiated key exchange, host key, cipher and MAC are the ones RFC 4253 picks. IKEv2: IKE_SA_INIT on UDP 500 and 4500, with ML-KEM as an additional key exchange (RFC 9370). QUIC v1: the Initial packets of HTTP/3, whose keys come from the connection ID (RFC 9001), so the ClientHello and ServerHello inside are read without any secret. Ethernet (with VLAN tags), Linux cooked capture, loopback and raw IP; IPv4 and IPv6 |
-| Zeek `ssl.log` | Version, cipher suite, group (`curve`), server name and the certificate chain (`cert_chain_fps`, or `cert_chain_fuids` in older Zeek) |
+| pcap, pcapng (`*.pcap`, `*.pcapng`, `*.cap`, gzipped too) | Each TCP connection is put back together far enough to read its handshake. TLS: the ClientHello (versions, groups, signature schemes, server name) and the ServerHello (version, cipher suite, group), a HelloRetryRequest included; in TLS 1.2 and earlier also the certificate chain and the ServerKeyExchange (group and signature). SSH: both banners and both KEXINIT messages, so the negotiated key exchange, host key, cipher and MAC are the ones RFC 4253 picks. IKEv2: IKE_SA_INIT on UDP 500 and 4500, with ML-KEM as an additional key exchange (RFC 9370). QUIC v1: the Initial packets of HTTP/3, whose keys come from the connection ID (RFC 9001), so the ClientHello and ServerHello inside are read without any secret. DTLS 1.0, 1.2 and 1.3: the ClientHello and the server's first flight, across HelloVerifyRequest and HelloRetryRequest cookies, with the DTLS 1.2 certificate chain and key exchange. Ethernet (with VLAN tags), Linux cooked capture, loopback and raw IP; IPv4 and IPv6 |
+| Zeek `ssl.log` | Version, cipher suite, group (`curve`), server name and the certificate chain (`cert_chain_fps`, or `cert_chain_fuids` in older Zeek), for TLS and DTLS |
 | Zeek `x509.log` | The certificates: key type and size, curve, signature algorithm, validity, SANs |
 | Zeek `ssh.log` | The server's banner, and the key exchange, host key, cipher and MAC negotiated |
 | Zeek `quic.log` | Which `ssl.log` entries were HTTP/3 |
@@ -903,7 +942,7 @@ how many already offer a post-quantum group, and how many servers turn them down
 Zeek logs are read in TSV or JSON, rotated and gzipped (`ssl.2026-12-24-09-00-00.log.gz`) included.
 Detection in a pcap is by content, not port: TLS on 8443 or SSH on 2222 is found like any other.
 
-One `protocol` asset per server address and port (protocol `TLS`, `SSH`, `IKEv2` or `QUIC`), with
+One `protocol` asset per server address and port (protocol `TLS`, `DTLS`, `SSH`, `IKEv2` or `QUIC`), with
 `extra.capture`: the number of sessions and of distinct clients, first and last seen, and counts of the
 versions, cipher suites and key exchanges negotiated. `key_exchange` is the classical group if any session
 used one, so one classical session is enough for `quantum-vulnerable-key-exchange`; the groups negotiated are

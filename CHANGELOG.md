@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- DTLS: a new `dtls` source probes DTLS services (TLS over UDP: VoIP and WebRTC media keys, OpenConnect and
+  AnyConnect VPN fast paths, CoAP on IoT gateways, RDP over UDP) and records the version, cipher suite and key
+  exchange group a current client gets, X25519MLKEM768 in DTLS 1.3 included. It answers the server's address
+  check (the DTLS 1.2 HelloVerifyRequest cookie, the DTLS 1.3 HelloRetryRequest cookie) and splits its
+  ClientHello into fragments that fit under any MTU. A DTLS 1.2 certificate is read from the handshake; for a
+  DTLS 1.3 server, from a second offer of DTLS 1.2 alone. With `probe_legacy` it checks whether DTLS 1.0 is
+  still accepted. The TLS rules apply to DTLS (`tls-weak-protocol` covers DTLS 1.0, and `tls13-not-offered`
+  a DTLS 1.2 answer), and the key exchange advice says that a hybrid needs DTLS 1.3. Tested in CI against
+  OpenSSL 4.1.0, the first release with DTLS 1.3, and OpenSSL 3.0.
+- The `network` source probes ports marked `dtls`, and a port key may be `443/udp`, so TLS and DTLS can share
+  a number.
+- The `capture` source reads DTLS 1.0, 1.2 and 1.3 handshakes from recorded traffic, and DTLS entries in
+  Zeek's `ssl.log`.
+
 ## 0.35.0 — 2026-12-24
 
 Passive discovery from packet captures and Zeek logs, CPE names for the products behind each endpoint, and

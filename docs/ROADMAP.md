@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| DTLS 1.2 and 1.3 | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 
 ## Now: 0.35.0, recorded traffic, CPE names and the NCCoE lab tests
 
@@ -227,7 +229,7 @@ These rows close that gap, most useful first.
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | QUIC and HTTP/3 | implemented | `probe_quic` on the `tls` source sends a QUIC v1 Initial and records the TLS 1.3 group and cipher suite HTTP/3 clients get, with the QUIC version and whether the server sent a Retry; `quic-key-exchange-differs` when QUIC and TCP disagree on post-quantum key exchange. Tested against aioquic, hybrid and classical, with and without Retry. Not yet: the certificate over QUIC (it needs the full handshake), QUIC version 2, nginx and Caddy in CI. |
-| DTLS 1.2 and 1.3 | planned | A `dtls` source probes UDP endpoints (VoIP and SIP over DTLS, IoT gateways, OpenConnect and other VPNs that use DTLS) and records version, group, cipher suite and certificate; the TLS rules apply. Tested against OpenSSL `s_server -dtls`. |
+| DTLS 1.2 and 1.3 | integration-tested (OpenSSL 4.1 and 3.0) | A `dtls` source probes UDP endpoints (VoIP and WebRTC, OpenConnect and AnyConnect VPNs, CoAP on IoT gateways) and records the version, cipher suite, key exchange group (ML-KEM in DTLS 1.3 included) and the DTLS 1.2 certificate, answering HelloVerifyRequest and HelloRetryRequest cookies, with whether DTLS 1.0 is still accepted; the TLS rules apply. The `network` source probes ports marked `dtls`, and the `capture` source reads DTLS from recorded traffic. Tested against OpenSSL 4.1 (the first release with DTLS 1.3) and 3.0. Not yet: a VoIP gateway, a VPN concentrator, a CoAP device. |
 | WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
 | Traffic captures (passive discovery) | integration-tested (tcpdump, OpenSSH, Zeek 9.0) | A `capture` source reads pcap and pcapng files and Zeek `ssl.log`, `ssh.log`, `x509.log` and `quic.log`, and records the TLS, SSH, IKEv2 and QUIC versions, key exchange groups, cipher suites, signature algorithms and certificates seen, per server, without sending anything, with how many clients offered a post-quantum group the server turned down. Tested on traffic recorded in CI with tcpdump, and on Zeek's logs of it, as NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do with replayed captures. Not yet: a large real capture. |

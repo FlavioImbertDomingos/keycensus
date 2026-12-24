@@ -2,7 +2,7 @@ KeyCensus training 2: Configuration, init and doctor
 
 How the KeyCensus configuration file is laid out, how sources and credentials are written, how applications are declared, and how keycensus init, validate and doctor get every source to complete.
 
-Recorded with KeyCensus 0.34.0.
+Recorded with KeyCensus 0.35.0.
 
 Chapters
 0:00 Welcome
