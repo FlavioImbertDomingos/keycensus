@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.37.0 — 2026-12-24
+
+What recorded traffic shows beyond TLS and SSH: OpenVPN and WireGuard tunnels, and servers that carry data or
+logins with no encryption.
+
 - VPN tunnels in recorded traffic: the `capture` source recognises OpenVPN, over UDP and TCP on any port, and
   WireGuard handshakes. Each OpenVPN server is a protocol asset with the number of sessions per control
   channel protection (none, `tls-auth`, `tls-crypt`, `tls-crypt-v2`); where the TLS handshake inside is not
@@ -16,6 +21,8 @@
   request live between two network namespaces and reads the capture back; recordings of OpenVPN with
   `tls-auth` and `tls-crypt-v2` and of real FTP, SMTP, Telnet, LDAP and Modbus servers are in the unit tests.
 - Default policy 2026.12.27: the two new rules. PCI DSS 2.2.7 and NIST SP 800-52 join the control catalogue.
+
+- Training: episode 20, what's new in 0.37.0. The training guide covers 0.37.0.
 
 ## 0.36.0 — 2026-12-24
 
