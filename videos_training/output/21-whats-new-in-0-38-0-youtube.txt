@@ -1,0 +1,18 @@
+KeyCensus training 21: What's new in 0.38.0
+
+KeyCensus 0.38.0: a cbom source reads CycloneDX 1.6 and 1.7 CBOMs other tools write (certificates, keys, protocols, code findings, cryptography libraries) and grades them by the same policy; certificates without a fingerprint are matched by public key, names and validity.
+
+Recorded with KeyCensus 0.38.0.
+
+Chapters
+0:00 Welcome
+0:19 The changes
+0:29 The cbom source
+1:06 Identity
+1:41 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+The cbom source: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
+Identity: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/IDENTITY.md

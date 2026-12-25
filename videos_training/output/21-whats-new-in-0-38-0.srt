@@ -1,0 +1,112 @@
+1
+00:00:00,350 --> 00:00:03,356
+This is what changed in KeyCensus 0.38.0.
+
+2
+00:00:03,356 --> 00:00:08,929
+Scanners, build plugins and vendors publish cryptography bills of materials.
+
+3
+00:00:08,929 --> 00:00:15,015
+KeyCensus can now read them, so what other tools found goes through the same policy
+
+4
+00:00:15,015 --> 00:00:18,462
+and the same migration plan as everything else.
+
+5
+00:00:19,462 --> 00:00:22,227
+Here is the release's changelog entry:
+
+6
+00:00:22,227 --> 00:00:26,230
+a new source, a change to how certificates are matched,
+
+7
+00:00:26,230 --> 00:00:29,214
+and a fix to KeyCensus's own CBOM output.
+
+8
+00:00:30,214 --> 00:00:35,310
+The new source reads CycloneDX 1.6 and 1.7 CBOMs, from files or folders.
+
+9
+00:00:35,310 --> 00:00:38,637
+Certificates, keys and protocols become assets,
+
+10
+00:00:38,637 --> 00:00:43,521
+and so do the algorithms a code scanner found, with their call sites.
+
+11
+00:00:43,521 --> 00:00:47,414
+Each asset says which file and which tool it came from.
+
+12
+00:00:47,414 --> 00:00:49,254
+Key values are never kept.
+
+13
+00:00:50,254 --> 00:00:54,369
+A CBOM can list hundreds of algorithms behind one configuration file.
+
+14
+00:00:54,369 --> 00:00:58,722
+KeyCensus grades them through the certificate or protocol that uses them,
+
+15
+00:00:58,722 --> 00:01:01,763
+so the inventory shows the things you would change,
+
+16
+00:01:01,763 --> 00:01:05,579
+and the findings come from your policy, not from the other tool.
+
+17
+00:01:06,579 --> 00:01:09,602
+Most CBOMs leave out certificate fingerprints.
+
+18
+00:01:09,602 --> 00:01:14,990
+A certificate another tool listed is now matched to the one KeyCensus finds itself
+
+19
+00:01:14,990 --> 00:01:18,999
+when the public key, the names and both validity dates agree,
+
+20
+00:01:18,999 --> 00:01:22,415
+so an estate scanned both ways is not counted twice.
+
+21
+00:01:23,415 --> 00:01:29,258
+In CI, the CBOMkit theia scanner is built from source and run on a folder of fresh
+
+22
+00:01:29,258 --> 00:01:30,825
+keys and certificates.
+
+23
+00:01:30,825 --> 00:01:35,100
+Its CBOM must match what KeyCensus finds in the same folder,
+
+24
+00:01:35,100 --> 00:01:37,023
+certificate by certificate.
+
+25
+00:01:37,023 --> 00:01:41,156
+KeyCensus's own CBOM also reads back without a difference.
+
+26
+00:01:42,156 --> 00:01:46,465
+Point a cbom source at the CBOMs your other tools and vendors give you,
+
+27
+00:01:46,465 --> 00:01:48,165
+and they join the inventory.
+
+28
+00:01:48,165 --> 00:01:49,865
+That's all for this release.
+
