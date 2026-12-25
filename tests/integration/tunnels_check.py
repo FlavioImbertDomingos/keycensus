@@ -11,6 +11,7 @@ OpenVPN's own log says was negotiated.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -31,7 +32,11 @@ SERVER = "10.77.0.2"
 
 def sh(*cmd: str, ns: str | None = None, **kw) -> subprocess.CompletedProcess:
     full = (["ip", "netns", "exec", ns] if ns else []) + list(cmd)
-    return subprocess.run(full, check=kw.pop("check", True), capture_output=True, text=True, **kw)
+    check = kw.pop("check", True)
+    res = subprocess.run(full, capture_output=True, text=True, **kw)
+    if check and res.returncode:
+        sys.exit(f"{' '.join(full)} failed ({res.returncode}):\n{res.stdout}{res.stderr}")
+    return res
 
 
 def bg(*cmd: str, ns: str, log: Path) -> subprocess.Popen:
@@ -97,7 +102,11 @@ def openvpn_run(d: Path, name: str, proto: str, extra: str) -> str:
 
 def wireguard(d: Path) -> None:
     for ns, name in ((A, "wgkc1"), (B, "wgkc2")):
-        sh("wireguard-go", name, ns=ns)
+        # The kernel's WireGuard where there is one (GitHub's runners); wireguard-go otherwise. wireguard-go
+        # refuses to start on a kernel that has WireGuard unless told to.
+        if sh("ip", "link", "add", name, "type", "wireguard", ns=ns, check=False).returncode:
+            env = {**os.environ, "WG_I_PREFER_BUGGY_USERSPACE_TO_POLISHED_KMOD": "1"}
+            sh("wireguard-go", name, ns=ns, env=env)
         key = sh("wg", "genkey").stdout
         (d / f"{name}.key").write_text(key)
         (d / f"{name}.pub").write_text(sh("wg", "pubkey", input=key).stdout)
