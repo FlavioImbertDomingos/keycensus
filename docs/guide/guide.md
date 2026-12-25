@@ -992,6 +992,8 @@ Where nobody may probe, read what was recorded instead: a tcpdump file, a SPAN p
 
 From 0.37 the same captures also show VPN tunnels and protocols with no encryption. OpenVPN and WireGuard handshakes become tunnel assets, and where OpenVPN's TLS handshake is not hidden by `tls-crypt`, its key exchange is read and graded like any other. Servers seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP without TLS get `cleartext-protocol`, and those that received passwords, tokens or community strings in the clear get `cleartext-credentials` (high). Sessions that moved to TLS with STARTTLS, redirects to HTTPS and certificate revocation downloads are left out, and only counts are kept.
 
+From 0.39 recorded traffic also shows DNP3, the protocol most North American utilities use to reach their substations. KeyCensus sends nothing to an outstation; it reads the capture. For each outstation it reports whether Secure Authentication v5 protected the sessions and with which MAC, key wrap and key change algorithms. An outstation reached without Secure Authentication gets `cleartext-protocol`, and one that relies on SHA-1 gets `dnp3-sa-weak-algorithm`. TLS on port 802 is named Modbus/TCP Security.
+
 #### VPN gateways: IPsec and IKEv2 (0.29)
 
 ```console
@@ -1157,7 +1159,7 @@ keycensus policy validate my-policy.yml
 ```
 
 ```output
-ok: acme-crypto@2027.1, 64 rules in effect, digest 7ae9b2927005
+ok: acme-crypto@2027.1, 65 rules in effect, digest 7252fba1efcf
 ```
 
 A typo is caught, with a suggestion:

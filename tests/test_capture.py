@@ -423,3 +423,13 @@ def test_handshake_parsers_reject_garbage():
     assert cap.handshake_messages(b"\x16\x03\x03\xff\xff")[0] == []
     assert cap._ssh_packets(b"SSH-2.0-x\r\n\xff\xff\xff\xff") == ("SSH-2.0-x", None)
     assert tcp("10.0.0.1", 1, "10.0.0.2", 2, 0, 0x02)  # the writer itself
+
+
+def test_tls_on_the_ot_ports_is_named(tmp_path, certfile):
+    c, s = tls_bytes(certfile)
+    ips = connection(("10.30.0.9", 41000), ("10.30.0.1", 802), c, s) + connection(
+        ("10.30.0.9", 41001), ("10.30.0.2", 19999), c, s
+    )
+    write_pcap(tmp_path / "ot-tls.pcap", ips)
+    apps = {a.name: a.extra.get("application") for a in scan(tmp_path)[0].assets if a.protocol == "TLS"}
+    assert apps == {"10.30.0.1:802": "Modbus/TCP Security", "10.30.0.2:19999": "DNP3 over TLS (IEC 62351-3)"}

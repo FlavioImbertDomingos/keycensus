@@ -1088,6 +1088,10 @@ CLEARTEXT_FIX = {
             "binding; OpenLDAP: `olcSecurity: tls=1`).",
     "SNMP": "Move to SNMPv3 with authPriv (SHA-2 and AES), remove the v1/v2c communities, and allow SNMP only from "
             "the management network.",
+    "DNP3": "Turn on DNP3 Secure Authentication v5 (IEEE 1815-2012, IEC 62351-5) with HMAC-SHA-256 or AES-GMAC "
+            "and AES-256 key wrap, so critical requests are challenged; where the outstation and master support "
+            "it, also carry DNP3 over TLS (IEC 62351-3, port 19999), which SA does not replace because SA does "
+            "not encrypt. Until then, keep DNP3 on a segmented control network behind a conduit (IEC 62443-3-3).",
     "Modbus/TCP": "Modbus/TCP has no security of its own: use Modbus/TCP Security (TLS on port 802) where the "
                   "devices support it, otherwise keep Modbus on a segmented control network behind a conduit "
                   "(IEC 62443-3-3) and allow only the engineering stations that need it.",
@@ -1119,11 +1123,34 @@ def rule_cleartext(p: Policy, a: CryptoAsset):
             extra = f" {info['sessions_upgraded_to_tls']} other sessions moved to TLS first, so the server offers it."
         if info.get("sessions_with_writes"):
             extra += f" {info['sessions_with_writes']} of them wrote to the device."
-        yield _f(p, "cleartext-protocol", a, f"{shown} with no encryption on {a.name}",
-                 f"{plain} {_plural(plain, 'session')} to {a.name} used {shown} without TLS.{extra}",
-                 fix, ["PCI-DSS-4.0:4.2.1", "NIST-SP-800-52"] + (["IEC-62443-3-3", "NIST-SP-800-82"]
-                                                                 if proto == "Modbus/TCP" else []),
+        ot = proto in ("Modbus/TCP", "DNP3")
+        if proto == "DNP3":
+            title = f"DNP3 without Secure Authentication on {a.name}"
+            detail = (f"{plain} {_plural(plain, 'session')} to {a.name} used DNP3 with neither Secure "
+                      "Authentication nor TLS, so anyone on the path can send commands the outstation "
+                      f"obeys.{extra}")  # fmt: skip
+        else:
+            title = f"{shown} with no encryption on {a.name}"
+            detail = f"{plain} {_plural(plain, 'session')} to {a.name} used {shown} without TLS.{extra}"
+        yield _f(p, "cleartext-protocol", a, title, detail, fix,
+                 ["PCI-DSS-4.0:4.2.1", "NIST-SP-800-52"] + (["IEC-62443-3-3", "NIST-SP-800-82"] if ot else []),
                  default_sev="medium")  # fmt: skip
+
+
+def rule_dnp3_sa(p: Policy, a: CryptoAsset):
+    """DNP3 Secure Authentication on SHA-1 MACs, or on the SHA-1 or RSA-1024 update key change methods."""
+    info = (a.extra or {}).get("dnp3") or {}
+    if a.kind != KIND_PROTOCOL or not info.get("weak"):
+        return
+    weak = info["weak"]
+    yield _f(p, "dnp3-sa-weak-algorithm", a, f"DNP3 Secure Authentication on {a.name} uses {weak[0]}",
+             f"{a.name} authenticates DNP3 with {', '.join(weak)}. SHA-1 is deprecated for authentication by "
+             "NIST SP 800-131A, the shortest truncations leave few bits for an attacker to guess, and RSA-1024 "
+             "update key changes give about 80 bits of security.",
+             "Configure the outstation and master for HMAC-SHA-256 truncated to 16 octets (MAC algorithm 4) or "
+             "AES-GMAC (6), AES-256 key wrap, and update key change method 4 or 5 (symmetric) or 68 to 71 "
+             "(asymmetric, RSA-2048 or larger).",
+             ["NIST-SP-800-131A", "IEC-62443-3-3"], default_sev="medium")  # fmt: skip
 
 
 def _plural(n: int, word: str) -> str:
@@ -1348,6 +1375,7 @@ RULES: dict[str, Rule] = {
     "ike-pq-extensions-missing": rule_ike_pq_extensions,
     "openvpn-weak-setting": rule_openvpn,
     "cleartext": rule_cleartext,  # emits cleartext-protocol / cleartext-credentials
+    "dnp3-sa-weak-algorithm": rule_dnp3_sa,
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned

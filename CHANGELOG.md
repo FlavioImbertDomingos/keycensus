@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- DNP3 in recorded traffic: the `capture` source recognises DNP3 on any TCP port by its link frames and
+  reports each outstation, with the sessions Secure Authentication v5 protected and those it did not, the
+  MAC algorithm, key wrap and update key change methods seen, and aggressive mode. Nothing is sent to an
+  outstation. DNP3 without Secure Authentication gets `cleartext-protocol` (medium), with the sessions that
+  wrote to or operated the outstation counted; the new `dnp3-sa-weak-algorithm` (medium) reports SHA-1 MACs
+  and the SHA-1 or RSA-1024 update key change methods.
+- TLS on port 802 is named Modbus/TCP Security and on port 19999 DNP3 over TLS (IEC 62351-3).
+- Default policy 2026.12.28: the new rule. OT.md describes what is read and what is not yet.
+
 ## 0.38.0 — 2026-12-25
 
 CBOMs other tools write, read into the inventory and graded by the same policy.
