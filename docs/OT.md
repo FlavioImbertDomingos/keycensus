@@ -179,6 +179,11 @@ methods gets `dnp3-sa-weak-algorithm` (medium). Plain Modbus/TCP on port 502 get
 TLS on port 802 is named Modbus/TCP Security, and TLS on port 19999 DNP3 over TLS (IEC 62351-3), and the TLS
 rules grade them like any other TLS service.
 
+This is tested in CI on traffic recorded live from cB-Sigma/dnp3, an open-source DNP3 stack with Secure
+Authentication v5: an outstation without it, one with HMAC-SHA-256 and AES-256 key wrap, and one with
+HMAC-SHA-1, AES-128 and aggressive mode, each read and operated by a master. It has not met a vendor's
+outstation yet ([QUALIFICATION.md](QUALIFICATION.md)).
+
 ## Not covered yet
 
 DNP3 over UDP, Secure Authentication version 6, and the role a Modbus/TCP Security client certificate carries

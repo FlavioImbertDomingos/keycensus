@@ -9,6 +9,8 @@
   wrote to or operated the outstation counted; the new `dnp3-sa-weak-algorithm` (medium) reports SHA-1 MACs
   and the SHA-1 or RSA-1024 update key change methods.
 - TLS on port 802 is named Modbus/TCP Security and on port 19999 DNP3 over TLS (IEC 62351-3).
+- A new CI job builds cB-Sigma/dnp3 (an open-source DNP3 stack with Secure Authentication v5) at a pinned
+  commit, records three outstations and a master on loopback, and reads the capture back.
 - Default policy 2026.12.28: the new rule. OT.md describes what is read and what is not yet.
 
 ## 0.38.0 — 2026-12-25

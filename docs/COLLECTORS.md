@@ -1045,7 +1045,8 @@ update key change methods seen, which of them are weak, and whether aggressive m
 read through their CRC blocks and transport segments; no point value, key or user name is kept.
 `dnp3-sa-weak-algorithm` (medium) reports SHA-1 MACs and the SHA-1 or RSA-1024 key change methods. TLS on
 port 802 is named Modbus/TCP Security and on port 19999 DNP3 over TLS (IEC 62351-3), in
-`extra.application`. [OT.md](OT.md) has the details.
+`extra.application`. Tested in CI on traffic recorded live from three outstations and a master built on
+cB-Sigma/dnp3, an open-source DNP3 stack with Secure Authentication v5. [OT.md](OT.md) has the details.
 
 Client addresses are counted, never stored, and nothing beyond QUIC Initial packets is decrypted (their keys
 are public by design). A capture that starts mid-connection still works: the side that sends the ClientHello

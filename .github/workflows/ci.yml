@@ -141,6 +141,48 @@ jobs:
       - name: Import its CBOM and compare with the files source
         run: python tests/integration/cbom_check.py /tmp/cbomkit-theia
 
+  dnp3:
+    # DNP3 with and without Secure Authentication v5, recorded live on loopback from three outstations and a
+    # master built on github.com/cB-Sigma/dnp3 (tests/integration/dnp3sim), read back by the capture source.
+    name: DNP3 Secure Authentication (cB-Sigma/dnp3, tcpdump)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DNP3_COMMIT: 3f917d8b36e5a782d8efd809f3dfced44e7dd572  # main, 2026-11-12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump
+          command -v go || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q golang-go
+      - name: Build the simulator against cB-Sigma/dnp3 at a pinned commit
+        run: |
+          mkdir -p /tmp/dnp3 && git init -q /tmp/dnp3/cbs && cd /tmp/dnp3/cbs
+          git fetch -q --depth 1 https://github.com/cB-Sigma/dnp3.git "$DNP3_COMMIT"
+          git checkout -q FETCH_HEAD
+          cp -r "$GITHUB_WORKSPACE/tests/integration/dnp3sim" /tmp/dnp3/sim && cd /tmp/dnp3/sim
+          GOTOOLCHAIN=auto go mod tidy
+          GOTOOLCHAIN=auto go build -o /tmp/dnp3/dnpsim .
+      - name: Install
+        run: pip install -e .
+      - name: Record the outstations and a master on loopback
+        run: |
+          mkdir -p /tmp/dnp3/rec
+          (timeout 25 /tmp/dnp3/dnpsim 127.0.0.1 outstations > /tmp/dnp3/outstations.log 2>&1 &)
+          (sudo timeout 20 tcpdump -i lo -U -w /tmp/dnp3/rec/dnp3.pcap 'tcp portrange 20000-20002' &)
+          sleep 3
+          timeout 15 /tmp/dnp3/dnpsim 127.0.0.1 master
+          sleep 18
+          sudo chmod a+r /tmp/dnp3/rec/dnp3.pcap
+      - name: Read it back
+        run: python tests/integration/dnp3_check.py /tmp/dnp3/rec
+
   tunnels:
     # VPN tunnels and plaintext protocols recorded live between two network namespaces: OpenVPN (UDP with no
     # control channel protection and with tls-crypt, TCP), wireguard-go, an HTTP login and an SNMP v2c request,

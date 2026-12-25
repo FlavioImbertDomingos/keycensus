@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 
 from keycensus.analysis.policy import Policy, evaluate
 from keycensus.collectors import build
@@ -74,3 +75,13 @@ def test_mixed_outstation_and_tls_ports(tmp_path):
     assert d["mac_algorithms"] == ["AES-GMAC"]
     rules = Counter(f.rule_id for f in evaluate(list(rtus.values()), Policy.default()))
     assert rules == {"cleartext-protocol": 1}  # the session that skipped SA is the finding
+
+
+def test_a_live_recording(tmp_path):
+    """Recorded with tcpdump from tests/integration/dnp3sim (github.com/cB-Sigma/dnp3) on loopback."""
+    import shutil
+
+    from .integration.dnp3_check import check
+
+    shutil.copy(Path(__file__).parent / "fixtures" / "capture" / "dnp3-sav5.pcap.gz", tmp_path)
+    check(str(tmp_path))

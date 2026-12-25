@@ -134,4 +134,6 @@ def session(cs: bytes, sc: bytes) -> dict[str, Any] | None:
             facts["mac"].add(data[8])
         elif var == 11 and data:  # update key change request: method first
             facts["key_change"].add(data[0])
+    facts["mac"].discard(0)  # before the first session key change, a key status names no MAC (code 0)
+    facts["key_wrap"].discard(0)
     return facts
