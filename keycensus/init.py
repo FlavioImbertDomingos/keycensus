@@ -147,6 +147,12 @@ QUESTIONS: dict[str, SourceType] = {
             note="Reads lockfiles and SBOMs only: nothing is installed or fetched",
         ),  # fmt: skip
         SourceType(
+            "cbom",
+            "CBOMs from other tools",
+            [Question("paths", "CycloneDX CBOM files, or folders that hold them", LIST, required=True)],
+            note="Reads the files only: their certificates, keys, protocols and algorithms join the inventory",
+        ),  # fmt: skip
+        SourceType(
             "git",
             "repositories",
             [

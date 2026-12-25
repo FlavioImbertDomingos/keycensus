@@ -226,6 +226,11 @@ sources:
     paths: [/srv/git]
     # sboms: [sboms/payments-api.cdx.json]
 
+  # ---- CBOMs other tools wrote (CycloneDX 1.6 or 1.7 JSON): their certificates, keys, protocols, algorithms.
+  - name: other-scanners
+    type: cbom
+    paths: [cboms/]
+
   # ---- How commits and tags are signed, from local clones or mirrors (no network, no credentials).
   - name: repos
     type: git

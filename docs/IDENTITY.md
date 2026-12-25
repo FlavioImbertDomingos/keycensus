@@ -11,6 +11,7 @@ works out which ones are the same asset, and how assets relate to each other.
 | Matched by | Applies to | Where the value comes from |
 |---|---|---|
 | Certificate fingerprint (SHA-256 of the DER) | every certificate | files, keystores, Kubernetes, TLS, LDAPS/StartTLS, CT, AD CS, Vault PKI, Azure |
+| Public key, subject and issuer common names, and both validity dates | a certificate listed without its fingerprint, matched to one found with it | CBOMs from other tools (`cbom`): CycloneDX 1.6 has no fingerprint field and many producers leave it out |
 | Public key (SHA-256 of the SubjectPublicKeyInfo) | keys whose public half the collector can see | PEM and DER keys, JKS/PKCS#12 keystores, OpenSSH keys, hard-coded keys found by the `code` collector, Vault Transit asymmetric keys (latest version), Azure Key Vault RSA and EC keys |
 | Multi-region key id (`mrk-...`) | AWS KMS multi-region keys and their replicas | `aws-kms` |
 | Nothing: its own identity | everything else | a secret key in an HSM, a KMS key whose public part is not read |

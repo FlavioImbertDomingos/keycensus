@@ -18,7 +18,7 @@ Only sources that read local files:
 |---|---|
 | `pem` / `files` | yes |
 | `code` | yes |
-| `capture`, `dependencies` | yes (packet captures and Zeek logs; lockfiles and SBOMs) |
+| `capture`, `dependencies`, `cbom` | yes (packet captures and Zeek logs; lockfiles and SBOMs; CBOM files) |
 | `voltage` | with `file:`, not `url:` |
 | `adcs` | with `exports:` only (the `certutil -view` CSVs), no `ldap_url` |
 | `crypto-libs` | with `paths:` and `image_archives:`, not `images:` (docker may contact a registry) |

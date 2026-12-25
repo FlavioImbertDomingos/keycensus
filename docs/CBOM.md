@@ -53,7 +53,7 @@ already diffing 1.6 CBOMs.
 |---|---|
 | key | `cryptoProperties.assetType: related-crypto-material` — `type` (secret-key / private-key / public-key), `id`, `state`, `creationDate`, `updateDate` (last rotation), `expirationDate`, `size`, `securedBy.mechanism` (HSM / Software), `algorithmRef` → algorithm component (1.7: `relatedCryptographicAssets`) |
 | certificate | `assetType: certificate` — `subjectName`, `issuerName`, `notValidBefore/After`, `certificateFormat`, `signatureAlgorithmRef`, `subjectPublicKeyRef` (1.7: `relatedCryptographicAssets`) |
-| TLS / DTLS / SSH endpoint | `assetType: protocol` — `type: tls` (DTLS too, with `version` such as `DTLS 1.3`) or `ssh`, `version`, `cipherSuites[]`; as `properties`: legacy versions accepted, `keycensus:keyExchange` (the negotiated TLS 1.3 group or SSH kex), `keycensus:pqKeyExchangeSupported` (each post-quantum group the server accepts) and `keycensus:quantumClass` (`quantum-vulnerable`, `hybrid` or `quantum-safe`) |
+| protocol | `assetType: protocol` — `type: tls` (DTLS too, with `version` such as `DTLS 1.3`), `ssh`, `ike`, or `other` for every protocol CycloneDX has no type for (OpenVPN, WireGuard, OPC UA, and the plaintext ones the `capture` source reports); `version`, `cipherSuites[]`; as `properties`: `keycensus:protocol` (the exact name), legacy versions accepted, `keycensus:keyExchange` (the negotiated TLS 1.3 group or SSH kex), `keycensus:pqKeyExchangeSupported` (each post-quantum group the server accepts) and `keycensus:quantumClass` (`quantum-vulnerable`, `hybrid` or `quantum-safe`) |
 | algorithm called by code (`code` collector) | `assetType: algorithm` with `mode` (ecb, cbc, gcm ...) and every call site as `evidence.occurrences[]`: `location` (file), `line`, `additionalContext` (the API and language, and the constant or wrapper a call was read through). Properties `keycensus:occurrences`, `keycensus:repository`, `keycensus:onlyInTests`, `keycensus:confidence` (high, medium: [CODE-ANALYSIS.md](CODE-ANALYSIS.md#confidence)) |
 | crypto library in a program or image (`crypto-libs` collector) | a plain `type: library` component: `name` (OpenSSL, Go crypto/tls ...), `version`, `purl` (`pkg:generic/openssl@3.0.13`), the file as `evidence.occurrences[].location`; properties `keycensus:pqHybridKeyExchange` (default, supported, build-dependent, no, unknown) and `keycensus:endOfSupport` |
 | hard-coded private key | as a key, plus `evidence.occurrences[]` with the file and line and `keycensus:hardcoded: true` |
@@ -106,6 +106,11 @@ Anything CycloneDX has no field for is carried as `properties` with a `keycensus
 `rotationEnabled`, `exportable`, `hardwareBacked`, `fipsValidated`, `signatureHash`,
 `selfSigned`, `weakVersionsAccepted`; and your `tags:` as `tag:<key>`, including `tag:pci_scope` (`in` or
 `out`) when you tag PCI DSS scope ([PCI-SCOPE.md](PCI-SCOPE.md)).
+
+## Reading CBOMs from other tools
+
+The `cbom` source reads CycloneDX 1.6 and 1.7 CBOMs other tools wrote, and keycensus's own, into the
+inventory: see [COLLECTORS.md](COLLECTORS.md#cbom-cyclonedx-cboms-from-other-tools).
 
 ## Using it
 

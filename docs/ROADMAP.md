@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| CBOM import | integration-tested | See [Standards and interoperability](#standards-and-interoperability). |
 
 ## Now: 0.37.0, VPN tunnels and plaintext protocols in captures
 
@@ -294,7 +296,7 @@ one signed approval per write, and every step in the audit log.
 | CycloneDX 1.7, keeping 1.6 | integration-tested (0.13.0; read back by Dependency-Track 5.1.2 in CI) | `--cbom-version 1.7` output validates against the 1.7 schema; algorithm names are normalised with the CycloneDX Cryptography Registry. |
 | NIST / CISA minimum elements | planned | A mapping table from the CBOM to the minimum elements, once the guidance under EO 14412 is published. |
 | CPE 2.3 names on endpoints | implemented | Network assets carry CPE 2.3 names, as NCCoE SP 1800-38B (preliminary draft) lists them for network discovery, wherever the scan read the product: SSH banners (from the `ssh`, `network` and `capture` sources), HTTP `Server` headers (`probe_http`), F5 BIG-IP and NetScaler versions, OPC UA product URIs. Vendor and product names follow NVD; an unknown product gets none. In the CBOM as the component's `cpe` ([CBOM.md](CBOM.md#cpe-names)). Not yet: OPC UA server versions (they need a session), and matching the names against NVD in keycensus itself. |
-| CBOM import | planned | A `cbom` source reads CycloneDX 1.6 and 1.7 CBOMs made by other tools (scanners, build plugins, vendors) and merges their algorithms, keys, certificates and protocols into the inventory, with the producing tool recorded on each asset, so the policy, findings and migration plan cover them too. |
+| CBOM import | integration-tested (CBOMkit-theia) | A `cbom` source reads CycloneDX 1.6 and 1.7 CBOMs other tools wrote: certificates, keys, protocols, standalone algorithms and cryptography libraries, with the producing tool and file on each asset, graded by the same policy. Certificates without a fingerprint join the same certificate found by another source by public key, names and validity. |
 | A CWE for quantum-vulnerable algorithms | watching | NCCoE proposed "Use of a quantum-vulnerable algorithm" as a child of CWE-327. When MITRE assigns a number, the GitLab report and SARIF tags use it for the quantum rules instead of CWE-327. |
 | NCCoE SP 1800-38B final | watching | The guide is a preliminary draft (December 2023). When the final version or a later draft changes the common output format, SARIF follows it. |
 

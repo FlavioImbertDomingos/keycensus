@@ -248,17 +248,14 @@ def _cert_component(asset: CryptoAsset, sig_ref: str | None, v17: bool = False) 
     }
 
 
+# CycloneDX's protocol types; every other protocol (OpenVPN, WireGuard, OPC UA, plaintext ones) is "other",
+# with its name in the keycensus:protocol property.
+_CDX_PROTOCOLS = {"TLS": "tls", "DTLS": "tls", "SSH": "ssh", "IKEV2": "ike", "IPSEC": "ipsec", "SSTP": "sstp",
+                  "WPA": "wpa"}  # fmt: skip
+
+
 def _protocol_component(asset: CryptoAsset) -> dict:
-    pp: dict = {
-        "type": {
-            "SSH": "ssh",
-            "IKEV2": "ike",
-            "OPC UA": "other",
-            "WIREGUARD": "other",
-            "GIT SIGNING": "other",
-            "DTLS": "tls",
-        }.get((asset.protocol or "").upper(), "tls")
-    }
+    pp: dict = {"type": _CDX_PROTOCOLS.get((asset.protocol or "TLS").upper(), "other")}
     if asset.protocol_version:
         pp["version"] = asset.protocol_version.replace("DTLSv", "DTLS ").replace("TLSv", "")
     if asset.cipher_suites:
@@ -269,6 +266,7 @@ def _protocol_component(asset: CryptoAsset) -> dict:
         "name": asset.name,
         "cryptoProperties": {"assetType": "protocol", "protocolProperties": pp},
         "properties": _props(asset)
+        + [{"name": "keycensus:protocol", "value": asset.protocol or "TLS"}]
         + [{"name": "keycensus:weakVersionsAccepted", "value": v} for v in asset.weak_versions_accepted]
         + ([{"name": "keycensus:keyExchange", "value": asset.key_exchange}] if asset.key_exchange else [])
         + [

@@ -152,8 +152,10 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
 
     # Not failed probes: a configuration that leaves the groups to its TLS library (OpenVPN with no tls-groups),
     # and a protocol with no encryption at all, which the cleartext findings cover.
+    # and protocols read from another tool's CBOM without a key exchange: keycensus did not probe them.
     endpoints = [a for a in inv.assets if a.kind == KIND_PROTOCOL
-                 and not {"key_exchange_library_default", "cleartext"} & set(a.extra or {})]  # fmt: skip
+                 and not {"key_exchange_library_default", "cleartext"} & set(a.extra or {})
+                 and not (a.source_type == "cbom" and not a.key_exchange)]  # fmt: skip
     ep_class = {a.id: strength.assess(a).quantum_class for a in endpoints if a.key_exchange}
     classical_eps = [a for a in endpoints if ep_class.get(a.id) == strength.QUANTUM_VULNERABLE]
     hybrid_eps = [a for a in endpoints if ep_class.get(a.id) == strength.QUANTUM_HYBRID]

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- CBOMs from other tools: the new `cbom` source reads CycloneDX 1.6 and 1.7 CBOMs that scanners, build plugins
+  and vendors write. Certificates, keys, protocols (with the TLS groups of 1.7 as the key exchange),
+  algorithms nothing else in the CBOM uses (a code scanner's findings, with their call sites) and
+  cryptography libraries join the inventory, with the file, the tool and the bom-ref on each, and are graded
+  by the same policy. Key values are never kept. A CBOM keycensus wrote reads back with its own properties.
+- Identity: a certificate listed without its fingerprint, as most CBOMs list them, joins the same
+  certificate found by another source when the public key, subject and issuer names and both validity dates
+  match, so importing a CBOM of an estate keycensus also scans does not count its certificates twice.
+- CBOM output: protocols CycloneDX has no type for (OpenVPN, WireGuard, OPC UA, HTTP, FTP and the other
+  plaintext protocols) are written as `type: other` with their name in `keycensus:protocol`; before, they
+  were written as `tls`.
+- A new CI job builds CBOMkit-theia (PQCA) at a pinned commit, has it write a CBOM of a folder of keys and
+  certificates, and checks the import against the `files` source on the same folder.
+
 ## 0.37.0 — 2026-12-24
 
 What recorded traffic shows beyond TLS and SSH: OpenVPN and WireGuard tunnels, and servers that carry data or

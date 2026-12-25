@@ -1364,6 +1364,47 @@ it pins exact versions. In a merge request, `--fail-on-new-rule 'crypto-dependen
 one ([CI.md](CI.md)). The list is short on purpose; additions are welcome with a link to the package's release
 notes.
 
+## `cbom`: CycloneDX CBOMs from other tools
+
+```yaml
+- name: theia
+  type: cbom
+  paths: [cboms/, vendor/payments-hsm.cdx.json]   # CBOM files, or folders that hold them (*.json, *.json.gz)
+  depth: 4                                        # how far below a folder to look
+```
+
+Scanners, build plugins and vendors publish CBOMs. This source reads CycloneDX 1.6 and 1.7 JSON, so what
+another tool found goes through the same policy, findings and migration plan as what keycensus finds
+itself. In a folder, only files that declare `"bomFormat": "CycloneDX"` are read.
+
+| Component | Becomes |
+|---|---|
+| `certificate` | a certificate: subject, issuer, validity, the public key's algorithm, size and curve (from the linked public key or algorithm), the signature algorithm and its hash, and the SHA-256 of the public key when the CBOM carries it |
+| `related-crypto-material` of type private-key, public-key, secret-key or key | a key: algorithm, size, curve, dates, state, and whether an HSM holds it (`securedBy`) |
+| `protocol` | a protocol asset: version, cipher suites, and the first TLS group (CycloneDX 1.7 `tlsGroups`) as the key exchange |
+| `algorithm` that nothing else in the CBOM uses | an algorithm asset with its call sites: what a code scanner found |
+| `library` that is a cryptography library | a library asset with its version and purl |
+
+The algorithms that make up a certificate, a key or a cipher suite are graded through that asset, not on
+their own: a CBOM that lists 230 algorithms behind one OpenSSL configuration gives one protocol asset. A
+public key that only describes a certificate's subject key is part of the certificate. Other material
+(passwords, tokens, nonces, salts) and libraries that are not cryptography libraries are counted in the log
+and left out. Key values are never kept; a public key is reduced to its SHA-256.
+
+Each asset has `extra.cbom`: the file, the CBOM's serial number, the tool that wrote it
+(`metadata.tools`), the CycloneDX version, the component's `bom-ref`, and where the tool found it
+(`evidence.occurrences`, which is also the asset's location). A certificate listed without a fingerprint
+is matched to the same certificate found by another source by its public key, names and validity
+([IDENTITY.md](IDENTITY.md)), so importing a CBOM of an estate keycensus also scans does not count those
+certificates twice. A CBOM keycensus wrote reads back with its own properties: rotation, export,
+hardware, FIPS, key exchange, legacy versions accepted, and the exact protocol name.
+
+The CBOM's own `vulnerabilities` are not imported: keycensus's policy makes the findings. Tested in CI on
+the CBOM CBOMkit-theia (PQCA, pinned commit) writes for a folder of keys and certificates made with
+OpenSSL, checked against the `files` source on the same folder; and in unit tests on CBOMkit-theia output,
+on keycensus's own CBOM 1.6 and 1.7 read back field by field, and on CBOMs in the shapes the CycloneDX
+examples and cbomkit use.
+
 ## `keychain`: macOS Keychain
 
 ```yaml
