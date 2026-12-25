@@ -21,12 +21,12 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "cd92ea5fd2a211ab",
+     "content": "cf6db522d5b643ec",
      "deps": [
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "67b73def9d1acdda"
+       "sha": "1a830fbf47d9a10e"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "73ea53fefcbe9c00"
+       "sha": "9171c57180efb0c8"
       }
      ],
      "image": "03-collectors.png",
@@ -1668,13 +1668,13 @@
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
     },
     {
-     "content": "d7c2c1d51a7a585c",
+     "content": "3d084af9ec41f0d4",
      "deps": [
       {
        "file": "docs/OFFLINE.md",
        "kind": "doc",
        "section": "# Offline",
-       "sha": "75a218bfd44af1fa",
+       "sha": "8c3515063417df02",
        "upto": "## The proof"
       }
      ],
