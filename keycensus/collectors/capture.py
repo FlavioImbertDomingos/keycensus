@@ -63,7 +63,7 @@ from ..model import (
     CryptoAsset,
     utcnow,
 )
-from . import ike_probe, pcap, quic_probe, ssh_probe, tls_groups
+from . import cleartext, ike_probe, openvpn, pcap, quic_probe, ssh_probe, tls_groups
 from .base import GAP_UNAVAILABLE, Collector, gap_kind
 from .x509util import certificate_fields
 
@@ -323,7 +323,7 @@ def looks_like_tls(data: bytes) -> bool:
 class Session:
     """What one connection (or one Zeek log line) says about a server."""
 
-    protocol: str  # TLS | SSH | IKEv2 | QUIC
+    protocol: str  # TLS | SSH | IKEv2 | QUIC | DTLS | OpenVPN | WireGuard | a plaintext protocol (HTTP, FTP …)
     server: str
     port: int
     transport: str = "tcp"
@@ -346,6 +346,8 @@ class Session:
     ssh_negotiated: dict[str, str] = field(default_factory=dict)
     ike: ike_probe.Chosen | None = None
     ike_notify: dict[str, tuple[bool, bool]] = field(default_factory=dict)  # name: (client offered, server agreed)
+    wrap: str | None = None  # OpenVPN control channel protection: none | tls-auth | tls-crypt | tls-crypt-v2
+    cleartext: dict[str, Any] = field(default_factory=dict)  # plaintext protocols: credentials, upgraded …
     complete: bool = True
 
 
@@ -453,18 +455,19 @@ class _Flow:
     client: tuple[str, int]
     server: tuple[str, int]
     syn_seen: bool = False
-    kind: str | None = None  # tls | ssh | None while undecided, "" when neither
+    kind: str | None = None  # tls | ssh | openvpn | a plaintext protocol | None while undecided, "" when none
     segs: dict[bool, dict[int, bytes]] = field(default_factory=lambda: {True: {}, False: {}})
     base: dict[bool, int | None] = field(default_factory=lambda: {True: None, False: None})
     size: dict[bool, int] = field(default_factory=lambda: {True: 0, False: 0})
     ts: float = 0.0
     done: bool = False
+    limit: int = MAX_STREAM
 
     def add(self, from_client: bool, seq: int, data: bytes, syn: bool) -> None:
         if syn:
             self.base[from_client] = (seq + 1) & 0xFFFFFFFF
             return
-        if not data or self.size[from_client] >= MAX_STREAM:
+        if not data or self.size[from_client] >= self.limit:
             return
         if self.base[from_client] is None:
             self.base[from_client] = seq
@@ -512,6 +515,8 @@ def read_capture(path: Path, max_packets: int) -> tuple[list[Session], dict[str,
             if s is not None:
                 s.file = str(path)
                 sessions.append(s)
+        elif key[0] == "openvpn" and not conn["done"]:
+            sessions.append(_openvpn_session(conn, path))
     stats["sessions"] = len(sessions)
     return sessions, dict(stats)
 
@@ -540,21 +545,36 @@ def _tcp(pkt: pcap.Packet, flows: dict, sessions: list, path: Path) -> None:
                 f.client, f.server, from_client = f.server, f.client, True
         elif pkt.payload.startswith(b"SSH-"):
             f.kind = "ssh"
+        elif from_client and openvpn.wire_reset(pkt.payload[2:], pkt.ts) and _framed(pkt.payload):
+            f.kind = "openvpn"
+        elif kind := cleartext.kind(pkt.payload, from_client, f.server[1]):
+            f.kind, f.limit = kind, cleartext.LIMIT
         else:
             f.kind = ""
             f.segs = {True: {}, False: {}}
     if f.kind == "":
         return
     f.add(from_client, pkt.seq, pkt.payload, syn)
-    if f.kind and pkt.payload and not from_client:
+    if f.kind in ("tls", "ssh") and pkt.payload and not from_client:
         _finish(f, sessions, path, final=False)
     if pkt.flags & (pcap.FIN | pcap.RST) and f.kind and not f.done:
         _finish(f, sessions, path, final=True)
 
 
+def _framed(data: bytes) -> bool:
+    """OpenVPN over TCP: each packet behind a two-byte length."""
+    return len(data) >= 16 and int.from_bytes(data[:2], "big") <= len(data) - 2
+
+
 def _finish(f: _Flow, sessions: list, path: Path, final: bool) -> None:
     cs, sc = f.stream(True), f.stream(False)
-    s = _tls_session(cs, sc) if f.kind == "tls" else _ssh_session(cs, sc)
+    if f.kind == "openvpn":
+        s = _openvpn_tcp(cs, sc, f.ts, path)
+    elif f.kind not in ("tls", "ssh"):
+        got = cleartext.classify(f.kind, cs, sc)
+        s = Session(got[0], "", 0, cleartext=got[1]) if got else None
+    else:
+        s = _tls_session(cs, sc) if f.kind == "tls" else _ssh_session(cs, sc)
     if s is None or (not s.complete and not final):
         if final:
             f.done, f.segs = True, {True: {}, False: {}}
@@ -566,6 +586,19 @@ def _finish(f: _Flow, sessions: list, path: Path, final: bool) -> None:
 
 def _udp(pkt: pcap.Packet, state: dict, sessions: list, path: Path) -> None:
     data = pkt.payload
+    if (
+        ("openvpn", (pkt.src, pkt.sport), (pkt.dst, pkt.dport)) in state
+        or ("openvpn", (pkt.dst, pkt.dport), (pkt.src, pkt.sport)) in state
+        or openvpn.wire_reset(data, pkt.ts)
+    ):
+        _openvpn(pkt, data, state)
+        return
+    if len(data) in (148, 92) and data[0] in (1, 2) and data[1:4] == b"\0\0\0":
+        _wireguard(pkt, data, state, sessions, path)
+        return
+    if 161 in (pkt.sport, pkt.dport) or 162 in (pkt.sport, pkt.dport):
+        _snmp(pkt, data, sessions, path)
+        return
     if 500 in (pkt.sport, pkt.dport) or 4500 in (pkt.sport, pkt.dport):
         if 4500 in (pkt.sport, pkt.dport):
             if data[:4] != b"\x00\x00\x00\x00":
@@ -578,6 +611,85 @@ def _udp(pkt: pcap.Packet, state: dict, sessions: list, path: Path) -> None:
         return
     if len(data) >= 1200 or (data and data[0] & 0xC0 == 0xC0):
         _quic(pkt, data, state, sessions, path)
+
+
+# ---------------------------------------------------------------- VPN tunnels and plaintext protocols over UDP
+def _openvpn(pkt: pcap.Packet, data: bytes, state: dict) -> None:
+    a, b = (pkt.src, pkt.sport), (pkt.dst, pkt.dport)
+    conn = state.get(("openvpn", a, b)) or state.get(("openvpn", b, a))
+    if conn is None:
+        wrap = openvpn.wire_reset(data, pkt.ts)
+        if wrap is None:
+            return
+        conn = {"client": a, "server": b, "wrap": wrap, "ts": pkt.ts, "done": False, "transport": "udp",
+                "control": {a: {}, b: {}}}  # fmt: skip
+        state[("openvpn", a, b)] = conn
+    got = openvpn.control_payload(data, *conn["wrap"])
+    if got and sum(len(v) for v in conn["control"][a].values()) < MAX_STREAM:
+        conn["control"][a].setdefault(got[0], got[1])
+
+
+def _openvpn_session(conn: dict, path: Path) -> Session:
+    """One OpenVPN connection: its control channel protection, and the TLS handshake when it is readable."""
+    cs, sc = (b"".join(c[k] for k in sorted(c)) for c in (conn["control"][conn["client"]],
+                                                           conn["control"][conn["server"]]))  # fmt: skip
+    s = (_tls_session(cs, sc) if cs or sc else None) or Session("OpenVPN", "", 0)
+    s.protocol, s.wrap, s.transport = "OpenVPN", conn["wrap"][0], conn["transport"]
+    s.server, s.port = conn["server"]
+    s.client, s.ts, s.file = conn["client"][0], conn["ts"], str(path)
+    conn["done"] = True
+    return s
+
+
+def _openvpn_tcp(cs: bytes, sc: bytes, ts: float, path: Path) -> Session | None:
+    def packets(stream: bytes) -> list[bytes]:
+        out, at = [], 0
+        while at + 2 <= len(stream):
+            n = int.from_bytes(stream[at : at + 2], "big")
+            if at + 2 + n > len(stream):
+                break
+            out.append(stream[at + 2 : at + 2 + n])
+            at += 2 + n
+        return out
+
+    cp, sp = packets(cs), packets(sc)
+    wrap = openvpn.wire_reset(cp[0], ts) if cp else None
+    if not wrap:
+        return None
+    control: dict[bool, dict[int, bytes]] = {True: {}, False: {}}
+    for side, pkts in ((True, cp), (False, sp)):
+        for p in pkts:
+            got = openvpn.control_payload(p, *wrap)
+            if got:
+                control[side].setdefault(got[0], got[1])
+    conn = {"client": ("c", 0), "server": ("", 0), "wrap": wrap, "ts": ts, "transport": "tcp",
+            "control": {("c", 0): control[True], ("", 0): control[False]}}  # fmt: skip
+    return _openvpn_session(conn, path)
+
+
+def _wireguard(pkt: pcap.Packet, data: bytes, state: dict, sessions: list, path: Path) -> None:
+    """A WireGuard handshake: an initiation (type 1, 148 bytes), then a response (type 2, 92 bytes) that names
+    the initiator's sender index. The responder is the endpoint recorded."""
+    if data[0] == 1:
+        state[("wg", data[4:8], (pkt.src, pkt.sport))] = pkt.ts
+        return
+    ts = state.pop(("wg", data[8:12], (pkt.dst, pkt.dport)), None)
+    if ts is None:
+        return
+    sessions.append(Session("WireGuard", pkt.src, pkt.sport, transport="udp", client=pkt.dst, ts=ts,
+                            file=str(path), group="x25519"))  # fmt: skip
+
+
+def _snmp(pkt: pcap.Packet, data: bytes, sessions: list, path: Path) -> None:
+    version = cleartext.snmp_version(data)
+    if version is None:
+        return
+    to_agent = pkt.dport in (161, 162)  # a request to an agent, or a trap to a manager
+    server, port, client = (pkt.dst, pkt.dport, pkt.src) if to_agent else (pkt.src, pkt.sport, pkt.dst)
+    if not to_agent:
+        return  # the request already counted this exchange
+    sessions.append(Session("SNMP", server, port, transport="udp", client=client, ts=pkt.ts, file=str(path),
+                            version=version, cleartext={"credentials": True}))  # fmt: skip
 
 
 def _dtls_client_hello(body: bytes) -> ClientHello:
@@ -1065,8 +1177,53 @@ class CaptureCollector(Collector):
         version = (
             max(versions, key=lambda v: VERSION_ORDER.index(v) if v in VERSION_ORDER else -1) if versions else None
         )
-        common = dict(kind=KIND_PROTOCOL, name=where if proto in ("QUIC", "IKEv2", "DTLS") else ep, native_id=where,
+        named_by_where = ("QUIC", "IKEv2", "DTLS", "OpenVPN", "WireGuard", "SNMP")
+        common = dict(kind=KIND_PROTOCOL, name=where if proto in named_by_where else ep, native_id=where,
                       state=STATE_ACTIVE, location=where, key_exchange=kex)  # fmt: skip
+        if proto == "WireGuard":
+            capture["handshakes"] = capture.pop("sessions")
+            capture["peers"] = capture.pop("clients")
+            for k in ("versions", "cipher_suites", "key_exchange", "server_names", "incomplete_handshakes",
+                      "hello_retry_requests"):  # fmt: skip
+                capture.pop(k, None)
+            info["transport"] = "udp"
+            info["note"] = ("WireGuard handshakes seen on the wire. Whether the peers also use a PresharedKey is "
+                            "not visible in traffic: check the configuration files.")  # fmt: skip
+            return self.asset(protocol="WireGuard", protocol_version="1", cipher_suites=["ChaCha20-Poly1305"],
+                              extra=info, **common)  # fmt: skip
+        if proto == "OpenVPN":
+            wraps = Counter(s.wrap or "none" for s in ss)
+            hidden = sum(n for w, n in wraps.items() if w in ("tls-crypt", "tls-crypt-v2"))
+            info["transport"] = ss[0].transport
+            info["openvpn"] = {
+                "control_channel": dict(wraps.most_common()),
+                "weak_settings": [f"{v} negotiated" for v in sorted(versions) if v in WEAK_VERSIONS],
+            }
+            if hidden:
+                info["note"] = (f"{hidden} of {len(ss)} sessions wrap the control channel with tls-crypt or "
+                                "tls-crypt-v2, which hides their TLS handshake: read the key exchange from the "
+                                "configuration (the files source) instead.")  # fmt: skip
+            return self.asset(protocol="OpenVPN", protocol_version="2", cipher_suites=sorted(ciphers), extra=info,
+                              **common)  # fmt: skip
+        if ss[0].cleartext or proto in ("HTTP", "FTP", "SMTP", "Telnet", "LDAP", "SNMP", "Modbus/TCP"):
+            facts = Counter(k for s in ss for k, v in s.cleartext.items() if v is True)
+            upgraded = facts["upgraded"]
+            exempt = sum(1 for s in ss if not s.cleartext.get("credentials")
+                         and (s.cleartext.get("redirect_to_https") or s.cleartext.get("pki")))  # fmt: skip
+            info["cleartext"] = {
+                "sessions_in_clear": len(ss) - upgraded - exempt,
+                "sessions_with_credentials": facts["credentials"],
+                "sessions_upgraded_to_tls": upgraded,
+            }
+            for key, label in (("redirect_to_https", "redirects_to_https"), ("pki", "pki_downloads"),
+                               ("mail_in_clear", "mail_in_clear"), ("writes", "sessions_with_writes")):  # fmt: skip
+                if facts[key]:
+                    info["cleartext"][label] = facts[key]
+            for k in ("cipher_suites", "key_exchange", "server_names", "incomplete_handshakes", "hello_retry_requests"):
+                capture.pop(k, None)
+            if proto == "SNMP":
+                info["transport"] = "udp"
+            return self.asset(protocol=proto, protocol_version=version, extra=info, **common)
         if proto in ("TLS", "DTLS"):
             v13 = "DTLSv1.3" if proto == "DTLS" else "TLSv1.3"
             info["client_offered_tls13"] = any(v13 in s.client_versions for s in hellos) or (

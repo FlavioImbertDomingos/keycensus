@@ -17,7 +17,10 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Feature | Status | Notes |
+|---|---|---|
+| WireGuard and OpenVPN handshakes in captures | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
+| Cleartext protocols in captures | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 
 ## Now: 0.36.0, DTLS, OpenVPN configurations and IKEv2 post-quantum extensions
 
@@ -239,8 +242,8 @@ These rows close that gap, most useful first.
 | WireGuard | implemented | The `files` source reads `wg*.conf` and `wireguard/*.conf`: one protocol asset per tunnel with its peers and whether each has a preshared key, and the interface's private key; every tunnel gets `quantum-vulnerable-key-exchange`, with advice that depends on the preshared keys. Not yet: `wg show` on a running host, NetworkManager and systemd-networkd files. |
 | OpenVPN configurations | integration-tested (OpenVPN 2.6.19) | The `files` source reads `*.ovpn` and `openvpn/*.conf`: one protocol asset per configuration with its data channel ciphers, TLS groups and minimum version, compression and control channel protection; the inline certificates and key; and each `tls-auth`, `tls-crypt`, `tls-crypt-v2` or static key, by digest only. `quantum-vulnerable-key-exchange` when `tls-groups` is classical, `openvpn-weak-setting` for BF-CBC, MD5, TLS 1.0/1.1, compression or static-key mode. |
 | IKEv2 post-quantum extensions | implemented | `ike-pq-extensions-missing` (info) when a gateway does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which carry ML-KEM key shares and ML-DSA signatures; from the `ike` probe, and from captures where the client offered them. |
-| WireGuard and OpenVPN handshakes in captures | planned | The `capture` source counts WireGuard handshakes (UDP, message types 1 and 2) and OpenVPN control channel packets per server, with whether `tls-auth` or `tls-crypt` hides the TLS inside, so tunnels nobody wrote down show up next to the configured ones. |
-| Cleartext protocols in captures | planned | The `capture` source reports servers seen speaking a protocol with no encryption where an encrypted form exists (HTTP, LDAP without StartTLS, Telnet, FTP, SMTP without STARTTLS, SNMP v1/v2c, Modbus/TCP), with session and client counts and no payloads stored. |
+| WireGuard and OpenVPN handshakes in captures | integration-tested (OpenVPN 2.6, wireguard-go) | The `capture` source recognises OpenVPN (UDP and TCP, on any port) and WireGuard handshakes: one asset per server with the sessions per control channel protection (`none`, `tls-auth`, `tls-crypt`, `tls-crypt-v2`), and the TLS handshake inside OpenVPN read when it is not encrypted, so the key exchange rules apply. Tunnels nobody wrote down show up next to the configured ones. |
+| Cleartext protocols in captures | integration-tested (http.server and net-snmp live; FTP, SMTP, Telnet, LDAP and Modbus servers recorded) | The `capture` source reports servers seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS (`cleartext-protocol`), and credentials sent in the clear (`cleartext-credentials`), with session counts only. Sessions upgraded with STARTTLS, HTTP redirects to HTTPS and CRL or OCSP downloads are not counted. |
 | DNP3 Secure Authentication and Modbus/TCP Security | planned | Listed from configuration and an asset list rather than probed, because probing control systems is unsafe: DNP3 SAv5 and SAv6 key-change methods and Modbus/TCP Security (TLS on port 802) recorded with their keys and certificates, and plain DNP3 or Modbus on a scanned network marked as unprotected. |
 | Traffic captures (passive discovery) | integration-tested (tcpdump, OpenSSH, Zeek 9.0) | A `capture` source reads pcap and pcapng files and Zeek `ssl.log`, `ssh.log`, `x509.log` and `quic.log`, and records the TLS, SSH, IKEv2 and QUIC versions, key exchange groups, cipher suites, signature algorithms and certificates seen, per server, without sending anything, with how many clients offered a post-quantum group the server turned down. Tested on traffic recorded in CI with tcpdump, and on Zeek's logs of it, as NCCoE SP 1800-38B (preliminary draft) tests C.1 and C.2 do with replayed captures. Not yet: a large real capture. |
 

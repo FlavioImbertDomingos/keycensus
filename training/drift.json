@@ -26,7 +26,7 @@
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "21ab94f245fb7090"
+       "sha": "67b73def9d1acdda"
       }
      ],
      "image": "04-map3d.png",
@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "a2f32bc8fdf71bf0"
+       "sha": "73ea53fefcbe9c00"
       }
      ],
      "image": "03-collectors.png",
@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "b0452bb42bf31be6"
+       "sha": "19b3b19fec74a838"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "dbf399c59e0ffba6"
+       "sha": "23818a0f9d944410"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "255b2589b72f3419"
+       "sha": "0155d8ee9bf975c9"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "1328b2fd03f2a271"
+       "sha": "05b7e9f850cb954e"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "62354f9aed1a38ac"
+       "sha": "412d03d0ec802d57"
       }
      ],
      "image": "10-asof.png",
@@ -2406,13 +2406,13 @@
      "text": "The other network sources ask each server what it offers. The capture source sends nothing. It reads what clients and servers actually negotiated, from a tcpdump file, a SPAN port or a cloud traffic mirror, or from the logs a Zeek sensor already writes. From a capture it reads each TLS handshake, both sides of each SSH key exchange, IKE on the VPN ports, and the first packets of HTTP/3, whose keys are public."
     },
     {
-     "content": "be823eaee14afd29",
+     "content": "c0fe0c203019984b",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "One `protocol` asset per server address",
-       "sha": "c08bd5cf6cfdb274",
+       "sha": "702ffbef9aef569d",
        "upto": "Certificates from TLS 1.2"
       }
      ],

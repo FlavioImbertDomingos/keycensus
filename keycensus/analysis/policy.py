@@ -1075,6 +1075,61 @@ def rule_ldap_cleartext(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"])  # fmt: skip
 
 
+# What to move each plaintext protocol to, for cleartext-protocol and cleartext-credentials.
+CLEARTEXT_FIX = {
+    "HTTP": "Serve it over HTTPS only: redirect port 80 to HTTPS, and send Strict-Transport-Security so browsers "
+            "stop trying HTTP. Certificate revocation lists and OCSP over HTTP are signed and are not counted.",
+    "FTP": "Move to SFTP (over SSH) or require FTPS (`AUTH TLS` before `USER`; in vsftpd `force_local_logins_ssl` "
+           "and `force_local_data_ssl`).",
+    "SMTP": "Require STARTTLS before AUTH and MAIL on submission (or use port 465 with implicit TLS), and between "
+            "mail servers publish MTA-STS or DANE so senders insist on it.",
+    "Telnet": "Turn Telnet off and use SSH. On network devices, `transport input ssh` (or the vendor's equivalent).",
+    "LDAP": "Require TLS: LDAPS on 636, or StartTLS before any bind (Active Directory: LDAP signing and channel "
+            "binding; OpenLDAP: `olcSecurity: tls=1`).",
+    "SNMP": "Move to SNMPv3 with authPriv (SHA-2 and AES), remove the v1/v2c communities, and allow SNMP only from "
+            "the management network.",
+    "Modbus/TCP": "Modbus/TCP has no security of its own: use Modbus/TCP Security (TLS on port 802) where the "
+                  "devices support it, otherwise keep Modbus on a segmented control network behind a conduit "
+                  "(IEC 62443-3-3) and allow only the engineering stations that need it.",
+}  # fmt: skip
+
+
+def rule_cleartext(p: Policy, a: CryptoAsset):
+    """Servers seen in recorded traffic speaking a protocol with no encryption, and credentials sent in clear."""
+    info = (a.extra or {}).get("cleartext")
+    if a.kind != KIND_PROTOCOL or not info:
+        return
+    proto = a.protocol or "?"
+    fix = CLEARTEXT_FIX.get(proto, "Move it to the protocol's TLS form, or to a protocol that encrypts.")
+    shown = "SNMP " + a.protocol_version if proto == "SNMP" and a.protocol_version else proto
+    creds = info.get("sessions_with_credentials") or 0
+    if creds:
+        what = {"SNMP": "community strings", "HTTP": "Basic or Bearer credentials", "Telnet": "a login and "
+                "password"}.get(proto, "user names and passwords")  # fmt: skip
+        yield _f(p, "cleartext-credentials", a, f"{shown} credentials sent in the clear to {a.name}",
+                 f"{creds} {_plural(creds, 'session')} to {a.name} carried {what} without encryption. Anyone on "
+                 "the path, or with a copy of the traffic, can read and reuse them. keycensus counts these "
+                 "sessions and keeps none of what was sent.",
+                 fix + " Then change the credentials that crossed in the clear.",
+                 ["PCI-DSS-4.0:8.3.2", "PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:2.2.7"])  # fmt: skip
+    plain = info.get("sessions_in_clear") or 0
+    if plain:
+        extra = ""
+        if info.get("sessions_upgraded_to_tls"):
+            extra = f" {info['sessions_upgraded_to_tls']} other sessions moved to TLS first, so the server offers it."
+        if info.get("sessions_with_writes"):
+            extra += f" {info['sessions_with_writes']} of them wrote to the device."
+        yield _f(p, "cleartext-protocol", a, f"{shown} with no encryption on {a.name}",
+                 f"{plain} {_plural(plain, 'session')} to {a.name} used {shown} without TLS.{extra}",
+                 fix, ["PCI-DSS-4.0:4.2.1", "NIST-SP-800-52"] + (["IEC-62443-3-3", "NIST-SP-800-82"]
+                                                                 if proto == "Modbus/TCP" else []),
+                 default_sev="medium")  # fmt: skip
+
+
+def _plural(n: int, word: str) -> str:
+    return word if n == 1 else word + "s"
+
+
 def rule_key_reuse_on_renewal(p: Policy, a: CryptoAsset):
     cm = (a.extra or {}).get("cert_manager") or {}
     if a.kind == KIND_CERTIFICATE and cm.get("rotation_policy") == "Never":
@@ -1292,6 +1347,7 @@ RULES: dict[str, Rule] = {
     "ike": rule_ike,  # emits ike-weak-algorithm
     "ike-pq-extensions-missing": rule_ike_pq_extensions,
     "openvpn-weak-setting": rule_openvpn,
+    "cleartext": rule_cleartext,  # emits cleartext-protocol / cleartext-credentials
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned

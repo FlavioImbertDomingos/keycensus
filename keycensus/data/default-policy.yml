@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.26"         # bump on every change; every scan and finding records it
+version: "2026.12.27"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -122,6 +122,8 @@ rules:
   crypto-dependency-quantum-vulnerable: {enabled: true, severity: info}  # dependencies: classical public-key only
   ct-unexpected-issuer:      {enabled: true, severity: high}     # CT: a public certificate from a CA you did not list
   ldap-cleartext:            {enabled: true, severity: medium}   # network: LDAP on 389 that refuses StartTLS
+  cleartext-protocol:        {enabled: true, severity: medium}   # capture: HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c, Modbus with no TLS
+  cleartext-credentials:     {enabled: true, severity: high}     # capture: passwords, tokens or communities sent in the clear
   key-reuse-on-renewal:      {enabled: true, severity: low}      # cert-manager rotationPolicy: Never
   private-key-copied:        {enabled: true, severity: medium}   # one private key in several places
   private-key-world-readable: {enabled: true, severity: high}    # key file every account on the host can read

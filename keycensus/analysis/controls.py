@@ -58,6 +58,11 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Retirement or replacement of weakened or compromised keys",
         "why": "Deprecated algorithms (3DES, SHA-1, RSA-1024) must be retired.",
     },
+    "PCI-DSS-4.0:2.2.7": {
+        "framework": "PCI DSS v4.0.1",
+        "title": "All non-console administrative access is encrypted using strong cryptography",
+        "why": "Telnet, FTP or an HTTP admin page sends the administrator's login in the clear.",
+    },
     "PCI-DSS-4.0:4.2.1": {
         "framework": "PCI DSS v4.0.1",
         "title": "Strong cryptography and protocols protect PAN in transit",
@@ -93,6 +98,11 @@ CONTROLS: dict[str, dict[str, str]] = {
         "framework": "NIST SP 800-57 Part 1 Rev. 5",
         "title": "Recommendation for Key Management -- cryptoperiods and security strengths",
         "why": "Defines how long keys should live and how strong they must be.",
+    },
+    "NIST-SP-800-52": {
+        "framework": "NIST SP 800-52 Rev. 2",
+        "title": "Guidelines for the selection, configuration and use of TLS implementations",
+        "why": "Services that carry sensitive data or credentials are expected to use TLS 1.2 or 1.3.",
     },
     "NIST-SP-800-131A": {
         "framework": "NIST SP 800-131A Rev. 2",

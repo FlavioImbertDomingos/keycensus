@@ -980,7 +980,8 @@ how many already offer a post-quantum group, and how many servers turn them down
 Zeek logs are read in TSV or JSON, rotated and gzipped (`ssl.2026-12-24-09-00-00.log.gz`) included.
 Detection in a pcap is by content, not port: TLS on 8443 or SSH on 2222 is found like any other.
 
-One `protocol` asset per server address and port (protocol `TLS`, `DTLS`, `SSH`, `IKEv2` or `QUIC`), with
+One `protocol` asset per server address and port (protocol `TLS`, `DTLS`, `SSH`, `IKEv2`, `QUIC`, `OpenVPN`
+or `WireGuard`, or a plaintext protocol: see below), with
 `extra.capture`: the number of sessions and of distinct clients, first and last seen, and counts of the
 versions, cipher suites and key exchanges negotiated. `key_exchange` is the classical group if any session
 used one, so one classical session is enough for `quantum-vulnerable-key-exchange`; the groups negotiated are
@@ -997,11 +998,53 @@ apply as they do to probed endpoints: `tls-weak-protocol`, `tls-weak-cipher`, `t
 `tls13-not-offered` (only when a client offered TLS 1.3 and got 1.2), `ssh-weak-algorithm`,
 `ike-weak-algorithm`, `quic-key-exchange-differs`.
 
+### VPN tunnels on the wire
+
+OpenVPN is recognised by its first packet, on any port, over UDP and TCP, whatever protects its control
+channel. Each server is a `protocol` asset (protocol `OpenVPN`, `host:port/udp`, or `host:port` over TCP) with
+`extra.openvpn.control_channel`, the number of sessions per protection (`none`, `tls-auth`, `tls-crypt`,
+`tls-crypt-v2`). Without protection or with `tls-auth`, the TLS handshake inside the control channel is in the
+clear: it is read like any other, so the asset gets the version, cipher suite and key exchange group, and the
+key exchange rules apply with OpenVPN's own advice (X25519MLKEM768 in `tls-groups`). `tls-crypt` and
+`tls-crypt-v2` encrypt the handshake; the asset then says so in `extra.note`, and the key exchange is read
+from the configuration by the `files` source instead.
+
+WireGuard is recognised by its handshake: an initiation (148 bytes) and the response (92 bytes) that names
+it. The peer that answered is the asset (protocol `WireGuard`, `key_exchange: x25519`), with the number of
+`handshakes` and `peers`, and gets `quantum-vulnerable-key-exchange`. Whether the peers use a
+`PresharedKey` is not visible in traffic, so the advice covers both cases. Together with the `files`
+source, this shows the tunnels nobody wrote down next to the ones in configuration files.
+
+### Protocols with no encryption
+
+The same captures show servers that carry data or logins with no encryption at all. The protocols
+recognised, by content (LDAP on 389 and 3268, Modbus on 502, SNMP on 161 and 162):
+
+| Protocol | In the clear | Not counted |
+|---|---|---|
+| HTTP | Any request; `Authorization: Basic` or `Bearer` counts as credentials | A redirect to HTTPS; a CRL, certificate or OCSP download (signed content) |
+| FTP | Sessions, and `PASS` before `AUTH TLS` | Sessions that send `AUTH TLS` first |
+| SMTP | Sessions, `AUTH` and `MAIL` before `STARTTLS` | Sessions that send `STARTTLS` first |
+| Telnet | Every session; a login prompt counts as credentials | |
+| LDAP | Operations, and a simple bind with a password | Sessions that start with StartTLS |
+| SNMP v1, v2c | Every request: the community string is the credential | SNMPv3 |
+| Modbus/TCP | Every session, and which ones wrote to the device | |
+
+Each server is a `protocol` asset with `extra.cleartext`: `sessions_in_clear`,
+`sessions_with_credentials`, `sessions_upgraded_to_tls`, and where they apply `redirects_to_https`,
+`pki_downloads`, `mail_in_clear` and `sessions_with_writes`. `cleartext-protocol` (medium) names the
+protocol to move to; `cleartext-credentials` (high) adds that the credentials that crossed should be
+changed. Only counts are kept: no request, user name, password or community string. These assets are not
+counted among endpoints whose key exchange could not be probed.
+
 Client addresses are counted, never stored, and nothing beyond QUIC Initial packets is decrypted (their keys
 are public by design). A capture that starts mid-connection still works: the side that sends the ClientHello
 is the client. Fragmented IP packets and connections whose first segments are missing are skipped. The
 source runs offline. Tested in CI on traffic recorded with tcpdump from OpenSSL, OpenSSH and aioquic, and on
-the logs Zeek 9.0 writes from the same capture.
+the logs Zeek 9.0 writes from the same capture; and on OpenVPN 2.6 (no protection, `tls-crypt`, TCP),
+wireguard-go, an HTTP login and an SNMP v2c request recorded live between two network namespaces. The unit
+tests replay recordings of OpenVPN with `tls-auth` (SHA-1 and SHA-256) and `tls-crypt-v2`, and of real FTP,
+SMTP, Telnet, LDAP and Modbus servers.
 
 ## `kubernetes` — secrets and cert-manager
 

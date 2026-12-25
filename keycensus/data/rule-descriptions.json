@@ -34,6 +34,16 @@
   "markdown": "a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA ([CHROME-P256.md](CHROME-P256.md))",
   "text": "a certificate whose chain includes a publicly trusted P-256 CA key, or a publicly trusted P-256 CA certificate in a file, store or secret. The title names each client that rejects it and when: Windows (P-256 roots, 2027-02-23), Chrome, Edge and WebView2, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA (CHROME-P256.md)"
  },
+ "cleartext-credentials": {
+  "default": "high",
+  "markdown": "`capture` source: passwords, HTTP Basic or Bearer credentials, or SNMP community strings sent to a server in the clear; only the number of sessions is kept",
+  "text": "capture source: passwords, HTTP Basic or Bearer credentials, or SNMP community strings sent to a server in the clear; only the number of sessions is kept"
+ },
+ "cleartext-protocol": {
+  "default": "medium",
+  "markdown": "`capture` source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS; sessions that moved to TLS (STARTTLS, `AUTH TLS`, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted",
+  "text": "capture source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS; sessions that moved to TLS (STARTTLS, AUTH TLS, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted"
+ },
  "cnsa-not-compliant": {
   "default": "medium (low for CNSA 1.0), high after the category's date",
   "markdown": "off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20))",
