@@ -2654,7 +2654,69 @@
     }
    ],
    "title": "KeyCensus training 21: What's new in 0.38.0"
+  },
+  "22": {
+   "segments": [
+    {
+     "content": "1728c25af3a30a4e",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.39.0. DNP3 is the protocol most North American utilities use to reach their substations. KeyCensus now reads it from recorded traffic, and tells you which outstations are protected by Secure Authentication, and how well."
+    },
+    {
+     "content": "9a1469befdcf562b",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.39.0 ",
+       "sha": "5ee072fc456d3aaa"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. Everything in it comes from the capture source, which reads packet captures and never sends a packet."
+    },
+    {
+     "content": "c00c4ca1eac1fbf1",
+     "deps": [],
+     "image": "03-passive.png",
+     "text": "Control systems can misbehave when they are scanned, so KeyCensus never sends anything to a DNP3 outstation. It reads the traffic you already record, from a span port or a network tap."
+    },
+    {
+     "content": "155216c70209fd4e",
+     "deps": [
+      {
+       "file": "docs/OT.md",
+       "kind": "doc",
+       "section": "## DNP3 and Modbus, from recorded traffic",
+       "sha": "777f3b012ffb2195",
+       "upto": "An outstation seen without"
+      }
+     ],
+     "image": "04-dnp3.png",
+     "text": "DNP3 has no encryption of its own. Secure Authentication version 5 challenges critical requests with a MAC, and its messages travel in the clear. So a capture shows, for each outstation, whether sessions were authenticated, the MAC algorithm, the key wrap algorithm, the update key change method, and whether masters used aggressive mode."
+    },
+    {
+     "content": "89c23fd9a5ee069a",
+     "deps": [],
+     "image": "05-findings.png",
+     "text": "An outstation reached without Secure Authentication gets a medium finding, and the sessions that operated it are counted. One that relies on SHA-1 gets a finding of its own. TLS on the Modbus Security and DNP3 over TLS ports is named, and graded like any other T L S."
+    },
+    {
+     "content": "429c02103008be00",
+     "deps": [],
+     "image": "06-tested.png",
+     "text": "In CI, three outstations and a master run on an open-source DNP3 stack with Secure Authentication: one without it, one with HMAC SHA 256, and one with HMAC SHA 1 in aggressive mode. The capture is read back, and each must come out as configured."
+    },
+    {
+     "content": "60a658d2cc6f7eb3",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "Point a capture source at the recordings from your control network, and read O T dot M D for what is covered and what is not yet. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 22: What's new in 0.39.0"
   }
  },
- "recorded_with": "0.38.0"
+ "recorded_with": "0.39.0"
 }
