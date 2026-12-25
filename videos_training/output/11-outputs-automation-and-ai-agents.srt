@@ -259,182 +259,182 @@ calls the pqc plan tool, and answers from the inventory itself,
 not from a pasted report.
 
 66
-00:04:11,305 --> 00:04:15,801
+00:04:11,305 --> 00:04:15,661
 The tools cover a summary, search, one asset in full, findings,
 
 67
-00:04:15,801 --> 00:04:21,724
+00:04:15,661 --> 00:04:21,399
 a rule's explanation, coverage, the post-quantum plan, changes since the last scan,
 
 68
-00:04:21,724 --> 00:04:22,509
+00:04:21,399 --> 00:04:22,159
 and triage.
 
 69
-00:04:22,509 --> 00:04:28,290
+00:04:22,159 --> 00:04:27,759
 Each is read-only, and results are capped so one question cannot flood the model.
 
 70
-00:04:28,290 --> 00:04:33,999
+00:04:27,759 --> 00:04:33,290
 One more tool, propose action, appears only when you start the server with allow
 
 71
-00:04:33,999 --> 00:04:34,713
+00:04:33,290 --> 00:04:33,981
 proposals;
 
 72
-00:04:34,713 --> 00:04:36,568
+00:04:33,981 --> 00:04:35,779
 the next screens cover it.
 
 73
-00:04:37,568 --> 00:04:39,800
+00:04:36,779 --> 00:04:39,173
 The security design is the point.
 
 74
-00:04:39,800 --> 00:04:43,586
+00:04:39,173 --> 00:04:43,236
 No tool scans, connects to a key store or writes a file;
 
 75
-00:04:43,586 --> 00:04:45,682
+00:04:43,236 --> 00:04:45,485
 the server reads one JSON file.
 
 76
-00:04:45,682 --> 00:04:48,116
+00:04:45,485 --> 00:04:48,097
 The inventory holds no key material.
 
 77
-00:04:48,116 --> 00:04:52,984
+00:04:48,097 --> 00:04:53,321
 Text from scanned systems, such as a certificate subject or a key label,
 
 78
-00:04:52,984 --> 00:04:57,785
+00:04:53,321 --> 00:04:58,472
 is treated as untrusted, because whoever controls that system wrote it.
 
 79
-00:04:57,785 --> 00:05:03,464
-Such text can at worst mislead an answer, or queue a request that a person declines.
+00:04:58,472 --> 00:05:01,447
+Such text can at worst mislead an answer,
 
 80
-00:05:03,464 --> 00:05:07,251
-Paths can be redacted before anything reaches the model,
+00:05:01,447 --> 00:05:04,857
+or ask for a proposal that a person never runs.
 
 81
-00:05:07,251 --> 00:05:11,375
-and every question can be logged in a hash-chained audit log.
+00:05:04,857 --> 00:05:08,920
+Paths can be redacted before anything reaches the model,
 
 82
-00:05:11,375 --> 00:05:15,973
-Findings still come from the policy engine, the same way every time,
+00:05:08,920 --> 00:05:13,345
+and every question can be logged in a hash-chained audit log.
 
 83
-00:05:15,973 --> 00:05:17,460
-so they stay evidence.
+00:05:13,345 --> 00:05:18,279
+Findings still come from the policy engine, the same way every time,
 
 84
-00:05:18,460 --> 00:05:21,639
-A few findings have a fix that is one safe call:
+00:05:18,279 --> 00:05:19,875
+so they stay evidence.
 
 85
-00:05:21,639 --> 00:05:26,938
-turning on rotation of a KMS key, or asking cert-manager to renew a certificate.
+00:05:20,875 --> 00:05:26,016
+KeyCensus is read-only toward everything it scans, and it never makes a change.
 
 86
-00:05:26,938 --> 00:05:30,051
-KeyCensus can make those calls, in three steps.
+00:05:26,016 --> 00:05:29,009
+A few findings have a fix that is one command:
 
 87
-00:05:30,051 --> 00:05:33,495
-An agent or a person proposes the fix for a finding,
+00:05:29,009 --> 00:05:34,215
+turning on rotation of a KMS key, or asking cert-manager to renew a certificate.
 
 88
-00:05:33,495 --> 00:05:38,926
-and KeyCensus picks the action and its target from the inventory, never from text.
+00:05:34,215 --> 00:05:37,598
+KeyCensus can write that command down as a proposal.
 
 89
-00:05:38,926 --> 00:05:43,496
-A person approves it by signing the exact request with their own key,
+00:05:37,598 --> 00:05:40,136
+An agent or a person names the finding,
 
 90
-00:05:43,496 --> 00:05:45,483
-which the agent does not have.
+00:05:40,136 --> 00:05:45,276
+and KeyCensus picks the fix and its target from the inventory, never from text.
 
 91
-00:05:45,483 --> 00:05:50,516
-Then the run checks the signature, the allow-list, the scope and the expiry,
+00:05:45,276 --> 00:05:49,636
+A person reads the proposal and runs it with their own credentials.
 
 92
-00:05:50,516 --> 00:05:53,894
-reads the live state again, and makes the one call.
+00:05:49,636 --> 00:05:54,126
+The next scan shows the proposal as cleared once the finding is gone.
 
 93
-00:05:54,894 --> 00:06:00,136
-Each action runs with credentials that belong to KeyCensus, last minutes,
+00:05:55,126 --> 00:06:00,684
+Each proposal gives the commands to run, the command that checks the change took,
 
 94
-00:06:00,136 --> 00:06:02,003
-and can do that one thing:
+00:06:00,684 --> 00:06:03,154
+and the permission the person needs.
 
 95
-00:06:02,003 --> 00:06:07,030
-a Vault role issues short-lived AWS credentials or a Kubernetes token,
+00:06:03,154 --> 00:06:08,918
+Values in the commands come from the asset's structured fields and are shell-quoted.
 
 96
-00:06:07,030 --> 00:06:10,980
-and the lease is revoked as soon as the action is done.
+00:06:08,918 --> 00:06:11,456
+KeyCensus holds no write credentials,
 
 97
-00:06:10,980 --> 00:06:14,642
-It never uses a person's AWS profile or kubeconfig.
+00:06:11,456 --> 00:06:16,122
+so there is nothing for an agent or a planted instruction to misuse.
 
 98
-00:06:14,642 --> 00:06:20,459
-Every proposal, approval, refusal and run goes in the audit log, and one setting,
+00:06:16,122 --> 00:06:21,543
+Every proposal goes in the audit log, and one setting, proposals enabled false,
 
 99
-00:06:20,459 --> 00:06:23,547
-actions enabled false, turns all of it off.
+00:06:21,543 --> 00:06:22,572
+turns them off.
 
 100
-00:06:24,547 --> 00:06:26,640
+00:06:23,572 --> 00:06:25,631
 That is the whole of KeyCensus.
 
 101
-00:06:26,640 --> 00:06:29,678
+00:06:25,631 --> 00:06:28,621
 Configure sources with credential references,
 
 102
-00:06:29,678 --> 00:06:32,783
+00:06:28,621 --> 00:06:31,676
 and run doctor until every source is complete.
 
 103
-00:06:32,783 --> 00:06:35,821
+00:06:31,676 --> 00:06:34,666
 Scan on a schedule, read the report top down,
 
 104
-00:06:35,821 --> 00:06:38,791
+00:06:34,666 --> 00:06:37,589
 and tune findings with your own policy pack.
 
 105
-00:06:38,791 --> 00:06:41,559
+00:06:37,589 --> 00:06:40,312
 Plan the post-quantum move with pqc-plan,
 
 106
-00:06:41,559 --> 00:06:45,474
+00:06:40,312 --> 00:06:44,165
 and turn findings into owned work with triage and tickets.
 
 107
-00:06:45,474 --> 00:06:47,297
+00:06:44,165 --> 00:06:45,959
 Prove it with signed scans.
 
 108
-00:06:47,297 --> 00:06:52,089
-Let agents ask questions, and propose the few fixes KeyCensus can make,
+00:06:45,959 --> 00:06:50,476
+Let agents ask questions, and propose the few fixes KeyCensus knows,
 
 109
-00:06:52,089 --> 00:06:54,992
-each one signed by a person before it runs.
+00:06:50,476 --> 00:06:51,871
+for a person to make.
 
 110
-00:06:54,992 --> 00:06:57,287
+00:06:51,871 --> 00:06:54,130
 Thank you for watching the series.
 

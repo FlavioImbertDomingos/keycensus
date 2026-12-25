@@ -1,0 +1,112 @@
+1
+00:00:00,350 --> 00:00:03,274
+This is what changed in KeyCensus 0.40.0.
+
+2
+00:00:03,274 --> 00:00:07,269
+KeyCensus is now read-only toward every system it scans.
+
+3
+00:00:07,269 --> 00:00:11,406
+It reports, and for a few findings it writes down the fix.
+
+4
+00:00:11,406 --> 00:00:13,260
+A person makes the change.
+
+5
+00:00:14,260 --> 00:00:16,843
+Here is the release's changelog entry.
+
+6
+00:00:16,843 --> 00:00:21,737
+The actions after approval are gone, and fix proposals take their place.
+
+7
+00:00:22,737 --> 00:00:27,382
+Until this release, KeyCensus could turn on KMS key rotation or renew a
+
+8
+00:00:27,382 --> 00:00:31,307
+cert-manager certificate, after a person signed the request.
+
+9
+00:00:31,307 --> 00:00:33,924
+That is removed, with the approver keys,
+
+10
+00:00:33,924 --> 00:00:37,260
+the write credentials and the deploy kits for them.
+
+11
+00:00:37,260 --> 00:00:40,858
+A config that still has an actions block keeps working,
+
+12
+00:00:40,858 --> 00:00:43,867
+and KeyCensus warns that the block is ignored.
+
+13
+00:00:44,867 --> 00:00:46,918
+Fix proposals take their place.
+
+14
+00:00:46,918 --> 00:00:49,366
+An agent or a person names a finding,
+
+15
+00:00:49,366 --> 00:00:54,593
+and KeyCensus picks the fix and the target from the inventory, never from text.
+
+16
+00:00:54,593 --> 00:00:59,422
+The proposal gives the commands, the command that checks the change took,
+
+17
+00:00:59,422 --> 00:01:01,804
+and the permission the person needs.
+
+18
+00:01:01,804 --> 00:01:06,369
+The next scan shows the proposal as cleared once the finding is gone.
+
+19
+00:01:07,369 --> 00:01:12,673
+Over MCP, the propose fix tool is added only when you start the server with allow
+
+20
+00:01:12,673 --> 00:01:13,328
+proposals.
+
+21
+00:01:13,328 --> 00:01:17,191
+The agent can show you the commands, and no tool runs them.
+
+22
+00:01:17,191 --> 00:01:22,561
+The test suite plants instructions in a certificate subject and a key description,
+
+23
+00:01:22,561 --> 00:01:24,526
+and plays an agent that obeys.
+
+24
+00:01:24,526 --> 00:01:25,573
+Nothing changes.
+
+25
+00:01:26,573 --> 00:01:29,547
+Turn proposals on with a proposals block,
+
+26
+00:01:29,547 --> 00:01:32,738
+and read PROPOSALS dot M D for how it works.
+
+27
+00:01:32,738 --> 00:01:37,453
+Tickets, webhooks and the Dependency-Track upload work as before.
+
+28
+00:01:37,453 --> 00:01:39,484
+That's all for this release.
+
