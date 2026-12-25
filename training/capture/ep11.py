@@ -174,7 +174,7 @@ S.append(
         """The security design is the point. No tool scans, connects to a key store or writes a file; the
              server reads one JSON file. The inventory holds no key material. Text from scanned systems, such as
              a certificate subject or a key label, is treated as untrusted, because whoever controls that system
-             wrote it. Such text can at worst mislead an answer, or queue a request that a person declines.
+             wrote it. Such text can at worst mislead an answer, or ask for a proposal that a person never runs.
              Paths can be redacted before anything reaches the model, and every question can be logged in a
              hash-chained audit log. Findings still come from the policy engine, the same way every time, so
              they stay evidence.""",
@@ -183,25 +183,25 @@ S.append(
 
 S.append(
     seg(
-        s.doc(D / "ACTIONS.md", "# Actions after approval", upto="## The actions", name="actions-steps"),
-        """A few findings have a fix that is one safe call: turning on rotation of a KMS key, or asking
-             cert-manager to renew a certificate. KeyCensus can make those calls, in three steps. An agent or a
-             person proposes the fix for a finding, and KeyCensus picks the action and its target from the
-             inventory, never from text. A person approves it by signing the exact request with their own key,
-             which the agent does not have. Then the run checks the signature, the allow-list, the scope and the
-             expiry, reads the live state again, and makes the one call.""",
-        "Actions after approval",
+        s.doc(D / "PROPOSALS.md", "# Fix proposals", upto="## The fixes", name="proposals-steps"),
+        """KeyCensus is read-only toward everything it scans, and it never makes a change. A few findings
+             have a fix that is one command: turning on rotation of a KMS key, or asking cert-manager to renew
+             a certificate. KeyCensus can write that command down as a proposal. An agent or a person names
+             the finding, and KeyCensus picks the fix and its target from the inventory, never from text. A
+             person reads the proposal and runs it with their own credentials. The next scan shows the
+             proposal as cleared once the finding is gone.""",
+        "Fix proposals",
     )
 )
 
 S.append(
     seg(
-        s.doc(D / "ACTIONS.md", "## Credentials of its own", upto="## Use it", name="actions-credentials"),
-        """Each action runs with credentials that belong to KeyCensus, last minutes, and can do that one
-             thing: a Vault role issues short-lived AWS credentials or a Kubernetes token, and the lease is
-             revoked as soon as the action is done. It never uses a person's AWS profile or kubeconfig. Every
-             proposal, approval, refusal and run goes in the audit log, and one setting, actions enabled false,
-             turns all of it off.""",
+        s.doc(D / "PROPOSALS.md", "## The fixes", upto="## Configure", name="proposals-fixes"),
+        """Each proposal gives the commands to run, the command that checks the change took, and the
+             permission the person needs. Values in the commands come from the asset's structured fields and
+             are shell-quoted. KeyCensus holds no write credentials, so there is nothing for an agent or a
+             planted instruction to misuse. Every proposal goes in the audit log, and one setting, proposals
+             enabled false, turns them off.""",
     )
 )
 
@@ -213,15 +213,15 @@ S.append(
                 "<b>Configure</b> sources with credential references; <code>doctor</code> until complete",
                 "<b>Scan</b> on a schedule; read the <b>report</b> top down; tune findings with a <b>policy pack</b>",
                 "<b>Plan</b> the post-quantum move with <code>pqc-plan</code>; <b>own</b> the work with triage and tickets",
-                "<b>Prove</b> it with signed scans; let agents <b>ask</b>, and <b>propose</b> fixes a person signs",
+                "<b>Prove</b> it with signed scans; let agents <b>ask</b>, and <b>propose</b> fixes a person makes",
             ],
             name="summary",
         ),
         """That is the whole of KeyCensus. Configure sources with credential references, and run doctor until
     every source is complete. Scan on a schedule, read the report top down, and tune findings with your own
     policy pack. Plan the post-quantum move with pqc-plan, and turn findings into owned work with triage and
-    tickets. Prove it with signed scans. Let agents ask questions, and propose the few fixes KeyCensus can
-    make, each one signed by a person before it runs. Thank you for watching the series.""",
+    tickets. Prove it with signed scans. Let agents ask questions, and propose the few fixes KeyCensus knows,
+    for a person to make. Thank you for watching the series.""",
         "Summary",
     )
 )
@@ -235,11 +235,11 @@ write_episode(
         "description": (
             "The CycloneDX CBOM, SARIF and Dependency-Track, Prometheus metrics and keycensus serve, signed "
             "scan evidence with Ed25519 and ML-DSA-65, offline scans, CI exit codes, the Helm chart, and "
-            "MCP access for AI agents, and actions after approval."
+            "MCP access for AI agents, and fix proposals."
         ),
         "links": [
             "MCP: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/MCP.md",
-            "Actions: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/ACTIONS.md",
+            "Fix proposals: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/PROPOSALS.md",
         ],
     },
     S,

@@ -25,6 +25,7 @@ scan records).
 from __future__ import annotations
 
 import hashlib
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,8 @@ from typing import Any
 import yaml
 
 from . import secrets
+
+log = logging.getLogger(__name__)
 
 
 class ConfigError(Exception):
@@ -70,7 +73,7 @@ class Config:
     usage_window_days: int | None = None
     cmdb: dict[str, Any] | None = None  # `cmdb: {file: ...}`; see keycensus.cmdb
     tickets: dict[str, Any] | None = None  # `tickets: {system: jira | servicenow, ...}`; see keycensus.tickets
-    actions: dict[str, Any] | None = None  # writes after a person approves them; see keycensus.actions
+    proposals: dict[str, Any] | None = None  # fixes written down for a person; see keycensus.proposals
 
 
 def load(path: str | Path) -> Config:
@@ -107,7 +110,10 @@ def load(path: str | Path) -> Config:
     cbom_version = str(cbom_block.get("version", "1.6"))
     if cbom_version not in ("1.6", "1.7"):
         raise ConfigError(f"{path}: cbom.version is {cbom_version!r}; expected 1.6 or 1.7")
-    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "actions"):
+    if raw.get("actions") is not None:
+        log.warning("%s: the actions: block is ignored. keycensus no longer makes changes; it proposes them "
+                    "for a person to make (the proposals: block, docs/PROPOSALS.md)", path)  # fmt: skip
+    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "proposals"):
         if raw.get(block) is not None and not isinstance(raw.get(block), dict):
             raise ConfigError(f"{path}: '{block}' must be a mapping")
     usage = raw.get("usage") or {}
@@ -153,7 +159,7 @@ def load(path: str | Path) -> Config:
         signing=raw.get("signing"),
         cmdb=raw.get("cmdb"),
         tickets=raw.get("tickets"),
-        actions=raw.get("actions"),
+        proposals=raw.get("proposals"),
         config_sha256=hashlib.sha256(data).hexdigest(),
         cbom_version=cbom_version,
         usage_logs=usage_logs,

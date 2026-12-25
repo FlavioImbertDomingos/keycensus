@@ -95,7 +95,7 @@ Nothing yet.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Actions after approval | implemented (two actions; integration-tested against moto, a fake Vault and a fake Kubernetes API) | `aws-kms-enable-rotation` and `cert-manager-renew`, each with its own scope. keycensus picks the action and the target from a finding's structured fields; an agent can only propose, over MCP `propose_action`, when started with `--allow-proposals`. Each write needs a person's Ed25519 signature over the exact request, from a key in `actions.approvers`, runs once, re-reads the live state first, and uses short-lived credentials from Vault's AWS and Kubernetes secrets engines (or the workload's own identity, never a person's). `actions.enabled: false` turns it all off. Every step is in the audit log. A planted certificate subject and key description that tell the model to act change nothing. See [ACTIONS.md](ACTIONS.md). |
+| Fix proposals | implemented | keycensus is read-only toward scanned systems. For `rotation-disabled` on an AWS KMS key and for expiring cert-manager certificates it writes down the commands a person would run, from the finding's structured fields; `keycensus proposals` and the MCP `propose_fix` tool. Until 0.39 keycensus could make these two changes after a signed approval; that was removed in 0.40. |
 | Language-aware code analysis | implemented | Calls inside strings and comments do not count; constants (same file, `Class.NAME`, `module.NAME`, imports) and one level of wrapper functions are followed; each call site has a confidence; calls whose algorithm stays a variable are listed as unresolved in the coverage, the report, `doctor` and the MCP `coverage` tool. Precision and recall are measured on a labelled corpus in six languages, against the line-by-line patterns of 0.28, and the test suite fails if [CODE-ANALYSIS.md](CODE-ANALYSIS.md) does not show the current figures. |
 | Hybrid post-quantum SSH keys | implemented (tested on keys and sshd from OpenSSH 10.6p1 and keys from 10.5p1) | `ssh-mldsa44-ed25519` keys are read from private key files, `.pub`, `authorized_keys`, `known_hosts` and OpenSSH certificates, and graded as a hybrid like ML-KEM key exchange, not as quantum-vulnerable. The `ssh` and `network` probes list the hybrid host key algorithms a server offers; a server with none gets `quantum-vulnerable-host-key`. A key or host key in the experimental `ssh-mldsa44-ed25519@openssh.com` format (OpenSSH 10.4 and 10.5) gets `ssh-experimental-pq-key`, because OpenSSH 10.6 and GitLab reject it. |
 | P-256 CA distrust in Windows, Edge, Apple and Firefox | implemented (unit-tested; the list rebuilt from CCADB on 2026-12-22 with every program: 399 CA keys, 4 roots in Microsoft's program) | The `chrome-p256-ca` finding names every client that rejects the chain and the date it starts: Windows for P-256 roots of the Microsoft Trusted Root Program (2027-02-23), Edge and WebView2 apps, Chrome, Firefox and Apple (2027-03-15), each only where its own root program trusts the CA, from CCADB. Severity turns critical on the earliest date that applies, and `triage` dates the fix by it. The rule id stays. See [CHROME-P256.md](CHROME-P256.md). |
@@ -276,14 +276,13 @@ dependency brings them in, and does it raise or lower our quantum exposure?
 
 ### AI agent
 
-Read-only access over MCP and triage plans shipped in 0.27.0, and the first two actions after approval are
-merged for the next release ([ACTIONS.md](ACTIONS.md)). What is left adds actions on the same controls: its
-own identity, short-lived and narrow credentials, a fixed list of allowed actions enforced outside the model,
-one signed approval per write, and every step in the audit log.
+Read-only access over MCP and triage plans shipped in 0.27.0. An agent can propose a fix, written down as
+the commands a person would run ([PROPOSALS.md](PROPOSALS.md)); keycensus itself never changes a scanned
+system.
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| More actions | planned | On the controls the first two use: renew through ACME outside cert-manager, open a pull request that fixes a weak crypto call (on a branch, for a person to merge), turn on Azure Key Vault and Google Cloud KMS rotation, open a ServiceNow change. Each with its own scope, credentials of its own and a test that planted text changes nothing. |
+| More fix proposals | planned | Written down the same way, never run: turn on Azure Key Vault and Google Cloud KMS key rotation. Each built from structured fields, with a test that planted text changes nothing. |
 
 ### Collector qualification
 

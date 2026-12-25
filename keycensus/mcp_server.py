@@ -13,10 +13,9 @@ What it can do, by design:
   with --baseline wrote them). No tool scans, connects to a source, changes a key, or writes anything
   except the optional audit log. The file is re-read when it changes, so `keycensus serve` or a
   scheduled scan keeps the answers current.
-* One exception, off unless asked for: started with --allow-proposals and a config whose actions: block is
-  enabled, the server adds `propose_action`, which queues a fix for one finding as a request file. keycensus
-  chooses the action and its target from the finding; a person approves it with a key the agent does not
-  hold, and running it is a separate command. No tool approves or runs anything (keycensus.actions).
+* One exception, off unless asked for: started with --allow-proposals and a config whose proposals: block
+  is enabled, the server adds `propose_fix`, which writes down the fix for one finding (keycensus.proposals)
+  for a person to make. keycensus picks the fix and its target from the finding, and has no way to make it.
 * No key material, because the inventory holds none: algorithms, sizes, fingerprints, dates, owners.
 * Untrusted text stays data. Names, subjects, issuers, labels, paths and SBOM fields come from the
   scanned systems and can hold text someone else wrote, including text that reads like instructions to
@@ -92,8 +91,8 @@ class InventoryStore:
         self._mtime: float | None = None
         self.data: dict[str, Any] = {}
         self.mapping: dict[str, str] = {}
-        self.actions = None  # actions.Settings, when the server may propose fixes
         self.audit = None
+        self.proposals = None  # proposals.Settings, when the server may propose fixes
 
     def load(self) -> dict[str, Any]:
         try:
@@ -474,43 +473,43 @@ TOOLS = [
 BY_NAME = {t.name: t for t in TOOLS}
 
 
-def tool_propose_action(d: dict, args: dict, store: InventoryStore) -> dict:
-    from .actions import ActionError, propose  # noqa: PLC0415
+def tool_propose_fix(d: dict, args: dict, store: InventoryStore) -> dict:
+    from .proposals import ProposalError, propose  # noqa: PLC0415
 
     try:
-        req = propose(d, store.actions, str(args["rule_id"]), str(args["asset_id"]), proposed_by="mcp",
-                      audit=store.audit)  # fmt: skip
-    except ActionError as exc:
+        p = propose(d, store.proposals, str(args["rule_id"]), str(args["asset_id"]), proposed_by="mcp",
+                    audit=store.audit)  # fmt: skip
+    except ProposalError as exc:
         raise ToolError(str(exc)) from None
-    return {"request_id": req["id"], "status": req["status"], "already_proposed": req["existing"],
-            "action": req["action"], "will": req["will"], "expires": req["expires"],
-            "next": f"Nothing has changed. A person must approve it with their own key "
-                    f"(`keycensus actions approve {req['id']} --key ...`), then `keycensus actions run {req['id']}` "
-                    "carries it out. Tell the user the request id and what it will do.",
+    return {"proposal_id": p["id"], "already_proposed": p["existing"], "fix": p["fix"], "change": p["change"],
+            "commands": p["commands"], "check": p["check"], "needs": p["needs"],
+            "next": "Nothing has changed, and keycensus will not change it. Show the user the commands: a person "
+                    "runs them with their own credentials. `keycensus proposals show "
+                    f"{p['id']}` prints them again.",
             "note": UNTRUSTED}  # fmt: skip
 
 
 PROPOSE = Tool(
-    "propose_action", "Propose a fix",
-    "Queue the fix keycensus has for one finding of yours, for a person to approve. keycensus picks the action "
+    "propose_fix", "Propose a fix",
+    "Write down the fix keycensus has for one finding of yours, for a person to make. keycensus picks the fix "
     "and its target from the finding; you only name the finding (rule_id and asset_id from list_findings). "
-    "This changes nothing: a person approves with a key you do not have, and the run is a separate step. "
-    "Actions keycensus can propose: turn on AWS KMS key rotation (rotation-disabled), renew a cert-manager "
+    "Nothing changes: keycensus cannot make the change, and the result is the commands a person would run. "
+    "Fixes keycensus can propose: turn on AWS KMS key rotation (rotation-disabled), renew a cert-manager "
     "certificate (cert-expired, cert-expiring-critical, cert-expiring-soon).",
     _obj({"rule_id": {"type": "string"}, "asset_id": {"type": "string", "description": "kc-... id"}},
          ["rule_id", "asset_id"]),
-    tool_propose_action, read_only=False)  # fmt: skip
+    tool_propose_fix, read_only=False)  # fmt: skip
 
 
 # ------------------------------------------------------------------ JSON-RPC
 class Server:
-    def __init__(self, store: InventoryStore, audit=None, actions=None):
-        """`actions`: an actions.Settings with actions enabled adds the propose_action tool, and nothing else."""
+    def __init__(self, store: InventoryStore, audit=None, proposals=None):
+        """`proposals`: a proposals.Settings with proposals enabled adds the propose_fix tool, and nothing else."""
         self.store = store
         self.audit = audit
         store.audit = audit
-        store.actions = actions
-        self.tools = TOOLS + ([PROPOSE] if actions is not None and actions.enabled else [])
+        store.proposals = proposals
+        self.tools = TOOLS + ([PROPOSE] if proposals is not None and proposals.enabled else [])
         self.by_name = {t.name: t for t in self.tools}
 
     def handle(self, msg: Any) -> dict | list | None:

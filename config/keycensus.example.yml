@@ -285,17 +285,12 @@ sources:
 
 # ---- Tickets: one Jira issue or ServiceNow record per finding (docs/TICKETS.md). keycensus tickets sync
 #      is a dry run until --apply; tickets close only when a complete scan shows the fix.
-# ---- Actions after approval (docs/ACTIONS.md): a person signs each write with their own key; off by default.
-# actions:
+# ---- Fix proposals (docs/PROPOSALS.md): the commands a person would run to clear a finding; keycensus never
+#      runs them. Off by default.
+# proposals:
 #   enabled: true
-#   allow: [aws-kms-enable-rotation, cert-manager-renew]
-#   queue: /var/lib/keycensus/actions
-#   approvers: [/etc/keycensus/approvers/alice.pub.pem]
-#   vault: {url: https://vault.example.com:8200, auth: approle, role_id_file: /etc/keycensus/actions-role-id,
-#           secret_id_file: /run/keycensus/actions-secret-id.wrapped, secret_id_wrapped: true}
-#   aws-kms-enable-rotation: {credentials_vault: aws/creds/keycensus-actions, accounts: ["111122223333"]}
-#   cert-manager-renew: {token_vault: kubernetes/creds/keycensus-renew, server: https://k8s.example.com:6443,
-#                        ca_file: /etc/keycensus/k8s-ca.pem, namespaces: [payments]}
+#   queue: /var/lib/keycensus/proposals
+#   aws-kms-enable-rotation: {rotation_period_days: 365}
 
 # tickets:
 #   system: jira

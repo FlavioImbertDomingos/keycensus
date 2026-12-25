@@ -107,7 +107,7 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
       <div class="t"><h2>4 GUARDRAILS</h2><span class="chip">BUILT IN, NOT LEFT TO THE MODEL</span></div>
       <div class="lede">The server limits what reaches the agent, whatever the agent asks for.</div>
       <div class="cards">
-        <div class="card"><b>Read-only</b><p>No tool scans, connects to a source or changes anything. With <code>--allow-proposals</code>, one tool queues a fix for a person to sign.</p></div>
+        <div class="card"><b>Read-only</b><p>No tool scans, connects to a source or changes anything. With <code>--allow-proposals</code>, one tool writes down a fix for a person to make.</p></div>
         <div class="card"><b>Untrusted text</b><p>Names, subjects and labels come from scanned systems. They are marked as data, stripped of control characters and cut at 300 characters.</p></div>
         <div class="card"><b>No key material</b><p>The inventory holds algorithms, sizes, dates and fingerprints. No private key ever reaches the model.</p></div>
         <div class="card"><b>Paths hidden</b><p><code>--redact-paths</code> replaces file paths with stable surrogates in every answer.</p></div>
@@ -117,8 +117,8 @@ h2{white-space:nowrap;margin:0;font-size:25px;font-weight:800;color:var(--c);let
   </div>
 
   <div class="next">
-    <div><div class="lab">Writes, and what is next</div></div>
-    <div><b>Actions after approval</b><p>An agent may propose turning on KMS rotation or renewing a cert-manager certificate. A person signs each request with their own key; keycensus runs it once, with short-lived Vault credentials. More actions are next.</p></div>
+    <div><div class="lab">Fixes, and what is next</div></div>
+    <div><b>Fix proposals</b><p>An agent may propose turning on KMS rotation or renewing a cert-manager certificate. keycensus writes down the commands; a person runs them with their own credentials. keycensus never makes the change.</p></div>
     <div><b>Agent and central server</b><p>One agent per network zone sends signed results to a central server with roles, owners and risk exceptions. Tickets already go to Jira and ServiceNow, behind <code>--apply</code>.</p></div>
   </div>
 

@@ -71,9 +71,9 @@ terminal):
 | `pqc_plan` | Each post-quantum and deprecation date and the keys, certificates and endpoints that must move before it; with `by: application`, the migration order per application ([PQC-TIMELINE.md](PQC-TIMELINE.md#migration-order)) |
 | `changes` | What changed since the previous scan, classified page, digest or ignore |
 | `triage` | A remediation plan and draft ticket for one asset, or for the assets that need work first: owner, blast radius, due date, related findings, steps ([TRIAGE.md](TRIAGE.md)) |
-| `propose_action` | Only with `--allow-proposals CONFIG` and `actions.enabled: true`: queues keycensus's fix for one finding (`rule_id`, `asset_id`) for a person to approve ([ACTIONS.md](ACTIONS.md)) |
+| `propose_fix` | Only with `--allow-proposals CONFIG` and `proposals.enabled: true`: writes down keycensus's fix for one finding (`rule_id`, `asset_id`) as the commands a person would run ([PROPOSALS.md](PROPOSALS.md)) |
 
-Every tool but `propose_action` is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
+Every tool but `propose_fix`, which writes a proposal file in keycensus's own folder, is marked read-only in the protocol (`readOnlyHint`). Results are capped (`limit`, at most a few
 hundred rows) so one question cannot flood the model's context.
 
 ## Security design
@@ -103,11 +103,10 @@ into. This server answers them this way:
 ## Proposing a fix
 
 By default the server reads and drafts and nothing else. Started with `--allow-proposals keycensus.yml`, and
-only when that config's `actions:` block is enabled, it adds `propose_action`: the agent names a finding
-(`rule_id` and `asset_id` from `list_findings`), and keycensus queues the fix it has for that finding as a
-request, choosing the action and the target itself. The answer says what the request will do and that a
-person must approve it. No tool approves or runs a request; a person signs it with their own key and runs it
-with `keycensus actions run` ([ACTIONS.md](ACTIONS.md)). Filing tickets stays `keycensus tickets sync
+only when that config's `proposals:` block is enabled, it adds `propose_fix`: the agent names a finding
+(`rule_id` and `asset_id` from `list_findings`), and keycensus writes down the fix it has for that finding,
+choosing the fix and the target itself. The answer gives the change, the commands and the check, for the
+agent to show the person. keycensus never runs them, and no tool makes a change ([PROPOSALS.md](PROPOSALS.md)). Filing tickets stays `keycensus tickets sync
 --apply` ([TICKETS.md](TICKETS.md)).
 
 ## Protocol

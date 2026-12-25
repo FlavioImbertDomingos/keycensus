@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- keycensus is read-only toward the systems it scans. The actions after approval are removed: there is no
+  `keycensus actions approve` or `run`, no approver keys, and no write credentials or deploy kits for them
+  (the AWS role, the Kubernetes role and the Vault policy for actions are gone from `deploy/`). An `actions:`
+  block in a config is ignored, with a warning.
+- Fix proposals take their place: `keycensus proposals propose / list / show` and the MCP `propose_fix` tool
+  write down the fix for a finding (turn on AWS KMS key rotation, renew a cert-manager certificate) as the
+  commands a person runs with their own credentials, and the command that checks it took. A proposal shows as
+  cleared once a newer scan no longer has its finding. Configure with a `proposals:` block (docs/PROPOSALS.md).
+
 ## 0.39.0 — 2026-12-25
 
 DNP3 Secure Authentication read from recorded traffic, without sending anything to an outstation.
