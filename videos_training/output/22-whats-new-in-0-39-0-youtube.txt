@@ -1,0 +1,19 @@
+KeyCensus training 22: What's new in 0.39.0
+
+KeyCensus 0.39.0: the capture source reads DNP3 from recorded traffic and reports each outstation's Secure Authentication: sessions protected or not, the MAC, key wrap and update key change methods, and aggressive mode, with findings for DNP3 without SA and for SA on SHA-1. Nothing is sent to an outstation.
+
+Recorded with KeyCensus 0.39.0.
+
+Chapters
+0:00 Welcome
+0:19 The changes
+0:28 Passive only
+0:44 DNP3
+1:09 Findings
+1:47 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+OT and DNP3: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/OT.md
+Policy rules: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/POLICY.md
