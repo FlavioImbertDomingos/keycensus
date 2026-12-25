@@ -100,7 +100,11 @@ def openvpn_run(d: Path, name: str, proto: str, extra: str) -> str:
     return {"prime256v1": "secp256r1"}.get(group, group)
 
 
+WG_KEYS = Path("/etc/wireguard")  # Ubuntu's AppArmor profile for wg reads keys from here, not from /tmp
+
+
 def wireguard(d: Path) -> None:
+    WG_KEYS.mkdir(mode=0o700, exist_ok=True)
     for ns, name in ((A, "wgkc1"), (B, "wgkc2")):
         # The kernel's WireGuard where there is one (GitHub's runners); wireguard-go otherwise. wireguard-go
         # refuses to start on a kernel that has WireGuard unless told to.
@@ -108,12 +112,13 @@ def wireguard(d: Path) -> None:
             env = {**os.environ, "WG_I_PREFER_BUGGY_USERSPACE_TO_POLISHED_KMOD": "1"}
             sh("wireguard-go", name, ns=ns, env=env)
         key = sh("wg", "genkey").stdout
-        (d / f"{name}.key").write_text(key)
+        (WG_KEYS / f"{name}.key").write_text(key)
+        (WG_KEYS / f"{name}.key").chmod(0o600)
         (d / f"{name}.pub").write_text(sh("wg", "pubkey", input=key).stdout)
-    sh("wg", "set", "wgkc1", "private-key", f"{d}/wgkc1.key", "listen-port", "51820", "peer",
+    sh("wg", "set", "wgkc1", "private-key", f"{WG_KEYS}/wgkc1.key", "listen-port", "51820", "peer",
        (d / "wgkc2.pub").read_text().strip(), "allowed-ips", "10.9.0.2/32",
        "endpoint", f"{SERVER}:51821", ns=A)  # fmt: skip
-    sh("wg", "set", "wgkc2", "private-key", f"{d}/wgkc2.key", "listen-port", "51821", "peer",
+    sh("wg", "set", "wgkc2", "private-key", f"{WG_KEYS}/wgkc2.key", "listen-port", "51821", "peer",
        (d / "wgkc1.pub").read_text().strip(), "allowed-ips", "10.9.0.1/32", ns=B)  # fmt: skip
     for ns, name, ip in ((A, "wgkc1", "10.9.0.1/24"), (B, "wgkc2", "10.9.0.2/24")):
         sh("ip", "addr", "add", ip, "dev", name, ns=ns)
@@ -148,7 +153,7 @@ def main() -> None:
     setup(d)
     pcap = d / "rec" / "tunnels.pcap"
     pcap.parent.mkdir()
-    dump = bg("tcpdump", "-i", "kcvb", "-U", "-w", str(pcap), ns=B, log=d / "tcpdump.log")
+    dump = bg("tcpdump", "-i", "kcvb", "-U", "-Z", "root", "-w", str(pcap), ns=B, log=d / "tcpdump.log")
     time.sleep(1.5)
     try:
         want = {
@@ -163,6 +168,8 @@ def main() -> None:
         dump.terminate()
         dump.wait()
         subprocess.run(["pkill", "-f", "wireguard-go wgkc"], check=False)
+        for name in ("wgkc1", "wgkc2"):
+            (WG_KEYS / f"{name}.key").unlink(missing_ok=True)
         for ns in (A, B):
             subprocess.run(["ip", "netns", "del", ns], check=False)
     res = build(SourceConfig(name="wire", type="capture", options={"paths": [str(pcap.parent)]})).run()
