@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.39.0 — 2026-12-25
+
+DNP3 Secure Authentication read from recorded traffic, without sending anything to an outstation.
+
 - DNP3 in recorded traffic: the `capture` source recognises DNP3 on any TCP port by its link frames and
   reports each outstation, with the sessions Secure Authentication v5 protected and those it did not, the
   MAC algorithm, key wrap and update key change methods seen, and aggressive mode. Nothing is sent to an
@@ -12,6 +16,8 @@
 - A new CI job builds cB-Sigma/dnp3 (an open-source DNP3 stack with Secure Authentication v5) at a pinned
   commit, records three outstations and a master on loopback, and reads the capture back.
 - Default policy 2026.12.28: the new rule. OT.md describes what is read and what is not yet.
+
+- Training: episode 22, what's new in 0.39.0. The training guide covers 0.39.0.
 
 ## 0.38.0 — 2026-12-25
 

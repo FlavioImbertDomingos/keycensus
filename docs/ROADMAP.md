@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.39.0, DNP3 Secure Authentication in captures
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | DNP3 Secure Authentication and Modbus/TCP Security | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 
-## Now: 0.38.0, CBOMs from other tools
+## Shipped in 0.38.0, CBOMs from other tools
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
