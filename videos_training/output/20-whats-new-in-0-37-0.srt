@@ -1,0 +1,120 @@
+1
+00:00:00,350 --> 00:00:03,075
+This is what changed in KeyCensus 0.37.0.
+
+2
+00:00:03,075 --> 00:00:05,933
+Recorded traffic now shows two more things:
+
+3
+00:00:05,933 --> 00:00:09,456
+the Open V P N and WireGuard tunnels on your network,
+
+4
+00:00:09,456 --> 00:00:14,375
+and the servers that still carry data or logins with no encryption at all.
+
+5
+00:00:15,375 --> 00:00:17,752
+Here is the release's changelog entry.
+
+6
+00:00:17,752 --> 00:00:20,192
+Both changes are in the capture source,
+
+7
+00:00:20,192 --> 00:00:24,384
+which reads packet captures and Zeek logs and never sends a packet.
+
+8
+00:00:25,384 --> 00:00:30,546
+Open V P N is recognised by its first packet, on any port, over U D P or TCP.
+
+9
+00:00:30,546 --> 00:00:33,362
+When its control channel is not encrypted,
+
+10
+00:00:33,362 --> 00:00:38,993
+the T L S handshake inside it is read like any other, so the key exchange is graded.
+
+11
+00:00:38,993 --> 00:00:44,021
+When T L S crypt hides it, the asset says to read the key exchange from the
+
+12
+00:00:44,021 --> 00:00:45,496
+configuration instead.
+
+13
+00:00:45,496 --> 00:00:48,245
+WireGuard is recognised by its handshake,
+
+14
+00:00:48,245 --> 00:00:51,530
+and every peer that answers one becomes an asset.
+
+15
+00:00:52,530 --> 00:00:57,526
+Configuration files only show the tunnels someone set up on purpose.
+
+16
+00:00:57,526 --> 00:00:59,436
+Traffic shows all of them.
+
+17
+00:00:59,436 --> 00:01:03,109
+Each tunnel gets the quantum key exchange finding,
+
+18
+00:01:03,109 --> 00:01:06,415
+with advice for WireGuard and for Open V P N.
+
+19
+00:01:07,415 --> 00:01:13,254
+The same captures show servers speaking HTTP, FTP, SMTP, Telnet, LDAP,
+
+20
+00:01:13,254 --> 00:01:17,174
+SNMP version 1 or 2c, and Modbus without T L S.
+
+21
+00:01:17,174 --> 00:01:21,845
+Sessions that moved to T L S with STARTTLS are left out,
+
+22
+00:01:21,845 --> 00:01:28,685
+and so are redirects to HTTPS and downloads of revocation lists, which are signed.
+
+23
+00:01:29,685 --> 00:01:34,804
+A server seen carrying a protocol with no encryption gets a medium finding that
+
+24
+00:01:34,804 --> 00:01:36,230
+names what to move to.
+
+25
+00:01:36,230 --> 00:01:41,478
+One that received passwords, tokens or SNMP community strings in the clear gets a
+
+26
+00:01:41,478 --> 00:01:44,978
+high one, with the advice to change those credentials.
+
+27
+00:01:44,978 --> 00:01:49,190
+KeyCensus keeps only the number of sessions, never what was sent.
+
+28
+00:01:50,190 --> 00:01:53,552
+Point a capture source at the recordings you already keep,
+
+29
+00:01:53,552 --> 00:01:56,972
+and look at the tunnels and the plaintext servers it finds.
+
+30
+00:01:56,972 --> 00:01:58,595
+That's all for this release.
+

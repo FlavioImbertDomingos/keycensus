@@ -1,0 +1,422 @@
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	﻿2026-12-25T00:42:09.2808636Z Current runner version: '2.338.2'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2833542Z ##[group]Runner Image Provisioner
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2834402Z Hosted Compute Agent
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2835061Z Version: 20261207.648
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2835716Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2836476Z Build Date: 2026-12-07T12:11:09Z
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2837259Z Worker ID: {0abb2e3e-4887-42ea-8943-d7915f9126dc}
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2837987Z Region: southcentralus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2838590Z Cloud: Azure
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2839173Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2840591Z ##[group]Operating System
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2841310Z Ubuntu
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2841837Z 26.04.1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2842508Z LTS
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2843109Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2843696Z ##[group]Runner Image
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2844364Z Image: ubuntu-26.04
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2844943Z Version: 20261214.36.1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2846227Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2847791Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2848867Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2849949Z ##[group]GITHUB_TOKEN Permissions
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2851948Z Contents: read
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2852969Z Metadata: read
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2853528Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2855681Z Secret source: Actions
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2856626Z Cache mode: write
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.2857472Z Prepare workflow directory
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.3249733Z Prepare all required actions
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.3318164Z Getting action download info
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.6573146Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.7739169Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:09.9753590Z Complete job name: Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0687805Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0689007Z with:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0689509Z   persist-credentials: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0690139Z   repository: FlavioImbertDomingos/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0694616Z   token: ***
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0695125Z   ssh-strict: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0695613Z   ssh-user: git
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0696083Z   clean: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0696576Z   sparse-checkout-cone-mode: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0697150Z   fetch-depth: 1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0697630Z   fetch-tags: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0698127Z   show-progress: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0698639Z   lfs: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0699091Z   submodules: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0699587Z   set-safe-directory: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0700166Z   allow-unsafe-pr-checkout: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.0701066Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1767065Z Syncing repository: FlavioImbertDomingos/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1770153Z ##[group]Getting Git version info
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1771473Z Working directory is '/home/runner/work/keycensus/keycensus'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1773559Z [command]/usr/bin/git version
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1774531Z git version 2.56.1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1787976Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1799084Z Temporarily overriding HOME='/home/runner/work/_temp/abf22481-60a0-4e73-b7cc-1acbfa59626c' before making global git config changes
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1802021Z Adding repository directory to the temporary git global config as a safe directory
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1804959Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/keycensus/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1866472Z Deleting the contents of '/home/runner/work/keycensus/keycensus'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1869732Z ##[group]Determining repository object format
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1871553Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1873528Z ##[group]Initializing the repository
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1875961Z [command]/usr/bin/git init /home/runner/work/keycensus/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1972537Z hint: Using 'master' as the name for the initial branch. This default branch name
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1974694Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1977022Z hint: to use in all of your new repositories, which will suppress this warning,
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1978631Z hint: call:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1979580Z hint:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1980725Z hint: 	git config --global init.defaultBranch <name>
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1982239Z hint:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1983526Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1985443Z hint: 'development'. The just-created branch can be renamed via this command:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1986984Z hint:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1987912Z hint: 	git branch -m <name>
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1988945Z hint:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1990533Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1992918Z Initialized empty Git repository in /home/runner/work/keycensus/keycensus/.git/
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.1997934Z [command]/usr/bin/git remote add origin https://github.com/FlavioImbertDomingos/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2064774Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2073857Z ##[group]Disabling automatic garbage collection
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2075543Z [command]/usr/bin/git config --local gc.auto 0
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2105202Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2106591Z ##[group]Setting up auth
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2107626Z Removing SSH command configuration
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2108603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2147162Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2664562Z Removing HTTP extra header
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2673060Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.2709705Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3024146Z Removing includeIf entries pointing to credentials config files
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3029863Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3070276Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3369405Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3414527Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/keycensus/keycensus/.git.path /home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3448985Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/keycensus/keycensus/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3486369Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3520543Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3553004Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3553925Z ##[group]Fetching the repository
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:10.3562910Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f0b52d4cde6d73253d27be6ff2fb3b236fb0de99:refs/remotes/pull/81/merge
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8263197Z From https://github.com/FlavioImbertDomingos/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8264226Z  * [new ref]         f0b52d4cde6d73253d27be6ff2fb3b236fb0de99 -> pull/81/merge
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8268141Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8269037Z ##[group]Determining the checkout info
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8269723Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8274611Z [command]/usr/bin/git sparse-checkout disable
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8326525Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8357043Z ##[group]Checking out the ref
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:36.8360810Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/81/merge
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:37.8718902Z Updating files:  93% (803/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.0972680Z Updating files:  94% (805/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.2882441Z Updating files:  95% (814/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.3845856Z Updating files:  96% (822/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4463452Z Updating files:  97% (831/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4681599Z Updating files:  98% (839/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4686584Z Updating files:  99% (848/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4687467Z Updating files: 100% (856/856)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4688395Z Updating files: 100% (856/856), done.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4701001Z Note: switching to 'refs/remotes/pull/81/merge'.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4701469Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4701849Z You are in 'detached HEAD' state. You can look around, make experimental
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4702947Z changes and commit them, and you can discard any commits you make in this
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4703898Z state without impacting any branches by switching back to a branch.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4704507Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4704907Z If you want to create a new branch to retain commits you create, you may
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4705778Z do so (now or later) by using -c with the switch command. Example:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4706243Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4706450Z   git switch -c <new-branch-name>
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4706763Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4706974Z Or undo this operation with:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4707319Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4707797Z   git switch -
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4708032Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4708452Z Turn off this advice by setting config variable advice.detachedHead to false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4709024Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4709660Z HEAD is now at f0b52d4 Merge 5ee3870c662302ab7e2dec26dcaabc502b795705 into b49ad0100d743e8ada65b1b34a7e302633d5c2c4
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4792665Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4846010Z [command]/usr/bin/git log -1 --format=%H
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4873350Z f0b52d4cde6d73253d27be6ff2fb3b236fb0de99
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4883541Z ##[group]Removing auth
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4884018Z Removing SSH command configuration
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4887309Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.4920505Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5195149Z Removing HTTP extra header
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5199297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5233242Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5501497Z Removing includeIf entries pointing to credentials config files
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5504859Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5529641Z includeif.gitdir:/home/runner/work/keycensus/keycensus/.git.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5530530Z includeif.gitdir:/home/runner/work/keycensus/keycensus/.git/worktrees/*.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5531254Z includeif.gitdir:/github/workspace/.git.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5531924Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5538797Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/keycensus/keycensus/.git.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5573863Z /home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5576673Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/keycensus/keycensus/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1a4a4fd2\-7db5\-44e7\-acb4\-cfd0a947a2f6\.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5613835Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/keycensus/keycensus/.git/worktrees/*.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5637452Z /home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5647278Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/keycensus/keycensus/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1a4a4fd2\-7db5\-44e7\-acb4\-cfd0a947a2f6\.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5686449Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5709965Z /github/runner_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5719158Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1a4a4fd2\-7db5\-44e7\-acb4\-cfd0a947a2f6\.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5759579Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5792424Z /github/runner_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5800475Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1a4a4fd2\-7db5\-44e7\-acb4\-cfd0a947a2f6\.config
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.5837646Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6121942Z Removing credentials config '/home/runner/work/_temp/git-credentials-1a4a4fd2-7db5-44e7-acb4-cfd0a947a2f6.config'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6143689Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6470726Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6471155Z with:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6471374Z   python-version: 3.12
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6471618Z   check-latest: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6474146Z   token: ***
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6474501Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6474970Z   update-environment: true
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6475233Z   allow-prereleases: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6475481Z   freethreaded: false
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.6475703Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7655962Z ##[group]Installed versions
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7752287Z Successfully set up CPython (3.12.16)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7753172Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7895797Z ##[group]Run sudo apt-get update -q
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7896437Z ^[[36;1msudo apt-get update -q^[[0m
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7897484Z ^[[36;1msudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q tcpdump openvpn wireguard-tools wireguard-go snmp snmpd iproute2^[[0m
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7973088Z shell: /usr/bin/bash -e {0}
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7973504Z env:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7973948Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7974744Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7975510Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7976194Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7976877Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7977559Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.7978130Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.8863748Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9239051Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9257500Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9259060Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9311510Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9340158Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9648881Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:38.9983815Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0051825Z Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [233 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0074918Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0110373Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0195350Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0207525Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0295866Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0297483Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0299113Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0462251Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [873 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0512003Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.0998551Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.1027456Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.1038246Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.1073964Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.1087113Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:39.1095418Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:42.0950174Z Fetched 6939 kB in 1s (12.5 MB/s)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:42.8209266Z Reading package lists...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:42.8549991Z Reading package lists...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0108982Z Building dependency tree...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0117180Z Reading state information...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0433732Z tcpdump is already the newest version (4.99.6-1).
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0434295Z tcpdump set to manually installed.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0434955Z snmp is already the newest version (5.9.4+dfsg-2ubuntu3.1).
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.0435641Z iproute2 is already the newest version (6.19.0-1ubuntu1.1).
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.1047240Z Solving dependencies...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.1880862Z The following additional packages will be installed:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.1885990Z   libpkcs11-helper1t64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.1892660Z Suggested packages:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.1893128Z   openvpn-systemd-resolved easy-rsa snmptrapd
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2092744Z The following NEW packages will be installed:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2096486Z   libpkcs11-helper1t64 openvpn snmpd wireguard-go wireguard-tools
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2310560Z 0 upgraded, 5 newly installed, 0 to remove and 106 not upgraded.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2311257Z Need to get 2176 kB of archives.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2311905Z After this operation, 5912 kB of additional disk space will be used.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2313152Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2537889Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libpkcs11-helper1t64 amd64 1.31.0-1 [51.3 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2551112Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 openvpn amd64 2.7.0-1ubuntu1.4 [709 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2600537Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 snmpd amd64 5.9.4+dfsg-2ubuntu3.1 [59.7 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.2909667Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 wireguard-go amd64 0.0.20231211-1build1 [1265 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.3119115Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 wireguard-tools amd64 1.0.20250521-1ubuntu1 [90.6 kB]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.5733026Z Preconfiguring packages ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6331610Z Fetched 2176 kB in 0s (22.8 MB/s)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6560625Z Selecting previously unselected package libpkcs11-helper1t64:amd64.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6864285Z (Reading database ... 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6864584Z (Reading database ... 5%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6864851Z (Reading database ... 10%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6865106Z (Reading database ... 15%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6865596Z (Reading database ... 20%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6866302Z (Reading database ... 25%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6866923Z (Reading database ... 30%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6867606Z (Reading database ... 35%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6868157Z (Reading database ... 40%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6868762Z (Reading database ... 45%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.6869185Z (Reading database ... 50%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:43.7769385Z (Reading database ... 55%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.0039072Z (Reading database ... 60%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.0339479Z (Reading database ... 65%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.0598317Z (Reading database ... 70%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.0919643Z (Reading database ... 75%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.1813172Z (Reading database ... 80%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.3826950Z (Reading database ... 85%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.5675781Z (Reading database ... 90%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7400403Z (Reading database ... 95%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7401033Z (Reading database ... 100%
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7401814Z (Reading database ... 214874 files and directories currently installed.)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7441362Z Preparing to unpack .../libpkcs11-helper1t64_1.31.0-1_amd64v3.deb ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7474338Z Unpacking libpkcs11-helper1t64:amd64 (1.31.0-1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7771435Z Selecting previously unselected package openvpn.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.7905329Z Preparing to unpack .../openvpn_2.7.0-1ubuntu1.4_amd64v3.deb ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.8001159Z Unpacking openvpn (2.7.0-1ubuntu1.4) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.8444475Z Selecting previously unselected package snmpd.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.8581159Z Preparing to unpack .../snmpd_5.9.4+dfsg-2ubuntu3.1_amd64v3.deb ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.8621957Z Unpacking snmpd (5.9.4+dfsg-2ubuntu3.1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.8949228Z Selecting previously unselected package wireguard-go.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.9084994Z Preparing to unpack .../wireguard-go_0.0.20231211-1build1_amd64v3.deb ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.9092778Z Unpacking wireguard-go (0.0.20231211-1build1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.9453224Z Selecting previously unselected package wireguard-tools.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.9588468Z Preparing to unpack .../wireguard-tools_1.0.20250521-1ubuntu1_amd64v3.deb ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:44.9595950Z Unpacking wireguard-tools (1.0.20250521-1ubuntu1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:45.0097920Z Setting up wireguard-go (0.0.20231211-1build1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:45.0120390Z Setting up snmpd (5.9.4+dfsg-2ubuntu3.1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:45.6909996Z Created symlink '/etc/systemd/system/multi-user.target.wants/snmpd.service' → '/usr/lib/systemd/system/snmpd.service'.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:45.6910660Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:46.2308773Z Setting up wireguard-tools (1.0.20250521-1ubuntu1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:46.5656356Z wg-quick.target is a disabled or a static unit, not starting it.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:46.5689469Z Setting up libpkcs11-helper1t64:amd64 (1.31.0-1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:46.5710144Z Setting up openvpn (2.7.0-1ubuntu1.4) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:47.0983350Z Created symlink '/etc/systemd/system/multi-user.target.wants/openvpn.service' → '/usr/lib/systemd/system/openvpn.service'.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:47.0984272Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:47.4745181Z Processing triggers for man-db (2.13.1-1build1) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:47.4767591Z Not building database; man-db/auto-update is not 'true'.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:47.4781471Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1253842Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1254586Z Running kernel seems to be up-to-date.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1254897Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1255009Z Restarting services...
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1342703Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1343278Z Service restarts being deferred:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1346963Z  systemctl restart hosted-compute-agent.service
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1347405Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1347795Z No containers need to be restarted.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1348023Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1372680Z No user sessions are running outdated binaries.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1382605Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.1382998Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9958880Z ##[group]Run pip install -e .
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9959221Z ^[[36;1mpip install -e .^[[0m
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9996478Z shell: /usr/bin/bash -e {0}
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9996739Z env:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9997015Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9997494Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9997958Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9998366Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9998773Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9999173Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:48.9999506Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:49.7816180Z Obtaining file:///home/runner/work/keycensus/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:49.7835406Z   Installing build dependencies: started
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:50.5208946Z   Installing build dependencies: finished with status 'done'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:50.5214796Z   Checking if build backend supports build_editable: started
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:50.8503450Z   Checking if build backend supports build_editable: finished with status 'done'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:50.8510822Z   Getting requirements to build editable: started
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.1940657Z   Getting requirements to build editable: finished with status 'done'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.1948853Z   Preparing editable metadata (pyproject.toml): started
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.3922975Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.4545882Z Collecting click>=8.1 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.5078585Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.5659362Z Collecting PyYAML>=6.0 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.5801498Z   Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.7776508Z Collecting cryptography>=50.0.1 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.7924353Z   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.8139094Z Collecting jinja2>=3.1 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.8280970Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.8539919Z Collecting requests>=2.31 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.8681879Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.8869634Z Collecting asn1crypto>=1.5 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.9010961Z   Downloading asn1crypto-1.5.1-py2.py3-none-any.whl.metadata (13 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.9236193Z Collecting prometheus-client>=0.20 (from keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:51.9381779Z   Downloading prometheus_client-0.27.0-py3-none-any.whl.metadata (2.0 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.0457297Z Collecting cffi>=2.0.0 (from cryptography>=50.0.1->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.0601222Z   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.0787182Z Collecting pycparser (from cffi>=2.0.0->cryptography>=50.0.1->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.0931945Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.1533850Z Collecting MarkupSafe>=2.0 (from jinja2>=3.1->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.1678693Z   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.2980912Z Collecting charset_normalizer<4,>=2 (from requests>=2.31->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.3126006Z   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.3474045Z Collecting idna<4,>=2.5 (from requests>=2.31->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.3618262Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.3902674Z Collecting urllib3<3,>=1.26 (from requests>=2.31->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.4043526Z   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.4279374Z Collecting certifi>=2023.5.7 (from requests>=2.31->keycensus==0.36.0)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.4420396Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.4606990Z Downloading asn1crypto-1.5.1-py2.py3-none-any.whl (105 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.4887304Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.5098963Z Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.5686145Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 102.8 MB/s  0:00:00
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.5832696Z Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.5998293Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6161096Z Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6323716Z Downloading prometheus_client-0.27.0-py3-none-any.whl (68 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6525568Z Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6587325Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 169.1 MB/s  0:00:00
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6729504Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.6891978Z Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7060387Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7225527Z Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7392950Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7555471Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7961761Z Building wheels for collected packages: keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:52.7969176Z   Building editable for keycensus (pyproject.toml): started
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0276315Z   Building editable for keycensus (pyproject.toml): finished with status 'done'
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0284734Z   /tmp/pip-build-env-yd0_crws/overlay/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0285990Z   !!
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0286325Z   
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0286775Z           ********************************************************************************
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0287629Z           Please be careful with folders in your working directory with the same
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0288572Z           name as your package as they may take precedence during imports.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0289350Z           ********************************************************************************
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0290304Z   
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0290627Z   !!
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0291108Z     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0292754Z   Created wheel for keycensus: filename=keycensus-0.36.0-0.editable-py3-none-any.whl size=23658 sha256=cedd406267dcab3fdbc5b74c33be5c2f6cf7f1ca2509dac245c9a176390eec14
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0294666Z   Stored in directory: /tmp/pip-ephem-wheel-cache-qvkidmyt/wheels/1f/58/ee/fd8d927e0a741b885f2fbf48035ec9977c81f0e88e3589ae35
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0326687Z Successfully built keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.0676053Z Installing collected packages: asn1crypto, urllib3, PyYAML, pycparser, prometheus-client, MarkupSafe, idna, click, charset_normalizer, certifi, requests, jinja2, cffi, cryptography, keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.9395914Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:53.9416427Z Successfully installed MarkupSafe-3.0.4 PyYAML-6.0.5 asn1crypto-1.5.1 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cryptography-51.0.1 idna-3.22 jinja2-3.1.6 keycensus-0.36.0 prometheus-client-0.27.0 pycparser-3.12 requests-2.34.2 urllib3-2.8.1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0210476Z ##[group]Run sudo -E env PATH="$PATH" python tests/integration/tunnels_check.py
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0211085Z ^[[36;1msudo -E env PATH="$PATH" python tests/integration/tunnels_check.py^[[0m
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0247439Z shell: /usr/bin/bash -e {0}
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0247694Z env:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0247968Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0248440Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0248897Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0249302Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0249697Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0250093Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0250461Z ##[endgroup]
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:42:54.0321491Z sudo: preserving the entire environment is not supported, '-E' is ignored
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.2431762Z ip netns exec kc1 wg set wgkc1 private-key /tmp/kc-tunnels-prez48wb/wgkc1.key listen-port 51820 peer bBPSi4ODISrPAPFwWQAkBdLh9zyyVrRRX8crRSsdXgM= allowed-ips 10.9.0.2/32 endpoint 10.77.0.2:51821 failed (1):
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.2433994Z fopen: Permission denied
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.2434639Z 
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.2745684Z ##[error]Process completed with exit code 1.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.2905405Z Post job cleanup.
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3757510Z [command]/usr/bin/git version
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3803728Z git version 2.56.1
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3841093Z Temporarily overriding HOME='/home/runner/work/_temp/fc3850bc-7076-4947-be1e-3a287218a6b0' before making global git config changes
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3842599Z Adding repository directory to the temporary git global config as a safe directory
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3846969Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/keycensus/keycensus
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3882958Z Removing SSH command configuration
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3889820Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.3927764Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4238140Z Removing HTTP extra header
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4244182Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4318517Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4637034Z Removing includeIf entries pointing to credentials config files
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4642377Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.4688731Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tunnels and plaintext in captures (OpenVPN, WireGuard, tcpdump)	UNKNOWN STEP	2026-12-25T00:43:02.5168412Z Cleaning up orphan processes
