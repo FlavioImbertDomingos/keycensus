@@ -2592,7 +2592,69 @@
     }
    ],
    "title": "KeyCensus training 20: What's new in 0.37.0"
+  },
+  "21": {
+   "segments": [
+    {
+     "content": "332121353eb46968",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.38.0. Scanners, build plugins and vendors publish cryptography bills of materials. KeyCensus can now read them, so what other tools found goes through the same policy and the same migration plan as everything else."
+    },
+    {
+     "content": "7cfe9bb2227ef916",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.38.0 ",
+       "sha": "8a9e6d4a34b664a8"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry: a new source, a change to how certificates are matched, and a fix to KeyCensus's own CBOM output."
+    },
+    {
+     "content": "1afe54963d2f8f22",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `cbom`",
+       "sha": "0fd68dd1fff1c185",
+       "upto": "The algorithms that make up"
+      }
+     ],
+     "image": "03-cbom.png",
+     "text": "The new source reads CycloneDX 1.6 and 1.7 CBOMs, from files or folders. Certificates, keys and protocols become assets, and so do the algorithms a code scanner found, with their call sites. Each asset says which file and which tool it came from. Key values are never kept."
+    },
+    {
+     "content": "4d5daa051b735293",
+     "deps": [],
+     "image": "04-graded.png",
+     "text": "A CBOM can list hundreds of algorithms behind one configuration file. KeyCensus grades them through the certificate or protocol that uses them, so the inventory shows the things you would change, and the findings come from your policy, not from the other tool."
+    },
+    {
+     "content": "e1d7c437829c378a",
+     "deps": [],
+     "image": "05-identity.png",
+     "text": "Most CBOMs leave out certificate fingerprints. A certificate another tool listed is now matched to the one KeyCensus finds itself when the public key, the names and both validity dates agree, so an estate scanned both ways is not counted twice."
+    },
+    {
+     "content": "dcd4aa5db7bf0cac",
+     "deps": [],
+     "image": "06-tested.png",
+     "text": "In CI, the CBOMkit theia scanner is built from source and run on a folder of fresh keys and certificates. Its CBOM must match what KeyCensus finds in the same folder, certificate by certificate. KeyCensus's own CBOM also reads back without a difference."
+    },
+    {
+     "content": "57f2ca976a625c7c",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "Point a cbom source at the CBOMs your other tools and vendors give you, and they join the inventory. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 21: What's new in 0.38.0"
   }
  },
- "recorded_with": "0.37.0"
+ "recorded_with": "0.38.0"
 }

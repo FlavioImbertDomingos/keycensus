@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.38.0 — 2026-12-25
+
+CBOMs other tools write, read into the inventory and graded by the same policy.
+
 - CBOMs from other tools: the new `cbom` source reads CycloneDX 1.6 and 1.7 CBOMs that scanners, build plugins
   and vendors write. Certificates, keys, protocols (with the TLS groups of 1.7 as the key exchange),
   algorithms nothing else in the CBOM uses (a code scanner's findings, with their call sites) and
@@ -15,6 +19,8 @@
   were written as `tls`.
 - A new CI job builds CBOMkit-theia (PQCA) at a pinned commit, has it write a CBOM of a folder of keys and
   certificates, and checks the import against the `files` source on the same folder.
+
+- Training: episode 21, what's new in 0.38.0. The training guide covers 0.38.0.
 
 ## 0.37.0 — 2026-12-24
 

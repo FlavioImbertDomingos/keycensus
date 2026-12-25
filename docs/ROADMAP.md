@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.38.0, CBOMs from other tools
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | CBOM import | integration-tested | See [Standards and interoperability](#standards-and-interoperability). |
 
-## Now: 0.37.0, VPN tunnels and plaintext protocols in captures
+## Shipped in 0.37.0, VPN tunnels and plaintext protocols in captures
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
