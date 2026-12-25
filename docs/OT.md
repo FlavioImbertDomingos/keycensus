@@ -155,12 +155,41 @@ and CNSA 2.0 asks for post-quantum signatures (LMS, XMSS or ML-DSA) on software 
 2030. Inventory the signing keys of your OT vendors' update chains where you hold them, for example in an
 HSM scanned by the `pkcs11` source with `tags: {cnsa_category: signing}`.
 
+## DNP3 and Modbus, from recorded traffic
+
+KeyCensus never sends anything to a DNP3 outstation or a Modbus device: control systems can misbehave when
+scanned. It reads them from packet captures and Zeek logs instead, with the `capture` source, which is
+passive (see [COLLECTORS.md](COLLECTORS.md), `capture`).
+
+DNP3 has no encryption of its own. Secure Authentication version 5 (IEEE 1815-2012 chapter 7, IEC 62351-5)
+challenges critical requests with a MAC and session keys that an update key wraps. Its messages are in the
+clear, so a capture shows, for each outstation:
+
+| What | Read from |
+|---|---|
+| Sessions with and without Secure Authentication | authentication requests and responses, and group 120 objects |
+| MAC algorithm: HMAC-SHA-1 (4, 8 or 10 octets), HMAC-SHA-256 (8 or 16 octets) or AES-GMAC | challenges (g120v1) and key status (g120v5) |
+| Key wrap: AES-128 or AES-256 | key status (g120v5) |
+| Update key change method: 3 to 5 symmetric, 67 to 71 RSA | update key change requests (g120v11) |
+| Aggressive mode, and whether control or write requests were sent | g120v3, and the request function codes |
+
+An outstation seen without Secure Authentication gets `cleartext-protocol` (medium), and the sessions that
+wrote to it or operated its outputs are counted. One that uses SHA-1 MACs or the SHA-1 or RSA-1024 key change
+methods gets `dnp3-sa-weak-algorithm` (medium). Plain Modbus/TCP on port 502 gets `cleartext-protocol` too.
+TLS on port 802 is named Modbus/TCP Security, and TLS on port 19999 DNP3 over TLS (IEC 62351-3), and the TLS
+rules grade them like any other TLS service.
+
+This is tested in CI on traffic recorded live from cB-Sigma/dnp3, an open-source DNP3 stack with Secure
+Authentication v5: an outstation without it, one with HMAC-SHA-256 and AES-256 key wrap, and one with
+HMAC-SHA-1, AES-128 and aggressive mode, each read and operated by a master. It has not met a vendor's
+outstation yet ([QUALIFICATION.md](QUALIFICATION.md)).
+
 ## Not covered yet
 
-KeyCensus reads OPC UA servers only. Modbus/TCP Security, DNP3 Secure Authentication, PROFINET and OPC Classic
-are not read, and plain Modbus or DNP3 has no cryptography to inventory, only its absence. The roadmap lists
-what is planned and why most of it will be read from configuration and asset lists rather than probed
-([ROADMAP.md](ROADMAP.md), "UDP and OT links"). The OPC UA collector has been tested against the asyncua
+DNP3 over UDP, Secure Authentication version 6, and the role a Modbus/TCP Security client certificate carries
+(it is in the client's certificate, which TLS 1.3 encrypts) are not read. The DNP3 XML Device Profile records
+Secure Authentication settings in its section 1.12, but its schema is available only to DNP Users Group
+members, so KeyCensus does not parse it. PROFINET and OPC Classic are not read. The OPC UA collector has been tested against the asyncua
 server and a fake server, not yet against a PLC or a vendor server ([QUALIFICATION.md](QUALIFICATION.md)).
 
 ## Sources
@@ -168,6 +197,9 @@ server and a fake server, not yet against a PLC or a vendor server ([QUALIFICATI
 - OPC Foundation, OPC 10000-2 (security model), OPC 10000-4 (services, including GetEndpoints) and
   OPC 10000-7 (profiles, including the security policies and their deprecation): https://reference.opcfoundation.org/
 - IEC 62443-3-3, System security requirements and security levels.
+- IEEE 1815-2012, DNP3, chapter 7 (Secure Authentication version 5) and Annex A (object group 120); IEC/TS
+  62351-5 and IEC 62351-3 (TLS profile).
+- Modbus Organization, MB-TCP-Security v36 (2021): https://www.modbus.org/docs/MB-TCP-Security-v36_2021-07-30.pdf
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security: https://csrc.nist.gov/pubs/sp/800/82/r3/final
 - NIST IR 8547, Transition to Post-Quantum Cryptography Standards: https://csrc.nist.gov/pubs/ir/8547/final
 - NSA, CNSA 2.0 FAQ: https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF

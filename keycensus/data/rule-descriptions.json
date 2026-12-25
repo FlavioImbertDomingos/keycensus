@@ -41,8 +41,8 @@
  },
  "cleartext-protocol": {
   "default": "medium",
-  "markdown": "`capture` source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS; sessions that moved to TLS (STARTTLS, `AUTH TLS`, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted",
-  "text": "capture source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS; sessions that moved to TLS (STARTTLS, AUTH TLS, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted"
+  "markdown": "`capture` source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS, or DNP3 with neither Secure Authentication nor TLS; sessions that moved to TLS (STARTTLS, `AUTH TLS`, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted",
+  "text": "capture source: a server seen speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP v1/v2c or Modbus/TCP with no TLS, or DNP3 with neither Secure Authentication nor TLS; sessions that moved to TLS (STARTTLS, AUTH TLS, LDAP StartTLS), HTTP redirects to HTTPS and CRL or OCSP downloads are not counted"
  },
  "cnsa-not-compliant": {
   "default": "medium (low for CNSA 1.0), high after the category's date",
@@ -88,6 +88,11 @@
   "default": "high",
   "markdown": "certificate signed with MD5/SHA-1",
   "text": "certificate signed with MD5/SHA-1"
+ },
+ "dnp3-sa-weak-algorithm": {
+  "default": "medium",
+  "markdown": "`capture` source: DNP3 Secure Authentication with a SHA-1 MAC (HMAC-SHA-1 truncated to 4, 8 or 10 octets) or the AES-128 / HMAC-SHA-1 or RSA-1024 update key change method",
+  "text": "capture source: DNP3 Secure Authentication with a SHA-1 MAC (HMAC-SHA-1 truncated to 4, 8 or 10 octets) or the AES-128 / HMAC-SHA-1 or RSA-1024 update key change method"
  },
  "git-commits-unsigned": {
   "default": "info",

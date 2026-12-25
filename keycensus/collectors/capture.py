@@ -63,7 +63,7 @@ from ..model import (
     CryptoAsset,
     utcnow,
 )
-from . import cleartext, ike_probe, openvpn, pcap, quic_probe, ssh_probe, tls_groups
+from . import cleartext, dnp3_wire, ike_probe, openvpn, pcap, quic_probe, ssh_probe, tls_groups
 from .base import GAP_UNAVAILABLE, Collector, gap_kind
 from .x509util import certificate_fields
 
@@ -547,6 +547,8 @@ def _tcp(pkt: pcap.Packet, flows: dict, sessions: list, path: Path) -> None:
             f.kind = "ssh"
         elif from_client and openvpn.wire_reset(pkt.payload[2:], pkt.ts) and _framed(pkt.payload):
             f.kind = "openvpn"
+        elif dnp3_wire.looks_like_dnp3(pkt.payload):
+            f.kind, f.limit = "DNP3", 4 * cleartext.LIMIT
         elif kind := cleartext.kind(pkt.payload, from_client, f.server[1]):
             f.kind, f.limit = kind, cleartext.LIMIT
         else:
@@ -571,7 +573,8 @@ def _finish(f: _Flow, sessions: list, path: Path, final: bool) -> None:
     if f.kind == "openvpn":
         s = _openvpn_tcp(cs, sc, f.ts, path)
     elif f.kind not in ("tls", "ssh"):
-        got = cleartext.classify(f.kind, cs, sc)
+        got = ("DNP3", facts) if f.kind == "DNP3" and (facts := dnp3_wire.session(cs, sc)) is not None else None
+        got = got or (cleartext.classify(f.kind, cs, sc) if f.kind != "DNP3" else None)
         s = Session(got[0], "", 0, cleartext=got[1]) if got else None
     else:
         s = _tls_session(cs, sc) if f.kind == "tls" else _ssh_session(cs, sc)
@@ -1136,6 +1139,39 @@ class CaptureCollector(Collector):
                                   hardware_backed=None, **fields))  # fmt: skip
         return out
 
+    def _dnp3(self, ss: list[Session], info: dict, capture: dict, common: dict) -> CryptoAsset:
+        """A DNP3 outstation: how many sessions Secure Authentication protected, and with which algorithms."""
+        authed = [s for s in ss if s.cleartext.get("authenticated")]
+        plain = [s for s in ss if not s.cleartext.get("authenticated")]
+        for k in ("versions", "cipher_suites", "key_exchange", "server_names", "incomplete_handshakes",
+                  "hello_retry_requests"):  # fmt: skip
+            capture.pop(k, None)
+
+        def union(key: str) -> list[int]:
+            return sorted({v for s in authed for v in s.cleartext.get(key) or ()})
+
+        info["dnp3"] = {
+            "secure_authentication": "SAv5" if authed else None,
+            "sessions_authenticated": len(authed),
+            "sessions_unauthenticated": len(plain),
+            "mac_algorithms": [dnp3_wire.MAC_ALGORITHMS.get(c, f"code {c}") for c in union("mac")],
+            "key_wrap": [dnp3_wire.KEY_WRAP.get(c, f"code {c}") for c in union("key_wrap")],
+            "update_key_change_methods": [
+                dnp3_wire.KEY_CHANGE_METHODS.get(c, f"code {c}") for c in union("key_change")
+            ],
+            "weak": [dnp3_wire.MAC_ALGORITHMS[c] for c in union("mac") if c in dnp3_wire.WEAK_MACS]
+            + [dnp3_wire.KEY_CHANGE_METHODS[c] for c in union("key_change") if c in dnp3_wire.WEAK_KEY_CHANGE],
+            "aggressive_mode": any(s.cleartext.get("aggressive_mode") for s in authed),
+        }
+        if plain:
+            info["cleartext"] = {
+                "sessions_in_clear": len(plain),
+                "sessions_with_credentials": 0,
+                "sessions_upgraded_to_tls": 0,
+                "sessions_with_writes": sum(1 for s in plain if s.cleartext.get("writes")),
+            }
+        return self.asset(protocol="DNP3", protocol_version="SAv5" if authed else None, extra=info, **common)
+
     def _endpoint(self, proto: str, ep: str, where: str, ss: list[Session], tcp_kex: str | None) -> CryptoAsset:
         versions = Counter(s.version for s in ss if s.version)
         ciphers = Counter(s.cipher for s in ss if s.cipher)
@@ -1171,6 +1207,13 @@ class CaptureCollector(Collector):
         if sigs:
             capture["server_signatures"] = dict(sigs.most_common())
         info: dict[str, Any] = {"capture": capture, "observed": "passive"}
+        app = (
+            {802: "Modbus/TCP Security", 19999: "DNP3 over TLS (IEC 62351-3)"}.get(ss[0].port)
+            if proto == "TLS"
+            else None
+        )
+        if app:
+            info["application"] = app
         if kex:
             info["key_exchange"] = {"negotiated": kex, "pq_supported": pq_seen, "probe": "passive",
                                     "seen": dict(groups.most_common())}  # fmt: skip
@@ -1205,6 +1248,8 @@ class CaptureCollector(Collector):
                                 "configuration (the files source) instead.")  # fmt: skip
             return self.asset(protocol="OpenVPN", protocol_version="2", cipher_suites=sorted(ciphers), extra=info,
                               **common)  # fmt: skip
+        if proto == "DNP3":
+            return self._dnp3(ss, info, capture, common)
         if ss[0].cleartext or proto in ("HTTP", "FTP", "SMTP", "Telnet", "LDAP", "SNMP", "Modbus/TCP"):
             facts = Counter(k for s in ss for k, v in s.cleartext.items() if v is True)
             upgraded = facts["upgraded"]

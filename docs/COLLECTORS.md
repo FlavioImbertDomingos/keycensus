@@ -1029,6 +1029,7 @@ recognised, by content (LDAP on 389 and 3268, Modbus on 502, SNMP on 161 and 162
 | LDAP | Operations, and a simple bind with a password | Sessions that start with StartTLS |
 | SNMP v1, v2c | Every request: the community string is the credential | SNMPv3 |
 | Modbus/TCP | Every session, and which ones wrote to the device | |
+| DNP3 | Sessions with neither Secure Authentication nor TLS, and which ones sent control or write requests | Sessions protected by Secure Authentication |
 
 Each server is a `protocol` asset with `extra.cleartext`: `sessions_in_clear`,
 `sessions_with_credentials`, `sessions_upgraded_to_tls`, and where they apply `redirects_to_https`,
@@ -1036,6 +1037,16 @@ Each server is a `protocol` asset with `extra.cleartext`: `sessions_in_clear`,
 protocol to move to; `cleartext-credentials` (high) adds that the credentials that crossed should be
 changed. Only counts are kept: no request, user name, password or community string. These assets are not
 counted among endpoints whose key exchange could not be probed.
+
+DNP3 is recognised by its link frames (start octets, length and header CRC) on any TCP port. Each outstation
+is a `protocol` asset (protocol `DNP3`, `protocol_version: SAv5` when Secure Authentication was seen) with
+`extra.dnp3`: sessions with and without Secure Authentication, the MAC algorithms, key wrap algorithms and
+update key change methods seen, which of them are weak, and whether aggressive mode was used. Frames are
+read through their CRC blocks and transport segments; no point value, key or user name is kept.
+`dnp3-sa-weak-algorithm` (medium) reports SHA-1 MACs and the SHA-1 or RSA-1024 key change methods. TLS on
+port 802 is named Modbus/TCP Security and on port 19999 DNP3 over TLS (IEC 62351-3), in
+`extra.application`. Tested in CI on traffic recorded live from three outstations and a master built on
+cB-Sigma/dnp3, an open-source DNP3 stack with Secure Authentication v5. [OT.md](OT.md) has the details.
 
 Client addresses are counted, never stored, and nothing beyond QUIC Initial packets is decrypted (their keys
 are public by design). A capture that starts mid-connection still works: the side that sends the ClientHello

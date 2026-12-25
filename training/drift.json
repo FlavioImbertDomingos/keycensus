@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "19b3b19fec74a838"
+       "sha": "9ec70715a9b53a1f"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "23818a0f9d944410"
+       "sha": "8417cca8d58addf1"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "0155d8ee9bf975c9"
+       "sha": "682f37d633657af1"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "05b7e9f850cb954e"
+       "sha": "33ba4fc8f6f49809"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "412d03d0ec802d57"
+       "sha": "61811ab646bdb40e"
       }
      ],
      "image": "10-asof.png",
@@ -2013,13 +2013,13 @@
      "text": "No OPC UA security policy uses post-quantum algorithms yet, so KeyCensus marks every server quantum-vulnerable and says plainly that there is nothing to switch on today. What you can do now: know every server and the policy its clients use, move off the deprecated policies, keep OPC UA traffic inside zones and approved conduits, and ask each vendor for a post-quantum roadmap."
     },
     {
-     "content": "f9cfb7bc8f398e1b",
+     "content": "5a85c96f9a8bed86",
      "deps": [
       {
        "file": "docs/OT.md",
        "kind": "doc",
        "section": "Mosca's inequality",
-       "sha": "f1e3c3587f8ff389",
+       "sha": "b1fdedc1398b3406",
        "upto": "## Not covered yet"
       }
      ],
@@ -2027,13 +2027,13 @@
      "text": "Mosca's inequality reads differently in OT. A tank temperature from today is of little use years from now, so harvest now, decrypt later matters less. What matters more is authenticity: with broken signatures, an attacker on the network can send commands that look genuine. And the equipment's lifetime replaces the data's, so give a plant application its expected service life as confidential years, and the migration plan ranks it accordingly. Firmware signing keys belong in the inventory too."
     },
     {
-     "content": "353f9eccaf4fea43",
+     "content": "7b57aa999fc5653a",
      "deps": [
       {
        "file": "docs/OT.md",
        "kind": "doc",
        "section": "## Not covered yet",
-       "sha": "dd0d900a7811307b",
+       "sha": "88240bcad9a58f19",
        "upto": "## Sources"
       }
      ],
@@ -2565,13 +2565,13 @@
      "text": "Configuration files only show the tunnels someone set up on purpose. Traffic shows all of them. Each tunnel gets the quantum key exchange finding, with advice for WireGuard and for Open V P N."
     },
     {
-     "content": "bd26840e84cc41b5",
+     "content": "dc8be21b4f43bca0",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "### Protocols with no encryption",
-       "sha": "0c90aa166df5b146",
+       "sha": "5403313831c13f92",
        "upto": "Each server is a `protocol` asset"
       }
      ],
