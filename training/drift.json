@@ -2522,7 +2522,77 @@
     }
    ],
    "title": "KeyCensus training 19: What's new in 0.36.0"
+  },
+  "20": {
+   "segments": [
+    {
+     "content": "8f587918433c2519",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.37.0. Recorded traffic now shows two more things: the Open V P N and WireGuard tunnels on your network, and the servers that still carry data or logins with no encryption at all."
+    },
+    {
+     "content": "c65577b6c462a91d",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.37.0 ",
+       "sha": "4aaa5d73484cf3e6"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. Both changes are in the capture source, which reads packet captures and Zeek logs and never sends a packet."
+    },
+    {
+     "content": "b990a26b6ebb5a38",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "### VPN tunnels on the wire",
+       "sha": "084fe94824083fcf",
+       "upto": "### Protocols with no encryption"
+      }
+     ],
+     "image": "03-tunnels.png",
+     "text": "Open V P N is recognised by its first packet, on any port, over U D P or TCP. When its control channel is not encrypted, the T L S handshake inside it is read like any other, so the key exchange is graded. When T L S crypt hides it, the asset says to read the key exchange from the configuration instead. WireGuard is recognised by its handshake, and every peer that answers one becomes an asset."
+    },
+    {
+     "content": "afcf731d7388ed0c",
+     "deps": [],
+     "image": "04-tunnels-why.png",
+     "text": "Configuration files only show the tunnels someone set up on purpose. Traffic shows all of them. Each tunnel gets the quantum key exchange finding, with advice for WireGuard and for Open V P N."
+    },
+    {
+     "content": "bd26840e84cc41b5",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "### Protocols with no encryption",
+       "sha": "0c90aa166df5b146",
+       "upto": "Each server is a `protocol` asset"
+      }
+     ],
+     "image": "05-cleartext.png",
+     "text": "The same captures show servers speaking HTTP, FTP, SMTP, Telnet, LDAP, SNMP version 1 or 2c, and Modbus without T L S. Sessions that moved to T L S with STARTTLS are left out, and so are redirects to HTTPS and downloads of revocation lists, which are signed."
+    },
+    {
+     "content": "d4b2b0b5906f1e80",
+     "deps": [],
+     "image": "06-cleartext-findings.png",
+     "text": "A server seen carrying a protocol with no encryption gets a medium finding that names what to move to. One that received passwords, tokens or SNMP community strings in the clear gets a high one, with the advice to change those credentials. KeyCensus keeps only the number of sessions, never what was sent."
+    },
+    {
+     "content": "f1733571b80bca0b",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "Point a capture source at the recordings you already keep, and look at the tunnels and the plaintext servers it finds. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 20: What's new in 0.37.0"
   }
  },
- "recorded_with": "0.36.0"
+ "recorded_with": "0.37.0"
 }

@@ -17,12 +17,16 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-| Feature | Status | Notes |
+Nothing yet.
+
+## Now: 0.37.0, VPN tunnels and plaintext protocols in captures
+
+| Item | Stage | Acceptance criterion |
 |---|---|---|
 | WireGuard and OpenVPN handshakes in captures | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 | Cleartext protocols in captures | integration-tested | See [UDP and OT links](#udp-and-ot-links). |
 
-## Now: 0.36.0, DTLS, OpenVPN configurations and IKEv2 post-quantum extensions
+## Shipped in 0.36.0, DTLS, OpenVPN configurations and IKEv2 post-quantum extensions
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
