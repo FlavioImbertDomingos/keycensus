@@ -114,6 +114,33 @@ jobs:
       - name: Record, then read the capture and Zeek's logs
         run: tests/integration/capture_check.sh
 
+  cbom-import:
+    # The cbom source on a CBOM CBOMkit-theia (PQCA) writes of a folder of keys and certificates, checked against
+    # what the files source finds in the same folder. See docs/COLLECTORS.md, `cbom`.
+    name: CBOM import (CBOMkit-theia)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      THEIA_COMMIT: 0228e14861bcacdfd631cd5b284f82253be1ed7d  # main, 2026-12-22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build CBOMkit-theia at a pinned commit
+        run: |
+          command -v go || (sudo apt-get update -q && sudo apt-get install -y -q golang-go)
+          git init -q /tmp/theia && cd /tmp/theia
+          git fetch -q --depth 1 https://github.com/PQCA/cbomkit-theia.git "$THEIA_COMMIT"
+          git checkout -q FETCH_HEAD
+          GOTOOLCHAIN=auto go build -o /tmp/cbomkit-theia .
+      - name: Install
+        run: pip install -e .
+      - name: Import its CBOM and compare with the files source
+        run: python tests/integration/cbom_check.py /tmp/cbomkit-theia
+
   tunnels:
     # VPN tunnels and plaintext protocols recorded live between two network namespaces: OpenVPN (UDP with no
     # control channel protection and with tls-crypt, TCP), wireguard-go, an HTTP login and an SNMP v2c request,

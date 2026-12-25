@@ -9,6 +9,7 @@ from .aws_kms import AwsKmsCollector
 from .azure_keyvault import AzureKeyVaultCollector
 from .base import Collector, CollectorError
 from .capture import CaptureCollector
+from .cbom import CbomCollector
 from .ciphertrust import CipherTrustCollector
 from .code import CodeCollector
 from .crypto_libs import CryptoLibsCollector
@@ -64,6 +65,7 @@ REGISTRY: dict[str, type[Collector]] = {
         NetScalerCollector,
         CryptoLibsCollector,
         DependenciesCollector,
+        CbomCollector,
         CaptureCollector,
         DtlsCollector,
         KeychainCollector,
@@ -95,6 +97,7 @@ DESCRIPTIONS = {
     "capture": "Packet captures and Zeek logs: TLS, SSH, IKE, QUIC and VPN handshakes, and protocols with no "
     "encryption",
     "dependencies": "Lockfiles and SBOMs: the cryptography packages applications depend on, and their PQ status",
+    "cbom": "CycloneDX CBOMs made by other tools: their certificates, keys, protocols and algorithms",
     "git": "Git repositories: how commits and tags are signed (OpenPGP, SSH, X.509) and with which keys",
     "github": "GitHub: members' SSH, SSH signing and GPG keys, and repositories' deploy keys",
     "gitlab": "GitLab: users' SSH and GPG keys, deploy keys, and the instance's SSH key restrictions",

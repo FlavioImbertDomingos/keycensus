@@ -68,6 +68,7 @@ CREDENTIALS = {
     "dtls": "UDP reachability to each endpoint (no credentials)",
     "capture": "read access to the capture files and Zeek logs (no network, no packet capture rights)",
     "dependencies": "read access to the repositories' lockfiles and the SBOM files (no network)",
+    "cbom": "read access to the CBOM files (no network, no credentials)",
     "git": "git on the PATH and read access to the repositories (no network, no credentials)",
 }  # fmt: skip
 
@@ -316,6 +317,11 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
             return Fix("the path does not exist; fix paths: or sboms: in the source")
         return Fix("a lockfile or SBOM could not be parsed; check it is the file its name says (a CycloneDX JSON "
                    "SBOM for sboms:) and not truncated")  # fmt: skip
+    if stype == "cbom":
+        if unavailable:
+            return Fix("the path does not exist; fix paths: in the source")
+        return Fix("a CBOM could not be read; check it is CycloneDX 1.6 or 1.7 JSON (gzip is fine) and not "
+                   "truncated. Older CycloneDX versions have no cryptographic assets")  # fmt: skip
     if stype == "git":
         if unavailable:
             return Fix("git is not installed here, or the path holds no repository; install git, fix paths:, or "

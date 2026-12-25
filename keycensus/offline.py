@@ -25,7 +25,7 @@ from typing import Any
 
 from .config import Config
 
-LOCAL_TYPES = {"pem", "files", "code", "keychain", "capture", "dependencies"}
+LOCAL_TYPES = {"pem", "files", "code", "keychain", "capture", "dependencies", "cbom"}
 STORE_SUFFIXES = ("_vault", "_aws_secret", "_azure_secret", "_gcp_secret")
 
 

@@ -23,6 +23,7 @@ Nothing is guessed from names: two keys called "payments" in different places st
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -87,11 +88,29 @@ def key_versions(a: CryptoAsset) -> dict[str, Any] | None:
     return None
 
 
+def _cert_details(a: CryptoAsset) -> str | None:
+    """Public key, subject, issuer and validity of a certificate: for one listed without its fingerprint (some
+    CBOM producers leave it out), the details that match it to the same certificate found with one."""
+    if a.kind != KIND_CERTIFICATE or not a.public_key_sha256 or not a.created or not a.expires:
+        return None
+
+    def cn(dn: str | None) -> str:  # tools write "CN=alice,O=Acme" or just "alice"
+        m = re.search(r"(?:^|[,/])\s*CN=([^,/]+)", dn or "")
+        return (m.group(1) if m else dn or "").strip()
+
+    return "|".join((a.public_key_sha256, cn(a.subject), cn(a.issuer), iso(a.created) or "", iso(a.expires) or ""))
+
+
 def group(assets: Iterable[CryptoAsset]) -> list[Identity]:
     """Every asset record, grouped by identity, in a stable order."""
+    assets = list(assets)
     by_key: dict[str, Identity] = {}
+    fingerprinted = {d: f"cert:{a.fingerprint_sha256}" for a in assets
+                     if a.fingerprint_sha256 and (d := _cert_details(a))}  # fmt: skip
     for a in assets:
         key, basis = identity_key(a)
+        if basis == BASIS_SINGLE and (d := _cert_details(a)) in fingerprinted:
+            key, basis = fingerprinted[d], BASIS_CERT
         ident = by_key.get(key)
         if ident is None:
             ident = by_key[key] = Identity(id=_ident_id(key), key=key, basis=basis, kind=a.kind, name=a.name,

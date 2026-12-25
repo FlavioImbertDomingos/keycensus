@@ -1052,6 +1052,16 @@ For each repository, KeyCensus counts the commits in the window by how they are 
 
 The `code` source sees the calls an application makes; this one sees the cryptography packages it pulls in, from lockfiles (npm, Yarn, pnpm, Poetry, uv, Pipfile, pinned requirements, Gradle, POM, go.mod, NuGet, Cargo) and CycloneDX SBOMs. Each match against the package list in `keycensus/data/crypto-packages.yml` is a `library` asset with the algorithms the package brings and whether the version in use has ML-KEM or ML-DSA, linked to the project it came from. A package nobody maintains any more gets `crypto-dependency-unmaintained` (medium); a version older than the package's first post-quantum release gets `crypto-dependency-pq-upgrade` (info), with the version to move to. Only exact versions count: a range such as `cryptography>=42` is skipped, so point it at lockfiles, or try it on your own environment with `pip freeze > /tmp/req/requirements.txt`. Nothing is installed or fetched.
 
+#### CBOMs from other tools (0.38)
+
+```console
+- name: other-scanners
+  type: cbom
+  paths: [cboms/]                   # CycloneDX 1.6 or 1.7 JSON, or folders of them
+```
+
+Other tools write CBOMs too: scanners such as CBOMkit-theia, build plugins, and vendors who ship one with a product. The `cbom` source reads them, so their certificates, keys, protocols and algorithms are graded by the same policy and appear in the same migration plan. Each asset says which file and which tool it came from. A certificate another tool listed and one KeyCensus found itself are recognised as the same, even when the CBOM has no fingerprint for it, so an estate scanned both ways is not counted twice. The algorithms behind a certificate or a cipher suite are graded through that certificate or protocol, so a CBOM listing hundreds of them does not flood the inventory. Key values are never kept.
+
 #### Source code
 
 ```console
@@ -2125,6 +2135,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | DTLS services | `docs/COLLECTORS.md`, the `dtls` section |
 | How each part was tested, and the NCCoE lab tests | `docs/QUALIFICATION.md` |
 | Cryptography packages in dependencies | `docs/COLLECTORS.md`, the `dependencies` section |
+| CBOMs from other tools | `docs/COLLECTORS.md`, the `cbom` section |
 | SARIF and the NCCoE profile | `docs/SARIF.md` |
 | Training videos | `training/README.md` |
 

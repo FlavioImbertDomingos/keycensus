@@ -28,6 +28,7 @@ below that holds it ([DOCTOR.md](DOCTOR.md)).
 | `ct` | Outbound HTTPS to api.certspotter.com or crt.sh. An optional Cert Spotter API key | |
 | `code` | Read access to the checked-out repositories | |
 | `dependencies` | Read access to the repositories (lockfiles) and the SBOM files. No network. | |
+| `cbom` | Read access to the CBOM files. No network. | |
 | `capture` | Read access to the capture files and Zeek logs. No network, and no right to capture traffic: someone else records it. | |
 | `crypto-libs` | Read access to the folders; for `images:`, the right to run `docker image save` (membership of the docker group, which is root-equivalent: prefer `image_archives:` made by your build) | |
 | `keychain` | The user whose login keychain is read; system keychains are world-readable. No admin password | |
