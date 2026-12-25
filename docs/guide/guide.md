@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.39.0: DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.40.0: read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.39.0
+keycensus, version 0.40.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization

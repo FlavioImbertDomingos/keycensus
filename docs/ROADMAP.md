@@ -19,7 +19,13 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 Nothing yet.
 
-## Now: 0.39.0, DNP3 Secure Authentication in captures
+## Now: 0.40.0, read-only, with fix proposals
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Fix proposals | implemented | See [AI agent](#ai-agent). |
+
+## Shipped in 0.39.0, DNP3 Secure Authentication in captures
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

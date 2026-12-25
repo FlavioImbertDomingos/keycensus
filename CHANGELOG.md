@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.40.0 — 2026-12-25
+
+keycensus is read-only toward every system it scans: fixes are proposed for a person to make.
+
 - keycensus is read-only toward the systems it scans. The actions after approval are removed: there is no
   `keycensus actions approve` or `run`, no approver keys, and no write credentials or deploy kits for them
   (the AWS role, the Kubernetes role and the Vault policy for actions are gone from `deploy/`). An `actions:`
@@ -10,6 +14,10 @@
   write down the fix for a finding (turn on AWS KMS key rotation, renew a cert-manager certificate) as the
   commands a person runs with their own credentials, and the command that checks it took. A proposal shows as
   cleared once a newer scan no longer has its finding. Configure with a `proposals:` block (docs/PROPOSALS.md).
+- Unchanged: Jira and ServiceNow tickets (behind `--apply`), webhook notifications and the Dependency-Track
+  upload still send to your own tools. None of them touches a scanned system.
+
+- Training: episode 23, what's new in 0.40.0. Episode 11 and the training guide cover fix proposals.
 
 ## 0.39.0 — 2026-12-25
 
