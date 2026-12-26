@@ -206,6 +206,8 @@ _PURL_NAMES = {"OpenSSL": "openssl", "LibreSSL": "libressl", "BoringSSL": "borin
 def _library_component(asset: CryptoAsset) -> dict:
     """A crypto library a binary or image carries: a plain CycloneDX library component, with where it was found."""
     ex = asset.extra or {}
+    if ex.get("hsm"):
+        return _hsm_component(asset)
     lib, ver = str(ex.get("library") or asset.algorithm), ex.get("version")
     comp: dict = {"type": "library", "bom-ref": asset.id, "name": lib, "description": asset.name,
                   "evidence": {"occurrences": [{"location": asset.location}]}}  # fmt: skip
@@ -216,6 +218,29 @@ def _library_component(asset: CryptoAsset) -> dict:
         {"name": "keycensus:source", "value": asset.source},
         {"name": "keycensus:pqHybridKeyExchange", "value": str(ex.get("pq_hybrid") or "unknown")},
     ] + ([{"name": "keycensus:endOfSupport", "value": str(ex["end_of_support"])}] if ex.get("end_of_support") else [])
+    return comp
+
+
+def _hsm_component(asset: CryptoAsset) -> dict:
+    """An HSM token or partition: a CycloneDX device, with its firmware and the post-quantum mechanisms it offers."""
+    ex = asset.extra or {}
+    comp: dict = {"type": "device", "bom-ref": asset.id, "name": str(ex.get("token_model") or asset.name),
+                  "description": asset.name, "evidence": {"occurrences": [{"location": asset.location}]}}  # fmt: skip
+    if ex.get("token_manufacturer"):
+        comp["manufacturer"] = {"name": str(ex["token_manufacturer"])}
+    if ex.get("firmware_version"):
+        comp["version"] = str(ex["firmware_version"])
+    pq = ex.get("pqc_mechanisms")
+    props = {
+        "keycensus:source": asset.source,
+        "keycensus:tokenLabel": ex.get("token_label"),
+        "keycensus:hardwareVersion": ex.get("hardware_version"),
+        "keycensus:pkcs11Library": ex.get("library"),
+        "keycensus:pkcs11LibraryVersion": ex.get("version"),
+        "keycensus:cryptokiVersion": ex.get("cryptoki_version"),
+        "keycensus:pqcMechanisms": ", ".join(pq) if pq else ("none" if pq == [] else "unknown"),
+    }
+    comp["properties"] = [{"name": k, "value": str(v)} for k, v in props.items() if v]
     return comp
 
 

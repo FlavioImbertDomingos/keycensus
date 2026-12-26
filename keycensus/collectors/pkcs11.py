@@ -16,6 +16,14 @@ the application that uses the HSM).
 
 We only ever call C_FindObjects / C_GetAttributeValue on *public* attributes
 (label, id, key type, size, usage flags, dates). Key values are never read.
+
+Besides the keys, each token becomes one asset of its own (kind `library`, with `extra.hsm`): the
+library and token versions (C_GetInfo, C_GetTokenInfo: firmware and hardware version) and the
+post-quantum mechanisms the token offers (C_GetMechanismList, PKCS#11 3.2: ML-KEM, ML-DSA, SLH-DSA,
+and the stateful hash-based signatures HSS and XMSS). A token that offers none of them gets the
+`hsm-no-pqc-mechanisms` finding: its RSA and EC keys cannot be replaced in place. Each key also
+records whether it was generated on the token (CKA_LOCAL) and has never left it
+(CKA_NEVER_EXTRACTABLE, CKA_ALWAYS_SENSITIVE).
 """
 
 from __future__ import annotations
@@ -32,9 +40,13 @@ from ..model import (
     ALG_EC,
     ALG_ED25519,
     ALG_HMAC,
+    ALG_ML_DSA,
+    ALG_ML_KEM,
     ALG_RSA,
+    ALG_SLH_DSA,
     ALG_UNKNOWN,
     KIND_KEY,
+    KIND_LIBRARY,
     STATE_ACTIVE,
     CryptoAsset,
 )
@@ -51,6 +63,34 @@ _EC_OIDS = {
     b"\x06\x05\x2b\x81\x04\x00\x0a": ("secp256k1", 256),
     b"\x06\x03\x2b\x65\x70": ("Ed25519", 256),
 }
+
+
+# PKCS#11 3.2 (OASIS, pkcs11t.h): post-quantum mechanisms, by CKM_ value.
+PQC_MECHANISMS = {
+    0x0F: "ML-KEM", 0x17: "ML-KEM",
+    0x1C: "ML-DSA", 0x1D: "ML-DSA", 0x1F: "ML-DSA",
+    0x2D: "SLH-DSA", 0x2E: "SLH-DSA", 0x34: "SLH-DSA",
+    0x4032: "HSS", 0x4033: "HSS",
+    0x4034: "XMSS", 0x4036: "XMSS", 0x4037: "XMSS",
+}  # fmt: skip
+PQC_ORDER = ["ML-KEM", "ML-DSA", "SLH-DSA", "HSS", "XMSS"]
+# Key types (CKK_) and parameter sets (CKA_PARAMETER_SET, CKP_) for post-quantum keys on the token.
+_CKK_ML_KEM, _CKK_ML_DSA, _CKK_SLH_DSA = 0x49, 0x4A, 0x4B
+_CKA_PARAMETER_SET = 0x61D
+_ML_KEM_SETS = {1: 512, 2: 768, 3: 1024}
+_ML_DSA_SETS = {1: 44, 2: 65, 3: 87}
+_CLASSICAL = {"RSA", "EC", "DSA", "DH", "Ed25519"}
+
+
+def _version(v) -> str | None:
+    """CK_VERSION as python-pkcs11 gives it, (major, minor), as "major.minor"."""
+    if isinstance(v, tuple | list) and len(v) == 2:
+        return f"{v[0]}.{v[1]}"
+    return str(v) if v else None
+
+
+def _text(v) -> str:
+    return (v.decode(errors="replace") if isinstance(v, bytes) else str(v or "")).strip()
 
 
 class Pkcs11Collector(Collector):
@@ -91,9 +131,51 @@ class Pkcs11Collector(Collector):
                     # Which object failed cannot be named reliably, so a failure covers the whole token.
                     a.extra["coverage_scope"] = [f"tokens:{token.label}", f"objects:{token.label}"]
                     assets.append(a)
+        assets.append(self._token_asset(lib, token, assets))
         if failed:
             self.coverage.gap("objects", str(token.label), f"{len(failed)} object(s) could not be read: {failed[0]}")
         return assets
+
+    def _token_asset(self, lib, token, keys: list[CryptoAsset]) -> CryptoAsset:
+        """The token itself: library and firmware versions, and the post-quantum mechanisms it offers."""
+        mechanisms: list[str] | None
+        why = None
+        try:
+            codes = {int(m) for m in token.slot.get_mechanisms()}
+            found = {PQC_MECHANISMS[c] for c in codes if c in PQC_MECHANISMS}
+            mechanisms = [m for m in PQC_ORDER if m in found]
+        except Exception as exc:  # noqa: BLE001 - some modules refuse C_GetMechanismList to a normal user
+            mechanisms, why = None, f"{type(exc).__name__}: {exc}"
+            log.warning("[%s] could not list the token's mechanisms: %s", self.name, why)
+        label = _text(token.label)
+        model = _text(token.model)
+        firmware = _version(getattr(token, "firmware_version", None))
+        vulnerable = sum(1 for k in keys if k.algorithm in _CLASSICAL and k.key_type != "public-key")
+        return self.asset(
+            kind=KIND_LIBRARY,
+            name=f"{label} ({model or 'PKCS#11 token'}" + (f", firmware {firmware})" if firmware else ")"),
+            native_id=f"token:{label}/{_text(token.serial)}",
+            algorithm="PKCS#11",
+            location=f"token={label} manufacturer={_text(token.manufacturer_id)}",
+            hardware_backed=bool(self.opt.get("hardware_backed", True)),
+            extra={
+                "hsm": True,
+                "token_label": label,
+                "token_model": model,
+                "token_manufacturer": _text(token.manufacturer_id),
+                "token_serial": _text(token.serial),
+                "firmware_version": firmware,
+                "hardware_version": _version(getattr(token, "hardware_version", None)),
+                "library": _text(getattr(lib, "library_description", "")) or "PKCS#11 module",
+                "library_manufacturer": _text(getattr(lib, "manufacturer_id", "")),
+                "version": _version(getattr(lib, "library_version", None)),
+                "cryptoki_version": _version(getattr(lib, "cryptoki_version", None)),
+                "pqc_mechanisms": mechanisms,
+                "pqc_mechanisms_error": why,
+                "quantum_vulnerable_keys": vulnerable,
+                "coverage_scope": [f"tokens:{label}"],
+            },
+        )
 
     def _find_token(self, lib):
         label = self.opt.get("token_label")
@@ -158,6 +240,9 @@ class Pkcs11Collector(Collector):
                 "sensitive": attr(Attribute.SENSITIVE),
                 "private": attr(Attribute.PRIVATE),
                 "modifiable": attr(Attribute.MODIFIABLE),
+                "generated_on_token": attr(Attribute.LOCAL),
+                "never_extractable": attr(Attribute.NEVER_EXTRACTABLE),
+                "always_sensitive": attr(Attribute.ALWAYS_SENSITIVE),
                 "token_model": token.model.strip(),
                 "token_serial": token.serial.decode(errors="replace").strip()
                 if isinstance(token.serial, bytes)
@@ -193,6 +278,18 @@ class Pkcs11Collector(Collector):
             return ALG_HMAC, (attr(Attribute.VALUE_LEN) or 0) * 8 or None, None
         if kt == getattr(KeyType, "EC_EDWARDS", None):
             return ALG_ED25519, 256, "Ed25519"
+        try:
+            code = int(kt)
+        except (TypeError, ValueError):
+            return ALG_UNKNOWN, None, None
+        if code in (_CKK_ML_KEM, _CKK_ML_DSA, _CKK_SLH_DSA):
+            pset = attr(getattr(Attribute, "PARAMETER_SET", _CKA_PARAMETER_SET))
+            pset = int.from_bytes(pset, "little") if isinstance(pset, bytes) else pset
+            if code == _CKK_ML_KEM:
+                return ALG_ML_KEM, _ML_KEM_SETS.get(pset), None
+            if code == _CKK_ML_DSA:
+                return ALG_ML_DSA, _ML_DSA_SETS.get(pset), None
+            return ALG_SLH_DSA, None, None
         return ALG_UNKNOWN, None, None
 
 

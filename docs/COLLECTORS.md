@@ -50,6 +50,23 @@ a dedicated "crypto ops" host. Needs a Crypto User (read) role, not a Crypto Off
 label, id, key type, size/modulus/curve, usage flags, extractable/sensitive, start/end dates.
 It never calls `C_GetAttributeValue(CKA_VALUE)`, wrap, or export.
 
+**Where each key came from:** `extra.generated_on_token` (`CKA_LOCAL`: generated on the token, not
+imported), `extra.never_extractable` and `extra.always_sensitive`. A key with all three true was made
+inside the HSM and has never left it, which is the evidence an auditor asks for.
+
+**The token itself:** one more asset per token, kind `library` with `extra.hsm: true`, named for the
+token label, model and firmware. It records the firmware and hardware versions (`C_GetTokenInfo`), the
+PKCS#11 library and its version (`C_GetInfo`), and `extra.pqc_mechanisms`: which post-quantum mechanisms
+the token offers, from `C_GetMechanismList` and the PKCS#11 3.2 values (ML-KEM, ML-DSA, SLH-DSA, and the
+stateful hash-based signatures HSS and XMSS). `[]` means none, and the token gets
+`hsm-no-pqc-mechanisms`: its RSA and EC keys cannot be replaced in place, so the upgrade has to be
+planned with the vendor. If the module refuses the mechanism list, the field is `null` (unknown) and
+there is no finding. The HTML report shows "PQC: ML-KEM, ML-DSA" or "PQC: none" for each token, and the
+CBOM has it as a CycloneDX `device` whose version is the firmware.
+
+ML-KEM, ML-DSA and SLH-DSA keys on the token are read too: ML-KEM-512/768/1024 and ML-DSA-44/65/87 from
+`CKA_PARAMETER_SET`.
+
 **Caveat:** PKCS#11 has no mandatory creation date. Unless your HSM sets `CKA_START_DATE`,
 keys come back with `created: null` and a `no-creation-date` info finding. That is a real
 inventory gap and worth fixing at the source (Luna: `partition showinfo`, nShield: `nfkminfo`

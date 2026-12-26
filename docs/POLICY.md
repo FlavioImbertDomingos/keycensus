@@ -161,6 +161,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `hsm-mfk-mismatch` | `atalla`: a unit whose MFK is not the one most of its fleet holds (every unit when no MFK has a majority), or not `expect_mfk_check` | critical | 3.6.1 |
 | `hsm-pending-mfk` | `atalla`: a pending MFK is loaded, an MFK change under way or abandoned | medium | 3.6.1 |
 | `hsm-self-test-failed` | `atalla`: `9A CRYPTO` did not answer PASS | critical | 3.6.1 |
+| `hsm-no-pqc-mechanisms` | `pkcs11` collector: a token whose mechanism list has no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS mechanism (PKCS#11 3.2). The detail gives the model, firmware and how many RSA and EC private keys it holds. No finding when the module will not list its mechanisms | low | IR 8547, 12.3.3 |
 | `working-key-not-reconciled` | `atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits | high | 3.6.1, 3.7.5 |
 | `ignore-without-reason` | `code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it | low | 12.3.3 |
 | `crypto-library-end-of-support` | `crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes | high | 12.3.4, 6.3.3 |

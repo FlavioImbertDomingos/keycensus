@@ -9,7 +9,7 @@
 # NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
 
 name: default
-version: "2026.12.28"         # bump on every change; every scan and finding records it
+version: "2026.12.29"         # bump on every change; every scan and finding records it
 effective: 2026-12-22        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
 description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
@@ -133,6 +133,7 @@ rules:
   hsm-pending-mfk:           {enabled: true, severity: medium}   # a pending MFK left loaded
   hsm-self-test-failed:      {enabled: true, severity: critical} # 9A CRYPTO did not pass
   working-key-not-reconciled: {enabled: true, severity: high}    # an AKB that does not open, or opens to another key
+  hsm-no-pqc-mechanisms:     {enabled: true, severity: low}      # pkcs11: a token with no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS mechanism
   chrome-p256-ca:                    # P-256 CA keys: Windows roots 2027-02-23; Chrome, Edge, Firefox, Apple 2027-03-15
     enabled: true
     severity: high
