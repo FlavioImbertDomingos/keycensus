@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.41.0, HSM readiness for post-quantum
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | HSM readiness | implemented | The `pkcs11` collector records each token's firmware, hardware and library versions and the post-quantum mechanisms it offers (PKCS#11 3.2), and whether each key was generated on the token and never left it. `hsm-no-pqc-mechanisms` for a token with none. Tested against SoftHSM in CI, and with a simulated PKCS#11 3.2 token offering ML-KEM, ML-DSA and HSS; the CBOM validates against CycloneDX 1.6 and 1.7. |
 
-## Now: 0.40.0, read-only, with fix proposals
+## Shipped in 0.40.0, read-only, with fix proposals
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
