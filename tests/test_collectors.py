@@ -340,8 +340,29 @@ def test_pkcs11_collector_with_softhsm(tmp_path, monkeypatch):
     assert by[("rsa", "private-key")].key_size == 2048 and by[("rsa", "private-key")].exportable is True
     assert ("rsa", "public-key") in by
     assert res.status == "complete"
+    keys = [a for a in res.assets if a.kind == "key"]
     assert res.coverage.scopes["tokens"].scanned == 1
-    assert res.coverage.scopes["objects"].scanned == len(res.assets)
-    assert all(x.extra["coverage_scope"] == ["tokens:t", "objects:t"] for x in res.assets)
+    assert res.coverage.scopes["objects"].scanned == len(keys)
+    assert all(x.extra["coverage_scope"] == ["tokens:t", "objects:t"] for x in keys)
     assert all(a.hardware_backed is False for a in res.assets)
     assert json.dumps([a.to_dict() for a in res.assets])  # serialisable
+
+    # generated on the token, never left it
+    aes = by[("aes", "secret-key")].extra
+    assert aes["generated_on_token"] is True and aes["never_extractable"] is True and aes["always_sensitive"] is True
+    assert by[("rsa", "private-key")].extra["never_extractable"] is False
+
+    # the token itself: versions, and no post-quantum mechanism in SoftHSM 2.6
+    (token,) = [a for a in res.assets if a.kind == "library"]
+    ex = token.extra
+    assert ex["hsm"] is True and ex["token_label"] == "t" and ex["token_model"] == "SoftHSM v2"
+    assert ex["firmware_version"] and ex["hardware_version"] and ex["cryptoki_version"]
+    assert ex["library"] and ex["version"]
+    assert ex["pqc_mechanisms"] == [] and ex["quantum_vulnerable_keys"] == 1  # the RSA private key
+    assert token.name == f"t (SoftHSM v2, firmware {ex['firmware_version']})"
+
+    from keycensus.analysis.policy import Policy, evaluate
+
+    found = [f for f in evaluate(res.assets, Policy.default()) if f.rule_id == "hsm-no-pqc-mechanisms"]
+    assert len(found) == 1 and found[0].asset_id == token.id and found[0].severity == "low"
+    assert "1 RSA and elliptic-curve key cannot be replaced in place" in found[0].detail

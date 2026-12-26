@@ -114,6 +114,11 @@
   "markdown": "`atalla`: a unit whose MFK is not the one most of its fleet holds (every unit when no MFK has a majority), or not `expect_mfk_check`",
   "text": "atalla: a unit whose MFK is not the one most of its fleet holds (every unit when no MFK has a majority), or not expect_mfk_check"
  },
+ "hsm-no-pqc-mechanisms": {
+  "default": "low",
+  "markdown": "`pkcs11` collector: a token whose mechanism list has no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS mechanism (PKCS#11 3.2). The detail gives the model, firmware and how many RSA and EC private keys it holds. No finding when the module will not list its mechanisms",
+  "text": "pkcs11 collector: a token whose mechanism list has no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS mechanism (PKCS#11 3.2). The detail gives the model, firmware and how many RSA and EC private keys it holds. No finding when the module will not list its mechanisms"
+ },
  "hsm-pending-mfk": {
   "default": "medium",
   "markdown": "`atalla`: a pending MFK is loaded, an MFK change under way or abandoned",

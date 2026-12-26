@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- HSM readiness from the `pkcs11` collector. Each token is now an asset of its own, with its firmware and
+  hardware versions, the PKCS#11 library and its version, and the post-quantum mechanisms it offers
+  (ML-KEM, ML-DSA, SLH-DSA, HSS, XMSS, from the PKCS#11 3.2 mechanism list). New rule
+  `hsm-no-pqc-mechanisms` (low): a token that offers none, with how many RSA and EC private keys it holds.
+  The report shows "PQC: ..." per token; the CBOM has each token as a CycloneDX `device`.
+- Each PKCS#11 key records whether it was generated on the token and has never left it (`CKA_LOCAL`,
+  `CKA_NEVER_EXTRACTABLE`, `CKA_ALWAYS_SENSITIVE`).
+- ML-KEM, ML-DSA and SLH-DSA keys on a PKCS#11 token are read, with the ML-KEM and ML-DSA parameter set.
+- Default policy 2026.12.29.
+
 ## 0.40.0 — 2026-12-25
 
 keycensus is read-only toward every system it scans: fixes are proposed for a person to make.

@@ -854,6 +854,8 @@ Each recipe is the block to paste under `sources:`. Credentials are always refer
 
 Run KeyCensus on a machine where the vendor's client is installed and configured. A crypto-officer or read-only partition role is enough: KeyCensus reads public attributes (label, type, size, whether the key is extractable or sensitive), never key values. Needs the `pkcs11` extra.
 
+Each token also shows up as an asset of its own, named for its label, model and firmware. It records the firmware, hardware and library versions, and which post-quantum mechanisms the token offers (ML-KEM, ML-DSA, SLH-DSA, HSS, XMSS). A token that offers none gets `hsm-no-pqc-mechanisms`, the question to take to the vendor before its RSA and EC keys have to move. Each key also records whether it was generated on the token and has never left it.
+
 #### AWS KMS, one account or the whole organization
 
 ```console
@@ -1159,7 +1161,7 @@ keycensus policy validate my-policy.yml
 ```
 
 ```output
-ok: acme-crypto@2027.1, 65 rules in effect, digest 7252fba1efcf
+ok: acme-crypto@2027.1, 67 rules in effect, digest 927044781def
 ```
 
 A typo is caught, with a suggestion:

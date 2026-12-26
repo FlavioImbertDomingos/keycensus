@@ -60,7 +60,8 @@ S.append(
         """Here is the pkcs11 source. You give it the vendor's PKCS#11 library, which partition or slot
              to open, and where the PIN comes from. The table lists the usual library path for each vendor.
              Hardware backed defaults to true; set FIPS validated if the module is validated, and the CBOM
-             will carry that.""",
+             will carry that. Each partition also becomes an asset of its own, with its firmware and the
+             post-quantum mechanisms it offers.""",
         "PKCS#11 HSMs",
     )
 )

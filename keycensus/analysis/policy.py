@@ -1324,7 +1324,7 @@ _CLASSICAL_PK = {"RSA", "RSA-PSS", "ECDSA", "EdDSA", "Ed25519", "ECDH", "ECDH-ES
 
 def rule_crypto_library(p: Policy, a: CryptoAsset):
     """A crypto library a program carries: past its end of support, or unable to offer post-quantum TLS."""
-    if a.kind != KIND_LIBRARY:
+    if a.kind != KIND_LIBRARY or (a.extra or {}).get("hsm"):
         return
     ex = a.extra or {}
     where = ex.get("file") or a.location
@@ -1353,6 +1353,27 @@ def rule_crypto_library(p: Policy, a: CryptoAsset):
                  ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="info")  # fmt: skip
 
 
+def rule_hsm_no_pqc(p: Policy, a: CryptoAsset):
+    """An HSM token or partition that offers no post-quantum mechanism (PKCS#11 3.2 mechanism list)."""
+    ex = a.extra or {}
+    if a.kind != KIND_LIBRARY or not ex.get("hsm") or ex.get("pqc_mechanisms") != []:
+        return
+    n = int(ex.get("quantum_vulnerable_keys") or 0)
+    keys = (
+        f"Its {n} RSA and elliptic-curve {_plural(n, 'key')} cannot be replaced in place."
+        if n
+        else ("It holds no RSA or elliptic-curve private key today.")
+    )
+    fw = f" on firmware {ex['firmware_version']}" if ex.get("firmware_version") else ""
+    yield _f(p, "hsm-no-pqc-mechanisms", a, f"{a.name} offers no post-quantum mechanism",
+             f"{ex.get('token_model') or 'The token'}{fw} lists no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS "
+             f"mechanism (PKCS#11 3.2). {keys}",
+             "Ask the vendor which firmware or model adds ML-KEM and ML-DSA, and whether it keeps its FIPS 140-3 "
+             "validation, and plan the upgrade before the keys on it have to move (NIST IR 8547: RSA and "
+             "elliptic-curve deprecated after 2030).",
+             ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
+
+
 RULES: dict[str, Rule] = {
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
@@ -1376,6 +1397,7 @@ RULES: dict[str, Rule] = {
     "openvpn-weak-setting": rule_openvpn,
     "cleartext": rule_cleartext,  # emits cleartext-protocol / cleartext-credentials
     "dnp3-sa-weak-algorithm": rule_dnp3_sa,
+    "hsm-no-pqc-mechanisms": rule_hsm_no_pqc,
     "ssh-key-policy": rule_ssh_key_policy,  # emits ssh-key-policy-weak
     "quic-key-exchange-differs": rule_quic_key_exchange_differs,
     "git-signatures": rule_git_signatures,  # emits git-signature-weak-hash / git-commits-unsigned

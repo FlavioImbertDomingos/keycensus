@@ -57,7 +57,12 @@ def render(inv: Inventory) -> str:
         probed = a.kind != KIND_PROTOCOL or a.key_exchange
         d["quantum_class"] = s.quantum_class if probed else "n/a"
         d["q_css"] = _Q_CSS.get(s.quantum_class, "") if probed else ""
-        if a.kind == KIND_LIBRARY:  # a library has no key: show whether it can offer post-quantum TLS
+        if a.kind == KIND_LIBRARY and (a.extra or {}).get("hsm"):  # an HSM token: its post-quantum mechanisms
+            pq = (a.extra or {}).get("pqc_mechanisms")
+            d["quantum_class"] = "PQC: " + (", ".join(pq) if pq else "none" if pq == [] else "unknown")
+            d["q_css"] = _Q_CSS.get(strength.QUANTUM_SAFE if pq else strength.QUANTUM_VULNERABLE if pq == [] else "",
+                                    "")  # fmt: skip
+        elif a.kind == KIND_LIBRARY:  # a library has no key: show whether it can offer post-quantum TLS
             pq = str((a.extra or {}).get("pq_hybrid") or "unknown")
             d["quantum_class"] = f"PQ TLS: {pq}"
             d["q_css"] = _Q_CSS.get({"default": strength.QUANTUM_SAFE, "supported": strength.QUANTUM_HYBRID,
