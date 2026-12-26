@@ -3,6 +3,7 @@ validate | keygen | verify | audit."""
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
@@ -387,6 +388,188 @@ def serve(config_path, policy_path, port, listen, tls_cert, tls_key, insecure_no
     except (ConfigError, FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
     run_serve(config, policy, settings, _seconds(interval), not no_per_asset_metrics, policy_path, signing_key)
+
+
+@main.command()
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--once", is_flag=True, help="Scan, send and exit, instead of running every agent.interval.")
+@click.option("-v", "--verbose", is_flag=True)
+def agent(config_path, once, verbose):
+    """Scan this zone's sources and push the signed result to a keycensus server (docs/AGENT-SERVER.md)."""
+    _setup_logging(verbose)
+    from .agent import AgentError, AgentSettings, run, run_once
+
+    try:
+        config = load(config_path)
+        if config.agent is None:
+            raise ConfigError(f"{config_path}: no agent: block")
+        settings = AgentSettings.from_config(config.agent, config.base_dir)
+        policy = Policy.load(config.policy)
+    except (ConfigError, AgentError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if not once:
+        run(config, settings, policy)
+    counts = run_once(config, settings, policy)
+    click.echo(", ".join(f"{k} {v}" for k, v in counts.items()))
+    if counts["refused"] or counts["waiting"]:
+        sys.exit(1)
+
+
+def _server_settings(config_path):
+    from .agent_server import ServerError, ServerSettings
+
+    try:
+        config = load(config_path)
+        if config.server is None:
+            raise ConfigError(f"{config_path}: no server: block")
+        return config, ServerSettings.from_config(config.server, config.base_dir)
+    except (ConfigError, ServerError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@main.group()
+def server():
+    """A central server that takes signed results from agents in each zone (docs/AGENT-SERVER.md)."""
+
+
+@server.command("run")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("-p", "--policy", "policy_path", default=None)
+@click.option(
+    "--interval", default="15m", show_default=True, help="Rebuild (and rescan own sources) at least this often."
+)
+@click.option("--no-per-asset-metrics", is_flag=True)
+@click.option("-v", "--verbose", is_flag=True)
+def server_run(config_path, policy_path, interval, no_per_asset_metrics, verbose):
+    """Take agents' results on server.port; serve the merged report, CBOM and metrics on serve.port."""
+    _setup_logging(verbose)
+    from .serve import ServeSettings
+    from .serve import serve as run_serve
+
+    config, settings = _server_settings(config_path)
+    try:
+        policy = Policy.load(policy_path or config.policy)
+        serve_settings = ServeSettings.from_config(config.serve)
+        signing_key = _signing_key(config)
+    except (ConfigError, FileNotFoundError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    run_serve(config, policy, serve_settings, _seconds(interval), not no_per_asset_metrics, policy_path, signing_key,
+              agent_server=settings)  # fmt: skip
+
+
+@server.group("agents")
+def server_agents():
+    """Register, list and revoke agents. Each change goes in the audit log."""
+
+
+def _store_and_audit(config_path):
+    from .agent_server import Store
+    from .audit import AuditLog
+
+    config, settings = _server_settings(config_path)
+    return Store(settings.state), AuditLog.from_config(config.audit)
+
+
+def _operator() -> str:
+    import getpass
+
+    try:
+        return getpass.getuser()
+    except Exception:  # noqa: BLE001 - no user name in a bare container
+        return "unknown"
+
+
+@server_agents.command("add")
+@click.argument("name")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--key", "key_path", required=True, type=click.Path(exists=True), help="The agent's public key file.")
+@click.option("--zone", default=None, help="The network zone, shown in the report.")
+@click.option("--sources", required=True, help="Comma-separated source names this agent may report.")
+def agents_add(name, config_path, key_path, zone, sources):
+    """Register an agent, its public key and the sources it may report."""
+    from .agent_server import ServerError
+
+    store, audit = _store_and_audit(config_path)
+    names = [s.strip() for s in sources.split(",") if s.strip()]
+    try:
+        keys = store.add(name, Path(key_path).read_bytes(), zone, names, _operator())
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if audit:
+        audit.write("agent.added", agent=name, zone=zone, sources=names, keys=keys.fingerprints(), by=_operator())
+    click.echo(f"added agent {name}: {', '.join(names)}")
+    for alg, fp in keys.fingerprints().items():
+        click.echo(f"  {alg}: {fp}")
+
+
+@server_agents.command("list")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--json", "as_json", is_flag=True)
+def agents_list(config_path, as_json):
+    """Registered agents, their status, sources and last report."""
+    store, _ = _store_and_audit(config_path)
+    rows = store.agents()
+    if as_json:
+        click.echo(json.dumps(rows, indent=2))
+        return
+    for r in rows:
+        click.echo(
+            f"{r['name']:20} {r['status']:8} zone={r['zone'] or '-':10} last report: {r['last_report'] or 'never'}"
+            f"  sources: {', '.join(r['sources']) or '-'}"
+        )
+
+
+@server_agents.command("revoke")
+@click.argument("name")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--reason", required=True)
+def agents_revoke(name, config_path, reason):
+    """Refuse every further result from this agent. Its assets are kept, marked not observed."""
+    from .agent_server import ServerError
+
+    store, audit = _store_and_audit(config_path)
+    try:
+        store.revoke(name, reason)
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if audit:
+        audit.write("agent.revoked", agent=name, reason=reason, by=_operator())
+    click.echo(f"revoked agent {name}")
+
+
+@server_agents.command("rekey")
+@click.argument("name")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--key", "key_path", required=True, type=click.Path(exists=True))
+def agents_rekey(name, config_path, key_path):
+    """Replace an agent's public key; the old one stops working at once."""
+    from .agent_server import ServerError
+
+    store, audit = _store_and_audit(config_path)
+    try:
+        old, new = store.rekey(name, Path(key_path).read_bytes())
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if audit:
+        audit.write("agent.rekeyed", agent=name, old_keys=old, keys=new, by=_operator())
+    click.echo(f"new key for agent {name}")
+
+
+@server_agents.command("remove-source")
+@click.argument("source")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+def agents_remove_source(source, config_path):
+    """Take a source away from its agent, and its assets out of the inventory."""
+    from .agent_server import ServerError
+
+    store, audit = _store_and_audit(config_path)
+    try:
+        agent_name = store.remove_source(source)
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if audit:
+        audit.write("agent.source_removed", agent=agent_name, source=source, by=_operator())
+    click.echo(f"removed source {source} from agent {agent_name}")
 
 
 @main.command()

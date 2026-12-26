@@ -180,13 +180,17 @@ class State:
 
 
 def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, state: State, interval: float,
-                 audit: AuditLog | None = None, signing_key=None, policy_hash: str | None = None):  # fmt: skip
+                 audit: AuditLog | None = None, signing_key=None, policy_hash: str | None = None,
+                 make_inventory=None, wake: threading.Event | None = None, rebuild_after: float = 60.0):  # fmt: skip
+    """Rescan every `interval`. With `wake` (the agent server), also rebuild soon after it is set: at most once
+    every `rebuild_after` seconds, however many agents push."""
+    make_inventory = make_inventory or (lambda baseline: scan(config, policy, baseline=baseline))
     while True:
         started = time.perf_counter()
         try:
             if audit:
                 audit.scan_started(config, policy_hash, policy.ref)
-            inv = scan(config, policy, baseline=state.previous)  # carry forward what a failed source missed
+            inv = make_inventory(state.previous)  # carry forward what a failed source missed
             collector.inventory = inv
             collector.scan_count += 1
 
@@ -266,7 +270,12 @@ def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, 
             collector.scan_errors += 1
             log.exception("scan failed: %s", exc)
         collector.last_duration = time.perf_counter() - started
-        time.sleep(max(1.0, interval))
+        if wake is None:
+            time.sleep(max(1.0, interval))
+            continue
+        if wake.wait(max(1.0, interval - (time.perf_counter() - started))):
+            time.sleep(max(0.0, rebuild_after - (time.perf_counter() - started)))
+        wake.clear()
 
 
 def _maybe_notify(config: Config, changes, audit: AuditLog | None = None) -> None:
@@ -403,26 +412,54 @@ def make_handler(state: State, settings: ServeSettings | None = None, audit: Aud
     return Handler
 
 
+def _tls(server, cert: str | None, key: str | None) -> str:
+    if not cert:
+        return "http"
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(cert, key)
+    server.socket = ctx.wrap_socket(server.socket, server_side=True)
+    return "https"
+
+
 def serve(config: Config, policy: Policy, settings: ServeSettings, interval_seconds: float,
-          per_asset_metrics: bool = True, policy_path: str | None = None, signing_key=None) -> None:  # fmt: skip
+          per_asset_metrics: bool = True, policy_path: str | None = None, signing_key=None,
+          agent_server=None) -> None:  # fmt: skip
+    """Rescan and serve. With `agent_server` (ServerSettings), also take results pushed by agents on a port of
+    its own, and build the inventory from them and from this server's own sources (keycensus.agent_server)."""
     audit = AuditLog.from_config(config.audit)
     collector = InventoryCollector(per_asset=per_asset_metrics)
     REGISTRY.register(collector)
     state = State()
+    make_inventory = wake = None
+    rebuild_after = 60.0
+    if agent_server is not None:
+        from .agent_server import Store, make_push_handler  # noqa: PLC0415
+        from .scanner import collect, finish  # noqa: PLC0415
+
+        store = Store(agent_server.state)
+        wake = threading.Event()
+        rebuild_after = agent_server.rebuild_after
+        collector.agent_reports = store.last_reports
+
+        def make_inventory(baseline):
+            own = collect(config, policy) if config.sources else []
+            return finish(config, policy, own + store.results(agent_server.stale_after), baseline)
+
+        push = ThreadingHTTPServer((agent_server.listen, agent_server.port),
+                                   make_push_handler(store, agent_server, wake, audit))  # fmt: skip
+        push_scheme = _tls(push, agent_server.tls_cert, agent_server.tls_key)
+        threading.Thread(target=push.serve_forever, daemon=True).start()
+        log.info("keycensus server %s taking agent results on %s://%s:%d%s", agent_server.name, push_scheme,
+                 agent_server.listen, agent_server.port, "/v1/results")  # fmt: skip
     threading.Thread(
         target=_rescan_loop,
         args=(config, policy, collector, state, interval_seconds, audit, signing_key,
-              policy_sha256(policy_path or config.policy)),
+              policy_sha256(policy_path or config.policy), make_inventory, wake, rebuild_after),
         daemon=True,
     ).start()  # fmt: skip
     server = ThreadingHTTPServer((settings.listen, settings.port), make_handler(state, settings, audit))
-    scheme = "http"
-    if settings.tls_cert:
-        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-        ctx.load_cert_chain(settings.tls_cert, settings.tls_key)
-        server.socket = ctx.wrap_socket(server.socket, server_side=True)
-        scheme = "https"
+    scheme = _tls(server, settings.tls_cert, settings.tls_key)
     parts = []
     if settings.tokens:
         parts.append(f"{len(settings.tokens)} token(s): {', '.join(sorted(settings.tokens))}")

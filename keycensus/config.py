@@ -74,6 +74,8 @@ class Config:
     cmdb: dict[str, Any] | None = None  # `cmdb: {file: ...}`; see keycensus.cmdb
     tickets: dict[str, Any] | None = None  # `tickets: {system: jira | servicenow, ...}`; see keycensus.tickets
     proposals: dict[str, Any] | None = None  # fixes written down for a person; see keycensus.proposals
+    agent: dict[str, Any] | None = None  # scan one zone and push to a server; see keycensus.agent
+    server: dict[str, Any] | None = None  # take agents' results; see keycensus.agent_server
 
 
 def load(path: str | Path) -> Config:
@@ -85,7 +87,7 @@ def load(path: str | Path) -> Config:
         raise ConfigError(f"{path}: {exc}") from exc
     secrets.configure(raw.get("secrets") or {})
     sources_raw = raw.get("sources") or []
-    if not sources_raw:
+    if not sources_raw and raw.get("server") is None:  # a server may take everything from its agents
         raise ConfigError(f"{path}: 'sources' list is empty")
     sources = []
     seen = set()
@@ -113,7 +115,9 @@ def load(path: str | Path) -> Config:
     if raw.get("actions") is not None:
         log.warning("%s: the actions: block is ignored. keycensus no longer makes changes; it proposes them "
                     "for a person to make (the proposals: block, docs/PROPOSALS.md)", path)  # fmt: skip
-    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "proposals"):
+    if raw.get("agent") is not None and raw.get("server") is not None:
+        raise ConfigError(f"{path}: a config is an agent's or a server's, not both")
+    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "proposals", "agent", "server"):
         if raw.get(block) is not None and not isinstance(raw.get(block), dict):
             raise ConfigError(f"{path}: '{block}' must be a mapping")
     usage = raw.get("usage") or {}
@@ -160,6 +164,8 @@ def load(path: str | Path) -> Config:
         cmdb=raw.get("cmdb"),
         tickets=raw.get("tickets"),
         proposals=raw.get("proposals"),
+        agent=raw.get("agent"),
+        server=raw.get("server"),
         config_sha256=hashlib.sha256(data).hexdigest(),
         cbom_version=cbom_version,
         usage_logs=usage_logs,

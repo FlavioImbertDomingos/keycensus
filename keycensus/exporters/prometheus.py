@@ -32,6 +32,7 @@ class InventoryCollector:
         self.last_changes: dict[tuple[str, str], int] = {}  # (kind, urgency) -> count in the last diff
         self.last_change_ts: float = 0.0
         self.diffs_computed = 0
+        self.agent_reports = None  # the agent server sets this: () -> {agent: last report time or None}
 
     def record_changes(self, changes) -> None:
         """Accumulate a scan's classified changes. Counters only ever go up, so
@@ -114,6 +115,18 @@ class InventoryCollector:
         info = InfoMetricFamily(f"{NS}_build", "keycensus build info")
         info.add_metric([], {"version": __version__})
         yield info
+        if self.agent_reports is not None:
+            from datetime import datetime  # noqa: PLC0415
+
+            g = GaugeMetricFamily(
+                f"{NS}_agent_last_report_timestamp_seconds",
+                "When each agent's newest accepted result was sent (0: never)",
+                labels=["agent"],
+            )
+            for agent, when in sorted(self.agent_reports().items()):
+                ts = datetime.fromisoformat(when.replace("Z", "+00:00")).timestamp() if when else 0.0
+                g.add_metric([agent], ts)
+            yield g
         pack = (self.inventory.policy_pack if self.inventory else None) or {}
         if pack:
             pinfo = InfoMetricFamily(f"{NS}_policy", "The policy pack the last scan used")

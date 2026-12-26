@@ -266,6 +266,7 @@ Every option is in [docs/COLLECTORS.md](docs/COLLECTORS.md); a commented templat
 | One scan | `keycensus scan -c keycensus.yml -o out` | Audits, first inventory, ad hoc checks |
 | Scheduled | the same command from cron, a CI schedule or the Helm CronJob | A dated inventory for every review |
 | Service | `keycensus serve -c keycensus.yml --interval 6h` | Continuous inventory, `/metrics` for Prometheus, the report behind sign-in |
+| Several network zones | `keycensus agent -c agent.yml` in each zone, `keycensus server run -c server.yml` centrally | One inventory across zones; agents only connect out and sign every result ([docs/AGENT-SERVER.md](docs/AGENT-SERVER.md)) |
 | Kubernetes | `helm install keycensus ./helm/keycensus -f my-values.yaml` | A Deployment, a CronJob, or both ([docs/HELM.md](docs/HELM.md)) |
 | Air-gapped | `keycensus scan --offline -c keycensus.yml -o out --redact-paths` | Isolated networks; carry the signed result out ([docs/OFFLINE.md](docs/OFFLINE.md)) |
 
@@ -386,6 +387,7 @@ keycensus is built to be safe to point at production key stores.
 | Least privilege | A policy or role per source in [`deploy/`](deploy/README.md), explained in [docs/PERMISSIONS.md](docs/PERMISSIONS.md); `doctor` shows what is missing. |
 | Credentials | From Vault (AppRole, Kubernetes, Agent), AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, files or environment variables; never the config file ([docs/SECRETS.md](docs/SECRETS.md)). |
 | The service | `serve` requires a token or OIDC sign-in and can serve HTTPS; with `audit:` on, it logs who read what. |
+| Agents | The server takes only results signed by a registered agent's Ed25519 and ML-DSA-65 keys, for its own name, with a rising sequence number, and only for that agent's sources. It cannot connect into a zone or tell an agent what to scan ([docs/AGENT-SERVER.md](docs/AGENT-SERVER.md)). |
 | Evidence integrity | Signed manifests (Ed25519 and post-quantum ML-DSA-65), RFC 3161 timestamps, a hash-chained audit log. |
 | Isolated networks | `--offline` makes no outbound connection (proven with strace in CI); `--redact-paths` hides file paths. |
 | Writes | `keycensus tickets sync --apply` creates and closes tickets in Jira or ServiceNow, never edits one. keycensus never changes a scanned system: it holds read-only credentials only, and a fix it proposes (turn on KMS key rotation, renew a cert-manager certificate) is a set of commands for a person to run with their own credentials ([docs/PROPOSALS.md](docs/PROPOSALS.md)). |

@@ -552,6 +552,7 @@ Open `out/report.html` in your browser.
 | `notifications:`, `changes:` | no | Webhooks and the urgency of each kind of change (module 12) |
 | `tickets:` | no | Jira or ServiceNow (module 14) |
 | `proposals:` | no | Fix proposals, from 0.40 (module 16) |
+| `agent:`, `server:` | no | Agents in each network zone and the central server, from 0.42 (module 12) |
 
 Every source has a `name` and a `type`, plus the options of its type. Two options you will use often:
 
@@ -1721,13 +1722,27 @@ helm install keycensus ./helm/keycensus -f my-values.yaml
 
 In Kubernetes, log in to Vault with `auth: kubernetes`: the pod's service account is the credential, so nothing needs delivering.
 
+### Several network zones: agents and a central server
+
+From 0.42, an agent in each zone scans that zone's sources and pushes the result out to one central server, which serves the merged report, CBOM and metrics exactly as `serve` does. Agents only connect out, and the server cannot tell an agent what to scan.
+
+```console
+keycensus keygen --out pci-east
+keycensus server agents add pci-east -c server.yml --key pci-east.pub.pem --zone pci --sources pci-hsm,pci-tls
+keycensus server run -c server.yml
+keycensus agent -c agent.yml
+```
+
+The server takes a result only when it is signed by that agent's registered keys (Ed25519 and ML-DSA-65), for the server's own name, with a sequence number higher than the last, and only for the sources registered to that agent. An agent that stops reporting, or that you revoke with `keycensus server agents revoke`, never makes a key disappear: its assets stay, marked not observed, and their findings stay open. While the server is unreachable, results wait in the agent's spool and arrive in order later. `docs/AGENT-SERVER.md` has every rule and the CI test that checks it.
+
 ##### Check yourself
 
 1. Which endpoints answer without a token by default?
 1. How do you see a webhook message without sending it?
 1. Which metric tells you the scheduled scan stopped running?
+1. An agent in the plant network sends a result for a PCI source. What happens?
 
-**Answers.** 1. `/metrics`, `/healthz` and `/livez`. 2. `--notify-dry-run`. 3. `keycensus_last_scan_timestamp_seconds` stops moving; the `KeycensusScanStale` alert fires.
+**Answers.** 1. `/metrics`, `/healthz` and `/livez`. 2. `--notify-dry-run`. 3. `keycensus_last_scan_timestamp_seconds` stops moving; the `KeycensusScanStale` alert fires. 4. The server refuses the whole result (403) and writes `result.refused` in the audit log; the PCI zone's assets do not change.
 
 ## Module 13. Evidence an auditor can trust
 
@@ -2122,6 +2137,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Post-quantum order | `keycensus pqc-plan -i out/inventory.json` |
 | Tickets | `keycensus tickets export ...`, `keycensus tickets sync ... [--apply]` |
 | Run as a service | `keycensus serve -c keycensus.yml --interval 6h` |
+| Agents and a central server | `keycensus agent -c agent.yml`, `keycensus server run -c server.yml` |
 | Signing keys | `keycensus keygen --out signing` |
 | Verify a signed scan | `keycensus verify out --public-key signing.pub.pem` |
 | Check the audit log | `keycensus audit verify audit.jsonl` |

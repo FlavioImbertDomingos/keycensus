@@ -44,7 +44,8 @@ def carry_forward(results: list[SourceResult], baseline: dict | None) -> int:
     return total
 
 
-def scan(config: Config, policy: Policy | None = None, max_workers: int = 8, baseline: dict | None = None) -> Inventory:
+def collect(config: Config, policy: Policy | None = None, max_workers: int = 8) -> list[SourceResult]:
+    """Run every configured collector, in config order, with each asset's last_observed set to now."""
     policy = policy or Policy.load(config.policy)
     collectors = []
     results: list[SourceResult] = []
@@ -58,17 +59,28 @@ def scan(config: Config, policy: Policy | None = None, max_workers: int = 8, bas
             results.append(SourceResult(name=src.name, type=src.type, error=str(exc)))
             log.error("[%s] %s", src.name, exc)
 
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        results += list(pool.map(lambda c: c.run(), collectors))
+    if collectors:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            results += list(pool.map(lambda c: c.run(), collectors))
 
     # keep config order
     order = {s.name: i for i, s in enumerate(config.sources)}
     results.sort(key=lambda r: order.get(r.name, 999))
-
     now = utcnow()
     for r in results:
         for a in r.assets:
             a.last_observed = now
+    return results
+
+
+def scan(config: Config, policy: Policy | None = None, max_workers: int = 8, baseline: dict | None = None) -> Inventory:
+    policy = policy or Policy.load(config.policy)
+    return finish(config, policy, collect(config, policy, max_workers), baseline)
+
+
+def finish(config: Config, policy: Policy, results: list[SourceResult], baseline: dict | None = None) -> Inventory:
+    """Everything after collection: carry forward, policy, applications, CMDB and observed use."""
+    now = utcnow()
     carried = carry_forward(results, baseline)
     if carried:
         log.warning("%d asset(s) carried forward from the previous scan: their sources failed or were partly "
