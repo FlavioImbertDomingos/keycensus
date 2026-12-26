@@ -59,7 +59,8 @@ class Lab:
         }  # fmt: skip
         (d / "agent.yml").write_text(yaml.safe_dump(cfg))
         if register:
-            self.store.add(name, pub.read_bytes(), "zone-" + name, sources, "test")
+            keys = self.store.add(name, pub.read_bytes(), "zone-" + name, sources, "test")
+            self.audit.write("agent.added", agent=name, sources=sources, keys=keys.fingerprints(), by="test")
         config = load(d / "agent.yml")
         return config, AgentSettings.from_config(config.agent, config.base_dir), pub
 
@@ -108,6 +109,35 @@ def test_two_zones_merge_into_one_inventory(lab):
     (acc,) = [e for e in lab.events("result.accepted") if e["agent"] == "pci-east"]
     assert acc["sources"] == ["pci-tls"] and acc["assets"] == len(by_source["pci-tls"])
     assert not list(a.spool.glob("*.json.gz"))  # sent results leave the spool
+
+
+def test_the_audit_log_chain_stays_intact(lab):
+    """result.accepted once overwrote the log's own seq with the agent's, breaking the chain (0.42.0)."""
+    from keycensus import audit
+
+    cfg, a, _ = lab.agent("pci-east", ["pci-tls"])
+    for _ in range(2):
+        assert run_once(cfg, a)["sent"] == 1
+    body, sigs = build(a, [], 1, None)
+    assert send(a, body, sigs)[0] == 409  # a refusal is logged too
+    ok, n, message = audit.verify(lab.tmp / "audit.jsonl")
+    assert ok and n == 4, message
+    with pytest.raises(ValueError, match="reserved"):
+        lab.audit.write("x", seq=5)
+
+
+def test_two_writers_keep_one_chain(tmp_path):
+    """The server and the CLI commands beside it (agents add, revoke, backup) append to one audit log."""
+    from keycensus import audit
+
+    path = tmp_path / "audit.jsonl"
+    server, cli = audit.AuditLog(path), audit.AuditLog(path)
+    server.write("result.accepted", agent="a")
+    cli.write("agent.revoked", agent="b")  # another process, opened before the server's write
+    server.write("result.refused", agent="b")
+    cli.write("server.backup", dest="x")
+    ok, n, message = audit.verify(path)
+    assert ok and n == 4, message
 
 
 def test_replayed_result_is_refused(lab):
@@ -213,7 +243,7 @@ def test_outage_queues_results_and_sends_them_in_order(lab):
     a.server = url
     counts = drain(a, Spool(a.spool, a.spool_max))
     assert counts == {"sent": 3, "duplicate": 0, "refused": 0, "waiting": 0}
-    seqs = [e["seq"] for e in lab.events("result.accepted")]
+    seqs = [e["result_seq"] for e in lab.events("result.accepted")]
     assert seqs == sorted(seqs) and len(seqs) == 3
 
 

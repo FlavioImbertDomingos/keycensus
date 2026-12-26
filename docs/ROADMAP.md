@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Server operations | integration-tested | Every accepted result is kept for `retention` (90 days) with its signatures; `keycensus server inventory --at` rebuilds the estate as of a past date; `server verify` checks every stored result and, with the audit log, the key that signed it; `server backup` while running and `server restore`. CI backs up a running server, verifies, restores onto the stopped server and checks it takes the next result. The `scale` job measures 50 agents and 100,000 assets and fails over 2 minutes or 3 GB ([AGENT-SERVER.md](AGENT-SERVER.md#scale)). |
 
 ## Now: 0.42.0, agents and a central server
 
@@ -335,7 +337,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 |---|---|---|
 | Agent and server | implemented | See [Now: 0.42.0](#now-0420-agents-and-a-central-server) and [AGENT-SERVER.md](AGENT-SERVER.md). |
 | Web UI with roles | planned | Assign an owner to an unclaimed key or mark it for retirement; findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. Every change is in the audit log. The UI changes keycensus's own records only and never a key store: retiring a key opens a ticket for its owner. |
-| Operational requirements | planned | Enrollment and revocation, replay protection, and offline buffering and retry shipped with the agent and server. Still to write and test: retention of older results, backup and restore, and a measured scale limit. |
+| Operational requirements | implemented | Enrollment, revocation, replay protection and offline buffering shipped in 0.42.0; retention, backup and restore, verification of stored results and a measured scale limit are merged for the next release ([AGENT-SERVER.md](AGENT-SERVER.md)). |
 
 ## Later
 

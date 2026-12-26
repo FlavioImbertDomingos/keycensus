@@ -443,6 +443,9 @@ def serve(config: Config, policy: Policy, settings: ServeSettings, interval_seco
         collector.agent_reports = store.last_reports
 
         def make_inventory(baseline):
+            dropped = store.prune(agent_server.retention)
+            if dropped:
+                log.info("retention: dropped %d result(s) older than the retention period", dropped)
             own = collect(config, policy) if config.sources else []
             return finish(config, policy, own + store.results(agent_server.stale_after), baseline)
 

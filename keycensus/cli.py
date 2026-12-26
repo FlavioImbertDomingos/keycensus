@@ -457,6 +457,109 @@ def server_run(config_path, policy_path, interval, no_per_asset_metrics, verbose
               agent_server=settings)  # fmt: skip
 
 
+@server.command("backup")
+@click.argument("dest", type=click.Path())
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+def server_backup(dest, config_path):
+    """Copy the server's state to DEST while it runs; checked once written."""
+    from .agent_server import ServerError, Store
+
+    config, settings = _server_settings(config_path)
+    try:
+        counts = Store(settings.state).backup(Path(dest))
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    from .audit import AuditLog
+
+    audit = AuditLog.from_config(config.audit)
+    if audit:
+        audit.write("server.backup", dest=str(dest), by=_operator(), **counts)
+    click.echo(f"backed up to {dest}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
+
+
+@server.command("restore")
+@click.argument("backup", type=click.Path(exists=True))
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--force", is_flag=True, help="Replace an existing state file. Stop the server first.")
+def server_restore(backup, config_path, force):
+    """Put a backup in place of the server's state. Stop the server first."""
+    from .agent_server import ServerError, restore
+
+    config, settings = _server_settings(config_path)
+    try:
+        counts = restore(Path(backup), settings.state, force)
+    except ServerError as exc:
+        raise click.ClickException(str(exc)) from exc
+    from .audit import AuditLog
+
+    audit = AuditLog.from_config(config.audit)
+    if audit:
+        audit.write("server.restored", source=str(backup), by=_operator(), **counts)
+    click.echo(f"restored {settings.state} from {backup}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
+
+
+@server.command("verify")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+def server_verify(config_path):
+    """Check every stored result against its agent's signatures, and, with an audit log, that each was signed by a
+    key the log shows registered. Exit 1 if any does not verify."""
+    from . import audit as audit_mod
+    from .agent_server import Store, registered_keys
+
+    config, settings = _server_settings(config_path)
+    registered = None
+    block = config.audit or {}
+    if block.get("path") and Path(block["path"]).exists():
+        log_path = Path(block["path"])
+        key = audit_mod.AuditLog.from_config(block).key
+        intact, _, message = audit_mod.verify(log_path, key)
+        if not intact:
+            raise click.ClickException(f"the audit log does not verify ({message}), so keys cannot be checked")
+        registered = registered_keys(log_path)
+        click.echo(f"audit log: {message}")
+    else:
+        click.echo("no audit log: checking signatures against the keys stored with each result only")
+    counts = Store(settings.state).verify(registered)
+    click.echo(f"{counts['verified']} result(s) verify, {counts['failed']} do not")
+    if counts["failed"]:
+        sys.exit(1)
+
+
+@server.command("inventory")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("--at", "at", default=None, help="A time in the past (ISO 8601, e.g. 2027-01-31T00:00Z); default now.")
+@click.option("-o", "--out", "out_dir", required=True, type=click.Path())
+@click.option("-p", "--policy", "policy_path", default=None)
+def server_inventory(config_path, at, out_dir, policy_path):
+    """Write the merged inventory and report as the server knew them at a time, from the stored results."""
+    from datetime import datetime
+
+    from .agent_server import Store
+    from .model import utcnow
+    from .scanner import finish
+
+    config, settings = _server_settings(config_path)
+    try:
+        when = datetime.fromisoformat(at.replace("Z", "+00:00")) if at else utcnow()
+    except ValueError as exc:
+        raise click.ClickException(f"--at: not an ISO 8601 time: {at}") from exc
+    if when.tzinfo is None:
+        raise click.ClickException("--at: give a time zone, e.g. 2027-01-31T00:00Z")
+    store = Store(settings.state)
+    results = store.results_at(when, settings.stale_after) if at else store.results(settings.stale_after)
+    if not results:
+        raise click.ClickException(f"no stored results at or before {when.isoformat()}")
+    policy = Policy.load(policy_path or config.policy)
+    inv = finish(config, policy, results)
+    inv.generated_at = when
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for fmt in ("json", "cbom", "csv", "html"):
+        _, filename = FORMATS[fmt]
+        (out / filename).write_text(render_format(fmt, inv, config.cbom_version), encoding="utf-8")
+    click.echo(f"{len(inv.assets)} asset(s), {len(inv.findings)} finding(s) as of {when.isoformat()} -> {out_dir}")
+
+
 @server.group("agents")
 def server_agents():
     """Register, list and revoke agents. Each change goes in the audit log."""
