@@ -1,0 +1,18 @@
+KeyCensus training 24: What's new in 0.41.0
+
+KeyCensus 0.41.0 reads HSM readiness for post-quantum cryptography: each PKCS#11 partition's firmware and library versions and the post-quantum mechanisms it offers, a finding for a partition with none, and whether each key was generated on the HSM and never left it.
+
+Recorded with KeyCensus 0.41.0.
+
+Chapters
+0:00 Welcome
+0:20 The changes
+0:30 Each partition
+0:57 The new rule
+1:16 Key origin
+1:35 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Collectors: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
