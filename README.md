@@ -388,7 +388,7 @@ keycensus is built to be safe to point at production key stores.
 | The service | `serve` requires a token or OIDC sign-in and can serve HTTPS; with `audit:` on, it logs who read what. |
 | Evidence integrity | Signed manifests (Ed25519 and post-quantum ML-DSA-65), RFC 3161 timestamps, a hash-chained audit log. |
 | Isolated networks | `--offline` makes no outbound connection (proven with strace in CI); `--redact-paths` hides file paths. |
-| Writes | `keycensus tickets sync --apply` creates and closes tickets in Jira or ServiceNow, never edits one. `keycensus actions run` makes one of two allowed fixes (turn on KMS key rotation, renew a cert-manager certificate) only after a person signs that exact request with their own key, under short-lived credentials of keycensus's own, and only when `actions.enabled` is on ([docs/ACTIONS.md](docs/ACTIONS.md)). Every write is in the audit log. An agent over MCP can at most propose a fix. |
+| Writes | `keycensus tickets sync --apply` creates and closes tickets in Jira or ServiceNow, never edits one. keycensus never changes a scanned system: it holds read-only credentials only, and a fix it proposes (turn on KMS key rotation, renew a cert-manager certificate) is a set of commands for a person to run with their own credentials ([docs/PROPOSALS.md](docs/PROPOSALS.md)). |
 | Supply chain | Release binaries carry GitHub build provenance; CI pins actions by commit. |
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -526,7 +526,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; actions after approval, where an agent proposes and a person signs each write, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; fix proposals, where an agent proposes and a person makes the change, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:
@@ -545,8 +545,8 @@ Any MCP client (a desktop assistant, a coding agent, your own agent framework) s
 Besides answering questions, the `triage` tool drafts a remediation plan for an asset: who owns it,
 what uses it, when it is due and what to do, built from the inventory alone so it can be checked
 ([docs/TRIAGE.md](docs/TRIAGE.md)). No tool scans, connects to a source, files a ticket or changes anything. Started with
-`--allow-proposals`, one more tool queues keycensus's fix for a finding, which runs only after a person signs it
-with their own key ([docs/ACTIONS.md](docs/ACTIONS.md)). Text copied from scanned systems, such as
+`--allow-proposals`, one more tool writes down keycensus's fix for a finding as the commands a person would run;
+keycensus never runs them ([docs/PROPOSALS.md](docs/PROPOSALS.md)). Text copied from scanned systems, such as
 certificate subjects and key labels, is marked as untrusted, stripped of control characters and cut to 300
 characters, because a certificate subject is a place an attacker can write instructions. The inventory
 holds no key material, and every tool call can be written to the audit log. Details:
@@ -575,7 +575,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | Getting started | [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
-| Ownership and use | [TRIAGE](docs/TRIAGE.md) · [ACTIONS](docs/ACTIONS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
+| Ownership and use | [TRIAGE](docs/TRIAGE.md) · [PROPOSALS](docs/PROPOSALS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
 | Developers | [ARCHITECTURE](docs/ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [3D map](docs/3d/index.html) |
 | Training videos | [training/](training/README.md): the episodes, how they are recorded, and the check that keeps them current |
@@ -583,7 +583,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 ## Roadmap, contributing and license
 
 [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next, in order, with the stage each item has reached
-and the test it must pass. Planned next: AI agent actions after approval, runs against real vendor HSMs,
+and the test it must pass. Planned next: runs against real vendor HSMs,
 appliances and cloud tenants, then an agent and central server and a web UI with roles. What already shipped
 is in [CHANGELOG.md](CHANGELOG.md).
 

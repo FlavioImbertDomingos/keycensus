@@ -1,0 +1,19 @@
+KeyCensus training 23: What's new in 0.40.0
+
+KeyCensus 0.40.0 is read-only toward every system it scans. The actions after approval are removed, and fix proposals take their place: the commands a person runs with their own credentials to turn on KMS key rotation or renew a cert-manager certificate, and the check that shows it took.
+
+Recorded with KeyCensus 0.40.0.
+
+Chapters
+0:00 Welcome
+0:13 The changes
+0:22 Removed
+0:44 Fix proposals
+1:07 AI agents
+1:26 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Fix proposals: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/PROPOSALS.md
+MCP: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/MCP.md

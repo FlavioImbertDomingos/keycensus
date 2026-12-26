@@ -1025,174 +1025,103 @@ def _seconds(text: str) -> float:
 
 
 @main.group()
-def actions():
-    """Writes that fix a finding, each one approved by a person: propose, approve, run. See docs/ACTIONS.md."""
+def proposals():
+    """Fixes written down for a person to make: propose, list, show. keycensus never makes them. See
+    docs/PROPOSALS.md."""
 
 
-def _actions_ctx(config_path):
-    from .actions import Settings
+def _proposals_ctx(config_path):
     from .audit import AuditLog
+    from .proposals import Settings
 
     config = load(config_path)
-    settings = Settings.from_config(config.actions, config.base_dir or ".")
+    settings = Settings.from_config(config.proposals, config.base_dir or ".")
     audit = AuditLog.from_config(config.audit) if config.audit else None
     return settings, audit
 
 
-def _action_errors():
-    from .actions import ActionError
+def _proposal_errors():
+    from .proposals import ProposalError
     from .secrets import SecretError
 
-    return (ConfigError, ActionError, SecretError, OSError, ValueError)
+    return (ConfigError, ProposalError, SecretError, OSError, ValueError)
 
 
-@actions.command("propose")
+@proposals.command("propose")
 @click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
 @click.option("-i", "--inventory", "inventory_path", default="out/inventory.json", show_default=True,
               type=click.Path(dir_okay=False))  # fmt: skip
 @click.option("--rule", "rule_id", default=None, help="With --asset: propose the fix for this one finding.")
 @click.option("--asset", "asset_id", default=None)
-def actions_propose(config_path, inventory_path, rule_id, asset_id):
-    """Propose the allowed fix for one finding, or (with neither --rule nor --asset) for every finding an allowed
-    action can fix. Nothing is changed until a person approves and someone runs it."""
+def proposals_propose(config_path, inventory_path, rule_id, asset_id):
+    """Write down the fix for one finding, or (with neither --rule nor --asset) for every finding of yours that
+    keycensus has a fix for. Nothing is changed: a person makes the change with their own credentials."""
     import json as _json
 
-    from .actions import ActionError, candidates, propose
+    from .proposals import ProposalError, candidates, propose
 
     try:
-        settings, audit = _actions_ctx(config_path)
+        settings, audit = _proposals_ctx(config_path)
         d = _json.loads(Path(inventory_path).read_text(encoding="utf-8"))
-        pairs = [(rule_id, asset_id)] if rule_id or asset_id else [
-            (f["rule_id"], f["asset_id"]) for _, f, _ in candidates(d, settings)]  # fmt: skip
         if (rule_id is None) != (asset_id is None):
-            raise ActionError("give both --rule and --asset, or neither")
+            raise ProposalError("give both --rule and --asset, or neither")
         settings.require_enabled()
+        pairs = [(rule_id, asset_id)] if rule_id else [(f["rule_id"], f["asset_id"]) for _, f, _ in candidates(d)]
         if not pairs:
-            click.echo("nothing to propose: no finding of yours that an allowed action fixes")
+            click.echo("nothing to propose: no finding of yours that keycensus has a fix for")
         for r, a in pairs:
-            req = propose(d, settings, r, a, proposed_by=f"cli:{os.environ.get('USER', 'unknown')}", audit=audit)
-            mark = "existing" if req["existing"] else "proposed"
-            click.echo(f"{mark} {req['id']}  {req['action']}  {req['will']}")
-    except _action_errors() as exc:
+            p = propose(d, settings, r, a, proposed_by=f"cli:{os.environ.get('USER', 'unknown')}", audit=audit)
+            click.echo(f"{'existing' if p['existing'] else 'proposed'} {p['id']}  {p['fix']}  {p['change']}")
+    except _proposal_errors() as exc:
         raise click.ClickException(str(exc)) from exc
 
 
-@actions.command("list")
+@proposals.command("list")
 @click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
-def actions_list(config_path):
-    """Every request with its state: pending, approved, executed, unchanged, failed or expired."""
-    from .actions import Queue
+@click.option("-i", "--inventory", "inventory_path", default=None, type=click.Path(dir_okay=False),
+              help="A newer inventory: proposals whose finding is gone from it show as cleared.")  # fmt: skip
+def proposals_list(config_path, inventory_path):
+    """Every proposal with its state: open, expired, or cleared (with -i)."""
+    import json as _json
+
+    from .proposals import Queue
 
     try:
-        settings, _ = _actions_ctx(config_path)
-    except _action_errors() as exc:
+        settings, _ = _proposals_ctx(config_path)
+        inv = _json.loads(Path(inventory_path).read_text(encoding="utf-8")) if inventory_path else None
+    except _proposal_errors() as exc:
         raise click.ClickException(str(exc)) from exc
     q = Queue(settings.queue)
     if not q.ids():
-        click.echo(f"no requests in {settings.queue}")
-    for rid in q.ids():
-        req = q.read("requests", rid) or {}
-        t = req.get("target") or {}
+        click.echo(f"no proposals in {settings.queue}")
+    for pid in q.ids():
+        p = q.read(pid) or {}
+        t = p.get("target") or {}
         what = t.get("arn") or f"{t.get('namespace')}/{t.get('name')}"
-        click.echo(f"{rid}  {q.status(rid):9} {req.get('action')}  {what}")
+        click.echo(f"{pid}  {q.status(pid, inv):8} {p.get('fix')}  {what}")
 
 
-@actions.command("show")
-@click.argument("request_id")
+@proposals.command("show")
+@click.argument("proposal_id")
 @click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
-def actions_show(request_id, config_path):
-    """The request, exactly as it will be signed and run, with its approval and result."""
-    import json as _json
-
-    from .actions import Queue
+def proposals_show(proposal_id, config_path):
+    """The change, the commands a person would run, and how to check it took."""
+    from .proposals import Queue
 
     try:
-        settings, _ = _actions_ctx(config_path)
-        q = Queue(settings.queue)
-        req = q.read("requests", request_id)
-    except _action_errors() as exc:
+        settings, _ = _proposals_ctx(config_path)
+        p = Queue(settings.queue).read(proposal_id)
+    except _proposal_errors() as exc:
         raise click.ClickException(str(exc)) from exc
-    if req is None:
-        raise click.ClickException(f"no request {request_id}")
-    click.echo(_json.dumps({"request": req, "status": q.status(request_id), "approval": q.read("approvals", request_id),
-                            "result": q.read("results", request_id)}, indent=2))  # fmt: skip
-
-
-@actions.command("approve")
-@click.argument("request_id")
-@click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
-@click.option("--key", "key_path", required=True, type=click.Path(exists=True, dir_okay=False),
-              help="Your approver private key (keycensus actions approver-keygen).")  # fmt: skip
-@click.option("--approver", default=None, help="Your name, recorded with the approval. Default: $USER.")
-@click.option("--yes", is_flag=True, help="Do not ask to type the request id.")
-def actions_approve(request_id, config_path, key_path, approver, yes):
-    """Sign one request. Shows what it will do and asks you to type its id."""
-    from .actions import Queue, approve, load_approver_key
-
-    try:
-        settings, audit = _actions_ctx(config_path)
-        req = Queue(settings.queue).read("requests", request_id)
-        if req is None:
-            raise click.ClickException(f"no request {request_id}")
-        click.echo(f"{req['action']}: {req['will']}")
-        click.echo(f"for {req['finding']['rule_id']} ({req['finding'].get('severity')}), proposed by "
-                   f"{req['proposed_by']} at {req['created']}; expires {req['expires']}")  # fmt: skip
-        if not yes and click.prompt("Type the request id to approve it", default="", show_default=False) != request_id:
-            raise click.ClickException("not approved")
-        who = approver or os.environ.get("USER") or "unknown"
-        approval = approve(settings, request_id, load_approver_key(key_path), who, audit=audit)
-    except _action_errors() as exc:
-        raise click.ClickException(str(exc)) from exc
-    click.echo(f"approved {request_id} as {who} (key {approval['key_id']}). Run it: keycensus actions run {request_id}")
-
-
-@actions.command("run")
-@click.argument("request_ids", nargs=-1)
-@click.option("-c", "--config", "config_path", default="keycensus.yml", show_default=True)
-@click.option("--approved", "all_approved", is_flag=True, help="Run every approved request.")
-def actions_run(request_ids, config_path, all_approved):
-    """Run approved requests. Each is checked again first, runs at most once, and goes in the audit log."""
-    from .actions import ActionError, Queue, run
-
-    try:
-        settings, audit = _actions_ctx(config_path)
-        settings.require_enabled()
-    except _action_errors() as exc:
-        raise click.ClickException(str(exc)) from exc
-    q = Queue(settings.queue)
-    ids = list(request_ids) or ([r for r in q.ids() if q.status(r) == "approved"] if all_approved else [])
-    if not ids:
-        raise click.ClickException("name the request ids to run, or use --approved")
-    failed = False
-    for rid in ids:
-        try:
-            res = run(settings, rid, audit=audit)
-        except ActionError as exc:
-            click.echo(f"refused {rid}: {exc}", err=True)
-            failed = True
-            continue
-        line = f"{res['status']} {rid}  {res['action']}"
-        if res.get("note"):
-            line += f": {res['note']}"
-        if res.get("error"):
-            line += f": {res['error']}"
-            failed = True
-        click.echo(line)
-    if failed:
-        sys.exit(1)
-
-
-@actions.command("approver-keygen")
-@click.argument("prefix")
-def actions_approver_keygen(prefix):
-    """PREFIX.pem (keep it to yourself) and PREFIX.pub.pem (add it to actions.approvers)."""
-    from .signing import SigningError, keygen
-
-    try:
-        key, pub = keygen(prefix, ("ed25519",))
-    except SigningError as exc:
-        raise click.ClickException(str(exc)) from exc
-    click.echo(f"wrote {key} (private, mode 0600) and {pub}. Add {pub} to actions.approvers in the config.")
+    if p is None:
+        raise click.ClickException(f"no proposal {proposal_id}")
+    click.echo(f"{p['title']}  ({p['id']}, for {p['finding']['rule_id']} on {p['finding']['asset_id']})\n")
+    click.echo(p["change"] + "\n")
+    click.echo("Run, with your own credentials (" + p["needs"] + "):")
+    for c in p["commands"]:
+        click.echo(f"  {c}")
+    click.echo(f"\nCheck:\n  {p['check']}\n")
+    click.echo(p["note"])
 
 
 @main.group()
@@ -1386,10 +1315,10 @@ def triage(inventory_path, asset_ids, min_severity, top, everyone, fmt, output):
               help="Replace file paths with path:<hash> surrogates before anything reaches the model.")  # fmt: skip
 @click.option("--audit-log", "audit_path", default=None, type=click.Path(dir_okay=False),
               help="Append every tool call to this hash-chained audit log (audit verify).")  # fmt: skip
-@click.option("--allow-proposals", "actions_config", default=None, type=click.Path(dir_okay=False),
-              help="A config whose actions: block is enabled: adds the propose_action tool, which queues a fix "
-                   "for a person to approve. Without it every tool is read-only.")  # fmt: skip
-def mcp(inventory_path, redact_paths, audit_path, actions_config):
+@click.option("--allow-proposals", "proposals_config", default=None, type=click.Path(dir_okay=False),
+              help="A config whose proposals: block is enabled: adds the propose_fix tool, which writes down a "
+                   "fix for a person to make. keycensus never makes it.")  # fmt: skip
+def mcp(inventory_path, redact_paths, audit_path, proposals_config):
     """Serve the inventory to an AI agent as read-only MCP tools, over stdin and stdout. See docs/MCP.md."""
     from .audit import AuditLog
     from .mcp_server import InventoryStore, Server, serve
@@ -1399,14 +1328,14 @@ def mcp(inventory_path, redact_paths, audit_path, actions_config):
         click.echo(f"warning: {inventory_path} does not exist yet; tools answer once a scan writes it", err=True)
     audit = AuditLog(audit_path) if audit_path else None
     settings = None
-    if actions_config:
-        from .actions import ActionError, Settings
+    if proposals_config:
+        from .proposals import ProposalError, Settings
 
         try:
-            config = load(actions_config)
-            settings = Settings.from_config(config.actions, config.base_dir or ".")
+            config = load(proposals_config)
+            settings = Settings.from_config(config.proposals, config.base_dir or ".")
             settings.require_enabled()
-        except (ConfigError, ActionError) as exc:
+        except (ConfigError, ProposalError) as exc:
             raise click.ClickException(str(exc)) from exc
         if audit is None and config.audit:
             audit = AuditLog.from_config(config.audit)
