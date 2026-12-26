@@ -51,378 +51,386 @@ the label, the algorithm and size, the flags and the dates.
 It never reads a key value.
 
 14
-00:00:51,716 --> 00:00:53,644
+00:00:51,716 --> 00:00:53,558
 Here is the pkcs11 source.
 
 15
-00:00:53,644 --> 00:00:59,133
+00:00:53,558 --> 00:00:58,803
 You give it the vendor's PKCS#11 library, which partition or slot to open,
 
 16
-00:00:59,133 --> 00:01:01,284
+00:00:58,803 --> 00:01:00,859
 and where the PIN comes from.
 
 17
-00:01:01,284 --> 00:01:05,364
+00:01:00,859 --> 00:01:04,757
 The table lists the usual library path for each vendor.
 
 18
-00:01:05,364 --> 00:01:07,812
+00:01:04,757 --> 00:01:07,096
 Hardware backed defaults to true;
 
 19
-00:01:07,812 --> 00:01:13,450
+00:01:07,096 --> 00:01:12,482
 set FIPS validated if the module is validated, and the CBOM will carry that.
 
 20
-00:01:14,450 --> 00:01:15,979
-A few things to know.
+00:01:12,482 --> 00:01:15,884
+Each partition also becomes an asset of its own,
 
 21
-00:01:15,979 --> 00:01:19,256
-PKCS#11 is a library loaded into the process,
+00:01:15,884 --> 00:01:20,137
+with its firmware and the post-quantum mechanisms it offers.
 
 22
-00:01:19,256 --> 00:01:24,790
-so KeyCensus has to run on a host where the vendor's client is installed and
+00:01:21,137 --> 00:01:22,636
+A few things to know.
 
 23
-00:01:24,790 --> 00:01:29,014
-registered with the HSM, usually a crypto operations host.
+00:01:22,636 --> 00:01:25,847
+PKCS#11 is a library loaded into the process,
 
 24
-00:01:29,014 --> 00:01:33,893
-Give it a Crypto User role, which can read, never a Crypto Officer.
+00:01:25,847 --> 00:01:31,271
+so KeyCensus has to run on a host where the vendor's client is installed and
 
 25
-00:01:33,893 --> 00:01:39,791
-It finds objects and reads their attributes, and it never asks for a key's value,
+00:01:31,271 --> 00:01:35,410
+registered with the HSM, usually a crypto operations host.
 
 26
-00:01:39,791 --> 00:01:42,413
-and never wraps or exports anything.
+00:01:35,410 --> 00:01:40,192
+Give it a Crypto User role, which can read, never a Crypto Officer.
 
 27
-00:01:42,413 --> 00:01:44,889
-One gap is in the standard itself:
+00:01:40,192 --> 00:01:45,973
+It finds objects and reads their attributes, and it never asks for a key's value,
 
 28
-00:01:44,889 --> 00:01:50,496
-PKCS#11 has no mandatory creation date, so unless your HSM sets a start date,
+00:01:45,973 --> 00:01:48,542
+and never wraps or exports anything.
 
 29
-00:01:50,496 --> 00:01:56,103
-keys come back without one and get an informational no-creation-date finding.
+00:01:48,542 --> 00:01:50,969
+One gap is in the standard itself:
 
 30
-00:01:56,103 --> 00:02:00,982
-That is a real gap in your records, and worth fixing at the source.
+00:01:50,969 --> 00:01:56,464
+PKCS#11 has no mandatory creation date, so unless your HSM sets a start date,
 
 31
-00:02:01,982 --> 00:02:07,837
-This is the demo's SoftHSM token in the report's asset list, filtered by source.
+00:01:56,464 --> 00:02:01,959
+keys come back without one and get an informational no-creation-date finding.
 
 32
-00:02:07,837 --> 00:02:12,813
-Each key shows its algorithm and size, a quantum column, the source,
+00:02:01,959 --> 00:02:06,741
+That is a real gap in your records, and worth fixing at the source.
 
 33
-00:02:12,813 --> 00:02:14,569
-its state and its flags.
+00:02:07,741 --> 00:02:13,595
+This is the demo's SoftHSM token in the report's asset list, filtered by source.
 
 34
-00:02:14,569 --> 00:02:18,008
-You can see a 3DES key marked classically weak,
+00:02:13,595 --> 00:02:18,571
+Each key shows its algorithm and size, a quantum column, the source,
 
 35
-00:02:18,008 --> 00:02:21,960
-RSA and elliptic-curve keys marked quantum-vulnerable,
+00:02:18,571 --> 00:02:20,327
+its state and its flags.
 
 36
-00:02:21,960 --> 00:02:25,180
-and a key-encryption key flagged exportable.
+00:02:20,327 --> 00:02:23,767
+You can see a 3DES key marked classically weak,
 
 37
-00:02:25,180 --> 00:02:29,717
-The used-by column shows the applications that claim each key,
+00:02:23,767 --> 00:02:27,718
+RSA and elliptic-curve keys marked quantum-vulnerable,
 
 38
-00:02:29,717 --> 00:02:33,376
-from the applications block we saw in episode two.
+00:02:27,718 --> 00:02:30,938
+and a key-encryption key flagged exportable.
 
 39
-00:02:34,376 --> 00:02:35,960
-Next, HashiCorp Vault.
+00:02:30,938 --> 00:02:35,475
+The used-by column shows the applications that claim each key,
 
 40
-00:02:35,960 --> 00:02:40,786
-KeyCensus reads Transit keys and certificates issued by PKI mounts.
+00:02:35,475 --> 00:02:39,134
+from the applications block we saw in episode two.
 
 41
-00:02:40,786 --> 00:02:44,675
-By default it discovers the mounts through sys mounts;
+00:02:40,134 --> 00:02:41,719
+Next, HashiCorp Vault.
 
 42
-00:02:44,675 --> 00:02:46,332
-you can also list them.
+00:02:41,719 --> 00:02:46,545
+KeyCensus reads Transit keys and certificates issued by PKI mounts.
 
 43
-00:02:46,332 --> 00:02:51,446
-From each Transit key it reads the type, every version's creation time,
+00:02:46,545 --> 00:02:50,434
+By default it discovers the mounts through sys mounts;
 
 44
-00:02:51,446 --> 00:02:56,344
-so the oldest is the creation date and the newest the last rotation,
+00:02:50,434 --> 00:02:52,091
+you can also list them.
 
 45
-00:02:56,344 --> 00:03:00,521
-the auto-rotate period, and whether the key is exportable.
+00:02:52,091 --> 00:02:57,205
+From each Transit key it reads the type, every version's creation time,
 
 46
-00:03:01,521 --> 00:03:05,455
-The Vault policy KeyCensus needs ships in the deploy folder.
+00:02:57,205 --> 00:03:02,102
+so the oldest is the creation date and the newest the last rotation,
 
 47
-00:03:05,455 --> 00:03:07,947
-Read on sys mounts to find the mounts.
+00:03:02,102 --> 00:03:06,280
+the auto-rotate period, and whether the key is exportable.
 
 48
-00:03:07,947 --> 00:03:12,799
-List and read on Transit keys, which returns metadata, never key material.
+00:03:07,280 --> 00:03:11,214
+The Vault policy KeyCensus needs ships in the deploy folder.
 
 49
-00:03:12,799 --> 00:03:16,668
-List and read on PKI certificates, which are public anyway.
+00:03:11,214 --> 00:03:13,706
+Read on sys mounts to find the mounts.
 
 50
-00:03:16,668 --> 00:03:19,750
-And, optionally, list and read on ACL policies,
+00:03:13,706 --> 00:03:18,558
+List and read on Transit keys, which returns metadata, never key material.
 
 51
-00:03:19,750 --> 00:03:23,553
-so KeyCensus can say which policy grants use of which key.
+00:03:18,558 --> 00:03:22,426
+List and read on PKI certificates, which are public anyway.
 
 52
-00:03:23,553 --> 00:03:27,946
-That is the used-by information doctor warned about in episode two.
+00:03:22,426 --> 00:03:25,508
+And, optionally, list and read on ACL policies,
 
 53
-00:03:28,946 --> 00:03:34,131
-In the demo, Vault holds Transit keys and certificates from a PKI mount.
+00:03:25,508 --> 00:03:29,311
+so KeyCensus can say which policy grants use of which key.
 
 54
-00:03:34,131 --> 00:03:37,301
-You can see the exportable RSA key, AES-128,
+00:03:29,311 --> 00:03:33,704
+That is the used-by information doctor warned about in episode two.
 
 55
-00:03:37,301 --> 00:03:43,279
-which is fine today but noted as quantum-reduced, the keys with rotation turned on,
+00:03:34,704 --> 00:03:39,890
+In the demo, Vault holds Transit keys and certificates from a PKI mount.
 
 56
-00:03:43,279 --> 00:03:48,032
-and the PKI certificates, including one that expires within a day.
+00:03:39,890 --> 00:03:43,059
+You can see the exportable RSA key, AES-128,
 
 57
-00:03:49,032 --> 00:03:55,155
-Voltage SecureData has no public inventory API, so KeyCensus reads an export,
+00:03:43,059 --> 00:03:49,037
+which is fine today but noted as quantum-reduced, the keys with rotation turned on,
 
 58
-00:03:55,155 --> 00:03:56,825
-from a file or a URL.
+00:03:49,037 --> 00:03:53,791
+and the PKI certificates, including one that expires within a day.
 
 59
-00:03:56,825 --> 00:04:02,392
-Field map renames your export's columns to the ones KeyCensus expects.
+00:03:54,791 --> 00:04:00,914
+Voltage SecureData has no public inventory API, so KeyCensus reads an export,
 
 60
-00:04:02,392 --> 00:04:08,037
-Algorithm names are normalised, so FF1-AES-256 becomes AES-256 with the
+00:04:00,914 --> 00:04:02,584
+from a file or a URL.
 
 61
-00:04:08,037 --> 00:04:11,218
-format-preserving mode kept as a detail,
+00:04:02,584 --> 00:04:08,150
+Field map renames your export's columns to the ones KeyCensus expects.
 
 62
-00:04:11,218 --> 00:04:17,500
-and the many ways of writing a key's state are mapped to active or deactivated.
+00:04:08,150 --> 00:04:13,796
+Algorithm names are normalised, so FF1-AES-256 becomes AES-256 with the
 
 63
-00:04:18,500 --> 00:04:22,585
-The demo's mock export has a 3DES key, software-only keys,
+00:04:13,796 --> 00:04:16,977
+format-preserving mode kept as a detail,
 
 64
-00:04:22,585 --> 00:04:25,755
-and keys that have not been rotated in years,
+00:04:16,977 --> 00:04:23,259
+and the many ways of writing a key's state are mapped to active or deactivated.
 
 65
-00:04:25,755 --> 00:04:31,178
-which produce rotation findings against the cryptoperiods in the policy pack.
+00:04:24,259 --> 00:04:28,344
+The demo's mock export has a 3DES key, software-only keys,
 
 66
-00:04:32,178 --> 00:04:38,748
-Thales CipherTrust Manager is read over its REST API, beyond what PKCS#11 shows:
+00:04:28,344 --> 00:04:31,513
+and keys that have not been rotated in years,
 
 67
-00:04:38,748 --> 00:04:43,758
-every key, its state, its usage mask and its lifecycle dates.
+00:04:31,513 --> 00:04:36,937
+which produce rotation findings against the cryptoperiods in the policy pack.
 
 68
-00:04:43,758 --> 00:04:48,111
-A user in a group with read access to keys is enough,
+00:04:37,937 --> 00:04:44,507
+Thales CipherTrust Manager is read over its REST API, beyond what PKCS#11 shows:
 
 69
-00:04:48,111 --> 00:04:50,985
-and only key metadata is requested.
+00:04:44,507 --> 00:04:49,517
+every key, its state, its usage mask and its lifecycle dates.
 
 70
-00:04:50,985 --> 00:04:57,063
-The what-maps line shows how CipherTrust's fields become KeyCensus fields;
+00:04:49,517 --> 00:04:53,869
+A user in a group with read access to keys is enough,
 
 71
-00:04:57,063 --> 00:05:03,715
-CipherTrust's states, pre-active, active, deactivated, compromised and destroyed,
+00:04:53,869 --> 00:04:56,744
+and only key metadata is requested.
 
 72
-00:05:03,715 --> 00:05:04,454
-are kept.
+00:04:56,744 --> 00:05:02,821
+The what-maps line shows how CipherTrust's fields become KeyCensus fields;
 
 73
-00:05:05,454 --> 00:05:08,587
-Entrust KeySafe 5 gives the whole nShield estate:
+00:05:02,821 --> 00:05:09,473
+CipherTrust's states, pre-active, active, deactivated, compromised and destroyed,
 
 74
-00:05:08,587 --> 00:05:13,702
-every application key in the Security World, how it is protected, by the module,
+00:05:09,473 --> 00:05:10,212
+are kept.
 
 75
-00:05:13,702 --> 00:05:17,474
-a softcard or an operator card set, and which HSMs hold it.
+00:05:11,212 --> 00:05:14,345
+Entrust KeySafe 5 gives the whole nShield estate:
 
 76
-00:05:17,474 --> 00:05:22,269
-Security World keys count as hardware-backed and FIPS-validated by default;
+00:05:14,345 --> 00:05:19,460
+every application key in the Security World, how it is protected, by the module,
 
 77
-00:05:22,269 --> 00:05:26,872
-set those options to false for softcard keys if your assessor disagrees.
+00:05:19,460 --> 00:05:23,232
+a softcard or an operator card set, and which HSMs hold it.
 
 78
-00:05:26,872 --> 00:05:32,051
-Both of these collectors were written from the vendors' API references and tested
+00:05:23,232 --> 00:05:28,027
+Security World keys count as hardware-backed and FIPS-validated by default;
 
 79
-00:05:32,051 --> 00:05:34,928
-against mocks, and the documentation says so.
+00:05:28,027 --> 00:05:32,631
+set those options to false for softcard keys if your assessor disagrees.
 
 80
-00:05:34,928 --> 00:05:37,869
-Field map covers a version whose names differ.
+00:05:32,631 --> 00:05:37,809
+Both of these collectors were written from the vendors' API references and tested
 
 81
-00:05:38,869 --> 00:05:41,443
-Last, Utimaco Atalla payment HSMs.
+00:05:37,809 --> 00:05:40,687
+against mocks, and the documentation says so.
 
 82
-00:05:41,443 --> 00:05:45,911
-An Atalla keeps one key inside, the master file key or MFK.
+00:05:40,687 --> 00:05:43,628
+Field map covers a version whose names differ.
 
 83
-00:05:45,911 --> 00:05:51,362
-Every working key, for PINs, MACs, card verification and key encryption,
+00:05:44,628 --> 00:05:47,202
+Last, Utimaco Atalla payment HSMs.
 
 84
-00:05:51,362 --> 00:05:57,646
-lives outside in the application's key database, encrypted under the MFK as an AKB.
+00:05:47,202 --> 00:05:51,669
+An Atalla keeps one key inside, the master file key or MFK.
 
 85
-00:05:57,646 --> 00:06:03,628
-KeyCensus connects to each unit's host port and asks three read-only questions:
+00:05:51,669 --> 00:05:57,121
+Every working key, for PINs, MACs, card verification and key encryption,
 
 86
-00:06:03,628 --> 00:06:07,716
-its identity, the MFK check digits, and its self test.
+00:05:57,121 --> 00:06:03,405
+lives outside in the application's key database, encrypted under the MFK as an AKB.
 
 87
-00:06:07,716 --> 00:06:12,865
-If you give it the key inventory, it checks every AKB on every unit,
+00:06:03,405 --> 00:06:09,386
+KeyCensus connects to each unit's host port and asks three read-only questions:
 
 88
-00:06:12,865 --> 00:06:15,742
-and the HSM returns only check digits.
+00:06:09,386 --> 00:06:13,475
+its identity, the MFK check digits, and its self test.
 
 89
-00:06:16,742 --> 00:06:20,174
-The Atalla findings are specific to payment HSMs.
+00:06:13,475 --> 00:06:18,624
+If you give it the key inventory, it checks every AKB on every unit,
 
 90
-00:06:20,174 --> 00:06:21,925
-MFK mismatch is critical:
+00:06:18,624 --> 00:06:21,501
+and the HSM returns only check digits.
 
 91
-00:06:21,925 --> 00:06:26,057
-a unit whose master key differs from the rest of its fleet,
+00:06:22,501 --> 00:06:25,933
+The Atalla findings are specific to payment HSMs.
 
 92
-00:06:26,057 --> 00:06:29,839
-or from the check digits recorded at the key ceremony,
+00:06:25,933 --> 00:06:27,683
+MFK mismatch is critical:
 
 93
-00:06:29,839 --> 00:06:32,710
-will fail every transaction routed to it.
+00:06:27,683 --> 00:06:31,816
+a unit whose master key differs from the rest of its fleet,
 
 94
-00:06:32,710 --> 00:06:37,123
-A pending MFK means a key change is under way or was abandoned.
+00:06:31,816 --> 00:06:35,598
+or from the check digits recorded at the key ceremony,
 
 95
-00:06:37,123 --> 00:06:39,714
-A failed self test speaks for itself.
+00:06:35,598 --> 00:06:38,469
+will fail every transaction routed to it.
 
 96
-00:06:39,714 --> 00:06:45,107
-And a working key that does not reconcile means the key database and the HSMs
+00:06:38,469 --> 00:06:42,881
+A pending MFK means a key change is under way or was abandoned.
 
 97
-00:06:45,107 --> 00:06:45,737
-disagree.
+00:06:42,881 --> 00:06:45,473
+A failed self test speaks for itself.
 
 98
-00:06:45,737 --> 00:06:51,340
-A unit that does not answer is a coverage gap, not a failure of the whole fleet.
+00:06:45,473 --> 00:06:50,865
+And a working key that does not reconcile means the key database and the HSMs
 
 99
-00:06:52,340 --> 00:06:53,190
-To remember:
+00:06:50,865 --> 00:06:51,496
+disagree.
 
 100
-00:06:53,190 --> 00:06:58,503
-PKCS#11 HSMs need KeyCensus beside the vendor client with a read-only role.
+00:06:51,496 --> 00:06:57,099
+A unit that does not answer is a coverage gap, not a failure of the whole fleet.
 
 101
-00:06:58,503 --> 00:07:03,179
-Key managers need the least-privilege grants in the deploy folder,
+00:06:58,099 --> 00:06:58,949
+To remember:
 
 102
-00:07:03,179 --> 00:07:06,084
-and doctor tells you when one is missing.
+00:06:58,949 --> 00:07:04,262
+PKCS#11 HSMs need KeyCensus beside the vendor client with a read-only role.
 
 103
-00:07:06,084 --> 00:07:11,610
-Each collector's test bed and limits are listed in the qualification document,
+00:07:04,262 --> 00:07:08,938
+Key managers need the least-privilege grants in the deploy folder,
 
 104
-00:07:11,610 --> 00:07:16,852
-so you know which have run against real systems and which against recorded
+00:07:08,938 --> 00:07:11,842
+and doctor tells you when one is missing.
 
 105
-00:07:16,852 --> 00:07:17,561
-responses.
+00:07:11,842 --> 00:07:17,368
+Each collector's test bed and limits are listed in the qualification document,
 
 106
-00:07:17,561 --> 00:07:18,482
-Next episode:
+00:07:17,368 --> 00:07:22,611
+so you know which have run against real systems and which against recorded
 
 107
-00:07:18,482 --> 00:07:20,111
+00:07:22,611 --> 00:07:23,319
+responses.
+
+108
+00:07:23,319 --> 00:07:24,240
+Next episode:
+
+109
+00:07:24,240 --> 00:07:25,870
 the cloud key services.
 

@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "9ec70715a9b53a1f"
+       "sha": "14a62cecdcf01e56"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -294,17 +294,17 @@
      "text": "There are two ways to reach these keys. Most general-purpose HSMs speak PKCS#11, so one collector covers Thales Luna, Entrust nShield, AWS CloudHSM, Utimaco and others. Key managers have their own management APIs, which also tell you things PKCS#11 cannot, such as rotation settings and who is allowed to use a key. In every case KeyCensus reads metadata only: the label, the algorithm and size, the flags and the dates. It never reads a key value."
     },
     {
-     "content": "670f4eedbbc15a5f",
+     "content": "4e7d04f19d741170",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `pkcs11`",
-       "sha": "b53938e942abd3a9"
+       "sha": "2d7c009c4a5f689c"
       }
      ],
      "image": "03-pkcs11-doc.png",
-     "text": "Here is the pkcs11 source. You give it the vendor's PKCS#11 library, which partition or slot to open, and where the PIN comes from. The table lists the usual library path for each vendor. Hardware backed defaults to true; set FIPS validated if the module is validated, and the CBOM will carry that."
+     "text": "Here is the pkcs11 source. You give it the vendor's PKCS#11 library, which partition or slot to open, and where the PIN comes from. The table lists the usual library path for each vendor. Hardware backed defaults to true; set FIPS validated if the module is validated, and the CBOM will carry that. Each partition also becomes an asset of its own, with its firmware and the post-quantum mechanisms it offers."
     },
     {
      "content": "9ca145f85b7de2f4",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "8417cca8d58addf1"
+       "sha": "d80319bda46e20b3"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "682f37d633657af1"
+       "sha": "46134abd5c6a01bf"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "33ba4fc8f6f49809"
+       "sha": "6bf33ae89e747d6e"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "61811ab646bdb40e"
+       "sha": "3eeb47dc8071b021"
       }
      ],
      "image": "10-asof.png",
