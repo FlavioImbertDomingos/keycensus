@@ -285,6 +285,22 @@ sources:
 
 # ---- Tickets: one Jira issue or ServiceNow record per finding (docs/TICKETS.md). keycensus tickets sync
 #      is a dry run until --apply; tickets close only when a complete scan shows the fix.
+# ---- Agents and a central server (docs/AGENT-SERVER.md). A config is an agent's or a server's, not both.
+# agent:                                   # keycensus agent -c agent.yml: scan this zone, push the signed result
+#   name: pci-east
+#   server: https://keycensus.example.com:9743
+#   server_name: keycensus-prod
+#   private_key_file: /etc/keycensus/agent.pem
+#   interval: 1h
+#   spool: /var/lib/keycensus/spool
+# server:                                  # keycensus server run -c server.yml (sources: may then be empty)
+#   name: keycensus-prod
+#   listen: 0.0.0.0
+#   port: 9743
+#   tls: {cert_file: /etc/keycensus/tls.crt, key_file: /etc/keycensus/tls.key}
+#   state: /var/lib/keycensus/server.db
+#   stale_after: 3h
+
 # ---- Fix proposals (docs/PROPOSALS.md): the commands a person would run to clear a finding; keycensus never
 #      runs them. Off by default.
 # proposals:

@@ -206,6 +206,30 @@ jobs:
       - name: Record live tunnels and logins, then read the capture
         run: sudo -E env PATH="$PATH" python tests/integration/tunnels_check.py
 
+  agents:
+    # A central server and two agents in separate network namespaces, each zone dropping every new inbound
+    # connection. Agent A scans a SoftHSM token and a TLS server in its zone, agent B a folder of certificates;
+    # replays, a changed byte, another server's name, one agent claiming another's source, revocation, an
+    # outage, a restart and oversized results. See docs/AGENT-SERVER.md.
+    name: Agents and server (network namespaces, SoftHSM, nftables)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: System deps
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q softhsm2 nftables iproute2 curl openssl
+      - name: Install
+        run: pip install -e ".[pkcs11]"
+      - name: Server and agents across namespaces
+        run: sudo -E env PATH="$PATH" python tests/integration/agent_server_check.py
+
   dtls:
     # DTLS against live servers: OpenSSL 4.1 built from the release tarball (DTLS 1.3, with and without ML-KEM)
     # and Ubuntu's OpenSSL 3.0 (DTLS 1.2 and 1.0). The probes are also recorded with tcpdump and read back from

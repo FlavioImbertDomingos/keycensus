@@ -399,6 +399,23 @@ class SourceResult:
     coverage: Coverage = field(default_factory=Coverage)
     carried: int = 0  # assets carried forward from the previous scan, not observed now
 
+    def to_dict(self) -> dict[str, Any]:
+        """The whole result, assets included: what an agent sends its server."""
+        return {"name": self.name, "type": self.type, "error": self.error,
+                "duration_seconds": round(self.duration_seconds, 3), "coverage": self.coverage.to_dict(),
+                "carried": self.carried, "assets": [a.to_dict() for a in self.assets]}  # fmt: skip
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> SourceResult:
+        if not isinstance(d.get("name"), str) or not isinstance(d.get("type"), str):
+            raise ValueError("a source result needs a name and a type")
+        assets = [CryptoAsset.from_dict(a) for a in d.get("assets") or []]
+        if any(a.source != d["name"] for a in assets):
+            raise ValueError(f"an asset in {d['name']} names another source")
+        return cls(name=d["name"], type=d["type"], assets=assets, error=d.get("error"),
+                   duration_seconds=float(d.get("duration_seconds") or 0),
+                   coverage=Coverage.from_dict(d.get("coverage")), carried=int(d.get("carried") or 0))  # fmt: skip
+
     @property
     def status(self) -> str:
         if self.error:

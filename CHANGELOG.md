@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Agents and a central server (docs/AGENT-SERVER.md). `keycensus agent` runs one zone's sources and pushes
+  the result out to the server over HTTPS, signed with the agent's Ed25519 and ML-DSA-65 keys; it never
+  listens, and the server cannot tell it what to scan. `keycensus server run` takes results only from agents
+  registered with `keycensus server agents add`, for the sources registered to each, signed for its own name
+  and with a rising sequence number, then merges them with its own sources and serves the report, CBOM and
+  metrics as `serve` does. A revoked or silent agent's assets stay in the inventory, not observed, and their
+  findings stay open. Results queue in the agent's spool while the server is unreachable. New metric
+  `keycensus_agent_last_report_timestamp_seconds`; audit events `agent.added`, `agent.revoked`,
+  `agent.rekeyed`, `agent.source_removed`, `result.accepted` and `result.refused`.
+- CI: the `agents` job runs a server and two agents in separate network namespaces.
+
 ## 0.41.0 — 2026-12-26
 
 HSM readiness: which partitions can do post-quantum cryptography today, and where each key came from.

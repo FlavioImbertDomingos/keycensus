@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Agent and server | integration-tested | `keycensus agent` scans one zone and pushes a signed result out; `keycensus server run` takes results only from registered agents, signed with their Ed25519 and ML-DSA-65 keys, for its own name, with a rising sequence number, and only for the sources registered to each agent. A silent or revoked agent's assets are kept, not observed. CI runs a server and two agents in separate network namespaces, each zone refusing inbound connections, with a SoftHSM token, a TLS server and a folder of certificates, and checks replays, a changed byte, another server's name, a stolen source, revocation, an outage, a restart and oversized results ([AGENT-SERVER.md](AGENT-SERVER.md)). |
 
 ## Now: 0.41.0, HSM readiness for post-quantum
 
@@ -327,9 +329,9 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Agent and server | planned | One agent per network zone sends Ed25519-signed results to a central server, which accepts only registered agent keys. |
+| Agent and server | implemented | See [Merged, in the next release](#merged-in-the-next-release) and [AGENT-SERVER.md](AGENT-SERVER.md). |
 | Web UI with roles | planned | Assign an owner to an unclaimed key or mark it for retirement; findings with owners and due dates, risk exceptions that expire, approvals with separation of duties: PCI DSS 12.3.3's plan for weakened algorithms as a workflow. Every change is in the audit log. The UI changes keycensus's own records only and never a key store: retiring a key opens a ticket for its owner. |
-| Operational requirements | planned | Written and tested before release: agent enrollment and revocation, replay protection, offline buffering and retry, retention, backup and restore, and a tested scale limit. |
+| Operational requirements | planned | Enrollment and revocation, replay protection, and offline buffering and retry shipped with the agent and server. Still to write and test: retention of older results, backup and restore, and a measured scale limit. |
 
 ## Later
 
