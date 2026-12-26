@@ -1,0 +1,19 @@
+KeyCensus training 25: What's new in 0.42.0
+
+KeyCensus 0.42.0 adds an agent for each network zone and a central server. Agents only connect out and sign every result with Ed25519 and ML-DSA-65; the server takes results only from registered agents, for their own sources, and keeps a silent agent's keys in the inventory.
+
+Recorded with KeyCensus 0.42.0.
+
+Chapters
+0:00 Welcome
+0:16 The changes
+0:26 The rules
+0:50 Set it up
+1:13 The checks
+1:32 Tested
+1:51 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Agents and server: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/AGENT-SERVER.md
