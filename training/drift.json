@@ -2772,7 +2772,55 @@
     }
    ],
    "title": "KeyCensus training 23: What's new in 0.40.0"
+  },
+  "24": {
+   "segments": [
+    {
+     "content": "29f65cd6b2bf9746",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.41.0. The PKCS#11 collector now answers two questions a post-quantum migration plan asks about every HSM: can this partition do post-quantum cryptography today, and was each key made inside it."
+    },
+    {
+     "content": "7ff9963efbee6677",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.41.0 ",
+       "sha": "4e5265406e032a0e"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. Each token is now an asset of its own, there is one new rule, and each key records where it came from."
+    },
+    {
+     "content": "3b4c1c4fab07e804",
+     "deps": [],
+     "image": "03-token.png",
+     "text": "Each partition becomes an asset, named for its label, model and firmware. KeyCensus reads the firmware, hardware and library versions, and asks the token for its mechanism list. The PKCS#11 3.2 values tell it which post-quantum mechanisms the token offers. The report shows them per partition, and the CBOM lists each partition as a device whose version is its firmware."
+    },
+    {
+     "content": "3935e8f88bef81e6",
+     "deps": [],
+     "image": "04-rule.png",
+     "text": "A partition that offers none gets a new finding, hsm no pqc mechanisms. Its RSA and elliptic-curve keys cannot be replaced in place, so the upgrade has to be planned with the vendor. If the module refuses to list its mechanisms, KeyCensus says unknown, never none."
+    },
+    {
+     "content": "b6cf3632185fac4f",
+     "deps": [],
+     "image": "05-origin.png",
+     "text": "Each key now records whether it was generated on the token, and whether it has never left it. A key with all three flags true was made inside the HSM and stayed there, which is the evidence an auditor asks for. Post-quantum keys on the token are read too, with their parameter set."
+    },
+    {
+     "content": "1b1d770275c8be30",
+     "deps": [],
+     "image": "06-next.png",
+     "text": "There is nothing to configure: scan your HSMs again and the partitions appear. The pkcs11 section of COLLECTORS dot M D has the details. For any partition that shows none, the next step is a question to the vendor. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 24: What's new in 0.41.0"
   }
  },
- "recorded_with": "0.40.0"
+ "recorded_with": "0.41.0"
 }

@@ -1,0 +1,112 @@
+1
+00:00:00,350 --> 00:00:03,845
+This is what changed in KeyCensus 0.41.0.
+
+2
+00:00:03,845 --> 00:00:10,835
+The PKCS#11 collector now answers two questions a post-quantum migration plan asks
+
+3
+00:00:10,835 --> 00:00:12,199
+about every HSM:
+
+4
+00:00:12,199 --> 00:00:16,802
+can this partition do post-quantum cryptography today,
+
+5
+00:00:16,802 --> 00:00:19,530
+and was each key made inside it.
+
+6
+00:00:20,530 --> 00:00:22,980
+Here is the release's changelog entry.
+
+7
+00:00:22,980 --> 00:00:26,913
+Each token is now an asset of its own, there is one new rule,
+
+8
+00:00:26,913 --> 00:00:29,493
+and each key records where it came from.
+
+9
+00:00:30,493 --> 00:00:35,666
+Each partition becomes an asset, named for its label, model and firmware.
+
+10
+00:00:35,666 --> 00:00:39,918
+KeyCensus reads the firmware, hardware and library versions,
+
+11
+00:00:39,918 --> 00:00:42,895
+and asks the token for its mechanism list.
+
+12
+00:00:42,895 --> 00:00:48,422
+The PKCS#11 3.2 values tell it which post-quantum mechanisms the token offers.
+
+13
+00:00:48,422 --> 00:00:50,974
+The report shows them per partition,
+
+14
+00:00:50,974 --> 00:00:56,360
+and the CBOM lists each partition as a device whose version is its firmware.
+
+15
+00:00:57,360 --> 00:01:02,337
+A partition that offers none gets a new finding, hsm no pqc mechanisms.
+
+16
+00:01:02,337 --> 00:01:06,543
+Its RSA and elliptic-curve keys cannot be replaced in place,
+
+17
+00:01:06,543 --> 00:01:09,978
+so the upgrade has to be planned with the vendor.
+
+18
+00:01:09,978 --> 00:01:15,657
+If the module refuses to list its mechanisms, KeyCensus says unknown, never none.
+
+19
+00:01:16,657 --> 00:01:20,475
+Each key now records whether it was generated on the token,
+
+20
+00:01:20,475 --> 00:01:22,611
+and whether it has never left it.
+
+21
+00:01:22,611 --> 00:01:27,335
+A key with all three flags true was made inside the HSM and stayed there,
+
+22
+00:01:27,335 --> 00:01:30,053
+which is the evidence an auditor asks for.
+
+23
+00:01:30,053 --> 00:01:34,583
+Post-quantum keys on the token are read too, with their parameter set.
+
+24
+00:01:35,583 --> 00:01:37,640
+There is nothing to configure:
+
+25
+00:01:37,640 --> 00:01:40,864
+scan your HSMs again and the partitions appear.
+
+26
+00:01:40,864 --> 00:01:44,774
+The pkcs11 section of COLLECTORS dot M D has the details.
+
+27
+00:01:44,774 --> 00:01:50,055
+For any partition that shows none, the next step is a question to the vendor.
+
+28
+00:01:50,055 --> 00:01:51,976
+That's all for this release.
+

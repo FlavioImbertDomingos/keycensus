@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.41.0 — 2026-12-26
+
+HSM readiness: which partitions can do post-quantum cryptography today, and where each key came from.
+
 - HSM readiness from the `pkcs11` collector. Each token is now an asset of its own, with its firmware and
   hardware versions, the PKCS#11 library and its version, and the post-quantum mechanisms it offers
   (ML-KEM, ML-DSA, SLH-DSA, HSS, XMSS, from the PKCS#11 3.2 mechanism list). New rule
@@ -11,6 +15,7 @@
   `CKA_NEVER_EXTRACTABLE`, `CKA_ALWAYS_SENSITIVE`).
 - ML-KEM, ML-DSA and SLH-DSA keys on a PKCS#11 token are read, with the ML-KEM and ML-DSA parameter set.
 - Default policy 2026.12.29.
+- Training: episode 24, what's new in 0.41.0. Episode 3 covers the token asset.
 
 ## 0.40.0 — 2026-12-25
 
