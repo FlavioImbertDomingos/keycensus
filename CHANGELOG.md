@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.42.0 — 2026-12-26
+
+Agents in each network zone, and a central server that merges their signed results.
+
 - Agents and a central server (docs/AGENT-SERVER.md). `keycensus agent` runs one zone's sources and pushes
   the result out to the server over HTTPS, signed with the agent's Ed25519 and ML-DSA-65 keys; it never
   listens, and the server cannot tell it what to scan. `keycensus server run` takes results only from agents
@@ -12,6 +16,7 @@
   `keycensus_agent_last_report_timestamp_seconds`; audit events `agent.added`, `agent.revoked`,
   `agent.rekeyed`, `agent.source_removed`, `result.accepted` and `result.refused`.
 - CI: the `agents` job runs a server and two agents in separate network namespaces.
+- Training: episode 25, what's new in 0.42.0. The guide covers agents in module 12.
 
 ## 0.41.0 — 2026-12-26
 

@@ -1,0 +1,128 @@
+1
+00:00:00,350 --> 00:00:03,374
+This is what changed in KeyCensus 0.42.0.
+
+2
+00:00:03,374 --> 00:00:07,282
+A scan run from one network zone sees that zone only.
+
+3
+00:00:07,282 --> 00:00:11,780
+Now an agent in each zone scans it and pushes the result out,
+
+4
+00:00:11,780 --> 00:00:16,279
+and one central server merges the results into one inventory.
+
+5
+00:00:17,279 --> 00:00:19,904
+Here is the release's changelog entry:
+
+6
+00:00:19,904 --> 00:00:25,499
+the agent, the server, and a new CI job that runs them across network namespaces.
+
+7
+00:00:26,499 --> 00:00:27,772
+Six rules shape it.
+
+8
+00:00:27,772 --> 00:00:32,464
+Agents only connect out, so no zone needs a new inbound firewall rule.
+
+9
+00:00:32,464 --> 00:00:36,150
+The server answers with a status code and nothing else,
+
+10
+00:00:36,150 --> 00:00:39,032
+so it can never tell an agent what to scan.
+
+11
+00:00:39,032 --> 00:00:42,115
+Every result is signed by the agent's own key.
+
+12
+00:00:42,115 --> 00:00:44,662
+An agent reports only its own sources.
+
+13
+00:00:44,662 --> 00:00:50,090
+And an agent that stops reporting never makes a key disappear or a finding close.
+
+14
+00:00:51,090 --> 00:00:53,943
+Make a key pair on the agent's host:
+
+15
+00:00:53,943 --> 00:00:57,666
+Ed25519 and ML-DSA 65, as for signed manifests.
+
+16
+00:00:57,666 --> 00:01:04,243
+Register the agent on the server with its public key and the sources it may report.
+
+17
+00:01:04,243 --> 00:01:07,729
+Run the server, then the agent in each zone.
+
+18
+00:01:07,729 --> 00:01:13,196
+The server serves the merged report, CBOM and metrics, as serve does.
+
+19
+00:01:14,196 --> 00:01:17,722
+Each pushed result goes through these checks, in order.
+
+20
+00:01:17,722 --> 00:01:21,569
+The size, the agent, both signatures, the server's own name,
+
+21
+00:01:21,569 --> 00:01:25,865
+a sequence number higher than the last, the clock, and the sources.
+
+22
+00:01:25,865 --> 00:01:28,942
+A result that fails any of them changes nothing,
+
+23
+00:01:28,942 --> 00:01:31,378
+and the refusal goes in the audit log.
+
+24
+00:01:32,378 --> 00:01:37,151
+A new CI job runs a server and two agents in separate network namespaces,
+
+25
+00:01:37,151 --> 00:01:40,288
+each zone dropping every new inbound connection.
+
+26
+00:01:40,288 --> 00:01:45,191
+It checks a replayed result, one changed byte, a result for another server,
+
+27
+00:01:45,191 --> 00:01:49,048
+one agent claiming another's source, revocation, an outage,
+
+28
+00:01:49,048 --> 00:01:51,140
+a restart and oversized results.
+
+29
+00:01:52,140 --> 00:01:56,281
+AGENT-SERVER dot M D has every rule and the test that checks it,
+
+30
+00:01:56,281 --> 00:01:59,582
+and module 12 of the guide walks through the setup.
+
+31
+00:01:59,582 --> 00:02:03,982
+Next come retention, backup and restore, and a measured scale limit.
+
+32
+00:02:03,982 --> 00:02:05,793
+That's all for this release.
+

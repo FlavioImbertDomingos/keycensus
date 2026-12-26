@@ -2820,7 +2820,77 @@
     }
    ],
    "title": "KeyCensus training 24: What's new in 0.41.0"
+  },
+  "25": {
+   "segments": [
+    {
+     "content": "f481c1b9d8966729",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.42.0. A scan run from one network zone sees that zone only. Now an agent in each zone scans it and pushes the result out, and one central server merges the results into one inventory."
+    },
+    {
+     "content": "8ff837e2364cf679",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.42.0 ",
+       "sha": "3830dd4c1fd32217"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry: the agent, the server, and a new CI job that runs them across network namespaces."
+    },
+    {
+     "content": "e898c130e8595796",
+     "deps": [
+      {
+       "file": "docs/AGENT-SERVER.md",
+       "kind": "doc",
+       "section": "## Rules",
+       "sha": "d342ba152327cb80",
+       "upto": "## The parts"
+      }
+     ],
+     "image": "03-rules.png",
+     "text": "Six rules shape it. Agents only connect out, so no zone needs a new inbound firewall rule. The server answers with a status code and nothing else, so it can never tell an agent what to scan. Every result is signed by the agent's own key. An agent reports only its own sources. And an agent that stops reporting never makes a key disappear or a finding close."
+    },
+    {
+     "content": "91afcf0e1a6e311f",
+     "deps": [],
+     "image": "04-setup.png",
+     "text": "Make a key pair on the agent's host: Ed25519 and ML-DSA 65, as for signed manifests. Register the agent on the server with its public key and the sources it may report. Run the server, then the agent in each zone. The server serves the merged report, CBOM and metrics, as serve does."
+    },
+    {
+     "content": "825b7d10c23fee0a",
+     "deps": [
+      {
+       "file": "docs/AGENT-SERVER.md",
+       "kind": "doc",
+       "section": "## What the server checks, in order",
+       "sha": "d8efa958c2358ff3",
+       "upto": "### Replay"
+      }
+     ],
+     "image": "05-checks.png",
+     "text": "Each pushed result goes through these checks, in order. The size, the agent, both signatures, the server's own name, a sequence number higher than the last, the clock, and the sources. A result that fails any of them changes nothing, and the refusal goes in the audit log."
+    },
+    {
+     "content": "c4d1d5e76267f9aa",
+     "deps": [],
+     "image": "06-ci.png",
+     "text": "A new CI job runs a server and two agents in separate network namespaces, each zone dropping every new inbound connection. It checks a replayed result, one changed byte, a result for another server, one agent claiming another's source, revocation, an outage, a restart and oversized results."
+    },
+    {
+     "content": "add11382dfdb6ac0",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "AGENT-SERVER dot M D has every rule and the test that checks it, and module 12 of the guide walks through the setup. Next come retention, backup and restore, and a measured scale limit. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 25: What's new in 0.42.0"
   }
  },
- "recorded_with": "0.41.0"
+ "recorded_with": "0.42.0"
 }
