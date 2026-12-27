@@ -1,0 +1,407 @@
+# Open-source repositories the code collector is measured on, each pinned to a commit. Nothing from them is
+# copied here: tests/code_accuracy_real.py fetches the paths listed (all of the repository when none are)
+# at the commit. `split`: development (the analysis was improved on these) or held-out (the published numbers).
+# `sample`: the files whose every candidate line is labelled, for recall.
+repositories:
+- name: paramiko/paramiko
+  url: https://github.com/paramiko/paramiko
+  commit: e93073265bd7d3347ccf9f04fc1d37708edf5ea2
+  language: python
+  split: held-out
+  paths:
+  - paramiko
+  sample:
+  - paramiko/agent.py
+  - paramiko/auth_handler.py
+  - paramiko/ed25519key.py
+  - paramiko/kex_curve25519.py
+  - paramiko/kex_group14.py
+  - paramiko/kex_mlkem.py
+  - paramiko/rsakey.py
+  - paramiko/sftp_file.py
+- name: certbot/certbot
+  url: https://github.com/certbot/certbot
+  commit: 8ed2492b2d0957019e805ba392f491ab2a690d10
+  language: python
+  split: held-out
+  paths:
+  - acme/src
+  - certbot/src
+  sample:
+  - acme/src/acme/crypto_util.py
+  - acme/src/acme/messages.py
+  - certbot/src/certbot/_internal/account.py
+  - certbot/src/certbot/_internal/cert_manager.py
+  - certbot/src/certbot/_internal/cli/__init__.py
+  - certbot/src/certbot/_internal/client.py
+  - certbot/src/certbot/_internal/ocsp.py
+  - certbot/src/certbot/_internal/storage.py
+  - certbot/src/certbot/crypto_util.py
+- name: jpadilla/pyjwt
+  url: https://github.com/jpadilla/pyjwt
+  commit: 690858164defad7b191b9ed8d760cbca445c6df8
+  language: python
+  split: development
+  paths:
+  - jwt
+  sample:
+  - jwt/algorithms.py
+  - jwt/api_jwk.py
+  - jwt/api_jws.py
+  - jwt/api_jwt.py
+  - jwt/utils.py
+- name: django/django
+  url: https://github.com/django/django
+  commit: bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5
+  language: python
+  split: development
+  paths:
+  - django
+  sample:
+  - django/contrib/auth/hashers.py
+  - django/contrib/staticfiles/storage.py
+  - django/core/cache/utils.py
+  - django/core/signing.py
+  - django/db/backends/oracle/features.py
+  - django/db/backends/sqlite3/_functions.py
+  - django/utils/cache.py
+  - django/utils/crypto.py
+- name: apache/shiro
+  url: https://github.com/apache/shiro
+  commit: 38660179885c4c30c068e4471d41de3efbbbf54a
+  language: java
+  split: held-out
+  paths:
+  - crypto
+  - core/src/main/java
+  sample:
+  - core/src/main/java/org/apache/shiro/authc/credential/HashedCredentialsMatcher.java
+  - core/src/main/java/org/apache/shiro/authc/credential/SimpleCredentialsMatcher.java
+  - core/src/main/java/org/apache/shiro/mgt/AbstractRememberMeManager.java
+  - crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/AesCipherService.java
+  - crypto/cipher/src/main/java/org/apache/shiro/crypto/cipher/BlowfishCipherService.java
+  - crypto/hash/src/main/java/org/apache/shiro/crypto/hash/AbstractHash.java
+  - crypto/hash/src/main/java/org/apache/shiro/crypto/hash/Sha256Hash.java
+  - crypto/hash/src/main/java/org/apache/shiro/crypto/hash/Sha384Hash.java
+  - crypto/hash/src/main/java/org/apache/shiro/crypto/hash/Sha512Hash.java
+  - crypto/hash/src/main/java/org/apache/shiro/crypto/hash/SimpleHashProvider.java
+  - crypto/support/hashes/argon2/src/main/java/org/apache/shiro/crypto/support/hashes/argon2/Argon2Hash.java
+  - crypto/support/hashes/argon2/src/main/java/org/apache/shiro/crypto/support/hashes/argon2/OsgiDependencies.java
+  - crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/BCryptProvider.java
+  - crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/OpenBSDBase64.java
+  - crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/OsgiDependencies.java
+  - crypto/support/hashes/bcrypt/src/main/java/org/apache/shiro/crypto/support/hashes/bcrypt/package-info.java
+- name: keycloak/keycloak
+  url: https://github.com/keycloak/keycloak
+  commit: ce60841c614732531770409d53d214b48e085335
+  language: java
+  split: development
+  paths:
+  - core/src/main
+  - crypto
+  - common/src/main
+  - server-spi/src/main
+  - server-spi-private/src/main
+  sample:
+  - common/src/main/java/org/keycloak/common/util/DerUtils.java
+  - core/src/main/java/org/keycloak/crypto/MacSignatureSignerContext.java
+  - core/src/main/java/org/keycloak/jose/jwk/EdECUtilsUnsupportedImpl.java
+  - core/src/main/java/org/keycloak/jose/jws/JWSBuilder.java
+  - core/src/main/java/org/keycloak/protocol/oidc/client/authentication/JWTClientSecretCredentialsProvider.java
+  - crypto/default/src/main/java/org/keycloak/crypto/def/BCEcdhEsAlgorithmProvider.java
+  - crypto/elytron/src/main/java/org/keycloak/crypto/elytron/ElytronEcdhEsAlgorithmProvider.java
+  - server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java
+  - server-spi-private/src/main/java/org/keycloak/models/utils/TimeBasedOTP.java
+  - server-spi/src/main/java/org/keycloak/models/utils/HmacOTP.java
+- name: apache/tomcat
+  url: https://github.com/apache/tomcat
+  commit: 4242838e3568f25a62771c3c6b8832db8ffa078d
+  language: java
+  split: development
+  paths:
+  - java
+  sample:
+  - java/org/apache/catalina/tribes/group/GroupChannel.java
+  - java/org/apache/tomcat/util/net/AbstractEndpoint.java
+  - java/org/apache/tomcat/util/net/SSLHostConfig.java
+  - java/org/apache/tomcat/util/net/SSLHostConfigPreSharedKey.java
+  - java/org/apache/tomcat/util/net/openssl/ciphers/Authentication.java
+  - java/org/apache/tomcat/util/net/openssl/ciphers/Cipher.java
+  - java/org/apache/tomcat/util/openssl/openssl_h.java
+  - java/org/apache/tomcat/websocket/DigestAuthenticator.java
+- name: jenkinsci/jenkins
+  url: https://github.com/jenkinsci/jenkins
+  commit: 8a49926f4b80ca4195ea73ec0a1d5ec128c33fb9
+  language: java
+  split: held-out
+  paths:
+  - core/src/main/java
+  sample:
+  - core/src/main/java/hudson/model/UsageStatistics.java
+  - core/src/main/java/hudson/security/HudsonPrivateSecurityRealm.java
+  - core/src/main/java/hudson/security/TokenBasedRememberMeServices2.java
+  - core/src/main/java/jenkins/agents/AgentToControllerCallable.java
+  - core/src/main/java/jenkins/agents/WebSocketAgents.java
+  - core/src/main/java/jenkins/security/RSAConfidentialKey.java
+  - core/src/main/java/jenkins/slaves/EncryptedSlaveAgentJnlpFile.java
+  - core/src/main/java/jenkins/slaves/JnlpAgentReceiver.java
+  - core/src/main/java/jenkins/slaves/JnlpSlaveAgentProtocol4.java
+- name: hashicorp/vault
+  url: https://github.com/hashicorp/vault
+  commit: 8daa387cc473dbca4749ec00602b6d16f98a5235
+  language: go
+  split: development
+  paths:
+  - builtin/logical/pki
+  - sdk
+  sample:
+  - builtin/logical/pki/acme_challenges.go
+  - builtin/logical/pki/path_revoke.go
+  - sdk/helper/certutil/helpers.go
+  - sdk/helper/certutil/types.go
+  - sdk/helper/pluginutil/runner.go
+- name: caddyserver/caddy
+  url: https://github.com/caddyserver/caddy
+  commit: 5d7ae8cad6598afddddab8fe68dcae058d67b0d6
+  language: go
+  split: development
+  paths:
+  - modules/caddytls
+  - modules/caddyhttp/caddyauth
+  sample:
+  - modules/caddyhttp/caddyauth/argon2id.go
+  - modules/caddyhttp/caddyauth/basicauth.go
+  - modules/caddyhttp/caddyauth/bcrypt.go
+  - modules/caddyhttp/caddyauth/command.go
+  - modules/caddytls/ech.go
+  - modules/caddytls/values.go
+- name: minio/minio
+  url: https://github.com/minio/minio
+  commit: 7aac2a2c5b7c882e68c1ce017d8256be2feea27f
+  language: go
+  split: held-out
+  paths:
+  - internal
+  sample:
+  - internal/config/identity/openid/ecdsa-sha3_contrib.go
+  - internal/config/identity/openid/jwt.go
+  - internal/config/identity/openid/rsa-sha3_contrib.go
+  - internal/crypto/error.go
+  - internal/crypto/header.go
+  - internal/crypto/sse-c.go
+  - internal/crypto/sse.go
+  - internal/hash/checksum.go
+  - internal/hash/sha256/sh256.go
+  - internal/http/headers.go
+  - internal/http/lambda-headers.go
+  - internal/jwt/parser.go
+- name: go-gitea/gitea
+  url: https://github.com/go-gitea/gitea
+  commit: 02590bb0fa01cf81cfbbbd7dd2441dde5f9204bb
+  language: go
+  split: held-out
+  paths:
+  - modules
+  - services
+  - models
+  sample:
+  - models/asymkey/ssh_key_parse.go
+  - models/avatars/avatar.go
+  - modules/auth/password/pwn/pwn.go
+  - modules/avatar/hash.go
+  - modules/generate/generate.go
+  - modules/lfs/pointer.go
+  - modules/packages/rpm/header.go
+  - modules/setting/oauth2.go
+  - modules/storage/azureblob.go
+  - services/actions/oidc.go
+  - services/auth/httpsign.go
+  - services/mailer/token/token.go
+  - services/packages/rpm/repository.go
+- name: auth0/node-jsonwebtoken
+  url: https://github.com/auth0/node-jsonwebtoken
+  commit: b924272f29192e12926b5414546f7c5bfcc9579d
+  language: javascript
+  split: development
+  paths:
+  - lib
+  - sign.js
+  - verify.js
+  sample:
+  - lib/validateAsymmetricKey.js
+  - sign.js
+  - verify.js
+- name: panva/openid-client
+  url: https://github.com/panva/openid-client
+  commit: 0aff2a7d24eaa83c85ce71cfc3c343fd5ed0fc97
+  language: javascript
+  split: held-out
+  paths:
+  - src
+  sample:
+  - src/index.ts
+- name: mongodb/node-mongodb-native
+  url: https://github.com/mongodb/node-mongodb-native
+  commit: be07ddc540a0cfd8d46d0d5949ddd33a9db4d637
+  language: javascript
+  split: held-out
+  paths:
+  - src
+  sample:
+  - src/cmap/auth/aws4.ts
+  - src/cmap/auth/providers.ts
+  - src/cmap/auth/scram.ts
+- name: mysqljs/mysql
+  url: https://github.com/mysqljs/mysql
+  commit: dc9c152a87ec51a1f647447268917243d2eab1fd
+  language: javascript
+  split: development
+  paths:
+  - lib
+  - index.js
+  sample:
+  - lib/protocol/Auth.js
+- name: bitwarden/server
+  url: https://github.com/bitwarden/server
+  commit: 5b1d1c0b525148636da443e514928ce1cbb47e48
+  language: csharp
+  split: held-out
+  paths:
+  - src/Core
+  sample:
+  - src/Core/Auth/Sso/Saml2Rsa15DeprecationNoticeCommand.cs
+  - src/Core/Auth/Sso/SamlSigningAlgorithms.cs
+  - src/Core/Billing/Models/Business/UserLicense.cs
+  - src/Core/Billing/Organizations/Models/OrganizationLicense.cs
+  - src/Core/Entities/User.cs
+  - src/Core/Enums/EncryptionType.cs
+  - src/Core/KeyManagement/Enums/SignatureAlgorithm.cs
+  - src/Core/KeyManagement/Kdf/KdfConstants.cs
+  - src/Core/KeyManagement/UserKey/Implementations/RotateUserAccountKeysCommand.cs
+  - src/Core/Platform/Push/NotificationHub/NotificationHubConnection.cs
+  - src/Core/Utilities/CoreHelpers.cs
+  - src/Core/Utilities/EncryptedStringAttribute.cs
+  - src/Core/Utilities/KdfSettingsValidator.cs
+- name: openiddict/openiddict-core
+  url: https://github.com/openiddict/openiddict-core
+  commit: 96a9dd13456b17941da14ac28dae62418b4b8e1c
+  language: csharp
+  split: development
+  paths:
+  - src
+  sample:
+  - src/OpenIddict.Abstractions/OpenIddictConstants.cs
+  - src/OpenIddict.Client.SystemNetHttp/OpenIddictClientSystemNetHttpContext.cs
+  - src/OpenIddict.Client.WebIntegration/OpenIddictClientWebIntegrationHandlers.Discovery.cs
+  - src/OpenIddict.Client/OpenIddictClientBuilder.cs
+  - src/OpenIddict.Client/OpenIddictClientHandlers.Discovery.cs
+  - src/OpenIddict.Client/OpenIddictClientOptions.cs
+  - src/OpenIddict.Core/Managers/OpenIddictTokenManager.cs
+  - src/OpenIddict.Core/OpenIddictCoreBuilder.cs
+  - src/OpenIddict.Core/OpenIddictCoreConfiguration.cs
+  - src/OpenIddict.Server.SystemNetHttp/OpenIddictServerSystemNetHttpContext.cs
+  - src/OpenIddict.Server/OpenIddictServerConfiguration.cs
+  - src/OpenIddict.Server/OpenIddictServerHandlers.Exchange.cs
+  - src/OpenIddict.Validation/OpenIddictValidationBuilder.cs
+  - src/OpenIddict.Validation/OpenIddictValidationHandlers.cs
+- name: jellyfin/jellyfin
+  url: https://github.com/jellyfin/jellyfin
+  commit: 8d9b2e8f7a75476ef4a9830960d8a38991f7144a
+  language: csharp
+  split: held-out
+  paths:
+  - Emby.Server.Implementations/Cryptography
+  - MediaBrowser.Common
+  - Jellyfin.Server.Implementations
+  sample:
+  - Emby.Server.Implementations/Cryptography/CryptographyProvider.cs
+  - MediaBrowser.Common/Extensions/BaseExtensions.cs
+- name: dotnet/aspnetcore
+  url: https://github.com/dotnet/aspnetcore
+  commit: 62f6ef6d113884f6d3362c15f1270e97d99f4667
+  language: csharp
+  split: development
+  paths:
+  - src/DataProtection
+  - src/Identity/Extensions.Core
+  - src/Identity/Core
+  sample:
+  - src/DataProtection/Cryptography.Internal/src/Constants.cs
+  - src/DataProtection/Cryptography.Internal/src/SafeHandles/BCryptAlgorithmHandle.cs
+  - src/DataProtection/Cryptography.KeyDerivation/src/KeyDerivationPrf.cs
+  - src/DataProtection/Cryptography.KeyDerivation/src/PBKDF2/IPbkdf2Provider.cs
+  - src/DataProtection/DataProtection/src/AuthenticatedEncryption/ConfigurationModel/AuthenticatedEncryptorConfiguration.cs
+  - src/DataProtection/DataProtection/src/AuthenticatedEncryption/ConfigurationModel/ManagedAlgorithmHelpers.cs
+  - src/DataProtection/DataProtection/src/LoggingExtensions.cs
+  - src/DataProtection/DataProtection/src/Managed/HashAlgorithmExtensions.cs
+  - src/DataProtection/DataProtection/src/Managed/HashAlgorithmType.cs
+  - src/DataProtection/DataProtection/src/SP800_108/Win7SP800_108_CTR_HMACSHA512Provider.cs
+  - src/Identity/Core/src/PasskeyHandler.cs
+  - src/Identity/Core/src/Passkeys/CredentialPublicKey.cs
+- name: curl/curl
+  url: https://github.com/curl/curl
+  commit: 8614f13ce32f25de58a7d523348060c6a9017d13
+  language: c
+  split: development
+  paths:
+  - lib
+  - src
+  sample:
+  - lib/curl_sha256.h
+  - lib/hmac.c
+  - lib/urldata.h
+  - lib/vauth/digest.c
+  - lib/vssh/libssh2.c
+  - lib/vtls/gtls.c
+  - lib/vtls/vtls.c
+  - lib/vtls/vtls_scache.c
+  - src/tool_getparam.c
+- name: openssh/openssh-portable
+  url: https://github.com/openssh/openssh-portable
+  commit: 01365dfb9f9856c41c050cfbb6b4f30ffcdb277b
+  language: c
+  split: held-out
+  paths: []
+  sample:
+  - authfd.c
+  - cipher-aesctr.c
+  - mac.c
+  - pkcs11.h
+  - ssh-pkcs11.c
+  - sshconnect2.c
+  - sshkey.c
+- name: nginx/nginx
+  url: https://github.com/nginx/nginx
+  commit: a6e4d98bcac55fce38eafd4d1541dd56be755a42
+  language: c
+  split: held-out
+  paths:
+  - src
+  sample:
+  - src/core/ngx_crypt.c
+  - src/event/quic/ngx_event_quic_tokens.c
+  - src/http/ngx_http_file_cache.c
+  - src/mail/ngx_mail_imap_module.c
+- name: redis/redis
+  url: https://github.com/redis/redis
+  commit: a69622cf98a9dc4a18629b7603360e4e1cab0ed8
+  language: c
+  split: development
+  paths:
+  - src
+  sample:
+  - src/ae.c
+  - src/ae.h
+  - src/cluster_legacy.h
+  - src/dict.c
+  - src/dict.h
+  - src/eval.c
+  - src/iothread.c
+  - src/kvstore.c
+  - src/kvstore.h
+  - src/redis-benchmark.c
+  - src/server.c
+  - src/sha1.c
+  - src/sha1.h
+  - src/sha256.c
+  - src/tls.c

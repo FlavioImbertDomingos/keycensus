@@ -1,0 +1,553 @@
+repository	file	line	kind	labels	family	covered	sampled	found	note
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	25	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	31	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	35	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	44	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	53	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	55	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	56	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	61	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	67	use	Argon2	kdf	no	yes	search	argon2.IDKey to compare a password
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	76	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	80	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	89	use	Argon2	kdf	no	yes	search	argon2.IDKey to hash a password
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	99	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	100	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	112	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	118	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	126	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	168	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	178	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	181	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	186	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/argon2id.go	187	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/basicauth.go	81	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	20	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	31	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	45	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	52	use	bcrypt	kdf	no	yes	search	bcrypt.CompareHashAndPassword
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	53	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	65	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/bcrypt.go	69	use	bcrypt	kdf	no	yes	search	bcrypt.GenerateFromPassword
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	39	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	57	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	60	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	62	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	65	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	86	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	87	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	88	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	89	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	90	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	101	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	159	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	160	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	162	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	164	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	166	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	168	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	170	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	172	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	174	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddyhttp/caddyauth/command.go	177	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/ech.go	668	unresolved	-	kex	no	yes	search	kemChoice.Scheme().GenerateKeyPair(): the HPKE KEM is chosen at run time
+caddyserver/caddy	modules/caddytls/values.go	78	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	91	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	92	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	93	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	94	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	100	use	RSA-2048	keygen	no	yes	reading	certmagic.RSA2048 in the certificate key-type table (found by reading the whole file)
+caddyserver/caddy	modules/caddytls/values.go	101	use	RSA-4096	keygen	no	yes	reading	certmagic.RSA4096 in the certificate key-type table (found by reading the whole file)
+caddyserver/caddy	modules/caddytls/values.go	102	use	EC-P-256	keygen	no	yes	search	certmagic.P256 in the certificate key-type table
+caddyserver/caddy	modules/caddytls/values.go	103	use	EC-P-384	keygen	no	yes	search	certmagic.P384 in the certificate key-type table
+caddyserver/caddy	modules/caddytls/values.go	104	use	Ed25519	keygen	no	yes	search	certmagic.ED25519 in the certificate key-type table
+caddyserver/caddy	modules/caddytls/values.go	117	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	138	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	139	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+caddyserver/caddy	modules/caddytls/values.go	140	none	-	-	-	yes	search	module registration, names as strings, CLI flags and help, TLS configuration tables (curve and key-type names for the TLS stack), messages
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	7	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	120	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	123	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	238	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	240	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	242	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	244	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	246	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	248	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	250	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/asymkey/ssh_key_parse.go	252	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/auth/twofactor.go	89	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	models/auth/twofactor.go	103	use	MD5	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	models/avatars/avatar.go	30	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	models/git/commit_status.go	563	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/actions/artifacts.go	20	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/auth/password/hash/pbkdf2.go	31	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/auth/password/pwn/pwn.go	8	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/auth/password/pwn/pwn.go	44	use	SHA-1	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/avatar/hash.go	7	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/avatar/hash.go	15	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/avatar/identicon/identicon.go	43	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/base/tool.go	24	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/base/tool.go	82	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/cache/cache.go	142	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/generate/generate.go	9	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	10	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	13	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	82	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	83	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	84	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	85	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	110	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/generate/generate.go	112	use	RSA	keygen	yes	yes	search	rsa.GenerateKey(rand.Reader, bits): the size is a parameter
+go-gitea/gitea	modules/generate/generate.go	114	use	Ed25519	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/generate/generate.go	127	none	-	-	-	yes	search	ecdsa.GenerateKey(curve, ...): the curve comes from the helper at lines 132-141 and is counted there
+go-gitea/gitea	modules/generate/generate.go	136	use	EC-P-256	keygen	no	yes	search	elliptic.P256() returned for ecdsa.GenerateKey at line 127
+go-gitea/gitea	modules/generate/generate.go	138	use	EC-P-384	keygen	no	yes	search	elliptic.P384() returned for ecdsa.GenerateKey
+go-gitea/gitea	modules/generate/generate.go	140	use	EC-P-521	keygen	no	yes	search	elliptic.P521() returned for ecdsa.GenerateKey
+go-gitea/gitea	modules/git/object_format.go	48	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/git/object_format.go	82	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/git/utils.go	43	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/imagecaptcha/imagecaptcha.go	66	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/lfs/content_store.go	178	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/lfs/pointer.go	7	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/lfs/pointer.go	26	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/lfs/pointer.go	135	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/markup/camo.go	26	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/alpine/metadata.go	83	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/alpine/metadata.go	128	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/multi_hasher.go	43	use	MD5	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/multi_hasher.go	44	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/multi_hasher.go	45	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/multi_hasher.go	46	use	SHA-512	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/multi_hasher.go	126	none	-	-	-	no	search	Sum on a hash already created at line 43: no algorithm is chosen here
+go-gitea/gitea	modules/packages/multi_hasher.go	127	none	-	-	-	no	search	Sum on a hash already created at line 44
+go-gitea/gitea	modules/packages/npm/creator.go	386	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/npm/creator.go	389	use	SHA-512	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/rpm/header.go	8	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/packages/rpm/header.go	9	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/packages/rpm/header.go	215	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/packages/rpm/header.go	219	use	SHA-1	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/packages/rpm/sign.go	24	use	MD5,SHA-1,SHA-224,SHA-256,SHA-384,SHA-512	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/packages/rpm/sign.go	78	use	MD5	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/secret/secret.go	59	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/secret/secret.go	70	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	modules/setting/oauth2.go	114	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/storage/azureblob.go	10	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/storage/azureblob.go	12	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/storage/azureblob.go	185	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	modules/storage/azureblob.go	199	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	modules/util/keypair.go	54	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/actions/oidc.go	33	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/asymkey/commit.go	518	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/attachment/attachment.go	33	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/auth/auth_token.go	51	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/auth/auth_token.go	122	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/auth/httpsign.go	206	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/auth/httpsign.go	207	use	Ed25519	jose	no	yes	search	httpsig.ED25519 for HTTP signatures
+go-gitea/gitea	services/auth/httpsign.go	208	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/auth/httpsign.go	209	use	RSA,SHA-256,SHA-512	jose	no	yes	reading	httpsig.RSA_SHA256 and RSA_SHA512 (found by reading)
+go-gitea/gitea	services/mailer/token/token.go	8	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	9	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	95	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	97	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	106	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	126	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	services/mailer/token/token.go	128	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/mailer/token/token.go	130	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/migrations/codecommit.go	306	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/migrations/codecommit.go	308	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/migrations/codecommit.go	309	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/migrations/gitea_uploader.go	359	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/oauth2_provider/jwtsigningkey.go	354	use	RSA-4096	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/oauth2_provider/jwtsigningkey.go	356	use	Ed25519	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/oauth2_provider/jwtsigningkey.go	359	use	EC-P-384	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/oauth2_provider/jwtsigningkey.go	361	use	EC-P-521	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/oauth2_provider/jwtsigningkey.go	363	use	EC-P-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/packages/alpine/repository.go	257	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/packages/alpine/repository.go	278	use	RSA,SHA-1	sign	yes	no	search	rsa.SignPKCS1v15 with crypto.SHA1
+go-gitea/gitea	services/packages/rpm/repository.go	10	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/packages/rpm/repository.go	40	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/packages/rpm/repository.go	43	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/packages/rpm/repository.go	416	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/packages/rpm/repository.go	632	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+go-gitea/gitea	services/packages/rpm/repository.go	670	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/packages/rpm/repository.go	674	none	-	-	-	yes	search	imports, key-type names as strings, return values naming a key type, JOSE algorithm names in settings, struct and variable names, messages, curve values returned by a helper
+go-gitea/gitea	services/repository/commitstatus/commitstatus.go	26	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/webhook/deliver.go	100	use	SHA-1	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/webhook/deliver.go	101	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/webhook/feishu.go	207	use	SHA-256	hash	yes	no	search	reported, checked against the line
+go-gitea/gitea	services/webhook/matrix.go	293	use	SHA-1	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	9	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	52	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	66	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	70	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	83	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	85	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/acme_challenges.go	86	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/export_crypto.go	39	use	ML-KEM-768	kex	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	53	use	ML-KEM-1024	kex	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	96	use	EC-P-256	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	102	use	EC-P-384	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	108	use	EC-P-521	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	136	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	240	use	RSA,SHA-256	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	270	use	EC-P-256	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	272	use	EC-P-384	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	274	use	EC-P-521	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	373	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/export_crypto.go	417	use	RSA,SHA-256	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/path_ca_key_export_record.go	75	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/path_ca_key_export_record.go	90	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	builtin/logical/pki/path_revoke.go	9	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	10	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	11	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	462	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	463	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	486	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	487	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	494	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	495	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	502	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	503	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/path_revoke.go	507	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	builtin/logical/pki/storage_migrations.go	160	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/certutil/helpers.go	9	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	10	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	11	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	13	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	15	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	16	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	46	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	70	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	71	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	72	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	73	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	87	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	88	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	89	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	90	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	179	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	180	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	186	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	193	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	195	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	197	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	202	use	SHA-1	hash	yes	yes	search	reported, checked against the line
+hashicorp/vault	sdk/helper/certutil/helpers.go	250	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	258	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	260	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	262	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	264	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	386	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	396	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	401	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	403	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	409	use	EC-P-224	keygen	no	yes	reading	elliptic.P224() chosen in a switch for ecdsa.GenerateKey (found by reading)
+hashicorp/vault	sdk/helper/certutil/helpers.go	411	use	EC-P-256	keygen	no	yes	search	elliptic.P256() chosen in a switch for ecdsa.GenerateKey at line 419
+hashicorp/vault	sdk/helper/certutil/helpers.go	413	use	EC-P-384	keygen	no	yes	search	elliptic.P384() chosen in a switch for ecdsa.GenerateKey
+hashicorp/vault	sdk/helper/certutil/helpers.go	415	use	EC-P-521	keygen	no	yes	search	elliptic.P521() chosen in a switch for ecdsa.GenerateKey
+hashicorp/vault	sdk/helper/certutil/helpers.go	419	none	-	-	-	yes	search	ecdsa.GenerateKey(curve, ...): the curve is chosen at lines 408-415 and counted there
+hashicorp/vault	sdk/helper/certutil/helpers.go	423	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	427	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	429	use	Ed25519	keygen	yes	yes	search	reported, checked against the line
+hashicorp/vault	sdk/helper/certutil/helpers.go	431	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	433	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	435	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	437	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	438	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	440	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	442	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	443	use	ML-DSA-44	keygen	no	yes	search	mldsa.MLDSA44() parameters for mldsa.GenerateKey at line 452
+hashicorp/vault	sdk/helper/certutil/helpers.go	444	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	445	use	ML-DSA-65	keygen	no	yes	search	mldsa.MLDSA65() parameters
+hashicorp/vault	sdk/helper/certutil/helpers.go	446	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	447	use	ML-DSA-87	keygen	no	yes	search	mldsa.MLDSA87() parameters
+hashicorp/vault	sdk/helper/certutil/helpers.go	449	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	452	none	-	-	-	yes	search	mldsa.GenerateKey(params): the parameters are chosen at lines 443-447 and counted there
+hashicorp/vault	sdk/helper/certutil/helpers.go	454	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	457	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	459	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	505	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	506	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	507	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	517	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	518	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	519	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	538	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	539	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	540	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	548	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	549	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	550	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	582	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	584	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	586	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	588	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	776	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	779	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	783	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	813	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	818	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	875	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	910	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	912	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	921	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	928	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	949	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	951	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	952	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1007	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1099	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1117	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1119	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1123	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1188	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1193	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1195	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1197	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1205	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1207	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1211	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1212	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1213	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1214	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1215	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1216	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1218	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1242	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1243	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1246	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1250	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1296	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1301	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1303	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1446	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1594	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1602	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1605	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1608	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1611	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1614	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1630	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	1632	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2270	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2272	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2276	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2278	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2280	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2302	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2303	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2304	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2305	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2306	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2307	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2318	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2320	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2322	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2332	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2333	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2334	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2335	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2336	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2337	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2351	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2352	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2353	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2355	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2356	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2357	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/helpers.go	2358	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	17	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	18	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	19	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	20	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	41	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	66	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	68	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	70	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	76	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	77	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	78	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	99	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	167	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	169	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	171	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	173	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	174	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	183	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	185	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	187	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	189	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	190	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	309	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	326	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	327	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	376	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	377	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	435	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	438	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	444	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	452	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	471	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	473	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	475	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	477	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	478	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	501	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	510	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	513	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	515	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	516	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	517	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	563	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	564	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	569	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	574	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	608	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	613	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	615	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	618	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	621	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	623	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	626	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/certutil/types.go	1006	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/kdf/kdf.go	82	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/consts.go	56	use	SHA-1	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/consts.go	57	use	SHA-224	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/consts.go	58	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/consts.go	59	use	SHA-384	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/consts.go	60	use	SHA-512	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1026	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1048	use	Ed25519	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1230	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1232	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1400	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1405	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1468	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	1471	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	1474	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	1625	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1631	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	1647	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	1649	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	1651	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2043	use	Ed25519	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	2223	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	2393	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	2395	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	2663	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2665	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2667	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2822	use	RSA	sign	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/keysutil/policy.go	2861	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2863	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2865	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2959	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2961	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	2963	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	3054	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	3056	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/keysutil/policy.go	3058	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+hashicorp/vault	sdk/helper/pluginutil/run_config.go	167	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/pluginutil/runner.go	76	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/pluginutil/runner.go	115	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/pluginutil/runner.go	156	none	-	-	-	yes	search	imports, type switches and assertions on key types, key-type names as strings, constant-time comparisons, struct fields, messages, and calls to Vault's own key helpers
+hashicorp/vault	sdk/helper/pluginutil/tls.go	24	use	EC-P-521	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/salt/salt.go	70	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/salt/salt.go	127	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/salt/salt.go	190	use	SHA-1	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/salt/salt.go	196	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/template/funcs.go	59	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/testcluster/blackbox/plugin_binary.go	132	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/testcluster/blackbox/session_plugin.go	26	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/testcluster/docker/environment.go	282	use	EC-P-256	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/testcluster/docker/environment.go	346	use	EC-P-256	keygen	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/testhelpers/output.go	51	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/tpm/attestation.go	365	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/helper/tpm/attestation.go	557	use	SHA-256	hash	yes	no	search	reported, checked against the line
+hashicorp/vault	sdk/logical/token.go	227	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/config/identity/openid/ecdsa-sha3_contrib.go	22	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/config/identity/openid/ecdsa-sha3_contrib.go	34	use	SHA3-256,EC-P-256	jose	no	yes	search	jwt.SigningMethodECDSA with crypto.SHA3_256, a 256-bit curve
+minio/minio	internal/config/identity/openid/ecdsa-sha3_contrib.go	40	use	SHA3-384,EC-P-384	jose	no	yes	search	jwt.SigningMethodECDSA with crypto.SHA3_384
+minio/minio	internal/config/identity/openid/ecdsa-sha3_contrib.go	46	use	SHA3-512,EC-P-521	jose	no	yes	search	jwt.SigningMethodECDSA with crypto.SHA3_512
+minio/minio	internal/config/identity/openid/jwks.go	90	use	EC-P-224	keygen	no	no	report	elliptic curve chosen in a switch for a key generated below
+minio/minio	internal/config/identity/openid/jwks.go	92	use	EC-P-256	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+minio/minio	internal/config/identity/openid/jwks.go	94	use	EC-P-384	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+minio/minio	internal/config/identity/openid/jwks.go	96	use	EC-P-521	keygen	no	no	search	elliptic curve chosen in a switch for a key generated below
+minio/minio	internal/config/identity/openid/jwt.go	139	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/config/identity/openid/jwt.go	140	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/config/identity/openid/jwt.go	141	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/config/identity/openid/openid.go	360	use	SHA-1	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/config/identity/openid/openid.go	513	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/config/identity/openid/rsa-sha3_contrib.go	23	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/config/identity/openid/rsa-sha3_contrib.go	35	use	SHA3-256,RSA	jose	no	yes	search	jwt.SigningMethodRSA with crypto.SHA3_256
+minio/minio	internal/config/identity/openid/rsa-sha3_contrib.go	41	use	SHA3-384,RSA	jose	no	yes	search	jwt.SigningMethodRSA with crypto.SHA3_384
+minio/minio	internal/config/identity/openid/rsa-sha3_contrib.go	47	use	SHA3-512,RSA	jose	no	yes	search	jwt.SigningMethodRSA with crypto.SHA3_512
+minio/minio	internal/config/identity/plugin/config.go	278	use	SHA-1	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/error.go	68	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/crypto/error.go	81	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/crypto/header.go	22	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/crypto/header.go	79	use	MD5	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	55	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	94	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	120	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	127	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	144	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	159	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/key.go	175	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/crypto/sse-c.go	23	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/crypto/sse-c.go	88	use	MD5	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/crypto/sse.go	35	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/crypto/sse.go	41	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/etag/etag.go	284	use	MD5	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/etag/etag.go	342	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/etag/reader.go	121	use	MD5	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/etag/reader.go	149	none	-	-	-	no	search	Sum on a hash already created at line 121: no algorithm is chosen here
+minio/minio	internal/grid/handlers.go	349	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/hash/checksum.go	23	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	34	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	134	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	136	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	155	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	157	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	184	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	189	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	219	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	221	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/checksum.go	289	use	SHA-1	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/hash/checksum.go	291	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/hash/reader.go	179	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/hash/sha256/sh256.go	18	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/sha256/sh256.go	21	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/hash/sha256/sh256.go	26	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/hash/sha256/sh256.go	29	use	SHA-256	hash	yes	yes	search	reported, checked against the line
+minio/minio	internal/hash/sha256/sh256.go	32	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	26	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	122	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	139	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	147	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	150	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	152	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	176	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/headers.go	177	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/lambda-headers.go	37	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/lambda-headers.go	38	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/http/lambda-headers.go	53	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	28	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	61	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	72	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	73	use	SHA-256	mac	no	yes	search	crypto.SHA256 in MinIO's HS256 signer table
+minio/minio	internal/jwt/parser.go	74	use	SHA-384	mac	no	yes	search	crypto.SHA384 in the HS384 signer
+minio/minio	internal/jwt/parser.go	75	use	SHA-512	mac	no	yes	search	crypto.SHA512 in the HS512 signer
+minio/minio	internal/jwt/parser.go	77	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	78	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	79	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	351	unresolved	-	mac	no	yes	search	hmac.New(borrow.Borrow, key): the hash comes from the signer table at run time
+minio/minio	internal/jwt/parser.go	353	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	404	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	464	unresolved	-	mac	no	yes	search	hmac.New(borrow.Borrow, key): from the signer table
+minio/minio	internal/jwt/parser.go	466	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/jwt/parser.go	518	none	-	-	-	yes	search	imports, header names and error messages naming algorithms, JOSE names, switch cases and Size constants
+minio/minio	internal/kms/secret-key.go	136	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/kms/secret-key.go	181	use	SHA-256	hash	yes	no	search	reported, checked against the line
+minio/minio	internal/kms/secret-key.go	216	use	SHA-256	hash	yes	no	search	reported, checked against the line

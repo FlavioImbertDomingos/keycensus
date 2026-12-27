@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Code analysis on real repositories (docs/CODE-ANALYSIS.md, "On real repositories"): 24 open-source repositories,
+  four per language, pinned to a commit and split into development and held-out before labelling. 3,366 lines are
+  labelled in tests/fixtures/code-real, each with its reason, and `python tests/code_accuracy_real.py` fetches the
+  repositories and scores. On the held-out repositories recall is 50% (91% on the APIs the collector covers) at 91%
+  precision, against 42% and 84% before. The new `code-real` CI job fails when a change moves the numbers without
+  updating them, or reports a line nobody has labelled.
+- The code collector follows a local variable to the values its function assigns to it
+  (`String t = TRANSFORMATION; Cipher.getInstance(t)`, one value per branch of a switch, either side of a
+  conditional), and a local variable given two values is no longer read as a file constant. It also reads hashes
+  imported from `hashlib` and called by name in Python, curves and ML-DSA parameter sets chosen before the call
+  in Go, `HashAlgorithmName.*` passed to a call and `RSA.Create(keySizeInBits: ...)` in C#, and OpenSSL's one-shot
+  `SHA256()`, `SHA384()`, `SHA512()` and `SHA224()` in C.
+
 ## 0.44.0 — 2026-12-26
 
 The web UI with roles: owners, due dates, retirements, risk exceptions with separation of duties, and the annual PCI DSS 12.3.3 review, every decision in the audit log.

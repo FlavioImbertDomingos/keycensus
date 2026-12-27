@@ -56,7 +56,7 @@ public class PaymentCrypto {
 
     Cipher throughLocal() throws Exception {
         String t = TRANSFORMATION;
-        return Cipher.getInstance(t); // expect: AES/ECB unresolved
+        return Cipher.getInstance(t); // expect: AES/ECB
     }
 
     String help() {
