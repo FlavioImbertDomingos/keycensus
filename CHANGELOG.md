@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.44.0 — 2026-12-26
+
+The web UI with roles: owners, due dates, retirements, risk exceptions with separation of duties, and the annual PCI DSS 12.3.3 review, every decision in the audit log.
+
 - The web UI with roles (docs/WEB-UI.md), under `/ui/` in `keycensus serve` and `keycensus server run`, with a
   `ui:` block and OIDC sign-in. Pages: overview, findings (open, overdue, accepted), each asset with the
   history of every decision, unclaimed assets, risk exceptions, the annual PCI DSS 12.3.3 review, agents.
@@ -16,6 +20,8 @@
   outputs do not change.
 - `keycensus records export` writes every record and its history as JSON.
 - CI: the `web-ui` job walks the main flows in headless Chromium.
+- Training: module 17 of the guide walks through the web UI with screenshots of the real pages
+  (`docs/guide/make_ui_screens.py` takes them again); episode 27 shows it, and episode 28 is what's new in 0.44.0.
 
 ## 0.43.0 — 2026-12-26
 
