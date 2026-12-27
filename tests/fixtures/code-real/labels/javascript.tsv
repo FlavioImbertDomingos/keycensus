@@ -1,0 +1,91 @@
+repository	file	line	kind	labels	family	covered	sampled	found	note
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	5	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	6	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	7	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	11	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	12	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	13	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	50	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	56	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	lib/validateAsymmetricKey.js	60	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	sign.js	14	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	sign.js	16	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	sign.js	98	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	sign.js	232	unresolved	-	jose	no	yes	search	jws.createSign with alg from options.algorithm (default HS256, line 98): chosen by the caller
+auth0/node-jsonwebtoken	verify.js	11	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	12	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	13	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	14	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	17	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	18	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+auth0/node-jsonwebtoken	verify.js	135	none	-	-	-	yes	search	algorithm names in tables, switch cases and error messages
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	33	use	SHA-256	hash	no	yes	search	WebCrypto subtle.digest('SHA-256') for AWS SigV4
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	52	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	55	use	SHA-256	mac	no	yes	search	WebCrypto importKey for HMAC with SHA-256 (AWS SigV4)
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	60	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	174	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/aws4.ts	197	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/providers.ts	7	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/providers.ts	8	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	15	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	22	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	85	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	136	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	166	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	167	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	174	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	178	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	237	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	245	use	MD5	hash	yes	yes	search	createHash('md5') for the SCRAM-SHA-1 password digest
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	246	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	247	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	252	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	271	use	SHA-256,SHA-1	hash	no	yes	search	subtle.digest with a ternary on method: SHA-256 or SHA-1
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	275	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	281	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	284	use	SHA-256,SHA-1	mac	no	yes	search	importKey HMAC with a ternary on method: SHA-256 or SHA-1
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	290	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	306	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	307	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	317	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	320	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	325	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	328	use	SHA-256,SHA-1	kdf	no	yes	search	PBKDF2 deriveBits with a ternary on cryptoMethod: SHA-256 or SHA-1
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	330	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	362	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mongodb/node-mongodb-native	src/cmap/auth/scram.ts	368	none	-	-	-	yes	search	names in types, enums, comparisons and messages; calls to the local HMAC() helper, whose algorithm is chosen inside it
+mysqljs/mysql	lib/protocol/Auth.js	17	none	-	-	-	yes	search	calls to the local sha1() helper; the algorithm is chosen inside it at line 18
+mysqljs/mysql	lib/protocol/Auth.js	18	use	SHA-1	hash	yes	yes	search	createHash('sha1') for the MySQL native password scramble
+mysqljs/mysql	lib/protocol/Auth.js	22	none	-	-	-	yes	search	calls to the local sha1() helper; the algorithm is chosen inside it at line 18
+mysqljs/mysql	lib/protocol/Auth.js	41	none	-	-	-	yes	search	calls to the local sha1() helper; the algorithm is chosen inside it at line 18
+mysqljs/mysql	lib/protocol/Auth.js	42	none	-	-	-	yes	search	calls to the local sha1() helper; the algorithm is chosen inside it at line 18
+mysqljs/mysql	lib/protocol/Auth.js	43	none	-	-	-	yes	search	calls to the local sha1() helper; the algorithm is chosen inside it at line 18
+panva/openid-client	src/index.ts	54	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1041	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1044	unresolved	-	jose	no	yes	search	oauth4webapi generateKeyPair(alg ?? 'ES256'): alg is a parameter
+panva/openid-client	src/index.ts	1481	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1485	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1487	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1488	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1489	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1490	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1565	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1566	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1567	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1603	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1604	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1605	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1606	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1607	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1622	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1627	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1629	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1635	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1639	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1791	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1792	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1795	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1796	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1800	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1805	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages
+panva/openid-client	src/index.ts	1807	none	-	-	-	yes	search	comparisons and constants naming JOSE algorithms, and error messages

@@ -1,0 +1,421 @@
+repository	file	line	kind	labels	family	covered	sampled	found	note
+certbot/certbot	acme/src/acme/challenges.py	265	use	SHA-256	hash	yes	no	search	hashlib.sha256 for the DNS-01 validation value
+certbot/certbot	acme/src/acme/crypto_util.py	133	use	SHA-256	sign	yes	yes	search	hashes.SHA256 for a CSR signature
+certbot/certbot	acme/src/acme/crypto_util.py	297	use	SHA-256	sign	yes	yes	search	hashes.SHA256 for a self-signed certificate
+certbot/certbot	acme/src/acme/messages.py	302	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	303	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	304	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	307	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	310	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	311	use	SHA-256	jose	no	yes	search	josepy jwa.HS256 reference for External Account Binding
+certbot/certbot	acme/src/acme/messages.py	312	use	SHA-384	jose	no	yes	search	josepy jwa.HS384 reference
+certbot/certbot	acme/src/acme/messages.py	313	use	SHA-512	jose	no	yes	search	josepy jwa.HS512 reference
+certbot/certbot	acme/src/acme/messages.py	315	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	317	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	acme/src/acme/messages.py	318	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/account.py	4	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/account.py	70	use	MD5	hash	yes	yes	search	hashlib.md5 for the account id
+certbot/certbot	certbot/src/certbot/_internal/account.py	75	use	MD5	hash	yes	yes	search	hashlib.new('md5') for the account id on FIPS systems
+certbot/certbot	certbot/src/certbot/_internal/cert_manager.py	286	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cert_manager.py	288	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	142	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	144	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	148	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	151	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	317	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	320	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	324	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	325	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/cli/__init__.py	326	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/client.py	14	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	16	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	17	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	18	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	19	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	55	use	RSA	jose	no	yes	search	josepy RS256 reference, the account key signature
+certbot/certbot	certbot/src/certbot/_internal/client.py	59	use	EC-P-256	jose	no	yes	search	josepy ES256 reference
+certbot/certbot	certbot/src/certbot/_internal/client.py	61	use	EC-P-384	jose	no	yes	search	josepy ES384 reference
+certbot/certbot	certbot/src/certbot/_internal/client.py	63	use	EC-P-521	jose	no	yes	search	josepy ES512 reference
+certbot/certbot	certbot/src/certbot/_internal/client.py	238	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	240	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	247	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	391	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	396	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	398	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	399	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	400	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/client.py	401	none	-	-	-	yes	search	imports, docstrings, option values, paths and messages
+certbot/certbot	certbot/src/certbot/_internal/ocsp.py	100	use	SHA-1	hash	yes	yes	search	hashes.SHA1 for the OCSP request certificate id
+certbot/certbot	certbot/src/certbot/_internal/ocsp.py	220	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	20	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	45	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	1108	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	1113	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	1114	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	1119	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/_internal/storage.py	1142	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	3	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	8	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	23	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	25	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	27	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	28	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	46	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	47	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	56	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	58	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	59	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	72	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	87	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	88	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	90	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	233	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	235	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	237	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	238	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	241	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	242	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	246	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	247	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	249	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	251	use	RSA	keygen	yes	yes	search	rsa.generate_private_key; size from the bits parameter
+certbot/certbot	certbot/src/certbot/crypto_util.py	252	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	254	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	257	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	261	use	EC	keygen	yes	yes	reading	ec.generate_private_key with the curve from the elliptic_curve parameter (found by reading)
+certbot/certbot	certbot/src/certbot/crypto_util.py	272	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	281	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	331	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	356	use	RSA	sign	no	yes	search	RSA PKCS1v15 verify; hash from the certificate
+certbot/certbot	certbot/src/certbot/crypto_util.py	360	use	EC	sign	no	yes	search	ECDSA verify; hash from the certificate
+certbot/certbot	certbot/src/certbot/crypto_util.py	543	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	546	use	SHA-256	hash	yes	yes	search	hashlib.sha256 for a file digest
+certbot/certbot	certbot/src/certbot/crypto_util.py	548	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+certbot/certbot	certbot/src/certbot/crypto_util.py	549	none	-	-	-	yes	search	docstrings, option help, names compared as strings, imports and type annotations
+django/django	django/contrib/auth/hashers.py	4	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	19	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	183	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	187	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	305	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	307	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	316	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	318	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	320	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	322	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	325	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	327	use	SHA-256	kdf	no	yes	search	hashlib.sha256 reference, the PRF for PBKDF2 (passed at line 333)
+django/django	django/contrib/auth/hashers.py	333	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	373	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	375	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	377	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	381	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	382	use	SHA-1	kdf	no	yes	search	hashlib.sha1 reference, the PRF for PBKDF2SHA1PasswordHasher
+django/django	django/contrib/auth/hashers.py	385	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	387	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	390	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	394	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	395	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	402	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	404	use	Argon2	kdf	no	yes	search	argon2.low_level.hash_secret
+django/django	django/contrib/auth/hashers.py	416	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	419	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	437	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	441	use	Argon2	kdf	no	yes	search	argon2.PasswordHasher().verify
+django/django	django/contrib/auth/hashers.py	442	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	474	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	476	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	477	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	478	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	479	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	480	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	489	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	492	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	498	use	SHA-256	hash	no	yes	search	hashlib.sha256 reference, the pre-hash in BCryptSHA256PasswordHasher
+django/django	django/contrib/auth/hashers.py	499	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	503	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	504	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	507	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	516	use	bcrypt	kdf	no	yes	search	bcrypt.hashpw
+django/django	django/contrib/auth/hashers.py	551	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	562	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	565	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	570	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	574	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	580	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	583	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	594	use	scrypt	kdf	no	yes	search	hashlib.scrypt
+django/django	django/contrib/auth/hashers.py	658	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	661	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/auth/hashers.py	665	use	MD5	hash	yes	yes	search	hashlib.md5 for the salted MD5 password hasher
+django/django	django/contrib/staticfiles/storage.py	5	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/contrib/staticfiles/storage.py	161	use	MD5	hash	yes	yes	search	md5() imported from hashlib, for file names in storage
+django/django	django/core/cache/backends/filebased.py	134	use	MD5	hash	yes	no	search	MD5 called by a name imported from hashlib
+django/django	django/core/cache/utils.py	1	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/cache/utils.py	7	use	MD5	hash	yes	yes	search	md5() imported from hashlib, cache key
+django/django	django/core/signing.py	11	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	107	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	112	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	176	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	177	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	233	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/core/signing.py	258	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/db/backends/oracle/features.py	103	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/db/backends/sqlite3/_functions.py	11	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	72	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	76	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	77	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	78	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	79	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	80	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/db/backends/sqlite3/_functions.py	414	use	MD5	hash	yes	yes	search	md5() imported from hashlib, the SQLite MD5() function
+django/django	django/db/backends/sqlite3/_functions.py	460	use	SHA-1	hash	yes	yes	search	sha1() imported from hashlib, the SQLite SHA1() function
+django/django	django/db/backends/sqlite3/_functions.py	466	use	SHA-224	hash	yes	yes	search	sha224() imported from hashlib
+django/django	django/db/backends/sqlite3/_functions.py	472	use	SHA-256	hash	yes	yes	search	sha256() imported from hashlib
+django/django	django/db/backends/sqlite3/_functions.py	478	use	SHA-384	hash	yes	yes	search	sha384() imported from hashlib
+django/django	django/db/backends/sqlite3/_functions.py	484	use	SHA-512	hash	yes	yes	search	sha512() imported from hashlib
+django/django	django/db/backends/utils.py	309	use	MD5	hash	yes	no	search	MD5 called by a name imported from hashlib
+django/django	django/template/loaders/cached.py	96	use	SHA-1	hash	yes	no	search	hashlib.sha1 for a cached template loader key
+django/django	django/utils/cache.py	20	none	-	-	-	yes	search	docstrings, algorithm names as strings, imports, and calls to Django's own pbkdf2() and salted_hmac() helpers
+django/django	django/utils/cache.py	125	use	MD5	hash	yes	yes	search	md5() imported from hashlib, ETag
+django/django	django/utils/cache.py	356	use	MD5	hash	yes	yes	search	md5() imported from hashlib, cache key
+django/django	django/utils/cache.py	368	use	MD5	hash	yes	yes	search	md5() imported from hashlib, cache key
+django/django	django/utils/cache.py	380	use	MD5	hash	yes	yes	search	md5() imported from hashlib, cache key
+django/django	django/utils/crypto.py	5	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	6	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	17	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	25	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	26	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	27	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	29	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	32	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	37	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	42	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	49	unresolved	-	hash	no	yes	search	getattr(hashlib, algorithm): algorithm is a parameter (sha1 by default)
+django/django	django/utils/crypto.py	52	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	61	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	86	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	87	none	-	-	-	yes	search	imports, docstrings, warnings, SQL function names, and hmac.new with a digest chosen two lines above
+django/django	django/utils/crypto.py	89	use	SHA-256	kdf	no	yes	search	hashlib.sha256 reference, the default PRF of pbkdf2()
+django/django	django/utils/crypto.py	93	unresolved	-	kdf	no	yes	search	hashlib.pbkdf2_hmac(digest().name, ...): digest is a parameter
+jpadilla/pyjwt	jwt/algorithms.py	3	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	4	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	42	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	43	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	44	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	45	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	46	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	53	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	57	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	61	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	130	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	131	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	132	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	133	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	135	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	137	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	138	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	139	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	140	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	141	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	151	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	152	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	153	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	159	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	160	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	161	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	162	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	163	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	164	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	165	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	166	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	167	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	169	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	170	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	171	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	172	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	319	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	321	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	325	use	SHA-256	mac	no	yes	search	hashlib.sha256 reference, the hash for HMAC (HS256)
+jpadilla/pyjwt	jwt/algorithms.py	326	use	SHA-384	mac	no	yes	search	hashlib.sha384 reference, the hash for HMAC (HS384)
+jpadilla/pyjwt	jwt/algorithms.py	327	use	SHA-512	mac	no	yes	search	hashlib.sha512 reference, the hash for HMAC (HS512)
+jpadilla/pyjwt	jwt/algorithms.py	355	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	364	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	421	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	422	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	441	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	442	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	480	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	484	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	491	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	499	unresolved	-	mac	no	yes	search	hmac.new(key, msg, self.hash_alg): hash_alg is set per instance from the registry (HS256/384/512)
+jpadilla/pyjwt	jwt/algorithms.py	502	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	513	use	SHA-256	sign	no	yes	search	hashes.SHA256 reference, the hash for RSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	514	use	SHA-384	sign	no	yes	search	hashes.SHA384 reference, the hash for RSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	515	use	SHA-512	sign	no	yes	search	hashes.SHA512 reference, the hash for RSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	529	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	548	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	587	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	604	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	629	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	630	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	636	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	645	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	690	use	RSA	sign	no	yes	search	RSA PKCS1v15 sign; hash from self.hash_alg, set per instance
+jpadilla/pyjwt	jwt/algorithms.py	695	use	RSA	sign	no	yes	search	RSA PKCS1v15 verify; hash from self.hash_alg
+jpadilla/pyjwt	jwt/algorithms.py	703	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	706	use	SHA-256	sign	no	yes	search	hashes.SHA256 reference, the hash for ECDSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	707	use	SHA-384	sign	no	yes	search	hashes.SHA384 reference, the hash for ECDSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	708	use	SHA-512	sign	no	yes	search	hashes.SHA512 reference, the hash for ECDSA signatures
+jpadilla/pyjwt	jwt/algorithms.py	750	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	779	use	EC	sign	no	yes	search	ECDSA sign; hash from self.hash_alg
+jpadilla/pyjwt	jwt/algorithms.py	795	use	EC	sign	no	yes	search	ECDSA verify; hash from self.hash_alg
+jpadilla/pyjwt	jwt/algorithms.py	817	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	818	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	819	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	820	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	821	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	822	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	823	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	824	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	876	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	878	use	EC-P-256	key	no	yes	search	SECP256R1() curve for a JWK public key
+jpadilla/pyjwt	jwt/algorithms.py	881	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	883	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	885	use	EC-P-384	key	no	yes	search	SECP384R1() curve for a JWK public key
+jpadilla/pyjwt	jwt/algorithms.py	888	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	890	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	892	use	EC-P-521	key	no	yes	search	SECP521R1() curve for a JWK public key
+jpadilla/pyjwt	jwt/algorithms.py	895	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	897	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	899	use	EC-secp256k1	key	no	yes	search	SECP256K1() curve for a JWK public key
+jpadilla/pyjwt	jwt/algorithms.py	902	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	928	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	934	use	RSA	sign	yes	yes	search	padding.PSS for RSASSA-PSS sign
+jpadilla/pyjwt	jwt/algorithms.py	947	use	RSA	sign	yes	yes	search	padding.PSS for RSASSA-PSS verify
+jpadilla/pyjwt	jwt/algorithms.py	959	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1014	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1028	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1030	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1033	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1065	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1090	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1121	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1130	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/algorithms.py	1135	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	44	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	45	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	46	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	47	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	48	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	49	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	50	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	54	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	55	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	57	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	61	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwk.py	62	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jws.py	108	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jws.py	140	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwt.py	111	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwt.py	204	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/api_jwt.py	331	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	104	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	105	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	106	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	136	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	137	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	139	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	140	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+jpadilla/pyjwt	jwt/utils.py	141	none	-	-	-	yes	search	imports, JOSE names in tables and comparisons, docstrings and messages; registry entries construct pyjwt's own classes, not a crypto library
+paramiko/paramiko	paramiko/agent.py	53	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/agent.py	54	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/auth_handler.py	266	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/auth_handler.py	270	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/auth_handler.py	280	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/auth_handler.py	285	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/auth_handler.py	318	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/config.py	449	use	SHA-1	hash	yes	no	search	SHA-1 called by a name imported from hashlib
+paramiko/paramiko	paramiko/ed25519key.py	19	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	32	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	35	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	42	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	43	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	56	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	94	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/ed25519key.py	120	use	bcrypt	kdf	no	yes	search	bcrypt.kdf for an OpenSSH private key file
+paramiko/paramiko	paramiko/hostkeys.py	294	use	SHA-1	hash	yes	no	search	SHA-1 called by a name imported from hashlib
+paramiko/paramiko	paramiko/hostkeys.py	299	use	SHA-1	hash	yes	no	search	SHA-1 called by a name imported from hashlib
+paramiko/paramiko	paramiko/kex_curve25519.py	2	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_curve25519.py	6	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_curve25519.py	21	use	SHA-256	kex	no	yes	search	hashlib.sha256 reference, the exchange hash for curve25519-sha256
+paramiko/paramiko	paramiko/kex_curve25519.py	30	use	X25519	kex	yes	yes	report	X25519PrivateKey.generate
+paramiko/paramiko	paramiko/kex_curve25519.py	40	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_curve25519.py	45	use	X25519	kex	yes	yes	report	X25519PrivateKey.generate
+paramiko/paramiko	paramiko/kex_ecdh_nist.py	71	use	EC	kex	yes	no	search	ECDH exchange; the curve is set by the subclass
+paramiko/paramiko	paramiko/kex_ecdh_nist.py	117	use	EC	kex	yes	no	search	ECDH exchange
+paramiko/paramiko	paramiko/kex_group14.py	26	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_group14.py	45	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_group14.py	46	use	SHA-256	kex	no	yes	search	sha256 (imported from hashlib) reference, the exchange hash for group14-sha256
+paramiko/paramiko	paramiko/kex_mlkem.py	2	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	5	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	6	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	8	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	9	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	15	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	20	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	26	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	28	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	47	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	49	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	50	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	51	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	54	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	55	use	SHA-256	kex	no	yes	search	hashlib.sha256 reference, the exchange hash for mlkem768x25519-sha256
+paramiko/paramiko	paramiko/kex_mlkem.py	66	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	72	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	75	use	ML-KEM-768	kex	no	yes	search	mlkem.MLKEM768PrivateKey.generate
+paramiko/paramiko	paramiko/kex_mlkem.py	76	use	X25519	kex	yes	yes	report	X25519PrivateKey.generate
+paramiko/paramiko	paramiko/kex_mlkem.py	84	use	X25519	kex	yes	yes	report	X25519PrivateKey.generate
+paramiko/paramiko	paramiko/kex_mlkem.py	88	use	ML-KEM-768	kex	no	yes	search	mlkem.MLKEM768PrivateKey.generate
+paramiko/paramiko	paramiko/kex_mlkem.py	90	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	117	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	135	use	ML-KEM-768	key	no	yes	search	MLKEM768PublicKey.from_public_bytes
+paramiko/paramiko	paramiko/kex_mlkem.py	192	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/kex_mlkem.py	197	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/pkey.py	414	use	MD5	hash	yes	no	search	MD5 called by a name imported from hashlib
+paramiko/paramiko	paramiko/pkey.py	425	use	SHA-256	hash	yes	no	search	SHA-256 called by a name imported from hashlib
+paramiko/paramiko	paramiko/pkey.py	751	use	AES	cipher	yes	no	search	algorithms.AES with the mode passed in
+paramiko/paramiko	paramiko/rsakey.py	20	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	28	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	37	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	41	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	42	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	44	use	SHA-256	sign	no	yes	search	hashes.SHA256 reference for rsa-sha2-256
+paramiko/paramiko	paramiko/rsakey.py	45	use	SHA-256	sign	no	yes	search	hashes.SHA256 reference for rsa-sha2-256 certificates
+paramiko/paramiko	paramiko/rsakey.py	46	use	SHA-512	sign	no	yes	search	hashes.SHA512 reference for rsa-sha2-512
+paramiko/paramiko	paramiko/rsakey.py	47	use	SHA-512	sign	no	yes	search	hashes.SHA512 reference for rsa-sha2-512 certificates
+paramiko/paramiko	paramiko/rsakey.py	77	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	79	use	RSA	key	no	yes	search	rsa.RSAPublicNumbers, an RSA public key from the wire
+paramiko/paramiko	paramiko/rsakey.py	90	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	91	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	99	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	100	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	104	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	133	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	141	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	144	use	RSA	sign	no	yes	search	RSA PKCS1v15 sign
+paramiko/paramiko	paramiko/rsakey.py	160	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	172	use	RSA	sign	no	yes	search	RSA PKCS1v15 verify
+paramiko/paramiko	paramiko/rsakey.py	182	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	189	use	RSA	keygen	yes	yes	search	rsa.generate_private_key; the size is the bits parameter
+paramiko/paramiko	paramiko/rsakey.py	197	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	201	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/rsakey.py	215	use	RSA	key	no	yes	search	rsa.RSAPublicNumbers
+paramiko/paramiko	paramiko/rsakey.py	216	use	RSA	key	no	yes	search	rsa.RSAPrivateNumbers
+paramiko/paramiko	paramiko/rsakey.py	227	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	370	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	376	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	377	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	378	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	382	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers
+paramiko/paramiko	paramiko/sftp_file.py	383	none	-	-	-	yes	search	SSH algorithm names, docstrings, imports, isinstance checks and paramiko's own key-file helpers

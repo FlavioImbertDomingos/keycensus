@@ -185,12 +185,19 @@ def cipher_spec(spec: str, java_default_ecb: bool = False) -> dict | None:
 
 _CURVES = {"secp256r1": "P-256", "prime256v1": "P-256", "p256": "P-256", "p-256": "P-256", "nistp256": "P-256",
            "x9-62-prime256v1": "P-256", "secp384r1": "P-384", "p384": "P-384", "p-384": "P-384", "nistp384": "P-384",
-           "secp521r1": "P-521", "p521": "P-521", "p-521": "P-521", "nistp521": "P-521", "secp224r1": "P-224",
+           "secp521r1": "P-521", "p521": "P-521", "p-521": "P-521", "nistp521": "P-521", "secp224r1": "P-224", "p224": "P-224",
            "secp256k1": "secp256k1"}  # fmt: skip
 
 
 def curve_name(raw: str) -> str | None:
     return _CURVES.get(raw.lower().replace("_", "-"))
+
+
+def _compared(line: str, name: str) -> bool:
+    """True when `name` on this line is only compared with (a case label, == or !=, a switch-expression arm)."""
+    return bool(
+        re.search(r"(?:\bcase\s+(?:[^:]*,\s*)?|[!=]=\s*)" + name + r"|" + name + r"\s*(?:=>|,[^)]*:\s*$|:\s*$)", line)
+    )
 
 
 def _pk(alg: str, size: int | None = None, curve: str | None = None, purpose: str = "sign") -> dict:
@@ -387,6 +394,11 @@ PATTERNS: dict[str, list[Pattern]] = {
           lambda m, L, i: _pk("X25519", purpose="derive") if m[1] == "X25519"
           else _pk("EC", curve=curve_name(m[1]), purpose="derive")),
         P("crypto/ed25519", r"\bed25519\.GenerateKey\(", lambda m, L, i: _pk("Ed25519")),
+        P("crypto/elliptic", r"\belliptic\.(P224|P256|P384|P521)\(\)",
+          lambda m, L, i: None if "GenerateKey(" in L[i] or _compared(L[i], rf"elliptic\.{m[1]}\(\)")
+          else _pk("EC", curve=curve_name(m[1]))),
+        P("crypto/mldsa", r"\bmldsa\.MLDSA(44|65|87)\(\)",
+          lambda m, L, i: None if _compared(L[i], rf"mldsa\.MLDSA{m[1]}\(\)") else _pk("ML-DSA", int(m[1]))),
         P("crypto/rsa OAEP", r"\brsa\.(?:Encrypt|Decrypt)OAEP\(\s*(?:sha(\d+)\.New(\d*)\(\))?",
           lambda m, L, i: dict(_pk("RSA", purpose="encrypt"), scheme="OAEP",
                                hash=hash_name(f"sha{m[2] or m[1]}") if m[1] else None)),
@@ -415,8 +427,10 @@ PATTERNS: dict[str, list[Pattern]] = {
           lambda m, L, i: cipher_spec(m[1])),
         P("CryptoServiceProvider cipher", r"\bnew\s+(DES|TripleDES|RC2|Rijndael|Aes)(?:CryptoServiceProvider|Managed|Cng)\(",
           lambda m, L, i: cipher_spec(m[1])),
-        P("RSA", r"\b(?:new\s+RSACryptoServiceProvider|RSA\.Create)\(\s*(\d{3,5})?\s*\)",
+        P("RSA", r"\b(?:new\s+RSACryptoServiceProvider|RSA\.Create)\((?!\s*\")\s*(?:keySizeInBits\s*:\s*)?(\d{3,5})?",
           lambda m, L, i: _pk("RSA", int(m[1]) if m[1] else None)),
+        P("HashAlgorithmName", r"\bHashAlgorithmName\.(MD5|SHA1|SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512)\b",
+          lambda m, L, i: None if _compared(L[i], rf"HashAlgorithmName\.{m[1]}") else _hash(m[1])),
         P("ECDsa", r"\bECDsa\.Create\(\s*(?:ECCurve\.NamedCurves\.(nist\w+))?",
           lambda m, L, i: _pk("EC", curve=curve_name(m[1]) if m[1] else None)),
         P("ECDiffieHellman", r"\bECDiffieHellman\.Create\(", lambda m, L, i: _pk("EC", purpose="derive")),
@@ -431,7 +445,7 @@ PATTERNS: dict[str, list[Pattern]] = {
     ],
     "c": [
         P("OpenSSL EVP digest", r"\bEVP_(md5|sha1|sha224|sha256|sha384|sha512|sha3_\d+)\s*\(", lambda m, L, i: _hash(m[1])),
-        P("OpenSSL digest", r"\b(MD5|SHA1)(?:_Init|_Final)?\s*\(", lambda m, L, i: _hash(m[1])),
+        P("OpenSSL digest", r"\b(MD5|SHA1|SHA224|SHA256|SHA384|SHA512)(?:_Init|_Final)?\s*\(", lambda m, L, i: _hash(m[1])),
         P("OpenSSL EVP cipher", r"\bEVP_((?:aes|des|bf|rc4|rc2|chacha20|camellia|idea|cast5|sm4)\w*)\s*\(",
           lambda m, L, i: cipher_spec(m[1])),
         P("OpenSSL RSA keygen", r"\b(?:RSA_generate_key(?:_ex)?\(\s*(?:\w+\s*,\s*)?|EVP_PKEY_CTX_set_rsa_keygen_bits\(\s*\w+\s*,\s*)"
@@ -586,6 +600,47 @@ def _line_hits(lines: list[str], i: int, lang: str, rel: str, test: bool, prior:
     return new
 
 
+_FROM_HASHLIB = re.compile(r"^[ \t]*from[ \t]+hashlib[ \t]+import[ \t]+\(?([^)\n]+)\)?", re.M)
+_HASHLIB_NAMES = {"md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512"}
+
+
+def _imported_hashlib(view: ca.View, rel: str, test: bool) -> list[tuple[int, Hit]]:
+    """`from hashlib import md5` and later `md5(data)`: the same call as hashlib.md5()."""
+    names: dict[str, str] = {}
+    for m in _FROM_HASHLIB.finditer(view.text):
+        for part in m.group(1).split(","):
+            bits = part.split()
+            if bits and bits[0] in _HASHLIB_NAMES:
+                names[bits[2] if len(bits) == 3 and bits[1] == "as" else bits[0]] = bits[0]
+    if not names:
+        return []
+    rx = re.compile(r"(?<![\w.])(" + "|".join(map(re.escape, names)) + r")\s*\(")
+    out = []
+    for m in rx.finditer(view.text):
+        i = view.line_of(m.start())
+        if view.in_string(m.start()) or re.search(r"\bdef\s+$", view.lines[i][: m.start() - view.starts[i]]):
+            continue
+        d = _hash(names[m.group(1)])
+        if d:
+            out.append((i, _norm(d, "hashlib (imported)", rel, i + 1, "python", test)))
+    return out
+
+
+def _reassigned_in_function(f: _File, name: str, off: int) -> bool:
+    fns = [fn for fn in f.funcs if fn.start <= off < fn.end]
+    if not fns:
+        return False
+    fn = min(fns, key=lambda x: x.end - x.start)
+    return len(ca.assignments(f.load()[fn.start : fn.end], name)) > 1
+
+
+def _conditional(rhs: str, lang: str) -> list[str] | None:
+    """The two values of `c ? "a" : "b"` (or Python's `"a" if c else "b"`), else None."""
+    m = re.fullmatch(r"(.+?)\s+if\s+.+?\s+else\s+(.+)", rhs.strip()) if lang == "python" else \
+        re.fullmatch(r"[^?]+\?\s*(.+?)\s*:\s*(.+)", rhs.strip())  # fmt: skip
+    return [m.group(1), m.group(2)] if m else None
+
+
 # ----------------------------------------------------------------- language-aware analysis
 @dataclass
 class _File:
@@ -657,6 +712,8 @@ class Analysis:
                     idx = fn.params.index(ident)
                     return (f"{ca.PARAM}{idx}", f"param:{fn.name}:{idx}") if params else None
             name = ident.removeprefix("this.").removeprefix("self.")
+            if "." not in ident and _reassigned_in_function(f, ident, off):
+                return None  # a local variable given more than one value: read by _local_variable instead
             if "." not in name:
                 if name in f.consts.local:
                     v = f.consts.get(name)
@@ -705,6 +762,9 @@ class Analysis:
                     for h in found if consts else []:
                         h.confidence, h.via = "medium", ", ".join(consts)
                     by_line.setdefault(i, []).extend(found)
+            if f.lang == "python":
+                for i, h in _imported_hashlib(view, f.rel, f.test):
+                    by_line.setdefault(i, []).append(h)
             mode_rx = STANDALONE_MODE.get(f.lang)
             mode_lines = {view.line_of(m.start()) for m in mode_rx.finditer(view.text)} if mode_rx else set()
             file_hits: list[Hit] = []
@@ -717,6 +777,10 @@ class Analysis:
             for i, api, arg in unres:
                 if (f.rel, i) in self.wrapper_sites:
                     continue  # read at each call of the wrapper instead
+                local = self._local_variable(f, text, view, i, arg)
+                if local:
+                    _keep(hits, local, orig, i, f.rel, ignored, self.require_reason)
+                    continue
                 if i >= len(orig) or not ignore_marker(orig, i)[0]:
                     unresolved.append({"file": f.rel, "line": i + 1, "api": api, "argument": arg,
                                        **self._origin(f, arg), **({"test": True} if f.test else {})})  # fmt: skip
@@ -724,6 +788,57 @@ class Analysis:
             hits += self._wrapper_calls(f, view, orig, wrappers.get(f.lang, {}), ignored, unresolved)
         unresolved.sort(key=lambda r: (r["file"], r["line"]))
         return hits, ignored, unresolved[: self.MAX_UNRESOLVED]
+
+    def _local_variable(self, f: _File, text: str, view: ca.View, i: int, arg: str) -> list[Hit]:
+        """A call whose algorithm is a local variable, read from the literals assigned to it in the same function:
+        `String t = TRANSFORMATION; Cipher.getInstance(t)`, one value per branch of a switch, or the two sides of
+        a conditional; each a literal or a constant the analysis can read. Nothing when the variable is a parameter or a field, or is ever given anything else."""
+        if not re.fullmatch(r"[A-Za-z_]\w*", arg):
+            return []
+        off = view.starts[i]
+        fns = [fn for fn in f.funcs if fn.start <= off < fn.end]
+        if not fns:
+            return []
+        fn = min(fns, key=lambda x: x.end - x.start)
+        body = text[fn.start : fn.end]
+        if arg in fn.params or re.search(
+            r"(?:self|this)\." + arg + r"\s*=(?!=)|\b" + arg + r"\s*(?:[-+*/|&]|\?\?)=", body
+        ):
+            return []
+        resolve = self._resolver(f, params=False)
+
+        def value(expr: str) -> str | int | None:
+            expr = expr.strip().rstrip(";").strip()
+            lit = ca._literal(expr)
+            if lit is None and re.fullmatch(r"[A-Za-z_][\w.]*", expr) and expr != arg:
+                got = resolve(expr, off)
+                lit = got[0] if got and not str(got[0]).startswith(ca.PARAM) else None
+            return lit
+
+        values: list[str | int] = []
+        for rhs in ca.assignments(body, arg):
+            branches = _conditional(rhs, f.lang) or [rhs]
+            lits = [value(b) for b in branches]
+            if not lits or any(v is None for v in lits):
+                return []
+            values += [v for v in lits if v not in values]
+        line = view.lines[i]
+        m = re.search(r"([(,]\s*)" + re.escape(arg) + r"(\s*[,)])", line)
+        if not values or not m:
+            return []
+        out: list[Hit] = []
+        for v in values:
+            lit = f'"{v}"' if isinstance(v, str) else str(v)
+            synth = line[: m.start()] + m.group(1) + lit + m.group(2) + line[m.end() :]
+            at = m.start() + len(m.group(1))
+            for p in PATTERNS.get(f.lang, []):
+                for pm in p.regex.finditer(synth):
+                    if not pm.start() <= at <= pm.end():
+                        continue
+                    for h in _match_hits(p, pm, [synth] + view.lines[i + 1 : i + 8], 0, f.lang, f.rel, f.test):
+                        h.line, h.confidence, h.via = i + 1, "medium", f"local variable {arg}"
+                        out.append(h)
+        return out
 
     def _origin(self, f: _File, arg: str) -> dict[str, str]:
         """Where an algorithm the analysis could not read comes from: `configuration` when the argument reads

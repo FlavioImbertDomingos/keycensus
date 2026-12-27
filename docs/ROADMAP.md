@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Code analysis on real repositories | implemented | 24 open-source repositories, four per language, pinned to a commit and split at random into development and held-out before labelling; every reported line and every candidate line in a random sample of files labelled, 3,366 lines, each with its reason. Values copied through local variables followed, with Python's imported hashlib names, Go curves and ML-DSA parameter sets chosen before the call, C#'s `HashAlgorithmName` and `RSA.Create(keySizeInBits:)`, and OpenSSL's one-shot SHA-2. On the held-out repositories recall rose from 42% to 50% (84% to 91% on covered APIs) at 91% precision. The `code-real` CI job re-scores on every change ([CODE-ANALYSIS.md](CODE-ANALYSIS.md#on-real-repositories)). The labels were made with an AI assistant; a second reader has not checked them yet. |
 
 ## Now: 0.44.0, the web UI with roles
 
@@ -353,7 +355,8 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
-| Code analysis on real repositories | planned | A labelled sample from open-source repositories in each language, checked by hand, so the published precision and recall do not come only from a corpus written with the analysis; values copied through local variables followed. |
+| A second reader for the real-repository labels | planned | Someone other than the first labeller checks a random fifth of the labels in tests/fixtures/code-real; the disagreement rate is published next to the table, and every disputed label is settled in the TSV. |
+| The false results found on held-out code | planned | OpenSSL curve constants in `case` labels, comparisons and `#define`, Go's `Sum` on a hash created earlier, and OpenSSL's `_Final` calls are not reported; measured on four new held-out repositories, so the fix is not judged on the code it was made from. |
 
 
 ## Language
