@@ -3073,7 +3073,67 @@
     }
    ],
    "title": "KeyCensus training 27: The web UI, deciding together"
+  },
+  "28": {
+   "segments": [
+    {
+     "content": "8e39cc2af452ed1c",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.44.0. The inventory says what exists. This release adds a web UI where people record the decisions about it: who owns each key, when each finding is due, and which risks are accepted, by whom and until when."
+    },
+    {
+     "content": "f2f983d243ead00c",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.44.0 ",
+       "sha": "ba253980058765ec"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. The UI changes KeyCensus's own records only. It never touches a key store, a certificate or a setting."
+    },
+    {
+     "content": "10c653a521c82e3b",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-overview.png",
+       "kind": "file",
+       "sha": "ff9fc51948965add"
+      }
+     ],
+     "image": "03-overview.png",
+     "text": "Turn it on with a ui block and OIDC sign-in, in keycensus serve or on the central server. Roles come from the groups in each person's sign-in: viewers read, owners act on what they own, the crypto team assigns owners, and approvers approve."
+    },
+    {
+     "content": "326ccce45b09a861",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-exceptions-one-of-two.png",
+       "kind": "file",
+       "sha": "07459c61d5321139"
+      }
+     ],
+     "image": "04-approvals.png",
+     "text": "Nobody approves their own request. Critical and high exceptions need two different approvers, and every exception expires, at most a year out. When it does, the finding is open again."
+    },
+    {
+     "content": "56d63468a13576ec",
+     "deps": [],
+     "image": "05-outputs.png",
+     "text": "Findings now carry a status and a due date in the report, the JSON and the CSV. In SARIF an accepted finding is a suppression, with its reason and approvers. Records export writes every decision for an assessor, and every change is in the audit log. Without a ui block, nothing changes."
+    },
+    {
+     "content": "a673aa3afdaa436d",
+     "deps": [],
+     "image": "06-next.png",
+     "text": "Module 17 of the guide and episode 27 walk through every step. WEB-UI dot M D has the roles, the rules and the tests behind them. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 28: What's new in 0.44.0"
   }
  },
- "recorded_with": "0.43.0"
+ "recorded_with": "0.44.0"
 }

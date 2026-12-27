@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.44.0, the web UI with roles
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Web UI with roles | integration-tested | Pages under `/ui/` in `serve` and `server run`: findings with their status and due date, unclaimed assets, risk exceptions, the annual 12.3.3 review, agents. Owners, due dates, retirements (a ticket through `tickets:`), exceptions and reviews are recorded as events and in the audit log; roles from OIDC groups; nobody approves their own request, and critical and high exceptions need two approvers; exceptions expire. Tested over HTTP for every cell of the role matrix, CSRF, origins and planted markup, and in headless Chromium in CI ([WEB-UI.md](WEB-UI.md)). |
 
-## Now: 0.43.0, server operations
+## Shipped in 0.43.0, server operations
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -342,7 +346,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Agent and server | implemented | See [Shipped in 0.42.0](#shipped-in-0420-agents-and-a-central-server) and [AGENT-SERVER.md](AGENT-SERVER.md). |
-| Web UI with roles | implemented | See [Merged, in the next release](#merged-in-the-next-release) and [WEB-UI.md](WEB-UI.md). |
+| Web UI with roles | implemented | See [Now: 0.44.0](#now-0440-the-web-ui-with-roles) and [WEB-UI.md](WEB-UI.md). |
 | Operational requirements | implemented | Enrollment, revocation, replay protection and offline buffering shipped in 0.42.0; retention, backup and restore, verification of stored results and a measured scale limit shipped in 0.43.0 ([AGENT-SERVER.md](AGENT-SERVER.md)). |
 
 ## Later
