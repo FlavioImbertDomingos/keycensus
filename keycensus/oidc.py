@@ -121,6 +121,7 @@ class Oidc:
                 "allowed_subjects; otherwise every account at the provider could read the inventory"
             )
         self.groups_claim = str(cfg.get("groups_claim", "groups"))
+        self.session_groups: set[str] | None = None  # serve sets it to the groups the UI's roles name
         self.session_seconds = int(float(cfg.get("session_hours", 8)) * 3600)
         self.accept_bearer = bool(cfg.get("accept_bearer_jwt", False))
         self.audience = str(cfg.get("audience") or self.client_id)
@@ -269,6 +270,15 @@ class Oidc:
         attrs = f"{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}"
         return attrs + ("; Secure" if self.secure else "")
 
+    def session_info(self, cookies: dict[str, str]) -> dict[str, Any] | None:
+        """The signed-in person: id, sub, a verified e-mail, groups, and a CSRF token bound to this session."""
+        raw = cookies.get(SESSION_COOKIE)
+        s = self._open(raw)
+        if not s or not s.get("id"):
+            return None
+        csrf = _b64e(hmac.new(self.session_key, b"csrf|" + raw.encode(), hashlib.sha256).digest())
+        return {**s, "csrf": csrf}
+
     def session(self, cookies: dict[str, str]) -> str | None:
         s = self._open(cookies.get(SESSION_COOKIE))
         return f"oidc:{s['id']}" if s and s.get("id") else None
@@ -319,7 +329,13 @@ class Oidc:
         if not ok:
             raise OidcError(f"{self.identity(claims)} is not allowed: {why}")
         who = self.identity(claims)
-        session = self._seal({"id": who, "sub": claims.get("sub"), "exp": int(time.time()) + self.session_seconds})
+        groups = claims.get(self.groups_claim) or []
+        groups = [groups] if isinstance(groups, str) else [str(g) for g in groups]
+        if self.session_groups is not None:  # keep the cookie small: only groups something here looks at
+            groups = [g for g in groups if g in self.session_groups]
+        email = str(claims.get("email") or "").lower() if claims.get("email_verified") is not False else ""
+        session = self._seal({"id": who, "sub": claims.get("sub"), "email": email or None, "groups": groups[:100],
+                              "exp": int(time.time()) + self.session_seconds})  # fmt: skip
         return (
             f"oidc:{who}",
             pending["next"],

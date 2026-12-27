@@ -1,0 +1,4 @@
+{% extends "ui_base.html" %}{% block body %}<h1>Agents</h1>
+<table><tr><th>Agent</th><th>Zone</th><th>Status</th><th>Last report</th><th>Sources</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.zone or '—' }}</td><td>{{ r.status }}</td><td>{{ r.last_report or 'never' }}</td>
+<td>{{ r.sources|join(', ') }}</td></tr>{% else %}<tr><td colspan="5" class="muted">No agents: this is a single-host keycensus.</td></tr>{% endfor %}</table>{% endblock %}

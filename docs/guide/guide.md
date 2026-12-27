@@ -553,6 +553,7 @@ Open `out/report.html` in your browser.
 | `tickets:` | no | Jira or ServiceNow (module 14) |
 | `proposals:` | no | Fix proposals, from 0.40 (module 16) |
 | `agent:`, `server:` | no | Agents in each network zone and the central server, from 0.42 (module 12) |
+| `ui:` | no | The web UI with roles, from 0.44 (module 12) |
 
 Every source has a `name` and a `type`, plus the options of its type. Two options you will use often:
 
@@ -1721,6 +1722,22 @@ helm install keycensus ./helm/keycensus -f my-values.yaml
 ```
 
 In Kubernetes, log in to Vault with `auth: kubernetes`: the pod's service account is the credential, so nothing needs delivering.
+
+### Deciding together: the web UI
+
+From 0.44, a `ui:` block adds pages under `/ui/` where people record what they decide about the inventory: who owns an unclaimed key, when each finding is due, which risk is accepted and until when, and the annual cryptography review that PCI DSS 4.0 requirement 12.3.3 asks for.
+
+```yaml
+ui:
+  state: /var/lib/keycensus/records.db
+  roles:
+    viewer: [group:everyone]
+    owner: [group:app-owners]
+    crypto_team: [group:crypto-team]
+    approver: [group:security-leads]
+```
+
+Roles come from the groups in each person's OIDC sign-in. Nobody approves a risk exception they asked for, critical and high exceptions need two different approvers, and every exception expires within a year. An accepted finding stays in the report, marked accepted with its reason and approvers, and returns to open when the exception ends. API tokens can read the pages but never change anything. `docs/WEB-UI.md` has the role table and every rule.
 
 ### Several network zones: agents and a central server
 

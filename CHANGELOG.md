@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The web UI with roles (docs/WEB-UI.md), under `/ui/` in `keycensus serve` and `keycensus server run`, with a
+  `ui:` block and OIDC sign-in. Pages: overview, findings (open, overdue, accepted), each asset with the
+  history of every decision, unclaimed assets, risk exceptions, the annual PCI DSS 12.3.3 review, agents.
+  People record owners, due dates, retirements (which open a ticket through `tickets:`), risk exceptions and
+  reviews. Roles (viewer, owner, crypto team, approver) come from OIDC groups or e-mail addresses in the
+  config. Nobody approves their own request; critical and high exceptions need two different approvers;
+  every exception expires, at most `max_days` (365) out. API tokens only read. Every change is an event, in
+  the audit log too, and the state is rebuilt from the events. The UI changes keycensus's records only.
+- Findings carry `status` (open, overdue, accepted), `due` and the `exception` that accepts them once records
+  exist; SARIF marks an accepted finding as a suppression with its reason and approvers; the CSV adds `owner`
+  and `findings_status`; triage and tickets use an owner recorded in the UI first. Without a `ui:` block the
+  outputs do not change.
+- `keycensus records export` writes every record and its history as JSON.
+- CI: the `web-ui` job walks the main flows in headless Chromium.
+
 ## 0.43.0 — 2026-12-26
 
 Server operations: retention, the inventory at a past date, verification, backup and restore, and a measured scale limit. Fixes the server's audit log chain.

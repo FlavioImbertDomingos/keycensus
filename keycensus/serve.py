@@ -37,6 +37,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import html
 import ipaddress
 import json
 import logging
@@ -46,7 +47,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
 from prometheus_client import REGISTRY, generate_latest
@@ -65,6 +66,8 @@ from .exporters.prometheus import InventoryCollector
 from .notify import NotifyConfig, send
 from .oidc import Oidc, OidcError, parse_cookies, safe_next
 from .scanner import scan
+from .ui import HEADERS as UI_HEADERS
+from .ui import csrf_ok, origin_ok
 
 log = logging.getLogger(__name__)
 
@@ -177,11 +180,13 @@ class State:
         self.outputs: dict[str, tuple[str, str | bytes]] = {}  # path -> (content-type, body)
         self.ready = False
         self.previous: dict | None = None  # last scan, for the change diff
+        self.current: dict | None = None  # the latest inventory as a dict, for the UI
 
 
 def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, state: State, interval: float,
                  audit: AuditLog | None = None, signing_key=None, policy_hash: str | None = None,
-                 make_inventory=None, wake: threading.Event | None = None, rebuild_after: float = 60.0):  # fmt: skip
+                 make_inventory=None, wake: threading.Event | None = None, rebuild_after: float = 60.0,
+                 records=None):  # fmt: skip
     """Rescan every `interval`. With `wake` (the agent server), also rebuild soon after it is set: at most once
     every `rebuild_after` seconds, however many agents push."""
     make_inventory = make_inventory or (lambda baseline: scan(config, policy, baseline=baseline))
@@ -191,6 +196,10 @@ def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, 
             if audit:
                 audit.scan_started(config, policy_hash, policy.ref)
             inv = make_inventory(state.previous)  # carry forward what a failed source missed
+            if records is not None:  # people's decisions: owners, due dates, accepted risks (keycensus.records)
+                from .records import apply as apply_records  # noqa: PLC0415
+
+                apply_records(inv, records)
             collector.inventory = inv
             collector.scan_count += 1
 
@@ -220,6 +229,8 @@ def _rescan_loop(config: Config, policy: Policy, collector: InventoryCollector, 
                             log.info("  %s", line)
                 _maybe_notify(config, changes, audit)
             state.previous = current
+            with state.lock:
+                state.current = current
 
             rendered = {
                 "/report.html": ("text/html; charset=utf-8", html_report.render(inv)),
@@ -294,7 +305,7 @@ def _maybe_notify(config: Config, changes, audit: AuditLog | None = None) -> Non
         log.warning("notification not delivered: %s", result["reason"])
 
 
-def make_handler(state: State, settings: ServeSettings | None = None, audit: AuditLog | None = None):
+def make_handler(state: State, settings: ServeSettings | None = None, audit: AuditLog | None = None, ui=None):
     settings = settings or ServeSettings(allow_unauthenticated=True)
     open_access = settings.allow_unauthenticated and not settings.tokens and not settings.oidc
     oidc = settings.oidc
@@ -310,6 +321,8 @@ def make_handler(state: State, settings: ServeSettings | None = None, audit: Aud
             path, _, query = self.path.partition("?")
             if path == "/livez":
                 return self._send(200, "text/plain", b"alive\n")
+            if path == "/favicon.ico":  # browsers ask for it on every page; no icon, and no error in their console
+                return self._send(204, "image/x-icon", b"")
             if oidc and path in ("/login", oidc.callback_path, "/logout"):
                 return self._oidc_route(path, query)
             who, reason = self._authenticate(path)
@@ -325,6 +338,8 @@ def make_handler(state: State, settings: ServeSettings | None = None, audit: Aud
                 )  # fmt: skip
                 return self._send(401, "text/plain", b"authentication required\n",
                                   extra={"WWW-Authenticate": challenge})  # fmt: skip
+            if ui is not None and (path == "/ui" or path.startswith("/ui/")):
+                return self._ui_get(path, query, who)
             if path == "/metrics":
                 body = generate_latest(REGISTRY)
                 return self._send(200, CONTENT_TYPE_LATEST, body)
@@ -346,6 +361,67 @@ def make_handler(state: State, settings: ServeSettings | None = None, audit: Aud
             if audit and who != "public":
                 audit.write("serve.read", path=path, status=200, token=who, client=self.client_address[0])
             return self._send(200, ctype, _bytes(body))
+
+        # ---- the web UI (keycensus.ui, docs/WEB-UI.md) -------------------------
+        def _actor(self, who: str):
+            info = oidc.session_info(parse_cookies(self.headers.get("Cookie"))) if oidc else None
+            if info and who == f"oidc:{info['id']}":
+                actor = ui.settings.actor(info["email"] or f"sub:{info.get('sub')}", info.get("email"),
+                                          info.get("groups"), info.get("sub"))  # fmt: skip
+                return actor, info["csrf"]
+            return ui.settings.actor(who, None, (), signed_in=False), None
+
+        def _ui_get(self, path: str, query: str, who: str):
+            actor, csrf = self._actor(who)
+            try:
+                code, ctype, body = ui.get(path, query, actor, csrf)
+            except Exception:  # noqa: BLE001 - a page bug answers 500, and is logged, never a dropped connection
+                log.exception("ui: %s failed", path)
+                code, ctype, body = 500, "text/plain; charset=utf-8", b"internal error\n"
+            return self._send(code, ctype, body, extra=UI_HEADERS)
+
+        def do_POST(self):  # noqa: N802
+            path = self.path.partition("?")[0]
+            if ui is None or path != "/ui/do":
+                return self._send(404, "text/plain", b"not found\n")
+            if self.headers.get("Authorization"):
+                return self._send(403, "text/plain", b"changes need a signed-in person: tokens can only read\n")
+            info = oidc.session_info(parse_cookies(self.headers.get("Cookie"))) if oidc else None
+            if info is None:
+                return self._send(403, "text/plain", b"sign in to make changes\n")
+            if not origin_ok(self.headers, self.headers.get("Host")):
+                if audit:
+                    audit.write("ui.refused", identity=info["id"], reason="cross-origin POST",
+                                origin=self.headers.get("Origin"), client=self.client_address[0])  # fmt: skip
+                return self._send(403, "text/plain", b"cross-origin request refused\n")
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                length = -1
+            if not 0 <= length <= 65536:
+                return self._send(413, "text/plain", b"form too large\n")
+            form = {k: v[0] for k, v in parse_qs(self.rfile.read(length).decode("utf-8", "replace")).items()}
+            if not csrf_ok(info["csrf"], form.get("csrf")):
+                if audit:
+                    audit.write("ui.refused", identity=info["id"], reason="missing or wrong CSRF token",
+                                client=self.client_address[0])  # fmt: skip
+                return self._send(403, "text/plain", b"the form expired or did not come from this site: reload it\n")
+            actor, _ = self._actor(f"oidc:{info['id']}")
+            code, where = ui.post(form, actor)
+            if code == 303:
+                return self._redirect(where, status=303)
+            if audit:
+                reason = parse_qs(urlparse(where).query).get("error", [""])[0]
+                audit.write("ui.refused", identity=actor.identity, action=form.get("action"), status=code,
+                            reason=reason, client=self.client_address[0])  # fmt: skip
+            return self._redirect_with(code, where)
+
+        def _redirect_with(self, code: int, where: str):
+            """An error the person should read: the status code, and the page with the message."""
+            msg = parse_qs(urlparse(where).query).get("error", ["refused"])[0]
+            body = (f"<!doctype html><meta charset=utf-8><title>refused</title><p>{html.escape(msg)}</p>"
+                    f'<p><a href="{html.escape(where)}">Back</a></p>').encode()  # fmt: skip
+            return self._send(code, "text/html; charset=utf-8", body, extra=UI_HEADERS)
 
         def _authenticate(self, path: str) -> tuple[str | None, str]:
             if path in settings.public_paths:
@@ -390,8 +466,8 @@ def make_handler(state: State, settings: ServeSettings | None = None, audit: Aud
                     audit.write("serve.login_failed", path=path, client=client, reason=str(exc))
                 return self._send(403, "text/plain", f"sign-in failed: {exc}\n".encode())
 
-        def _redirect(self, location: str, cookies: list[str] | None = None):
-            self.send_response(302)
+        def _redirect(self, location: str, cookies: list[str] | None = None, status: int = 302):
+            self.send_response(status)
             self.send_header("Location", location)
             for c in cookies or []:
                 self.send_header("Set-Cookie", c)
@@ -425,6 +501,7 @@ def _tls(server, cert: str | None, key: str | None) -> str:
 def serve(config: Config, policy: Policy, settings: ServeSettings, interval_seconds: float,
           per_asset_metrics: bool = True, policy_path: str | None = None, signing_key=None,
           agent_server=None) -> None:  # fmt: skip
+    ui = records = store = None
     """Rescan and serve. With `agent_server` (ServerSettings), also take results pushed by agents on a port of
     its own, and build the inventory from them and from this server's own sources (keycensus.agent_server)."""
     audit = AuditLog.from_config(config.audit)
@@ -455,13 +532,27 @@ def serve(config: Config, policy: Policy, settings: ServeSettings, interval_seco
         threading.Thread(target=push.serve_forever, daemon=True).start()
         log.info("keycensus server %s taking agent results on %s://%s:%d%s", agent_server.name, push_scheme,
                  agent_server.listen, agent_server.port, "/v1/results")  # fmt: skip
+    if config.ui:
+        from .records import Records, UiSettings  # noqa: PLC0415
+        from .ui import Ui  # noqa: PLC0415
+
+        ui_settings = UiSettings.from_config(config.ui, config.base_dir)
+        records = Records(ui_settings, audit)
+        if wake is not None:
+            records.on_change = wake.set  # the server rebuilds the exports within rebuild_after
+        if settings.oidc is not None:
+            named = {m.split(":", 1)[1] for ms in ui_settings.roles.values() for m in ms if m.startswith("group:")}
+            settings.oidc.session_groups = named | settings.oidc.allowed_groups
+        else:
+            log.warning("ui: no serve.auth.oidc, so nobody can sign in to make changes; the pages are read only")
+        ui = Ui(ui_settings, records, state, config.tickets, store)
     threading.Thread(
         target=_rescan_loop,
         args=(config, policy, collector, state, interval_seconds, audit, signing_key,
-              policy_sha256(policy_path or config.policy), make_inventory, wake, rebuild_after),
+              policy_sha256(policy_path or config.policy), make_inventory, wake, rebuild_after, records),
         daemon=True,
     ).start()  # fmt: skip
-    server = ThreadingHTTPServer((settings.listen, settings.port), make_handler(state, settings, audit))
+    server = ThreadingHTTPServer((settings.listen, settings.port), make_handler(state, settings, audit, ui))
     scheme = _tls(server, settings.tls_cert, settings.tls_key)
     parts = []
     if settings.tokens:

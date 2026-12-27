@@ -76,6 +76,7 @@ class Config:
     proposals: dict[str, Any] | None = None  # fixes written down for a person; see keycensus.proposals
     agent: dict[str, Any] | None = None  # scan one zone and push to a server; see keycensus.agent
     server: dict[str, Any] | None = None  # take agents' results; see keycensus.agent_server
+    ui: dict[str, Any] | None = None  # the web UI and people's records; see keycensus.records, docs/WEB-UI.md
 
 
 def load(path: str | Path) -> Config:
@@ -117,7 +118,7 @@ def load(path: str | Path) -> Config:
                     "for a person to make (the proposals: block, docs/PROPOSALS.md)", path)  # fmt: skip
     if raw.get("agent") is not None and raw.get("server") is not None:
         raise ConfigError(f"{path}: a config is an agent's or a server's, not both")
-    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "proposals", "agent", "server"):
+    for block in ("serve", "audit", "signing", "secrets", "cmdb", "tickets", "proposals", "agent", "server", "ui"):
         if raw.get(block) is not None and not isinstance(raw.get(block), dict):
             raise ConfigError(f"{path}: '{block}' must be a mapping")
     usage = raw.get("usage") or {}
@@ -166,6 +167,7 @@ def load(path: str | Path) -> Config:
         proposals=raw.get("proposals"),
         agent=raw.get("agent"),
         server=raw.get("server"),
+        ui=raw.get("ui"),
         config_sha256=hashlib.sha256(data).hexdigest(),
         cbom_version=cbom_version,
         usage_logs=usage_logs,

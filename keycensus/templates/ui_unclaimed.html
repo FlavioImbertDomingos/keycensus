@@ -1,0 +1,6 @@
+{% extends "ui_base.html" %}{% block body %}<h1>Assets with no owner</h1>
+<p class="muted">No owner from this UI, an application or CODEOWNERS. {{ total }} asset(s){% if total > rows|length %},
+first {{ rows|length }} shown{% endif %}.</p>
+<table><tr><th>Asset</th><th>Kind</th><th>Source</th><th>Worst finding</th><th>Who to ask</th></tr>
+{% for r in rows %}<tr><td><a href="/ui/asset?{{ r.link }}">{{ r.name }}</a></td><td>{{ r.kind }}</td><td>{{ r.source }}</td>
+<td class="sev-{{ r.worst }}">{{ r.worst or '—' }}</td><td class="small">{{ r.ask|join(', ') or '—' }}</td></tr>{% endfor %}</table>{% endblock %}

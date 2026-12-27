@@ -55,6 +55,9 @@ def _owners(d: dict, a: dict) -> list[dict[str, str]]:
             seen.add(who)
             out.append({"owner": who, "from": how})
 
+    extra = a.get("extra") or {}
+    if extra.get("owner_from") == "keycensus UI":  # a person recorded it: it comes first
+        add(extra.get("owner"), "keycensus UI")
     apps = {x.get("name"): x for x in d.get("applications") or []}
     for name in a.get("applications") or []:
         app = apps.get(name) or {}

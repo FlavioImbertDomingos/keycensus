@@ -1,0 +1,20 @@
+{% extends "ui_base.html" %}{% block body %}<h1>Risk exceptions</h1>
+{% for group, items in groups %}<h2>{{ group }} ({{ items|length }})</h2>
+<table><tr><th>Id</th><th>Finding</th><th>Severity</th><th>Reason and controls</th><th>Requested</th><th>Approvals</th><th>Expires</th><th></th></tr>
+{% for ex in items %}<tr><td>{{ ex.id }}</td><td><code>{{ ex.rule_id }}</code><div class="small"><a href="/ui/asset?{{ ex.link }}">{{ ex.asset_name }}</a></div></td>
+<td class="sev-{{ ex.severity }}">{{ ex.severity }}</td><td>{{ ex.reason }}<div class="small muted">Controls: {{ ex.compensating_controls }}</div>
+{% if ex.rejected %}<div class="small">Rejected by {{ ex.rejected.by }}: {{ ex.rejected.reason }}</div>{% endif %}
+{% if ex.revoked %}<div class="small">Revoked by {{ ex.revoked.by }}: {{ ex.revoked.reason }}</div>{% endif %}</td>
+<td>{{ ex.requested_by }}<div class="small muted">{{ ex.requested_at[:10] }}</div></td>
+<td>{{ ex.approvals|length }} of {{ ex.approvals_needed }}{% for a in ex.approvals %}<div class="small">{{ a.by }}</div>{% endfor %}</td>
+<td>{{ ex.expires[:10] }}</td><td>
+{% if ex.status == 'requested' and can_approve and actor.identity != ex.requested_by and actor.identity not in ex.approvers %}
+<form method="post" action="/ui/do" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="{{ ex.id }}"><button>Approve</button></form>
+<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="reject"><input type="hidden" name="id" value="{{ ex.id }}">
+<input type="text" name="reason" placeholder="reason" required><button>Reject</button></form>{% endif %}
+{% if ex.status in ['requested', 'approved'] and can_revoke %}<form method="post" action="/ui/do" class="box">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke">
+<input type="hidden" name="id" value="{{ ex.id }}"><input type="text" name="reason" placeholder="reason" required><button>Revoke</button></form>{% endif %}
+</td></tr>{% endfor %}</table>{% endfor %}{% endblock %}

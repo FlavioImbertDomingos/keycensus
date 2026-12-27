@@ -144,6 +144,8 @@ with a default filename. The serve loop picks up new formats automatically if yo
 | `keycensus/timestamp.py` | RFC 3161 timestamp requests and verification (TSTInfo, CMS signature, TSA chain) |
 | `keycensus/oidc.py` | OpenID Connect for `serve`: discovery, JWKS, JWT checks, code + PKCE login, signed sessions |
 | `keycensus/serve.py` | long-running mode: token auth, TLS, audit, signed manifests per rescan |
+| `keycensus/records.py` | people's decisions: owners, due dates, retirements, risk exceptions, annual reviews; every permission check, and the state rebuilt from events ([WEB-UI.md](WEB-UI.md)) |
+| `keycensus/ui.py` | the web UI's pages and forms under `/ui/`, served by `serve` ([WEB-UI.md](WEB-UI.md)) |
 | `keycensus/agent.py` | `keycensus agent`: runs one zone's sources, signs the result, spools it and pushes it out to the server ([AGENT-SERVER.md](AGENT-SERVER.md)) |
 | `keycensus/agent_server.py` | the server's side: agent registration, the checks on each pushed result, the SQLite store, and the push endpoint; `serve` merges the results ([AGENT-SERVER.md](AGENT-SERVER.md)) |
 | `keycensus/cli.py` | click CLI |

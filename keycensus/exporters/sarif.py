@@ -156,6 +156,18 @@ def render(inv: Inventory, cwd: str | Path | None = None) -> str:
             props["controls"] = f.controls
         if f.policy:
             props["policy"] = f.policy
+        if f.status:
+            props["status"] = f.status
+        if f.due:
+            props["due"] = f.due
+        extra_result: dict[str, Any] = {}
+        if f.status == "accepted" and f.exception:  # accepted, not fixed: code scanning shows it as dismissed
+            ex = f.exception
+            extra_result["suppressions"] = [{
+                "kind": "external", "status": "accepted",
+                "justification": f"{ex['id']}: {ex['reason']} (approved by {', '.join(ex['approved_by'])}; "
+                                 f"expires {ex['expires'][:10]})",
+            }]  # fmt: skip
         results.append({
             "ruleId": f.rule_id,
             "ruleIndex": index[f.rule_id],
@@ -168,6 +180,7 @@ def render(inv: Inventory, cwd: str | Path | None = None) -> str:
             "locations": locs,
             "partialFingerprints": {"keycensusFinding/v1": fp},
             "properties": props,
+            **extra_result,
         })  # fmt: skip
     log = {
         "$schema": SCHEMA,
