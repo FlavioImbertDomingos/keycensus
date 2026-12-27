@@ -1,0 +1,18 @@
+KeyCensus training 28: What's new in 0.44.0
+
+KeyCensus 0.44.0 adds a web UI with roles: owners, due dates, retirements through a ticket, risk exceptions that expire and need two approvers for critical and high findings, and the annual PCI DSS 12.3.3 review, with every decision in the audit log and in SARIF, CSV and JSON outputs.
+
+Recorded with KeyCensus 0.44.0.
+
+Chapters
+0:00 Welcome
+0:18 The changes
+0:30 The UI
+0:48 Approvals
+1:00 Outputs
+1:22 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Web UI: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/WEB-UI.md
