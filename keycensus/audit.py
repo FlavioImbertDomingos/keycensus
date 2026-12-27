@@ -29,6 +29,7 @@ the two files can be checked as one chain.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import json
@@ -41,6 +42,15 @@ from typing import Any
 from urllib.parse import urlparse
 
 from . import secrets
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None  # type: ignore[assignment]
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None  # type: ignore[assignment]
 
 log = logging.getLogger(__name__)
 
@@ -57,6 +67,27 @@ def _digest(entry: dict[str, Any], key: bytes | None) -> str:
     if key:
         return hmac.new(key, data, hashlib.sha256).hexdigest()
     return hashlib.sha256(data).hexdigest()
+
+
+@contextlib.contextmanager
+def _file_lock(path: Path):
+    """An exclusive lock other processes respect: the server and the CLI commands next to it append to one log."""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o640)
+    try:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        elif msvcrt is not None:  # pragma: no cover - Windows
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        yield
+    finally:
+        try:
+            if fcntl is not None:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            elif msvcrt is not None:  # pragma: no cover - Windows
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        finally:
+            os.close(fd)
 
 
 class AuditLog:
@@ -95,8 +126,14 @@ class AuditLog:
         key = secrets.resolve(block, "hmac_key", owner="audit", allow_inline=False)
         return cls(block["path"], key.encode() if key else None)
 
+    RESERVED = frozenset({"seq", "ts", "event", "prev", "hash"})
+
     def write(self, event: str, **fields: Any) -> dict[str, Any]:
-        with self._lock:
+        clash = self.RESERVED & fields.keys()
+        if clash:  # these belong to the chain: a field by the same name would overwrite one and break it
+            raise ValueError(f"audit field(s) {', '.join(sorted(clash))} are reserved for the log itself")
+        with self._lock, _file_lock(self.path.with_name(self.path.name + ".lock")):
+            self._catch_up()
             entry = {"seq": self.seq + 1, "ts": datetime.now(UTC).isoformat(timespec="milliseconds"), "event": event,
                      **fields, "prev": self.prev}  # fmt: skip
             entry["hash"] = _digest(entry, self.key)
@@ -116,6 +153,17 @@ class AuditLog:
             )
             tmp.replace(self.head)
             return entry
+
+    def _catch_up(self) -> None:
+        """Take the chain's position from the head file: another process may have written since we last did."""
+        try:
+            h = json.loads(self.head.read_text(encoding="utf-8"))
+            seq = int(h["seq"])
+        except (OSError, ValueError, KeyError):
+            return
+        if seq > self.seq:
+            self.prev, self.seq = str(h["hash"]), seq
+            self.last_hashes = h.get("last_hashes") or self.last_hashes
 
     # ---------------------------------------------------------------- scan events
     def scan_started(self, config, policy_sha256: str | None, policy_ref: str | None = None) -> None:

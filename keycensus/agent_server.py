@@ -69,6 +69,7 @@ class ServerSettings:
     max_result_bytes: int = 64 * 1024 * 1024
     clock_skew: float = 15 * 60.0
     rebuild_after: float = 60.0  # at most one rebuild a minute, however many agents push
+    retention: float | None = 90 * 86400.0  # keep older results this long; None keeps them all
 
     @classmethod
     def from_config(cls, block: dict[str, Any] | None, base_dir: str | None = None) -> ServerSettings:
@@ -92,7 +93,9 @@ class ServerSettings:
                    stale_after=_seconds(str(b.get("stale_after", "3h"))),
                    max_result_bytes=int(float(b.get("max_result_mb", 64)) * 1024 * 1024),
                    clock_skew=_seconds(str(b.get("clock_skew", "15m"))),
-                   rebuild_after=_seconds(str(b.get("rebuild_after", "60s"))))  # fmt: skip
+                   rebuild_after=_seconds(str(b.get("rebuild_after", "60s"))),
+                   retention=None if str(b.get("retention", "90d")).lower() in ("forever", "none")
+                   else _seconds(str(b.get("retention", "90d"))))  # fmt: skip
 
 
 def load_public_keys(pem: bytes, what: str) -> SigningKeys:
@@ -107,8 +110,10 @@ def load_public_keys(pem: bytes, what: str) -> SigningKeys:
 
 
 class Store:
-    """One SQLite file: agents, which sources each may report, and each source's latest result."""
+    """One SQLite file: agents, which sources each may report, each source's latest result, and every accepted
+    result's signed bundle for the retention period."""
 
+    VERSION = 1
     SCHEMA = """
     CREATE TABLE IF NOT EXISTS agents (
       name TEXT PRIMARY KEY, zone TEXT, public_keys TEXT NOT NULL, fingerprints TEXT NOT NULL,
@@ -119,7 +124,23 @@ class Store:
       source TEXT PRIMARY KEY, agent TEXT NOT NULL, seq INTEGER NOT NULL, sent_at TEXT NOT NULL,
       result TEXT NOT NULL, bundle_sha256 TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS bundles (
-      agent TEXT PRIMARY KEY, seq INTEGER NOT NULL, sha256 TEXT NOT NULL, body BLOB NOT NULL, signatures TEXT NOT NULL);
+      agent TEXT NOT NULL, seq INTEGER NOT NULL, sent_at TEXT NOT NULL, sha256 TEXT NOT NULL, body BLOB NOT NULL,
+      signatures TEXT NOT NULL, public_keys TEXT NOT NULL, PRIMARY KEY (agent, seq));
+    CREATE TABLE IF NOT EXISTS history (
+      source TEXT NOT NULL, agent TEXT NOT NULL, seq INTEGER NOT NULL, sent_at TEXT NOT NULL,
+      PRIMARY KEY (source, seq));
+    CREATE INDEX IF NOT EXISTS history_time ON history(source, sent_at);
+    """
+    # 0.42.0 kept one bundle per agent, without its time or the key that signed it
+    _MIGRATE_0 = """
+    ALTER TABLE bundles RENAME TO bundles_0;
+    CREATE TABLE bundles (
+      agent TEXT NOT NULL, seq INTEGER NOT NULL, sent_at TEXT NOT NULL, sha256 TEXT NOT NULL, body BLOB NOT NULL,
+      signatures TEXT NOT NULL, public_keys TEXT NOT NULL, PRIMARY KEY (agent, seq));
+    INSERT INTO bundles SELECT b.agent, b.seq, COALESCE(a.last_report, ''), b.sha256, b.body, b.signatures,
+      a.public_keys FROM bundles_0 b JOIN agents a ON a.name = b.agent;
+    DROP TABLE bundles_0;
+    INSERT OR IGNORE INTO history SELECT source, agent, seq, sent_at FROM results;
     """
 
     def __init__(self, path: Path):
@@ -129,7 +150,18 @@ class Store:
         if new:
             path.chmod(0o600)
         self.lock = threading.Lock()
+        self.path = path
+        version = self.db.execute("PRAGMA user_version").fetchone()[0]
+        if version > self.VERSION:
+            raise ServerError(f"{path} was written by a newer keycensus (store version {version})")
+        old = not new and version == 0 and self._one("SELECT 1 FROM sqlite_master WHERE name='bundles'")
+        if old:
+            self.db.execute("CREATE TABLE IF NOT EXISTS history (source TEXT NOT NULL, agent TEXT NOT NULL, "
+                            "seq INTEGER NOT NULL, sent_at TEXT NOT NULL, PRIMARY KEY (source, seq))")  # fmt: skip
+            self.db.executescript("BEGIN;" + self._MIGRATE_0 + "COMMIT;")
+            log.info("upgraded %s from the 0.42.0 layout", path)
         self.db.executescript(self.SCHEMA)
+        self.db.execute(f"PRAGMA user_version={self.VERSION}")
         self.db.execute("PRAGMA journal_mode=WAL")
 
     def _one(self, sql, *args):
@@ -226,10 +258,116 @@ class Store:
                     "VALUES (?,?,?,?,?,?)",
                     (s["name"], agent, seq, sent_at, json.dumps(s), sha),
                 )
-            self.db.execute("INSERT OR REPLACE INTO bundles(agent, seq, sha256, body, signatures) VALUES (?,?,?,?,?)",
-                            (agent, seq, sha, zlib.compress(body), json.dumps(sigs)))  # fmt: skip
+                self.db.execute("INSERT OR REPLACE INTO history(source, agent, seq, sent_at) VALUES (?,?,?,?)",
+                                (s["name"], agent, seq, sent_at))  # fmt: skip
+            pub = self._one("SELECT public_keys FROM agents WHERE name=?", agent)[0]
+            self.db.execute("INSERT OR REPLACE INTO bundles(agent, seq, sent_at, sha256, body, signatures, "
+                            "public_keys) VALUES (?,?,?,?,?,?,?)",
+                            (agent, seq, sent_at, sha, zlib.compress(body), json.dumps(sigs), pub))  # fmt: skip
             self.db.execute("COMMIT")
         return True
+
+    # ---- retention, the past, and evidence ---------------------------------
+    def prune(self, keep_seconds: float | None, now: datetime | None = None) -> int:
+        """Drop results sent longer ago than the retention period. Each source's latest result always stays."""
+        if keep_seconds is None:
+            return 0
+        cutoff = iso((now or utcnow()) - timedelta(seconds=keep_seconds))
+        with self.lock:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.db.execute("DELETE FROM history WHERE sent_at < ? AND seq NOT IN "
+                            "(SELECT seq FROM results WHERE results.source = history.source)", (cutoff,))  # fmt: skip
+            cur = self.db.execute("DELETE FROM bundles WHERE sent_at < ? AND NOT EXISTS "
+                                  "(SELECT 1 FROM history h WHERE h.agent = bundles.agent AND h.seq = bundles.seq)",
+                                  (cutoff,))  # fmt: skip
+            self.db.execute("COMMIT")
+        return cur.rowcount
+
+    def _source_from_bundle(self, agent: str, seq: int, source: str) -> dict | None:
+        row = self._one("SELECT body FROM bundles WHERE agent=? AND seq=?", agent, seq)
+        if not row:
+            return None
+        doc = json.loads(zlib.decompress(row[0]))
+        return next((s for s in doc.get("sources", []) if s.get("name") == source), None)
+
+    def results_at(self, at: datetime, stale_after: float) -> list[SourceResult]:
+        """The inventory's sources as the server knew them at `at`: each source's newest result sent at or
+        before then, kept within the retention period. A source whose result at that time was older than
+        stale_after is marked not observed, as it would have been then."""
+        cutoff = iso(at)
+        zones = {r[0]: r[1] for r in self.db.execute("SELECT name, zone FROM agents")}
+        rows = self.db.execute(
+            "SELECT h.source, h.agent, h.seq, h.sent_at FROM history h JOIN "
+            "(SELECT source, MAX(sent_at) AS t FROM history WHERE sent_at <= ? GROUP BY source) m "
+            "ON h.source = m.source AND h.sent_at = m.t ORDER BY h.source",
+            (cutoff,),
+        ).fetchall()
+        out = []
+        for source, agent, seq, sent_at in rows:
+            d = self._source_from_bundle(agent, seq, source)
+            if d is None:
+                continue
+            r = SourceResult.from_dict(d)
+            for a in r.assets:
+                a.extra = {**a.extra, "agent": agent, **({"zone": zones.get(agent)} if zones.get(agent) else {})}
+            sent = datetime.fromisoformat(sent_at.replace("Z", "+00:00"))
+            if (at - sent).total_seconds() > stale_after:
+                why = f"agent {agent} had not reported since {sent:%Y-%m-%d %H:%M} UTC"
+                r.error = why
+                for a in r.assets:
+                    a.observed = False
+                    a.extra = {**a.extra, "not_observed_because": why}
+                r.carried = len(r.assets)
+            out.append(r)
+        return out
+
+    def verify(self, registered: dict[str, set[str]] | None = None) -> dict[str, int]:
+        """Check every stored bundle against the signatures it arrived with and the agent key that was registered
+        when it was accepted. With `registered` ({agent: fingerprints}, from the audit log), each bundle's key must
+        also be one the audit log shows registered for that agent, so a database edit that swaps a result and
+        its stored key together is caught. Counts of bundles that verify, and of those that do not."""
+        counts = {"verified": 0, "failed": 0}
+        for agent, seq, sha, body, sigs, pub in self.db.execute(
+            "SELECT agent, seq, sha256, body, signatures, public_keys FROM bundles ORDER BY agent, seq"
+        ).fetchall():
+            ok = False
+            try:
+                raw = zlib.decompress(body)
+                keys = load_public_keys(pub.encode(), agent)
+                signed = json.loads(sigs)
+                msg = signing_input(raw)
+                ok = hashlib.sha256(raw).hexdigest() == sha and all(
+                    key.verify(base64.b64decode(signed[HEADERS[alg]]), msg) is None for alg, key in keys.keys.items()
+                )
+                if ok and registered is not None:
+                    known = registered.get(agent, set())
+                    ok = all(fp in known for fp in keys.fingerprints().values())
+                    if not ok:
+                        log.error("bundle %d from agent %s: its key is not one the audit log registered", seq, agent)
+            except (InvalidSignature, KeyError, ValueError, zlib.error, ServerError):
+                ok = False
+            counts["verified" if ok else "failed"] += 1
+            if not ok:
+                log.error("bundle %d from agent %s does not verify", seq, agent)
+        return counts
+
+    def backup(self, dest: Path) -> dict[str, int]:
+        """A consistent copy while the server runs (SQLite's online backup), checked once written."""
+        if dest.exists():
+            raise ServerError(f"{dest} exists; give a new file name")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        out = sqlite3.connect(dest)
+        try:
+            with self.lock:
+                self.db.backup(out)
+            dest.chmod(0o600)
+            return _check_copy(out, dest)
+        finally:
+            out.close()
+
+    def counts(self) -> dict[str, int]:
+        return {t: self._one(f"SELECT COUNT(*) FROM {t}")[0]  # noqa: S608 - fixed table names
+                for t in ("agents", "sources", "results", "history", "bundles")}  # fmt: skip
 
     def results(self, stale_after: float, now: datetime | None = None) -> list[SourceResult]:
         """Every registered source's latest result. A silent, revoked or never-reporting agent's sources are
@@ -377,7 +515,7 @@ def make_push_handler(store: Store, settings: ServerSettings, wake: threading.Ev
             if not store.accept(agent, doc["seq"], doc["sent_at"], doc["sources"], doc["_sha256"], doc["_body"], sigs):
                 return self._refused(agent, Refused(409, "a newer result from this agent was accepted"), sha)
             if audit:
-                audit.write("result.accepted", agent=agent, seq=doc["seq"], sent_at=doc["sent_at"],
+                audit.write("result.accepted", agent=agent, result_seq=doc["seq"], sent_at=doc["sent_at"],
                             sources=[s["name"] for s in doc["sources"]],
                             assets=sum(len(s.get("assets") or []) for s in doc["sources"]),
                             sha256=doc["_sha256"], client=self.client_address[0])  # fmt: skip
@@ -393,3 +531,48 @@ def make_push_handler(store: Store, settings: ServerSettings, wake: threading.Ev
             self._answer(exc.status, exc.reason)
 
     return Handler
+
+
+def _check_copy(db: sqlite3.Connection, path: Path) -> dict[str, int]:
+    ok = db.execute("PRAGMA integrity_check").fetchone()[0]
+    if ok != "ok":
+        raise ServerError(f"{path}: integrity check failed: {ok}")
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version != Store.VERSION:
+        raise ServerError(f"{path}: store version {version}, expected {Store.VERSION}")
+    return {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]  # noqa: S608 - fixed table names
+            for t in ("agents", "sources", "results", "history", "bundles")}  # fmt: skip
+
+
+def restore(backup: Path, state: Path, force: bool = False) -> dict[str, int]:
+    """Put a backup in place of the server's state file. The server must be stopped."""
+    src = sqlite3.connect(f"file:{backup}?mode=ro", uri=True)
+    try:
+        counts = _check_copy(src, backup)
+        if state.exists() and not force:
+            raise ServerError(f"{state} exists; stop the server and pass --force to replace it")
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(state) + suffix).unlink(missing_ok=True)
+        state.parent.mkdir(parents=True, exist_ok=True)
+        out = sqlite3.connect(state)
+        try:
+            src.backup(out)
+        finally:
+            out.close()
+        state.chmod(0o600)
+        return counts
+    finally:
+        src.close()
+
+
+def registered_keys(audit_path: Path) -> dict[str, set[str]]:
+    """{agent: every key fingerprint the audit log shows registered for it (agent.added, agent.rekeyed)}."""
+    out: dict[str, set[str]] = {}
+    for line in audit_path.read_text(encoding="utf-8").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("event") in ("agent.added", "agent.rekeyed") and isinstance(e.get("keys"), dict):
+            out.setdefault(str(e.get("agent")), set()).update(str(v) for v in e["keys"].values())
+    return out

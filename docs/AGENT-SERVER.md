@@ -1,6 +1,7 @@
 # Agents and a central server
 
-From 0.42.0. Every rule in this document is checked by `tests/test_agent_server.py` and, across network
+From 0.42.0; retention, backup and restore, verification and the measured scale limit from 0.43.0. Every rule
+in this document is checked by `tests/test_agent_server.py` and, across network
 namespaces, by `tests/integration/agent_server_check.py` in CI.
 
 An organization rarely has one place that can reach everything. The PCI segment, the plant network, each
@@ -87,6 +88,7 @@ server:
   stale_after: 3h                     # an agent silent this long is shown as not reporting
   max_result_mb: 64
   clock_skew: 15m                     # how far ahead of the server's clock a result may be dated
+  retention: 90d                      # keep every accepted result this long; "forever" keeps them all
   rebuild_after: 60s                  # at most one rebuild this often, however many agents push
 serve:                                # the read side, unchanged: tokens, public paths, TLS
   auth: {tokens: [{name: grafana, token_env: KC_TOKEN_GRAFANA}]}
@@ -194,24 +196,79 @@ Each asset records the agent that saw it (`extra.agent`), so the report can be f
 
 ## Storage
 
-One SQLite file, behind a small interface so that Postgres can replace it if the scale test (0.42.0) needs
-it:
+One SQLite file, behind a small interface so that Postgres can replace it if a larger estate needs it:
 
 | Table | Holds |
 |---|---|
 | `agents` | name, zone, key fingerprints, status, last `seq`, last report, registered by and when |
 | `sources` | source name, owning agent |
-| `results` | the latest accepted result per source, and the signed bundle it came in |
+| `results` | the latest accepted result per source, which the inventory is built from |
+| `bundles` | every accepted result as it arrived: the compressed body, its signatures and the agent's key at the time |
+| `history` | which source each bundle covered, and when it was sent |
 
-Keeping the signed bundle means each source's data can be checked later against the agent's key, so it is
-evidence of where the data came from. Older bundles are kept for `retention` (0.43.0); in 0.42.0, only the
-latest.
+A 0.42.0 state file is upgraded in place the first time 0.43.0 opens it.
+
+### Retention, and the inventory at a past date
+
+Every accepted result is kept for `retention` (90 days by default), then dropped at the next rebuild. Each
+source's latest result always stays, however old. To see what the estate looked like on a given date:
+
+```bash
+keycensus server inventory -c server.yml --at 2027-01-31T00:00Z -o jan31
+```
+
+writes the inventory, report, CBOM and CSV built from each source's newest result sent at or before that time,
+graded with today's policy. A source whose result was older than `stale_after` at that time is shown as not
+observed, as it would have been then.
+
+### Verifying what is stored
+
+```bash
+keycensus server verify -c server.yml
+```
+
+checks every stored result against the signatures it arrived with and the agent key registered when it was
+accepted (so results from before a `rekey` still verify). With `audit:` configured, it first verifies the
+audit log's hash chain, then checks that each result's key is one the log shows registered for that agent
+(`agent.added`, `agent.rekeyed`). Someone with write access to the database who replaces a result and the key
+stored beside it is caught by that second check. Exit 1 if any result does not verify.
+
+### Backup and restore
+
+```bash
+keycensus server backup /backups/keycensus-2027-01-31.db -c server.yml     # while the server runs
+keycensus server restore /backups/keycensus-2027-01-31.db -c server.yml --force   # with the server stopped
+```
+
+`backup` uses SQLite's online backup, so the copy is consistent while agents push; it checks the copy's
+integrity and store version, and writes `server.backup` in the audit log. `restore` checks the same before it
+replaces the state file, and refuses without `--force` if one exists. After a restore, results the server
+accepted between the backup and the restore are gone; each agent's next result is accepted, because agents
+number their results by time. A result captured in that window could be accepted again, dated by its own
+signed time.
+
+## Scale
+
+Measured by `tests/integration/agent_server_scale.py`, which pushes signed results through the server's
+checks and store and then times a full rebuild. CI runs it on every change (the `scale` job) and fails if the
+rebuild takes over 2 minutes or memory goes over 3 GB.
+
+| Agents | Assets | Accept, slowest result | Rebuild | Peak memory | State file | HTML report | CBOM |
+|---|---|---|---|---|---|---|---|
+| 5 | 5,000 | 0.03 s | 1.2 s | 163 MB | 9 MB | 10 MB | 11 MB |
+| 50 | 100,000 | 0.07 s | 34 s | 2.1 GB | 115 MB | 199 MB | 215 MB |
+
+Measured on 2 CPU cores and 8 GB of memory, Python 3.13, with a synthetic estate of certificates and RSA and EC
+keys (about 1.7 findings per asset). Of the 34 seconds, 28 go to the HTML report and the CBOM. At 100,000
+assets the HTML report is too large for a browser: use the CBOM, `inventory.json`, the metrics in Grafana, or
+`keycensus server inventory` filtered by zone. Size the server at about 2 GB of memory per 100,000 assets.
 
 ## Audit events
 
-`agent.added`, `agent.rekeyed`, `agent.revoked`, `agent.source_removed`, `result.accepted` (agent, `seq`,
-sources, asset count, SHA-256) and `result.refused` (agent, reason, SHA-256), next to the events `serve`
-already writes.
+`agent.added`, `agent.rekeyed`, `agent.revoked`, `agent.source_removed`, `result.accepted` (agent,
+`result_seq`, sources, asset count, SHA-256), `result.refused` (agent, reason, SHA-256), `server.backup` and
+`server.restored`, next to the events `serve` already writes. The server and the CLI commands beside it append
+to the same log; a file lock keeps them on one hash chain.
 
 ## Tests in CI
 
@@ -229,11 +286,13 @@ The `agents` job runs a server and two agents in separate network namespaces, ea
    no finding closed in between.
 7. The server restarts: agents, last `seq` and results survive.
 8. A result over `max_result_mb`, and one that decompresses past the limit, are refused before parsing.
+9. A backup taken while the server runs, `server verify` with the audit log, and a restore onto the stopped
+   server, which then takes the agent's next result.
+10. The server's audit log verifies at the end, with every agent, result, revocation and backup event in it.
 
-## Not in 0.42.0
+## Not yet
 
-- The web UI with roles (0.44.0 and later).
-- Retention, backup and restore, and a measured scale limit (0.43.0).
+- The web UI with roles.
 - Postgres, and more than one server instance.
 - Mutual TLS. The signature authenticates the agent; mutual TLS would add a second PKI to run.
 - Pushing config to agents. By rule 2, this stays out.

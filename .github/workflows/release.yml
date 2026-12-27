@@ -124,6 +124,8 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true  # a re-run after a later job failed must not fail here on files already published
 
   github-release:
     name: GitHub release

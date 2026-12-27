@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Server operations (docs/AGENT-SERVER.md). The server keeps every accepted result, with its signatures and the
+  agent's key at the time, for `retention` (90 days by default). `keycensus server inventory --at TIME` writes
+  the inventory, report and CBOM as of a past date. `keycensus server verify` checks every stored result, and,
+  with the audit log, that the key that signed it was one the log registered. `keycensus server backup` (while
+  running) and `keycensus server restore`. A 0.42.0 state file is upgraded in place.
+- Measured scale: 50 agents and 100,000 assets rebuild in 34 seconds with 2.1 GB of memory on 2 cores. The new
+  `scale` CI job repeats the measurement and fails over 2 minutes or 3 GB. At that size the HTML report is too
+  large for a browser; use the CBOM, `inventory.json` or the metrics.
+- Fixed: the server's audit log broke its own hash chain. `result.accepted` wrote the agent's sequence number
+  into the log's `seq` field (now `result_seq`), and the server and the CLI commands beside it (`agents add`,
+  `revoke`) each kept their own idea of the chain's end. Writes now take a file lock and read the chain's end
+  from the log's head file, and the log refuses fields named like its own. A 0.42.0 server's audit log fails
+  `keycensus audit verify` from its first accepted result on: keep it as it is, and start a new file.
+- The release workflow skips files PyPI already has, so re-running a release after a later job failed does not
+  fail at PyPI.
+
 ## 0.42.0 — 2026-12-26
 
 Agents in each network zone, and a central server that merges their signed results.

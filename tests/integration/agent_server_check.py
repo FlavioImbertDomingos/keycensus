@@ -213,7 +213,7 @@ def run(d: Path) -> None:
     )
     ok({a["extra"]["agent"] for a in by_src["pci-hsm"]} == {A}, "each asset records the agent that saw it")
     ok(any(a["kind"] == "library" and a["extra"].get("hsm") for a in by_src["pci-hsm"]), "the HSM token came through")
-    seqs = [e["seq"] for e in audit(d, "result.accepted") if e["agent"] == A]
+    seqs = [e["result_seq"] for e in audit(d, "result.accepted") if e["agent"] == A]
     ok(seqs == sorted(seqs) and len(seqs) == 2, "agent A's results were accepted in order")
 
     # 2: the server cannot connect into a zone, and the results still arrived
@@ -263,7 +263,7 @@ def run(d: Path) -> None:
         "sent 4" in kc("agent", "-c", str(a_cfg), "--once", ns=A, env=hsm_env).stdout,
         "the queue arrives with the new result",
     )
-    seqs = [e["seq"] for e in audit(d, "result.accepted")[before_n:]]
+    seqs = [e["result_seq"] for e in audit(d, "result.accepted")[before_n:]]
     ok(seqs == sorted(seqs) and len(seqs) == 4, "in order")
     time.sleep(3)
     open_after = {(f["rule_id"], f["asset_id"]) for f in inventory(set())["findings"] if f["source"] != "plant-certs"}
@@ -279,6 +279,27 @@ def run(d: Path) -> None:
     inv = inventory({"pci-tls", "pci-hsm", "plant-certs"})
     ok({"pci-tls", "pci-hsm", "plant-certs"} <= {a["source"] for a in inv["assets"]}, "results survive a restart")
 
+    # 0.43.0: backup while running, verify every stored result, restore onto a stopped server
+    kc("server", "backup", f"{d}/backup.db", "-c", f"{d}/server.yml", ns=SRV)
+    res = kc("server", "verify", "-c", f"{d}/server.yml", ns=SRV)
+    ok(
+        " 0 do not" in res.stdout and "chain intact" in res.stdout,
+        f"every stored result verifies ({res.stdout.strip()})",
+    )
+    kc("agent", "-c", str(a_cfg), "--once", ns=A, env=hsm_env)  # one more result after the backup
+    server = [p for p in procs if p.args[-1] == "-v"][-1]
+    server.terminate()
+    server.wait(10)
+    kc("server", "restore", f"{d}/backup.db", "-c", f"{d}/server.yml", "--force", ns=SRV)
+    start_server(d)
+    ok("sent 1" in kc("agent", "-c", str(a_cfg), "--once", ns=A, env=hsm_env).stdout,
+       "a server restored from backup takes the agent's next result")  # fmt: skip
+    inv = inventory({"pci-tls", "pci-hsm", "plant-certs"})
+    ok(
+        {"pci-tls", "pci-hsm", "plant-certs"} <= {a["source"] for a in inv["assets"]},
+        "the restored server has every source",
+    )
+
     # 8: size limits (max_result_mb: 1)
     big = post_in_zone(d, A, b"x" * (2 * 1024 * 1024), captured[1])
     ok(big == 413, f"a result over max_result_mb is refused ({big})")
@@ -286,6 +307,8 @@ def run(d: Path) -> None:
     ok(post_in_zone(d, A, bomb, captured[1]) == 413, "a result that decompresses past the limit is refused")
     refused = {e["reason"] for e in audit(d, "result.refused")}
     ok(len(refused) >= 5, f"every refusal is in the audit log ({len(refused)} reasons)")
+    res = kc("audit", "verify", f"{d}/audit.jsonl", ns=SRV, check=False)
+    ok(res.returncode == 0 and "chain intact" in res.stdout, f"the server's audit log verifies ({res.stdout.strip()})")
     print("\nall agent and server checks passed")
 
 

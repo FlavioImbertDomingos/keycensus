@@ -1735,6 +1735,16 @@ keycensus agent -c agent.yml
 
 The server takes a result only when it is signed by that agent's registered keys (Ed25519 and ML-DSA-65), for the server's own name, with a sequence number higher than the last, and only for the sources registered to that agent. An agent that stops reporting, or that you revoke with `keycensus server agents revoke`, never makes a key disappear: its assets stay, marked not observed, and their findings stay open. While the server is unreachable, results wait in the agent's spool and arrive in order later. `docs/AGENT-SERVER.md` has every rule and the CI test that checks it.
 
+The server keeps every result for 90 days (`retention`), with its signatures. Three commands go with that:
+
+```console
+keycensus server inventory -c server.yml --at 2027-01-31T00:00Z -o jan31
+keycensus server verify -c server.yml
+keycensus server backup /backups/keycensus.db -c server.yml
+```
+
+The first rebuilds the report as the estate was on that date, the second checks every stored result against the agent key that signed it, and the third copies the server's state while it runs. `keycensus server restore` puts a backup back, with the server stopped.
+
 ##### Check yourself
 
 1. Which endpoints answer without a token by default?
