@@ -1,0 +1,24 @@
+KeyCensus training 27: The web UI, deciding together
+
+The KeyCensus web UI: record who owns each key, when each finding is due, and which risks are accepted until when, with roles from your identity provider, two approvers for critical and high exceptions, expiry, the annual PCI DSS 12.3.3 review, and every change in the audit log.
+
+Recorded with KeyCensus 0.43.0.
+
+Chapters
+0:00 Welcome
+0:21 The rules
+0:41 Roles
+1:07 The overview
+1:23 Findings
+1:37 Owners
+1:51 Requesting an exception
+2:11 Two approvers
+2:30 Accepted, not hidden
+2:50 The annual review
+3:08 Evidence
+3:26 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Web UI: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/WEB-UI.md
+Training guide: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/KeyCensus-training-guide.pdf
