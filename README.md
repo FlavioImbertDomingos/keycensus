@@ -66,8 +66,8 @@ full list in a format auditors and other tools can read.
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
-| Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`), a container, a Helm chart, or air-gapped |
-| Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). It writes only tickets in Jira or ServiceNow (behind `--apply`) and, when you turn actions on, two kinds of fix that a person has signed for |
+| Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`) with a web UI for owners, due dates and risk exceptions, agents in each network zone reporting to a central server, a container, a Helm chart, or air-gapped |
+| Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). It writes only its own records and, behind `--apply`, tickets in Jira or ServiceNow. A fix it proposes is a set of commands for a person to run |
 
 <img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
@@ -290,7 +290,7 @@ When a source fails or comes back partial, `keycensus doctor` names the missing 
 | PKI | Microsoft AD CS (CA certificates, templates, issued certificates), Certificate Transparency logs | CT integration-tested; AD CS implemented |
 | Load balancers | F5 BIG-IP (iControl REST), NetScaler (NITRO), with the virtual servers that serve each certificate | Implemented |
 | Platforms | Kubernetes secrets and cert-manager, with the pods and ingresses that use them | Integration-tested (kind) |
-| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys, OpenPGP keys and keyrings, WireGuard and OpenVPN tunnels and their keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants and wrapper functions and skipping strings and comments ([accuracy](docs/CODE-ANALYSIS.md)) | Integration-tested |
+| Files and code | PEM/DER, PKCS#12, JKS/JCEKS, SSH keys, OpenPGP keys and keyrings, WireGuard and OpenVPN tunnels and their keys; hard-coded keys and crypto calls in Python, Java, Go, JS/TS, C#, C, following constants, wrapper functions and local variables and skipping strings and comments; measured on 24 open-source repositories ([accuracy](docs/CODE-ANALYSIS.md#on-real-repositories)) | Integration-tested |
 | Hosts and images | macOS Keychain, Windows certificate stores (with each key's provider and export policy); OpenSSL, BoringSSL, GnuTLS, NSS, Go and other TLS library versions in programs and container images | Implemented (library versions checked against this host's real libraries) |
 | Network | TLS (including hybrid and ML-KEM key exchange), LDAP StartTLS and LDAPS, SSH (including hybrid post-quantum host keys); discovery across CIDR ranges | Integration-tested |
 | VPN gateways | IPsec / IKEv2: encryption, integrity and DH group a gateway accepts, and ML-KEM as an additional key exchange (RFC 9370), read before any login | Implemented (checked against strongSwan 6.0.4) |
@@ -392,6 +392,7 @@ keycensus is built to be safe to point at production key stores.
 | Evidence integrity | Signed manifests (Ed25519 and post-quantum ML-DSA-65), RFC 3161 timestamps, a hash-chained audit log. |
 | Isolated networks | `--offline` makes no outbound connection (proven with strace in CI); `--redact-paths` hides file paths. |
 | Writes | `keycensus tickets sync --apply` creates and closes tickets in Jira or ServiceNow, never edits one. keycensus never changes a scanned system: it holds read-only credentials only, and a fix it proposes (turn on KMS key rotation, renew a cert-manager certificate) is a set of commands for a person to run with their own credentials ([docs/PROPOSALS.md](docs/PROPOSALS.md)). |
+| The web UI | Roles come from OIDC groups in the config; nobody approves their own risk exception, and critical and high ones need two approvers. API tokens only read; every change needs a signed-in person, passes a CSRF and origin check, and is written to the audit log. It changes keycensus's own records only ([docs/WEB-UI.md](docs/WEB-UI.md)). |
 | Supply chain | Release binaries carry GitHub build provenance; CI pins actions by commit. |
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -568,6 +569,9 @@ holds no key material, and every tool call can be written to the audit log. Deta
 - Voltage SecureData has no public inventory API, so the `voltage` collector reads an export.
 - A source that failed or was only partly scanned is reported as such, and what it missed is carried
   forward as not observed, never as removed or resolved.
+- Code analysis finds half the crypto calls in 12 held-out open-source repositories, and nine in ten of those
+  in the APIs it covers, at 91% precision. JOSE libraries, key derivation and HMAC classes are mostly outside
+  what it reads ([docs/CODE-ANALYSIS.md](docs/CODE-ANALYSIS.md#on-real-repositories)).
 - keycensus never states a FIPS 140 level it cannot back with a CMVP certificate number.
 - Cryptoperiod defaults (365 days symmetric, 730 days asymmetric) are a starting point; set your own.
 
@@ -576,7 +580,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 | For | Read |
 |---|---|
 | Getting started | [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
-| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
+| Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [WEB-UI](docs/WEB-UI.md) · [AGENT-SERVER](docs/AGENT-SERVER.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [PROPOSALS](docs/PROPOSALS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |
 | Integrations | [TICKETS](docs/TICKETS.md) · [CBOM](docs/CBOM.md) · [DEPENDENCY-TRACK](docs/DEPENDENCY-TRACK.md) · [SARIF](docs/SARIF.md) · [MCP](docs/MCP.md) · [INTEGRATION-TESTS](docs/INTEGRATION-TESTS.md) |
@@ -586,9 +590,9 @@ holds no key material, and every tool call can be written to the audit log. Deta
 ## Roadmap, contributing and license
 
 [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next, in order, with the stage each item has reached
-and the test it must pass. Planned next: runs against real vendor HSMs,
-appliances and cloud tenants, then an agent and central server and a web UI with roles. What already shipped
-is in [CHANGELOG.md](CHANGELOG.md).
+and the test it must pass. Planned next: runs against real vendor HSMs, appliances, managed Kubernetes and
+cloud tenants; a second reader for the code-analysis labels; and runs on a real estate by someone other than the
+author, the stage the roadmap calls field-validated. What already shipped is in [CHANGELOG.md](CHANGELOG.md).
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to
 [Jitendra Bhargude](https://www.linkedin.com/in/jitendrabhargude/) for suggesting alerting on change.
