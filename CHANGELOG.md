@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.43.0 — 2026-12-26
+
+Server operations: retention, the inventory at a past date, verification, backup and restore, and a measured scale limit. Fixes the server's audit log chain.
+
 - Server operations (docs/AGENT-SERVER.md). The server keeps every accepted result, with its signatures and the
   agent's key at the time, for `retention` (90 days by default). `keycensus server inventory --at TIME` writes
   the inventory, report and CBOM as of a past date. `keycensus server verify` checks every stored result, and,
@@ -17,6 +21,7 @@
   `keycensus audit verify` from its first accepted result on: keep it as it is, and start a new file.
 - The release workflow skips files PyPI already has, so re-running a release after a later job failed does not
   fail at PyPI.
+- Training: episode 26, what's new in 0.43.0.
 
 ## 0.42.0 — 2026-12-26
 
