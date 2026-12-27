@@ -216,9 +216,18 @@ class Finding:
     # Whose fix it is: you, public-ca, os-vendor or product-vendor (analysis/fix_owner.py), and why.
     fix_owner: str = "you"
     fix_owner_why: str | None = None
+    # From the records people keep in the UI (keycensus.records): open, overdue or accepted; the due date; and
+    # the risk exception that accepts it. Left out of the output when no records are kept.
+    status: str | None = None
+    due: str | None = None
+    exception: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        for k in ("status", "due", "exception"):
+            if d[k] is None:
+                del d[k]
+        return d
 
 
 @dataclass

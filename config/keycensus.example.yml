@@ -285,6 +285,16 @@ sources:
 
 # ---- Tickets: one Jira issue or ServiceNow record per finding (docs/TICKETS.md). keycensus tickets sync
 #      is a dry run until --apply; tickets close only when a complete scan shows the fix.
+# ---- The web UI (docs/WEB-UI.md): pages under /ui/; changes need serve.auth.oidc sign-in.
+# ui:
+#   state: /var/lib/keycensus/records.db
+#   roles:
+#     viewer: [group:everyone]
+#     owner: [group:app-owners]
+#     crypto_team: [group:crypto-team]
+#     approver: [group:security-leads]
+#   exceptions: {max_days: 365, two_approvers_for: [critical, high]}
+
 # ---- Agents and a central server (docs/AGENT-SERVER.md). A config is an agent's or a server's, not both.
 # agent:                                   # keycensus agent -c agent.yml: scan this zone, push the signed result
 #   name: pci-east

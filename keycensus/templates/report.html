@@ -225,8 +225,9 @@
   <tbody>
   {% for f in mine %}
   <tr>
-    <td><span class="sev {{ f.severity }}">{{ f.severity }}</span>{% if not f.verified %}<div><span class="pill" title="The asset could not be observed this scan; the finding stays open">not re-verified</span></div>{% endif %}</td>
+    <td><span class="sev {{ f.severity }}">{{ f.severity }}</span>{% if not f.verified %}<div><span class="pill" title="The asset could not be observed this scan; the finding stays open">not re-verified</span></div>{% endif %}{% if f.status %}<div class="small">{{ f.status }}{% if f.due %}, due {{ f.due }}{% endif %}</div>{% endif %}</td>
     <td><strong>{{ f.title }}</strong><div class="small muted">{{ f.detail }}</div>
+        {% if f.exception %}<div class="small">Accepted by {{ f.exception.id }} until {{ f.exception.expires[:10] }} ({{ f.exception.approved_by|join(', ') }}): {{ f.exception.reason }}</div>{% endif %}
         <details><summary class="small">what to do</summary><div class="small">{{ f.remediation }}</div></details></td>
     <td>{{ f.asset_name }}<div class="small muted"><code>{{ f.asset_id }}</code></div></td>
     <td>{{ f.source }}</td>

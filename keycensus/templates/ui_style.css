@@ -1,0 +1,20 @@
+body{font:14px/1.45 system-ui,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
+header{background:#1d2433;color:#fff;padding:10px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:#cfd6e4;text-decoration:none}header a.on{color:#fff;font-weight:600}
+header .who{margin-left:auto;font-size:12px;color:#9aa6bd}
+main{padding:20px 24px;max-width:1300px}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:16px;margin:22px 0 8px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6eb;vertical-align:top}
+th{background:#eef0f4;font-weight:600}
+.cards{display:flex;gap:12px;flex-wrap:wrap}.card{background:#fff;border:1px solid #e3e6eb;padding:12px 16px;min-width:150px}
+.card b{display:block;font-size:22px}
+.sev-critical,.sev-high{color:#a3161a;font-weight:600}.sev-medium{color:#9a5b00}.muted{color:#6b7385}
+.st-overdue{color:#a3161a;font-weight:600}.st-accepted{color:#1f6f43}.st-requested{color:#9a5b00}
+form.inline{display:inline}form.box{background:#fff;border:1px solid #e3e6eb;padding:12px;margin:8px 0}
+input[type=text],input[type=date],textarea,select{font:inherit;padding:4px 6px;border:1px solid #c5cad3}
+textarea{width:100%;max-width:640px;height:60px}button{font:inherit;padding:4px 10px;cursor:pointer}
+.msg{background:#e7f4ec;border:1px solid #b6dcc4;padding:8px 12px;margin-bottom:12px}
+.err{background:#fbe9e9;border:1px solid #efc1c1;padding:8px 12px;margin-bottom:12px}
+code{font-size:12px}.small{font-size:12px}
+input[name=scope],input[name=owner]{width:100%;max-width:640px}

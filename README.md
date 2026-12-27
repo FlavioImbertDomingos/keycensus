@@ -266,6 +266,7 @@ Every option is in [docs/COLLECTORS.md](docs/COLLECTORS.md); a commented templat
 | One scan | `keycensus scan -c keycensus.yml -o out` | Audits, first inventory, ad hoc checks |
 | Scheduled | the same command from cron, a CI schedule or the Helm CronJob | A dated inventory for every review |
 | Service | `keycensus serve -c keycensus.yml --interval 6h` | Continuous inventory, `/metrics` for Prometheus, the report behind sign-in |
+| A team deciding together | add a `ui:` block and OIDC sign-in, open `/ui/` | Owners, due dates, risk exceptions with two approvers, the annual PCI DSS 12.3.3 review ([docs/WEB-UI.md](docs/WEB-UI.md)) |
 | Several network zones | `keycensus agent -c agent.yml` in each zone, `keycensus server run -c server.yml` centrally | One inventory across zones; agents only connect out and sign every result ([docs/AGENT-SERVER.md](docs/AGENT-SERVER.md)) |
 | Kubernetes | `helm install keycensus ./helm/keycensus -f my-values.yaml` | A Deployment, a CronJob, or both ([docs/HELM.md](docs/HELM.md)) |
 | Air-gapped | `keycensus scan --offline -c keycensus.yml -o out --redact-paths` | Isolated networks; carry the signed result out ([docs/OFFLINE.md](docs/OFFLINE.md)) |

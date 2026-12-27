@@ -1,0 +1,35 @@
+{% extends "ui_base.html" %}{% block body %}<h1>{{ a.name }}</h1>
+<table><tr><th>Kind</th><td>{{ a.kind }}</td><th>Algorithm</th><td>{{ a.algorithm }} {{ a.key_size or '' }} {{ a.curve or '' }}</td></tr>
+<tr><th>Source</th><td>{{ a.source }} ({{ a.source_type }})</td><th>Location</th><td><code>{{ a.location }}</code></td></tr>
+<tr><th>Owner</th><td>{{ owners|join(', ') or 'nobody' }}</td><th>Expires</th><td>{{ (a.expires or '—')[:10] }}</td></tr>
+<tr><th>Observed</th><td>{{ 'yes' if a.observed else 'no: ' ~ (a.extra.not_observed_because or 'carried forward') }}</td>
+<th>Retirement</th><td>{% if retirement %}decided {{ retirement.at[:10] }} by {{ retirement.by }}{% if retirement.ticket %}, ticket {{ retirement.ticket }}{% endif %}: {{ retirement.reason }}{% else %}—{% endif %}</td></tr></table>
+{% if can.claim %}<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="claim"><input type="hidden" name="asset" value="{{ a.id }}">
+<button>Claim this asset as mine</button></form>{% endif %}
+{% if can.assign %}<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="assign"><input type="hidden" name="asset" value="{{ a.id }}">
+Owner <input type="text" name="owner" placeholder="person@example.com or group:payments" required>
+<input type="text" name="note" placeholder="note"><button>Assign owner</button></form>{% endif %}
+{% if can.retire and not retirement %}<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="retire"><input type="hidden" name="asset" value="{{ a.id }}">
+<textarea name="reason" placeholder="Why this key should be retired" required></textarea><br>
+<button>Decide retirement and open a ticket for the owner</button></form>{% endif %}
+<h2>Findings</h2><table><tr><th>Severity</th><th>Status</th><th>Due</th><th>Finding</th><th></th></tr>
+{% for f in findings %}<tr><td class="sev-{{ f.severity }}">{{ f.severity }}</td><td class="st-{{ f.status }}">{{ f.status }}</td>
+<td>{{ f.due or '—' }}</td><td><code>{{ f.rule_id }}</code> {{ f.title }}<div class="small muted">{{ f.detail }}</div>
+{% if f.exception %}<div class="small">Accepted by {{ f.exception.id }} until {{ f.exception.expires[:10] }}: {{ f.exception.reason }}</div>{% endif %}</td>
+<td>{% if can.act and f.status != 'accepted' and not f.pending %}
+<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="due"><input type="hidden" name="fingerprint" value="{{ f.fingerprint }}">
+<input type="date" name="date" required> <input type="text" name="reason" placeholder="reason" required><button>Set due date</button></form>
+<form method="post" action="/ui/do" class="box"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="request"><input type="hidden" name="fingerprint" value="{{ f.fingerprint }}">
+<textarea name="reason" placeholder="Why the risk is accepted for now" required></textarea>
+<textarea name="controls" placeholder="Compensating controls" required></textarea>
+Expires <input type="date" name="expires" required> <button>Request exception</button>
+<div class="small muted">{{ 'Two approvers' if f.severity in two else 'One approver' }}, not you; at most {{ max_days }} days.</div></form>
+{% elif f.pending %}<span class="st-requested">exception {{ f.pending }} waiting for approval</span>{% endif %}</td></tr>{% endfor %}</table>
+<h2>History</h2><table><tr><th>When</th><th>Who</th><th>What</th></tr>
+{% for e in history %}<tr><td>{{ e.ts }}</td><td>{{ e.actor }}</td><td>{{ e.kind }} {{ e.summary }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No decisions recorded.</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ title }} · keycensus</title>
+<link rel="stylesheet" href="/ui/style.css">{% if csrf %}<meta name="keycensus-csrf" content="{{ csrf }}">{% endif %}</head><body>
+<header><strong>keycensus</strong>
+{% for href, label in nav %}<a href="{{ href }}"{% if href == here %} class="on"{% endif %}>{{ label }}</a>{% endfor %}
+<span class="who">{{ actor.identity }}{% if actor.roles %} · {{ actor.roles|sort|join(', ') }}{% endif %}
+{% if not actor.signed_in %} · read only{% endif %}</span></header><main>
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% block body %}{% endblock %}</main></body></html>

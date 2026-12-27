@@ -60,7 +60,7 @@ keycensus = "keycensus.cli:main"
 include = ["keycensus*"]
 
 [tool.setuptools.package-data]
-keycensus = ["templates/*.html", "data/*.yml", "data/*.json", "data/policies/*.yml", "data/cyclonedx/*.json"]
+keycensus = ["templates/*.html", "templates/*.css", "data/*.yml", "data/*.json", "data/policies/*.yml", "data/cyclonedx/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

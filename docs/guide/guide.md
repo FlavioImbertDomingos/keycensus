@@ -16,7 +16,7 @@
 
 ## How to use this guide
 
-The guide has 18 modules. Modules 1 to 5 get you from nothing to a first scan of your own. Modules 6 to 16 each teach one part of KeyCensus and can be read in any order once the first five are done. Module 17 is a troubleshooting reference and module 18 a one-page list of commands.
+The guide has 19 modules. Modules 1 to 5 get you from nothing to a first scan of your own. Modules 6 to 17 each teach one part of KeyCensus and can be read in any order once the first five are done. Module 18 is a troubleshooting reference and module 19 a one-page list of commands.
 
 Every lab runs against the demo stack that ships with KeyCensus: a real HashiCorp Vault, an AWS KMS emulator, a mock Voltage export, two TLS endpoints (one with HTTP/3), a pretend plant controller speaking OPC UA, a folder of flawed certificate files with a WireGuard tunnel, and a small code repository. Nothing in the labs touches a real system, so you can break things and start again.
 
@@ -553,6 +553,7 @@ Open `out/report.html` in your browser.
 | `tickets:` | no | Jira or ServiceNow (module 14) |
 | `proposals:` | no | Fix proposals, from 0.40 (module 16) |
 | `agent:`, `server:` | no | Agents in each network zone and the central server, from 0.42 (module 12) |
+| `ui:` | no | The web UI with roles, from 0.44 (module 17) |
 
 Every source has a `name` and a `type`, plus the options of its type. Two options you will use often:
 
@@ -1722,6 +1723,10 @@ helm install keycensus ./helm/keycensus -f my-values.yaml
 
 In Kubernetes, log in to Vault with `auth: kubernetes`: the pod's service account is the credential, so nothing needs delivering.
 
+### Deciding together: the web UI
+
+From 0.44, a `ui:` block adds pages under `/ui/` where people record owners, due dates, risk exceptions and the annual review. Module 17 walks through it.
+
 ### Several network zones: agents and a central server
 
 From 0.42, an agent in each zone scans that zone's sources and pushes the result out to one central server, which serves the merged report, CBOM and metrics exactly as `serve` does. Agents only connect out, and the server cannot tell an agent what to scan.
@@ -2079,7 +2084,138 @@ Start the MCP server with `--allow-proposals lab.yml` and it adds one tool, `pro
 
 **Answers.** 1. No. KeyCensus has no write credentials and no tool that makes a change; the agent can only ask for a proposal. 2. No. The commands are built from the fix's template and the asset's structured fields, and values are shell-quoted. 3. The next scan no longer has the finding, and `keycensus proposals list -i` shows the proposal as cleared.
 
-## Module 17. Troubleshooting
+## Module 17. The web UI: deciding together
+
+**What you will learn:** how a team uses the web UI to record who owns each key, when each finding is due, which risks are accepted and until when, and the annual review PCI DSS 4.0 requirement 12.3.3 asks for.
+
+The inventory tells you what exists. A migration also needs decisions only people can make, and an assessor wants to see them next to the inventory, with who made each one. The web UI is where those decisions go. It changes KeyCensus's own records and nothing else: it never touches a key store, a certificate or a setting.
+
+<div class="flow three">
+<div><b>1. Decide</b>A person signs in and records a decision: an owner, a due date, a risk exception.</div>
+<div><b>2. Approve</b>Exceptions need an approver who is not the requester, two for critical and high findings.</div>
+<div><b>3. Evidence</b>Every decision is in the audit log, and the report, CSV and SARIF carry it.</div>
+</div>
+
+### The roles
+
+| Role | Can |
+|---|---|
+| viewer | Read every page |
+| owner | Claim an unowned asset; set due dates, decide retirement and request exceptions for assets they own |
+| crypto_team | All of that for any asset, and assign owners |
+| approver | Approve or reject exceptions (never their own) and sign off the annual review |
+
+An asset is yours when you are its owner in the UI, the owner of one of its applications, or in its CODEOWNERS. Roles come from the groups in your sign-in, mapped in the config file, so granting someone approver is a reviewed change to a file, not a click. API tokens can read the pages and change nothing.
+
+### Steps
+
+#### Step 1. Turn it on
+
+Add a `ui:` block next to `serve.auth.oidc` (module 12) in the config of `keycensus serve` or `keycensus server run`, and restart it:
+
+```console
+ui:
+  state: /var/lib/keycensus/records.db
+  roles:
+    viewer: [group:everyone]
+    owner: [group:app-owners]
+    crypto_team: [group:crypto-team]
+    approver: [group:security-leads]
+  exceptions:
+    max_days: 365
+    two_approvers_for: [critical, high]
+```
+
+Open `https://keycensus.example.com/ui/` and sign in. The header shows who you are and your roles.
+
+![The overview: open, overdue and accepted findings, unowned assets, exceptions waiting, and the last annual review.](img/ui-overview.png)
+
+#### Step 2. Find what needs a decision
+
+**Findings** lists every finding with its status (open, overdue, accepted), due date and owner. Filter by status, severity, or any text such as a zone or rule. The due date is the policy's (module 8) until someone sets another.
+
+![Findings, overdue first, then by severity, each with its owner.](img/ui-findings.png)
+
+**Unclaimed** lists assets no one owns: no owner from the UI, an application or CODEOWNERS.
+
+![Assets with no owner, worst finding first.](img/ui-unclaimed.png)
+
+#### Step 3. Give every key an owner
+
+On an unowned asset, an owner or the crypto team clicks **Claim this asset as mine**. The crypto team can also assign it to a person or a group, with a note saying why:
+
+![The crypto team assigns an old export key to the data platform team.](img/ui-assign.png)
+
+From then on the triage plan and tickets (module 14) name that owner first.
+
+#### Step 4. Set a due date, or decide retirement
+
+On a finding of an asset you own, set a due date with a reason, such as the change window. For a key that should go, write why and click **Decide retirement**: KeyCensus opens a ticket for the owner through `tickets:`. A person retires the key. If the ticket cannot be opened, nothing is recorded, and the page says why.
+
+#### Step 5. Request a risk exception
+
+Sometimes a finding cannot be fixed yet: the HSM firmware that supports 2048-bit RSA ships next quarter. The owner requests an exception from the asset page, with the reason, the compensating controls and an expiry date, at most `max_days` away:
+
+![An owner requests an exception for the RSA-1024 signing key, with the controls that limit the risk.](img/ui-request.png)
+
+The finding shows it is waiting for approval, and the asset's history records the request:
+
+![The asset page after the request: the exception waits, and the history shows who asked and why.](img/ui-asset.png)
+
+#### Step 6. Approve it, as someone else
+
+An approver opens **Exceptions**. The requester has no Approve button on their own request, and the server refuses it even if they try. For a critical or high finding, one approval is not enough:
+
+![After one approval: 1 of 2. The same approver cannot approve twice.](img/ui-exceptions-one-of-two.png)
+
+A second, different approver completes it:
+
+![Approved by two people, neither of them the requester.](img/ui-exceptions-approved.png)
+
+The finding now shows as accepted until the expiry date. It stays in every output, marked accepted with the reason and approvers, so nothing is hidden:
+
+![An accepted finding: its exception and expiry, still in the list.](img/ui-findings-accepted.png)
+
+When the exception expires, the finding is open again, overdue if its due date has passed, and `exception.expired` goes in the audit log. An approver or the crypto team can revoke an exception early.
+
+#### Step 7. Sign off the annual review
+
+Once a year, an approver opens **Annual review**. It shows today's numbers from the inventory. They write the scope and a summary of what changes, and sign it off:
+
+![The annual review: today's numbers, the scope and the plan, and the sign-off.](img/ui-review.png)
+
+The overview then shows when the next one is due.
+
+![The overview after the review: one accepted finding, two assets claimed, the next review due in a year.](img/ui-overview-after.png)
+
+#### Step 8. Give the assessor the evidence
+
+```console
+keycensus records export -c keycensus.yml -o records.json
+keycensus audit verify /var/log/keycensus/audit.jsonl
+```
+
+`records.json` has every decision and its history. The audit log has every change as `record.*` events, with who made it, in a hash chain the second command checks. The report, `findings.json`, the CSV and SARIF carry each finding's status from the next rebuild: in SARIF an accepted finding is a suppression with its reason and approvers, so code-scanning tools show it as dismissed, not fixed.
+
+### When something does not work
+
+| You see | Why | Do this |
+|---|---|---|
+| "your account has no role in ui.roles" | None of your groups or your e-mail is in `ui.roles` | Ask for your group to be added to the config |
+| No forms on any page | You are reading with an API token, or you have the viewer role only | Sign in through the browser; ask for the owner or crypto team role |
+| "you can act only on assets you own" | The asset's owner is someone else | Ask the crypto team, or the owner |
+| "the form expired or did not come from this site" | Your session changed since the page loaded | Reload the page and submit again |
+| A decision is not in the report yet | Exports pick decisions up at the next rebuild | Wait for the next scan, or on the central server, about a minute |
+
+##### Check yourself
+
+1. Erin requested an exception for a high finding. Carol approved it. Is it accepted?
+1. Can a Grafana token approve an exception?
+1. What happens to an accepted finding when its exception expires?
+
+**Answers.** 1. Not yet: a high finding needs two approvers, neither of them the requester; it waits for a second approver. 2. No. Tokens only read; every change needs a signed-in person. 3. It is open again, overdue if its due date has passed, and the expiry is in the audit log.
+
+## Module 18. Troubleshooting
 
 When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names the problem, the fix and the file in `deploy/` that grants a missing permission. The table lists the messages you are most likely to meet.
 
@@ -2122,7 +2258,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | SARIF and the NCCoE profile | `docs/SARIF.md` |
 | Training videos | `training/README.md` |
 
-## Module 18. Command cheat sheet
+## Module 19. Command cheat sheet
 
 | Task | Command |
 |---|---|
@@ -2148,6 +2284,7 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Tickets | `keycensus tickets export ...`, `keycensus tickets sync ... [--apply]` |
 | Run as a service | `keycensus serve -c keycensus.yml --interval 6h` |
 | Agents and a central server | `keycensus agent -c agent.yml`, `keycensus server run -c server.yml` |
+| The web UI's records, for an assessor | `keycensus records export -c keycensus.yml -o records.json` |
 | Signing keys | `keycensus keygen --out signing` |
 | Verify a signed scan | `keycensus verify out --public-key signing.pub.pem` |
 | Check the audit log | `keycensus audit verify audit.jsonl` |

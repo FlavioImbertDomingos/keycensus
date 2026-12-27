@@ -675,6 +675,35 @@ def agents_remove_source(source, config_path):
     click.echo(f"removed source {source} from agent {agent_name}")
 
 
+@main.group()
+def records():
+    """The decisions people record in the web UI: owners, due dates, retirements, exceptions (docs/WEB-UI.md)."""
+
+
+@records.command("export")
+@click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
+@click.option("-o", "--out", "out_path", default="-", help="A file, or - for standard output.")
+def records_export(config_path, out_path):
+    """Every record and its full history as JSON, for an assessor."""
+    from .records import RecordError, Records, UiSettings
+
+    try:
+        config = load(config_path)
+        settings = UiSettings.from_config(config.ui, config.base_dir)
+    except (ConfigError, RecordError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if settings is None:
+        raise click.ClickException(f"{config_path}: no ui: block")
+    if not settings.state.exists():
+        raise click.ClickException(f"{settings.state}: no records yet")
+    text = json.dumps(Records(settings).export(), indent=2)
+    if out_path == "-":
+        click.echo(text)
+    else:
+        Path(out_path).write_text(text + "\n", encoding="utf-8")
+        click.echo(f"wrote {out_path}")
+
+
 @main.command()
 @click.option("-p", "--policy", "policy_ref", default="default", help="A built-in pack name or a YAML file.")
 def rules(policy_ref):

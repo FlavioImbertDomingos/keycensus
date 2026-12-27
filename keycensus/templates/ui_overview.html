@@ -1,0 +1,15 @@
+{% extends "ui_base.html" %}{% block body %}<h1>Overview</h1>
+<p class="muted">Scan of {{ generated_at }}. Decisions show here at once; the report, CBOM, CSV and SARIF carry them
+from the next rebuild.</p>
+<div class="cards">
+<div class="card"><b>{{ n_assets }}</b>assets</div><div class="card"><b>{{ counts.open }}</b>open findings</div>
+<div class="card"><b class="st-overdue">{{ counts.overdue }}</b>overdue</div>
+<div class="card"><b class="st-accepted">{{ counts.accepted }}</b>accepted</div>
+<div class="card"><b>{{ unclaimed }}</b>assets with no owner</div>
+<div class="card"><b>{{ quantum }}</b>quantum-vulnerable assets</div>
+<div class="card"><b class="st-requested">{{ pending }}</b>exceptions waiting</div>
+<div class="card"><b>{{ soon }}</b>exceptions expiring in 30 days</div></div>
+<h2>Annual cryptography review</h2>
+{% if last_review %}<p>Last signed off {{ last_review.at[:10] }} by {{ last_review.by }}. Next due by {{ next_review }}.</p>
+{% else %}<p class="st-overdue">No review signed off yet (PCI DSS 4.0 requirement 12.3.3).</p>{% endif %}
+{% endblock %}

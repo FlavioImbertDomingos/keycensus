@@ -1,0 +1,228 @@
+1
+00:00:00,350 --> 00:00:02,793
+The inventory tells you what exists.
+
+2
+00:00:02,793 --> 00:00:06,457
+A migration also needs decisions only people can make:
+
+3
+00:00:06,457 --> 00:00:12,088
+who owns each key, when each finding is due, which risk is accepted and until when.
+
+4
+00:00:12,088 --> 00:00:17,448
+This episode shows the web UI where a team records those decisions, with roles,
+
+5
+00:00:17,448 --> 00:00:21,248
+separation of duties, and every change in the audit log.
+
+6
+00:00:22,248 --> 00:00:24,034
+First, what it does not do.
+
+7
+00:00:24,034 --> 00:00:28,004
+The web UI changes KeyCensus's own records and nothing else.
+
+8
+00:00:28,004 --> 00:00:31,774
+It never touches a key store, a certificate or a setting.
+
+9
+00:00:31,774 --> 00:00:36,339
+Every change needs a person signed in through your identity provider,
+
+10
+00:00:36,339 --> 00:00:41,103
+and every change is an event in the audit log, with who made it and why.
+
+11
+00:00:42,103 --> 00:00:46,765
+Turn it on with a ui block in the config, next to the OIDC sign-in.
+
+12
+00:00:46,765 --> 00:00:50,732
+Four roles come from the groups in each person's sign-in.
+
+13
+00:00:50,732 --> 00:00:51,637
+Viewers read.
+
+14
+00:00:51,637 --> 00:00:54,003
+Owners act on the assets they own.
+
+15
+00:00:54,003 --> 00:00:57,692
+The crypto team acts on any asset and assigns owners.
+
+16
+00:00:57,692 --> 00:01:03,120
+Approvers approve exceptions, never their own, and sign off the annual review.
+
+17
+00:01:03,120 --> 00:01:06,530
+API tokens can read the pages and change nothing.
+
+18
+00:01:07,530 --> 00:01:11,828
+After signing in, the overview shows what needs a decision:
+
+19
+00:01:11,828 --> 00:01:15,908
+open, overdue and accepted findings, assets nobody owns,
+
+20
+00:01:15,908 --> 00:01:19,478
+exceptions waiting for approval or expiring soon,
+
+21
+00:01:19,478 --> 00:01:22,902
+and when the annual review was last signed off.
+
+22
+00:01:23,902 --> 00:01:28,565
+Findings lists every finding with its status, its due date and its owner.
+
+23
+00:01:28,565 --> 00:01:32,526
+The due date comes from the policy until someone sets another.
+
+24
+00:01:32,526 --> 00:01:36,487
+Filter by status, by severity, or by any text, such as a zone.
+
+25
+00:01:37,487 --> 00:01:40,046
+Unclaimed lists the keys nobody owns.
+
+26
+00:01:40,046 --> 00:01:45,719
+An owner can claim one, and the crypto team can assign one to a person or a group,
+
+27
+00:01:45,719 --> 00:01:46,549
+with a note.
+
+28
+00:01:46,549 --> 00:01:50,769
+From then on, triage plans and tickets name that owner first.
+
+29
+00:01:51,769 --> 00:01:54,725
+Sometimes a finding cannot be fixed yet.
+
+30
+00:01:54,725 --> 00:01:57,163
+Here the signing key is RSA 1024,
+
+31
+00:01:57,163 --> 00:02:02,188
+and the HSM firmware that supports 2048-bit keys ships next quarter.
+
+32
+00:02:02,188 --> 00:02:04,553
+The owner requests an exception:
+
+33
+00:02:04,553 --> 00:02:10,391
+the reason, the compensating controls, and an expiry date, at most a year away.
+
+34
+00:02:11,391 --> 00:02:13,985
+An approver opens the exceptions page.
+
+35
+00:02:13,985 --> 00:02:18,354
+The requester never sees an Approve button on their own request,
+
+36
+00:02:18,354 --> 00:02:21,289
+and the server refuses it even if they try.
+
+37
+00:02:21,289 --> 00:02:24,975
+This is a high finding, so one approval is not enough:
+
+38
+00:02:24,975 --> 00:02:29,549
+it shows one of two, and the same approver cannot approve it twice.
+
+39
+00:02:30,549 --> 00:02:32,634
+A second approver completes it.
+
+40
+00:02:32,634 --> 00:02:36,400
+The finding now shows as accepted until its expiry date.
+
+41
+00:02:36,400 --> 00:02:39,225
+It stays in the report, the CSV and SARIF,
+
+42
+00:02:39,225 --> 00:02:44,068
+marked accepted with the reason and the approvers, so nothing is hidden.
+
+43
+00:02:44,068 --> 00:02:47,700
+When the exception expires, the finding is open again,
+
+44
+00:02:47,700 --> 00:02:50,054
+and the expiry is in the audit log.
+
+45
+00:02:51,054 --> 00:02:56,698
+Once a year, an approver signs off the cryptography review that PCI DSS requirement
+
+46
+00:02:56,698 --> 00:02:57,786
+12.3.3 asks for.
+
+47
+00:02:57,786 --> 00:03:01,186
+The page shows today's numbers from the inventory.
+
+48
+00:03:01,186 --> 00:03:04,654
+They write the scope and the plan, and sign it off.
+
+49
+00:03:04,654 --> 00:03:08,190
+The overview then shows when the next review is due.
+
+50
+00:03:09,190 --> 00:03:13,999
+For the assessor, records export writes every decision and its history,
+
+51
+00:03:13,999 --> 00:03:17,386
+and audit verify checks the chain of every change.
+
+52
+00:03:17,386 --> 00:03:22,601
+In SARIF, an accepted finding is a suppression with its reason and approvers,
+
+53
+00:03:22,601 --> 00:03:26,326
+so code-scanning tools show it as dismissed, not fixed.
+
+54
+00:03:27,326 --> 00:03:32,257
+Module 17 of the guide walks through every step with these pages,
+
+55
+00:03:32,257 --> 00:03:37,567
+and WEB-UI dot M D has the roles, the rules and the tests behind them.
+
+56
+00:03:37,567 --> 00:03:41,967
+To try it, add a ui block and OIDC sign-in to your config.
+
+57
+00:03:41,967 --> 00:03:44,091
+That's all for this episode.
+

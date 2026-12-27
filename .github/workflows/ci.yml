@@ -230,6 +230,27 @@ jobs:
       - name: Server and agents across namespaces
         run: sudo -E env PATH="$PATH" python tests/integration/agent_server_check.py
 
+  web-ui:
+    # The web UI in headless Chromium, signed in through a test OpenID provider: an owner requests a risk exception,
+    # two approvers approve it, the requester finds no way to approve it, the crypto team claims an unowned key,
+    # and the Content-Security-Policy holds. See docs/WEB-UI.md.
+    name: Web UI in a browser (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -e ".[test]" playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Walk the flows
+        run: python tests/integration/web_ui_browser_check.py
+
   scale:
     # The measured limit in docs/AGENT-SERVER.md: 50 agents and 100,000 assets through the server's checks, store
     # and a full rebuild. Fails if the rebuild takes over 2 minutes or memory goes over 3 GB.
