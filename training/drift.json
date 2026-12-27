@@ -819,7 +819,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "035d144dd683350b",
+       "sha": "4fc39e3ffd1fa67d",
        "start": "h2:Findings"
       }
      ],
@@ -1003,7 +1003,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "035d144dd683350b",
+       "sha": "4fc39e3ffd1fa67d",
        "start": "h2:Findings"
       }
      ],
@@ -1156,7 +1156,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "035d144dd683350b",
+       "sha": "4fc39e3ffd1fa67d",
        "start": "h2:Findings"
       }
      ],
@@ -2946,6 +2946,133 @@
     }
    ],
    "title": "KeyCensus training 26: What's new in 0.43.0"
+  },
+  "27": {
+   "segments": [
+    {
+     "content": "e5acbf180c33d1b6",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "The inventory tells you what exists. A migration also needs decisions only people can make: who owns each key, when each finding is due, which risk is accepted and until when. This episode shows the web UI where a team records those decisions, with roles, separation of duties, and every change in the audit log."
+    },
+    {
+     "content": "2a4ecd37f0df0ded",
+     "deps": [],
+     "image": "02-rules.png",
+     "text": "First, what it does not do. The web UI changes KeyCensus's own records and nothing else. It never touches a key store, a certificate or a setting. Every change needs a person signed in through your identity provider, and every change is an event in the audit log, with who made it and why."
+    },
+    {
+     "content": "d1e7fe3160314993",
+     "deps": [
+      {
+       "file": "docs/WEB-UI.md",
+       "kind": "doc",
+       "section": "## Roles",
+       "sha": "2ef35359669c65f1",
+       "upto": "## Records"
+      }
+     ],
+     "image": "03-roles.png",
+     "text": "Turn it on with a ui block in the config, next to the OIDC sign-in. Four roles come from the groups in each person's sign-in. Viewers read. Owners act on the assets they own. The crypto team acts on any asset and assigns owners. Approvers approve exceptions, never their own, and sign off the annual review. API tokens can read the pages and change nothing."
+    },
+    {
+     "content": "10c653a521c82e3b",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-overview.png",
+       "kind": "file",
+       "sha": "ff9fc51948965add"
+      }
+     ],
+     "image": "04-overview.png",
+     "text": "After signing in, the overview shows what needs a decision: open, overdue and accepted findings, assets nobody owns, exceptions waiting for approval or expiring soon, and when the annual review was last signed off."
+    },
+    {
+     "content": "ba81d2f8c4e8eb48",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-findings.png",
+       "kind": "file",
+       "sha": "5f78a2c2819d25a9"
+      }
+     ],
+     "image": "05-findings.png",
+     "text": "Findings lists every finding with its status, its due date and its owner. The due date comes from the policy until someone sets another. Filter by status, by severity, or by any text, such as a zone."
+    },
+    {
+     "content": "3bb6aba3164a9b91",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-assign.png",
+       "kind": "file",
+       "sha": "7e9c673ea0b69f3f"
+      }
+     ],
+     "image": "06-assign.png",
+     "text": "Unclaimed lists the keys nobody owns. An owner can claim one, and the crypto team can assign one to a person or a group, with a note. From then on, triage plans and tickets name that owner first."
+    },
+    {
+     "content": "3d1d5e54f0b4d0a8",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-request.png",
+       "kind": "file",
+       "sha": "9a14088e7983cee6"
+      }
+     ],
+     "image": "07-request.png",
+     "text": "Sometimes a finding cannot be fixed yet. Here the signing key is RSA 1024, and the HSM firmware that supports 2048-bit keys ships next quarter. The owner requests an exception: the reason, the compensating controls, and an expiry date, at most a year away."
+    },
+    {
+     "content": "960394fb17d2f15f",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-exceptions-one-of-two.png",
+       "kind": "file",
+       "sha": "07459c61d5321139"
+      }
+     ],
+     "image": "08-one-of-two.png",
+     "text": "An approver opens the exceptions page. The requester never sees an Approve button on their own request, and the server refuses it even if they try. This is a high finding, so one approval is not enough: it shows one of two, and the same approver cannot approve it twice."
+    },
+    {
+     "content": "bfbb8e1b3ab09fa6",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-findings-accepted.png",
+       "kind": "file",
+       "sha": "5800a1d799beb99c"
+      }
+     ],
+     "image": "09-accepted.png",
+     "text": "A second approver completes it. The finding now shows as accepted until its expiry date. It stays in the report, the CSV and SARIF, marked accepted with the reason and the approvers, so nothing is hidden. When the exception expires, the finding is open again, and the expiry is in the audit log."
+    },
+    {
+     "content": "445165d4b9cd2d73",
+     "deps": [
+      {
+       "file": "docs/guide/img/ui-review.png",
+       "kind": "file",
+       "sha": "598b60cde0dde91a"
+      }
+     ],
+     "image": "10-review.png",
+     "text": "Once a year, an approver signs off the cryptography review that PCI DSS requirement 12.3.3 asks for. The page shows today's numbers from the inventory. They write the scope and the plan, and sign it off. The overview then shows when the next review is due."
+    },
+    {
+     "content": "5b1dccbef07614d0",
+     "deps": [],
+     "image": "11-evidence.png",
+     "text": "For the assessor, records export writes every decision and its history, and audit verify checks the chain of every change. In SARIF, an accepted finding is a suppression with its reason and approvers, so code-scanning tools show it as dismissed, not fixed."
+    },
+    {
+     "content": "a0b727dd61dad2d8",
+     "deps": [],
+     "image": "12-next.png",
+     "text": "Module 17 of the guide walks through every step with these pages, and WEB-UI dot M D has the roles, the rules and the tests behind them. To try it, add a ui block and OIDC sign-in to your config. That's all for this episode."
+    }
+   ],
+   "title": "KeyCensus training 27: The web UI, deciding together"
   }
  },
  "recorded_with": "0.43.0"

@@ -9,7 +9,7 @@
 <p class="muted">{{ total }} finding(s){% if total > rows|length %}, first {{ rows|length }} shown{% endif %}.</p>
 <table><tr><th>Severity</th><th>Status</th><th>Due</th><th>Rule</th><th>Asset</th><th>Source</th><th>Owner</th></tr>
 {% for r in rows %}<tr><td class="sev-{{ r.severity }}">{{ r.severity }}</td>
-<td class="st-{{ r.status }}">{{ r.status }}{% if r.exception %} ({{ r.exception }}){% endif %}</td>
+<td class="st-{{ r.status }}">{{ r.status }}{% if r.exception %}<div class="small">{{ r.exception.id }} until {{ r.exception.expires[:10] }}</div>{% endif %}</td>
 <td>{{ r.due or '—' }}</td><td><code>{{ r.rule_id }}</code><div class="small">{{ r.title }}</div></td>
 <td><a href="/ui/asset?{{ r.link }}">{{ r.asset_name }}</a></td><td>{{ r.source }}{% if r.zone %}<div class="small muted">{{ r.zone }}</div>{% endif %}</td>
 <td>{{ r.owners|join(', ') or '—' }}</td></tr>{% endfor %}</table>{% endblock %}

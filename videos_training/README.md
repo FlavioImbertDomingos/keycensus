@@ -31,6 +31,7 @@ The `output/` folder holds the current training videos, ready to download. They 
 | 24 | What's new in 0.41.0 |
 | 25 | What's new in 0.42.0 |
 | 26 | What's new in 0.43.0 |
+| 27 | The web UI: deciding together |
 
 Each episode comes as three files:
 

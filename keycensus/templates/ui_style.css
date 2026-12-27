@@ -17,3 +17,4 @@ textarea{width:100%;max-width:640px;height:60px}button{font:inherit;padding:4px 
 .msg{background:#e7f4ec;border:1px solid #b6dcc4;padding:8px 12px;margin-bottom:12px}
 .err{background:#fbe9e9;border:1px solid #efc1c1;padding:8px 12px;margin-bottom:12px}
 code{font-size:12px}.small{font-size:12px}
+input[name=scope],input[name=owner]{width:100%;max-width:640px}

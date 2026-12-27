@@ -88,7 +88,7 @@ def _inventory() -> Inventory:
 
 
 class Lab:
-    def __init__(self, tmp_path, monkeypatch, tickets=None):
+    def __init__(self, tmp_path, monkeypatch, tickets=None, inventory=None, port=0):
         monkeypatch.setenv("KC_OIDC", SECRET)
         monkeypatch.setenv("KC_SESSION", "session-key-for-ui-tests")
         monkeypatch.setenv("KC_TOKEN", TOKEN)
@@ -104,7 +104,7 @@ class Lab:
         import socket
 
         s = socket.socket()
-        s.bind(("127.0.0.1", 0))
+        s.bind(("127.0.0.1", port))
         port = s.getsockname()[1]
         s.close()
         self.base = f"http://127.0.0.1:{port}"
@@ -117,7 +117,7 @@ class Lab:
         self.ui_settings = UiSettings.from_config({"state": str(tmp_path / "records.db"), "roles": ROLES})
         self.records = Records(self.ui_settings, self.audit)
         settings.oidc.session_groups = {"everyone", "crypto-team", "security-leads", "app-owners"}
-        self.inv = _inventory()
+        self.inv = inventory or _inventory()
         self.state = State()
         self.state.ready = True
         self.state.current = self.inv.to_dict()
@@ -271,6 +271,8 @@ def test_critical_and_high_need_two_different_approvers(lab):
     assert lab.do("dave", action="approve", id=ex).status_code == 303  # an approver by e-mail
     state = lab.records.state()
     assert state.exception_status(state.exceptions[ex]) == "approved"
+    page = lab.who("frank").get(lab.base + "/ui/findings?status=accepted").text
+    assert f"{ex} until" in page and "{&#39;id&#39;" not in page and "'reason'" not in page
     apply(lab.inv, lab.records)
     accepted = next(x for x in lab.inv.findings if fingerprint(x.to_dict()) == f["fingerprint"])
     assert accepted.status == "accepted" and accepted.exception["approved_by"] == ["carol@example.com",
