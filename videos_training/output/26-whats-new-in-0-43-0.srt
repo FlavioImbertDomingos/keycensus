@@ -1,0 +1,96 @@
+1
+00:00:00,350 --> 00:00:03,126
+This is what changed in KeyCensus 0.43.0.
+
+2
+00:00:03,126 --> 00:00:08,339
+The central server from 0.42 now keeps its history, can prove what it stores,
+
+3
+00:00:08,339 --> 00:00:13,214
+can be backed up while it runs, and has a scale limit that was measured.
+
+4
+00:00:14,214 --> 00:00:16,991
+Here is the release's changelog entry.
+
+5
+00:00:16,991 --> 00:00:22,619
+It also fixes the server's audit log, which broke its own hash chain in 0.42.
+
+6
+00:00:23,619 --> 00:00:26,707
+The server now keeps every result an agent sends,
+
+7
+00:00:26,707 --> 00:00:30,740
+with the signatures it arrived with, for ninety days by default.
+
+8
+00:00:30,740 --> 00:00:35,718
+Server inventory with a date rebuilds the report and the CBOM as the estate was
+
+9
+00:00:35,718 --> 00:00:39,688
+then, which is what an assessor asks for when they pick a date.
+
+10
+00:00:40,688 --> 00:00:44,869
+Server verify checks every stored result against its signatures,
+
+11
+00:00:44,869 --> 00:00:50,097
+and against the audit log, so a result swapped in the database together with its
+
+12
+00:00:50,097 --> 00:00:51,011
+key is caught.
+
+13
+00:00:51,011 --> 00:00:54,278
+Backup copies the state while agents keep pushing.
+
+14
+00:00:54,278 --> 00:00:57,545
+Restore puts a copy back, with the server stopped.
+
+15
+00:00:58,545 --> 00:01:00,323
+Here is the measured limit.
+
+16
+00:01:00,323 --> 00:01:05,721
+Fifty agents and a hundred thousand assets rebuild in about half a minute with two
+
+17
+00:01:05,721 --> 00:01:07,038
+gigabytes of memory.
+
+18
+00:01:07,038 --> 00:01:11,843
+At that size the HTML report is too large for a browser, so use the CBOM,
+
+19
+00:01:11,843 --> 00:01:14,081
+the inventory JSON or the metrics.
+
+20
+00:01:14,081 --> 00:01:17,307
+A CI job repeats the measurement on every change.
+
+21
+00:01:18,307 --> 00:01:21,989
+AGENT-SERVER dot M D has every command and the measurements.
+
+22
+00:01:21,989 --> 00:01:26,592
+If you ran a 0.42 server, keep its audit log as it is and start a new file.
+
+23
+00:01:26,592 --> 00:01:28,617
+Next comes the web UI with roles.
+
+24
+00:01:28,617 --> 00:01:30,335
+That's all for this release.
+

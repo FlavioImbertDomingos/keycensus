@@ -1,0 +1,18 @@
+KeyCensus training 26: What's new in 0.43.0
+
+KeyCensus 0.43.0 adds server operations: every agent result kept with its signatures for a retention period, the inventory as of a past date, verification of stored results against the audit log, backup while running and restore, and a measured limit of 100,000 assets.
+
+Recorded with KeyCensus 0.43.0.
+
+Chapters
+0:00 Welcome
+0:13 The changes
+0:23 History
+0:40 Verify and back up
+0:58 Scale
+1:17 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Agents and server: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/AGENT-SERVER.md
