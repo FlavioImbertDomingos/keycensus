@@ -2890,7 +2890,63 @@
     }
    ],
    "title": "KeyCensus training 25: What's new in 0.42.0"
+  },
+  "26": {
+   "segments": [
+    {
+     "content": "405630ae6586d8e5",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.43.0. The central server from 0.42 now keeps its history, can prove what it stores, can be backed up while it runs, and has a scale limit that was measured."
+    },
+    {
+     "content": "a813bf1d7d21823f",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.43.0 ",
+       "sha": "79d7ce3f4a6456a9"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. It also fixes the server's audit log, which broke its own hash chain in 0.42."
+    },
+    {
+     "content": "1cf71387c11477cb",
+     "deps": [],
+     "image": "03-history.png",
+     "text": "The server now keeps every result an agent sends, with the signatures it arrived with, for ninety days by default. Server inventory with a date rebuilds the report and the CBOM as the estate was then, which is what an assessor asks for when they pick a date."
+    },
+    {
+     "content": "f095587c1589c4e5",
+     "deps": [],
+     "image": "04-ops.png",
+     "text": "Server verify checks every stored result against its signatures, and against the audit log, so a result swapped in the database together with its key is caught. Backup copies the state while agents keep pushing. Restore puts a copy back, with the server stopped."
+    },
+    {
+     "content": "037da48d2f9efd41",
+     "deps": [
+      {
+       "file": "docs/AGENT-SERVER.md",
+       "kind": "doc",
+       "section": "## Scale",
+       "sha": "c3cf339755160677",
+       "upto": "## Audit events"
+      }
+     ],
+     "image": "05-scale.png",
+     "text": "Here is the measured limit. Fifty agents and a hundred thousand assets rebuild in about half a minute with two gigabytes of memory. At that size the HTML report is too large for a browser, so use the CBOM, the inventory JSON or the metrics. A CI job repeats the measurement on every change."
+    },
+    {
+     "content": "95cdcc0365c27299",
+     "deps": [],
+     "image": "06-next.png",
+     "text": "AGENT-SERVER dot M D has every command and the measurements. If you ran a 0.42 server, keep its audit log as it is and start a new file. Next comes the web UI with roles. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 26: What's new in 0.43.0"
   }
  },
- "recorded_with": "0.42.0"
+ "recorded_with": "0.43.0"
 }
