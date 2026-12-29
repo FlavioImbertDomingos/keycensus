@@ -1,0 +1,156 @@
+1
+00:00:00,350 --> 00:00:03,187
+This is what changed in KeyCensus 0.45.0.
+
+2
+00:00:03,187 --> 00:00:08,930
+Until now, the code scan's accuracy came from a small set of files written together
+
+3
+00:00:08,930 --> 00:00:09,483
+with it.
+
+4
+00:00:09,483 --> 00:00:14,326
+This release measures it on real code that nobody wrote for KeyCensus,
+
+5
+00:00:14,326 --> 00:00:17,440
+and publishes every label behind the numbers.
+
+6
+00:00:18,440 --> 00:00:20,835
+Here is the release's changelog entry:
+
+7
+00:00:20,835 --> 00:00:24,616
+the measurement, and the changes to the scan that it led to.
+
+8
+00:00:25,616 --> 00:00:30,130
+Twenty-four public repositories, four per language, each pinned to a commit.
+
+9
+00:00:30,130 --> 00:00:34,406
+Before anything was labelled, each language's four were split at random:
+
+10
+00:00:34,406 --> 00:00:38,622
+two to improve the scan on, and two held out, which were only measured.
+
+11
+00:00:38,622 --> 00:00:41,057
+Every line the scan reports was labelled,
+
+12
+00:00:41,057 --> 00:00:44,620
+and so was every candidate line in a random sample of files:
+
+13
+00:00:44,620 --> 00:00:48,836
+three thousand three hundred and sixty-six lines, each with its reason.
+
+14
+00:00:49,836 --> 00:00:52,929
+This is the table for the held-out repositories.
+
+15
+00:00:52,929 --> 00:00:56,602
+Across all of them, the scan finds half the crypto calls,
+
+16
+00:00:56,602 --> 00:00:59,630
+and nine in ten of those in the APIs it covers,
+
+17
+00:00:59,630 --> 00:01:02,916
+with ninety-one percent of what it reports correct.
+
+18
+00:01:02,916 --> 00:01:07,813
+Before this release, on the same repositories, recall was forty-two percent.
+
+19
+00:01:07,813 --> 00:01:11,486
+The ranges in brackets are ninety-five percent intervals:
+
+20
+00:01:11,486 --> 00:01:14,450
+with tens of uses per language, they are wide.
+
+21
+00:01:15,450 --> 00:01:17,063
+The main change to the scan:
+
+22
+00:01:17,063 --> 00:01:21,675
+a call whose algorithm is a local variable is read with every value its function
+
+23
+00:01:21,675 --> 00:01:25,710
+gives it, one per branch of a switch, or either side of a conditional.
+
+24
+00:01:25,710 --> 00:01:30,033
+If the variable is a parameter or a field, or is ever given something else,
+
+25
+00:01:30,033 --> 00:01:33,491
+the call stays in the list of calls the scan could not read.
+
+26
+00:01:33,491 --> 00:01:36,719
+The table lists the other cases each language now reads.
+
+27
+00:01:37,719 --> 00:01:41,365
+Most of the calls it misses are in APIs it does not read yet:
+
+28
+00:01:41,365 --> 00:01:44,234
+JOSE libraries, key derivation and HMAC classes.
+
+29
+00:01:44,234 --> 00:01:47,043
+They are in the labels, so the gap is measured.
+
+30
+00:01:47,043 --> 00:01:51,167
+The false results found on held-out code are left for the next round,
+
+31
+00:01:51,167 --> 00:01:53,797
+to be measured on repositories not yet seen.
+
+32
+00:01:53,797 --> 00:01:56,547
+And the labels were made with an AI assistant:
+
+33
+00:01:56,547 --> 00:01:59,416
+a second reader is now checking a random sample,
+
+34
+00:01:59,416 --> 00:02:03,122
+and the disagreement rate will be published next to the table.
+
+35
+00:02:04,122 --> 00:02:07,253
+CODE-ANALYSIS dot M D has the table and the method.
+
+36
+00:02:07,253 --> 00:02:10,200
+Every label and its reason is in the repository,
+
+37
+00:02:10,200 --> 00:02:12,778
+so any of them can be checked or disputed,
+
+38
+00:02:12,778 --> 00:02:16,892
+and one command fetches the repositories and scores the scan again.
+
+39
+00:02:16,892 --> 00:02:18,611
+That's all for this release.
+

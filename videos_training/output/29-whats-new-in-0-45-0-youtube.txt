@@ -1,0 +1,19 @@
+KeyCensus training 29: What's new in 0.45.0
+
+KeyCensus 0.45.0 measures its code scan on 24 open-source repositories pinned to a commit, with 3,366 labelled lines and a held-out split: half the crypto calls found, nine in ten on covered APIs, at 91% precision. The scan now follows local variables to the values their function assigns.
+
+Recorded with KeyCensus 0.45.0.
+
+Chapters
+0:00 Welcome
+0:18 The changes
+0:25 The method
+0:49 The numbers
+1:15 Local variables
+1:37 The limits
+2:03 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Code analysis: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/CODE-ANALYSIS.md
