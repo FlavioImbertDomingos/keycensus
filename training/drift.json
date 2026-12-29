@@ -3133,7 +3133,76 @@
     }
    ],
    "title": "KeyCensus training 28: What's new in 0.44.0"
+  },
+  "29": {
+   "segments": [
+    {
+     "content": "bd55e4581e9e4645",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.45.0. Until now, the code scan's accuracy came from a small set of files written together with it. This release measures it on real code that nobody wrote for KeyCensus, and publishes every label behind the numbers."
+    },
+    {
+     "content": "c5bdd28e76b95afb",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.45.0 ",
+       "sha": "af24c13a11eb41c5"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry: the measurement, and the changes to the scan that it led to."
+    },
+    {
+     "content": "e0345313011fad4f",
+     "deps": [],
+     "image": "03-method.png",
+     "text": "Twenty-four public repositories, four per language, each pinned to a commit. Before anything was labelled, each language's four were split at random: two to improve the scan on, and two held out, which were only measured. Every line the scan reports was labelled, and so was every candidate line in a random sample of files: three thousand three hundred and sixty-six lines, each with its reason."
+    },
+    {
+     "content": "80c94b4448d3fba8",
+     "deps": [
+      {
+       "file": "docs/CODE-ANALYSIS.md",
+       "kind": "doc",
+       "section": "### On real repositories",
+       "sha": "d2ce19b50ae0e3d6",
+       "upto": "A result is a file"
+      }
+     ],
+     "image": "04-table.png",
+     "text": "This is the table for the held-out repositories. Across all of them, the scan finds half the crypto calls, and nine in ten of those in the APIs it covers, with ninety-one percent of what it reports correct. Before this release, on the same repositories, recall was forty-two percent. The ranges in brackets are ninety-five percent intervals: with tens of uses per language, they are wide."
+    },
+    {
+     "content": "7c761e3f8072332b",
+     "deps": [
+      {
+       "file": "docs/CODE-ANALYSIS.md",
+       "kind": "doc",
+       "section": "### Local variables",
+       "sha": "5dd9c6a00c4549d9"
+      }
+     ],
+     "image": "05-locals.png",
+     "text": "The main change to the scan: a call whose algorithm is a local variable is read with every value its function gives it, one per branch of a switch, or either side of a conditional. If the variable is a parameter or a field, or is ever given something else, the call stays in the list of calls the scan could not read. The table lists the other cases each language now reads."
+    },
+    {
+     "content": "37fd2095292d4daf",
+     "deps": [],
+     "image": "06-limits.png",
+     "text": "Most of the calls it misses are in APIs it does not read yet: JOSE libraries, key derivation and HMAC classes. They are in the labels, so the gap is measured. The false results found on held-out code are left for the next round, to be measured on repositories not yet seen. And the labels were made with an AI assistant: a second reader is now checking a random sample, and the disagreement rate will be published next to the table."
+    },
+    {
+     "content": "ff647d6527be19c6",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "CODE-ANALYSIS dot M D has the table and the method. Every label and its reason is in the repository, so any of them can be checked or disputed, and one command fetches the repositories and scores the scan again. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 29: What's new in 0.45.0"
   }
  },
- "recorded_with": "0.44.0"
+ "recorded_with": "0.45.0"
 }

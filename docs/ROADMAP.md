@@ -17,11 +17,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.45.0, code analysis on real repositories
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Code analysis on real repositories | implemented | 24 open-source repositories, four per language, pinned to a commit and split at random into development and held-out before labelling; every reported line and every candidate line in a random sample of files labelled, 3,366 lines, each with its reason. Values copied through local variables followed, with Python's imported hashlib names, Go curves and ML-DSA parameter sets chosen before the call, C#'s `HashAlgorithmName` and `RSA.Create(keySizeInBits:)`, and OpenSSL's one-shot SHA-2. On the held-out repositories recall rose from 42% to 50% (84% to 91% on covered APIs) at 91% precision. The `code-real` CI job re-scores on every change ([CODE-ANALYSIS.md](CODE-ANALYSIS.md#on-real-repositories)). The labels were made with an AI assistant; a second reader has not checked them yet. |
 
-## Now: 0.44.0, the web UI with roles
+## Shipped in 0.44.0, the web UI with roles
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
@@ -348,7 +352,7 @@ Built on the 0.12.0 lifecycle, so an outage can never close a ticket or drop a f
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | Agent and server | implemented | See [Shipped in 0.42.0](#shipped-in-0420-agents-and-a-central-server) and [AGENT-SERVER.md](AGENT-SERVER.md). |
-| Web UI with roles | implemented | See [Now: 0.44.0](#now-0440-the-web-ui-with-roles) and [WEB-UI.md](WEB-UI.md). |
+| Web UI with roles | implemented | See [Shipped in 0.44.0](#shipped-in-0440-the-web-ui-with-roles) and [WEB-UI.md](WEB-UI.md). |
 | Operational requirements | implemented | Enrollment, revocation, replay protection and offline buffering shipped in 0.42.0; retention, backup and restore, verification of stored results and a measured scale limit shipped in 0.43.0 ([AGENT-SERVER.md](AGENT-SERVER.md)). |
 
 ## Later

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.45.0 — 2026-12-29
+
+The code collector measured on 24 open-source repositories, and local variables followed.
+
 - Code analysis on real repositories (docs/CODE-ANALYSIS.md, "On real repositories"): 24 open-source repositories,
   four per language, pinned to a commit and split into development and held-out before labelling. 3,366 lines are
   labelled in tests/fixtures/code-real, each with its reason, and `python tests/code_accuracy_real.py` fetches the
