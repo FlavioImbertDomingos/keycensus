@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.44.0: a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.45.0: code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.44.0
+keycensus, version 0.45.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -1083,7 +1083,9 @@ Finds hard-coded private keys and keystores, and crypto API calls (MD5, SHA-1, D
 etag = hashlib.md5(body).hexdigest()  # keycensus:ignore cache key, not security
 ```
 
-From 0.29, the code scan reads code the way the language does: an API name inside a string or a comment is not a call, a constant is read as its value (`Cipher.getInstance(TRANSFORMATION)`), and a small helper function that passes the algorithm on is read at each place it is called. A call found through a constant or a helper has medium confidence and says which. Calls whose algorithm comes from configuration at run time are listed in the report under "Calls the code scan could not read", so you can check them by hand.
+From 0.29, the code scan reads code the way the language does: an API name inside a string or a comment is not a call, a constant is read as its value (`Cipher.getInstance(TRANSFORMATION)`), and a small helper function that passes the algorithm on is read at each place it is called. From 0.45, a local variable is read too, with each value its function gives it (`String t = TRANSFORMATION; Cipher.getInstance(t)`, or one value per branch of a switch). A call found through a constant, a helper or a local variable has medium confidence and says which. Calls whose algorithm comes from configuration at run time are listed in the report under "Calls the code scan could not read", so you can check them by hand.
+
+How much does it find? On 12 open-source repositories it was not tuned on, it reports half the crypto calls a person found by reading, and nine in ten of those in the APIs it covers, with 91% of what it reports correct. Most of the calls it misses are JOSE libraries, key derivation and HMAC classes, which it does not read yet. The table and how it was measured are in `docs/CODE-ANALYSIS.md`, under "On real repositories".
 
 ![A call whose hash name comes from configuration, listed instead of guessed.](img/code-unresolved.png)
 
@@ -1396,7 +1398,7 @@ keycensus pqc-plan -i out/inventory.json
 | mostly code, mostly configuration | A mix; the counts say how many of each |
 | not known | The scan could not tell; check the calls under "Calls the code scan could not read" in the report |
 
-Calls in test files are not counted. How the scan tells a constant from configuration, and how accurate it is on a labelled set of code, is in `docs/CODE-ANALYSIS.md`.
+Calls in test files are not counted. How the scan tells a constant from configuration, and how accurate it is on 24 open-source repositories and on a labelled set of code, is in `docs/CODE-ANALYSIS.md`.
 
 ##### Check yourself
 
