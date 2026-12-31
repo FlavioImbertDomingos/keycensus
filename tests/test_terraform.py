@@ -111,7 +111,7 @@ def test_plan_from_opentofu():
     assert origin.weak_versions_accepted == ["TLSv1", "TLSv1.1"]
     assert origin.extra["terraform"]["origin"] == "origin.example.com"
     assert a["partners.example.com"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
-    assert a["legacy"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
+    assert a["google_compute_ssl_policy.legacy"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
 
     rules = _rules(res.assets)
     assert "terraform-state-private-key" in rules["tls_private_key.ca"]
@@ -172,13 +172,19 @@ def test_azure_vault_acme_and_plan_actions():
     assert (cmk.algorithm, cmk.key_size, cmk.hardware_backed, cmk.rotation_enabled) == ("RSA", 3072, True, True)
     assert cmk.purposes == ["unwrap", "wrap"]
     assert (signer.curve, signer.hardware_backed, signer.rotation_enabled) == ("P-256", False, False)
-    assert a["front"].weak_versions_accepted == ["TLSv1", "TLSv1.1"] and a["front"].protocol_version == "TLSv1.2"
-    assert a["new"].protocol_version == "TLSv1.3"
-    assert a["logs"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
-    assert a["data"].weak_versions_accepted == [] and a["data"].extra["terraform"]["default"] is True
-    assert a["shop"].weak_versions_accepted == ["TLSv1.1"]
-    assert a["www"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
-    assert a["db"].extra["terraform"]["action"] == "update"
+    assert (
+        a["azurerm_application_gateway.front"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
+        and a["azurerm_application_gateway.front"].protocol_version == "TLSv1.2"
+    )
+    assert a["azurerm_application_gateway.new"].protocol_version == "TLSv1.3"
+    assert a["azurerm_storage_account.logs"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
+    assert (
+        a["azurerm_storage_account.data"].weak_versions_accepted == []
+        and a["azurerm_storage_account.data"].extra["terraform"]["default"] is True
+    )
+    assert a["azurerm_linux_web_app.shop"].weak_versions_accepted == ["TLSv1.1"]
+    assert a["azurerm_cdn_frontdoor_custom_domain.www"].weak_versions_accepted == ["TLSv1", "TLSv1.1"]
+    assert a["azurerm_mssql_server.db"].extra["terraform"]["action"] == "update"
     assert (a["transit/pan"].rotation_enabled, a["transit/jwt"].exportable) == (False, True)
     # acme: the key Terraform holds, unless the certificate came from a request made elsewhere
     assert a["acme_certificate.www"].extra["terraform"]["secret_in_state"] is True
@@ -189,7 +195,10 @@ def test_azure_vault_acme_and_plan_actions():
     assert default.extra["terraform"]["action"] == "replace" and default.extra["terraform"]["default"] is True
     assert "ELBSecurityPolicy-2016-08 (AWS's default when none is set)" in default.extra["terraform"]["setting"]
     assert not [n for n in a if n.startswith("aws_lb_listener.plain")]
-    assert a["edge"].protocol_version == "TLSv1.3" and a["edge"].weak_versions_accepted == []
+    assert (
+        a["aws_api_gateway_rest_api.edge"].protocol_version == "TLSv1.3"
+        and a["aws_api_gateway_rest_api.edge"].weak_versions_accepted == []
+    )
     assert a["http.example.com"].key_exchange == "x25519"
 
 

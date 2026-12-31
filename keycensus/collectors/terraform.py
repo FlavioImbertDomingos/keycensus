@@ -590,7 +590,7 @@ class TerraformCollector(Collector):
 
     def _aws_api_gateway_rest_api(self, addr, rtype, v, action):
         if v.get("security_policy"):
-            yield from self._aws_api_gateway_domain_name(addr, rtype, {**v, "domain_name": v.get("name")}, action)
+            yield from self._aws_api_gateway_domain_name(addr, rtype, {**v, "domain_name": addr}, action)
 
     def _aws_apigatewayv2_domain_name(self, addr, rtype, v, action):
         cfg = _block(v, "domain_name_configuration")
@@ -612,13 +612,13 @@ class TerraformCollector(Collector):
                 return
             has13 = True if lowest == "TLSv1.3" else None
             setting = f"min_protocol_version = {sp.get('min_protocol_version')}"
-        yield self._protocol(addr, rtype, action, str(v.get("name") or addr), lowest, has13, None, setting,
+        yield self._protocol(addr, rtype, action, addr, lowest, has13, None, setting,
                              version_fix=f'Set ssl_policy {{ policy_type = "Predefined", policy_name = '
                                          f'"AppGwSslPolicy20220101S" }} in {addr} (TLS 1.2 and 1.3).')  # fmt: skip
 
     def _google_compute_ssl_policy(self, addr, rtype, v, action):
         lowest = tls_version(v.get("min_tls_version") or "TLS_1_0")
-        yield self._protocol(addr, rtype, action, str(v.get("name") or addr), lowest, True, None,
+        yield self._protocol(addr, rtype, action, addr, lowest, True, None,
                              f"min_tls_version = {v.get('min_tls_version') or 'TLS_1_0 (default)'}")  # fmt: skip
 
     def _min_tls(self, addr, rtype, v, action):
@@ -627,7 +627,7 @@ class TerraformCollector(Collector):
         lowest = tls_version(value or default)
         if lowest is None:
             return
-        yield self._protocol(addr, rtype, action, str(v.get("name") or addr), lowest,
+        yield self._protocol(addr, rtype, action, addr, lowest,
                              True if lowest == "TLSv1.3" else None, None,
                              f"{path[-1]} = {value or default}" + ("" if value else " (default)"),
                              default=not value)  # fmt: skip
