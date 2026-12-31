@@ -1,0 +1,38 @@
+# Written by scan.yml: everything scanned from this computer. No login to any server, nothing changed.
+# Passwords are not in this file: each *_env names an environment variable the playbook sets for the scan.
+sources:
+{% if _tls | length > 0 %}
+  - name: tls
+    type: tls
+    endpoints: {{ _tls | to_json }}
+    probe_pqc: true
+    probe_legacy: true
+    probe_quic: true
+    probe_http: true
+{% endif %}
+{% if _ssh | length > 0 %}
+  - name: ssh
+    type: ssh
+    endpoints: {{ _ssh | to_json }}
+{% endif %}
+{% if _ike | length > 0 %}
+  - name: vpn
+    type: ike
+    endpoints: {{ _ike | to_json }}
+{% endif %}
+{% if _opcua | length > 0 %}
+  - name: opc-ua
+    type: opcua
+    endpoints: {{ _opcua | to_json }}
+{% endif %}
+{% for a in _appliances %}
+  - name: {{ a.name | to_json }}
+    type: {{ a.type }}
+    url: {{ a.url | to_json }}
+    username: {{ a.username | to_json }}
+    password_env: {{ a.password_env }}
+    verify_tls: {{ a.verify_tls | to_json }}
+{% endfor %}
+{% for source in keycensus_local_sources %}
+  - {{ source | to_json }}
+{% endfor %}

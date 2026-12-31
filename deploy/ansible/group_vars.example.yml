@@ -1,0 +1,16 @@
+---
+# Copy to group_vars/all.yml for settings every group shares, and for what is scanned from this computer
+# over APIs: cloud key stores, Kubernetes, Vault, HSMs, Terraform plans. Each entry is a keycensus source
+# (docs/COLLECTORS.md); credentials come from your usual login (aws sso login, az login, gcloud, kubeconfig)
+# or from environment variables named in the source.
+
+# keycensus_version: "0.45.0"
+# keycensus_formats: [json, cbom, csv, html]
+
+keycensus_local_sources:
+  # - {name: aws, type: aws-kms, profile: prod, regions: [us-east-1, eu-west-1]}   # pipx install "keycensus[aws]"
+  # - {name: azure, type: azure-keyvault, discover: true}
+  # - {name: gcp, type: gcp-kms, discover: true}
+  # - {name: prod-cluster, type: kubernetes, context: prod}
+  # - {name: vault, type: vault, url: "https://vault.example.com:8200", token_env: VAULT_TOKEN}
+  # - {name: infra, type: terraform, paths: [../../infra/plan.json]}

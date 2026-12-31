@@ -1,0 +1,78 @@
+---
+- name: The host is Windows
+  ansible.builtin.assert:
+    that: ansible_facts["os_family"] == "Windows"
+    fail_msg: "This role is for Windows servers; {{ inventory_hostname }} is {{ ansible_facts['os_family'] }}. Put it under keycensus_linux."
+
+- name: Python 3.11 or later is on the server
+  ansible.windows.win_command:
+    argv: "{{ keycensus_windows_python + ['-c', 'import sys; print(sys.version_info >= (3, 11))'] }}"
+  register: keycensus_windows__python
+  changed_when: false
+  failed_when: keycensus_windows__python.rc != 0 or keycensus_windows__python.stdout | trim != "True"
+
+- name: Scan, fetch the results, clean up
+  block:
+    - name: A private work folder
+      ansible.windows.win_tempfile:
+        state: directory
+        prefix: keycensus-
+      register: keycensus_windows__work
+
+    - name: A virtual environment for keycensus
+      ansible.windows.win_command:
+        argv: "{{ keycensus_windows_python + ['-m', 'venv', keycensus_windows__work.path ~ '/venv'] }}"
+      changed_when: false  # inside the work folder, which is removed at the end
+
+    - name: Copy the keycensus wheel from this computer
+      ansible.windows.win_copy:
+        src: "{{ keycensus_windows_wheel_src }}"
+        dest: "{{ keycensus_windows__work.path }}/{{ keycensus_windows_wheel_src | basename }}"
+      when: keycensus_windows_wheel_src | length > 0
+
+    - name: Install keycensus into it
+      ansible.windows.win_command:
+        argv: "{{ [keycensus_windows__work.path ~ '/venv/Scripts/python.exe', '-m', 'pip', 'install', '--quiet',
+                  '--disable-pip-version-check'] + keycensus_windows_pip_args
+                 + [(keycensus_windows__work.path ~ '/' ~ (keycensus_windows_wheel_src | basename))
+                    if keycensus_windows_wheel_src | length > 0 else keycensus_windows_package] }}"
+      changed_when: false
+
+    - name: Write the config
+      ansible.windows.win_template:
+        src: keycensus.yml.j2
+        dest: "{{ keycensus_windows__work.path }}/keycensus.yml"
+
+    - name: Scan
+      ansible.windows.win_command:
+        argv: "{{ [keycensus_windows__work.path ~ '/venv/Scripts/keycensus.exe', 'scan', '-c', keycensus_windows__work.path ~ '/keycensus.yml',
+                  '-o', keycensus_windows__work.path ~ '/out'] + (['-f'] | product(keycensus_windows_formats) | flatten) }}"
+      register: keycensus_windows__scan
+      changed_when: false  # keycensus is read-only toward the host
+      failed_when: keycensus_windows__scan.rc not in [0, 2]  # 2: a source could not be read; the report says which
+
+    - name: Find the results
+      ansible.windows.win_find:
+        paths: "{{ keycensus_windows__work.path }}/out"
+        recurse: true
+      register: keycensus_windows__out
+
+    - name: Fetch the results to this computer
+      ansible.builtin.fetch:
+        src: "{{ item.path }}"
+        dest: "{{ keycensus_windows_results_dir }}/{{ inventory_hostname }}/{{ item.path | win_basename }}"
+        flat: true
+      loop: "{{ keycensus_windows__out.files }}"
+      loop_control:
+        label: "{{ item.path | win_basename }}"
+
+    - name: The summary
+      ansible.builtin.debug:
+        msg: "{{ keycensus_windows__scan.stdout_lines[-12:] + ['results: ' ~ keycensus_windows_results_dir ~ '/' ~ inventory_hostname ~ '/report.html'] }}"
+
+  always:
+    - name: Remove the work folder from the host
+      ansible.windows.win_file:
+        path: "{{ keycensus_windows__work.path }}"
+        state: absent
+      when: keycensus_windows__work.path is defined and not (keycensus_windows_keep_on_host | bool)

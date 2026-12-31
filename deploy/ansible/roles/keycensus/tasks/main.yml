@@ -71,6 +71,7 @@
                   '-o', keycensus__work.path ~ '/out'] + (['-f'] | product(keycensus_formats) | flatten) }}"
       register: keycensus__scan
       changed_when: false  # keycensus is read-only toward the host
+      failed_when: keycensus__scan.rc not in [0, 2]  # 2: a source could not be read; the report says which
 
     - name: Find the results
       ansible.builtin.find:

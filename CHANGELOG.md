@@ -13,11 +13,16 @@
   (`tls_private_key`, `acme_certificate`, a certificate imported into ACM).
 - A protocol asset's own remediation, when it has one, replaces the generic text of `tls-weak-protocol` and
   `quantum-vulnerable-key-exchange`.
-- `deploy/ansible`: a playbook that scans Linux servers over SSH from your own computer, with nothing installed
-  on them. It downloads the keycensus binary into a temporary folder on each server (checked against SHA256SUMS)
-  or copies it there, scans keys, certificates, SSH keys, the TLS library in each program and every local Docker
-  image with sudo, fetches the results and removes the folder. A second play scans the servers' TLS and SSH from
-  outside. The `ansible` CI job lints it and runs it against the runner.
+- `deploy/ansible`: a playbook that scans a whole estate from your own computer, with one inventory, and
+  leaves nothing installed. Linux servers: the keycensus binary is copied over SSH into a temporary folder
+  (checked against SHA256SUMS), run with sudo over keys, certificates, SSH keys, the TLS library in each
+  program and every local Docker image, and removed. Windows servers: keycensus is installed with pip into a
+  temporary virtual environment over WinRM or OpenSSH and scans the certificate stores, files and programs.
+  F5 BIG-IP, NetScaler, IPsec VPN gateways, OPC UA servers and any other source (cloud key stores,
+  Kubernetes, Vault, Terraform plans) are read from your computer; appliance passwords come from Ansible
+  Vault or the environment and never reach the config file. Every server is also scanned from outside, and
+  a last step reads every part's CBOM back as one report. CI lints it, runs it against the runner with a
+  mock BIG-IP, and runs the Windows role's steps on a Windows runner.
 
 ## 0.45.0 — 2026-12-29
 

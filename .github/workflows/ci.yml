@@ -251,6 +251,46 @@ jobs:
       - name: Walk the flows
         run: python tests/integration/web_ui_browser_check.py
 
+  ansible-windows:
+    # The Windows role's steps on a Windows runner, as the role runs them over WinRM: a virtual environment in
+    # a temporary folder, keycensus installed into it, the role's config, the scan, and the folder removed.
+    # WinRM itself is not exercised here; ansible-lint checks the role in the ansible job.
+    name: Ansible Windows role's steps (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run the role's steps
+        run: |
+          W="$(cygpath -m "$RUNNER_TEMP")/keycensus-ci"
+          py -3 -c 'import sys; assert sys.version_info >= (3, 11)'
+          py -3 -m venv "$W/venv"
+          "$W/venv/Scripts/python.exe" -m pip install --quiet --disable-pip-version-check . jinja2 pyyaml
+          "$W/venv/Scripts/python.exe" deploy/ansible/render_windows_config.py \
+            '{"keycensus_windows_files_paths": ["C:/ProgramData"]}' > "$W/keycensus.yml"
+          cat "$W/keycensus.yml"
+          rc=0; "$W/venv/Scripts/keycensus.exe" scan -c "$W/keycensus.yml" -o "$W/out" -f json -f cbom -f html || rc=$?
+          test "$rc" = 0 -o "$rc" = 2
+          "$W/venv/Scripts/python.exe" - "$W/out/inventory.json" <<'PY'
+          import json, sys
+          from collections import Counter
+          d = json.load(open(sys.argv[1]))
+          by = Counter(a["source"] for a in d["assets"])
+          print(dict(by), [(s["name"], s.get("error")) for s in d["sources"] if s.get("error")])
+          assert by["certificate-stores"] > 0, "no certificate from the Windows stores"
+          assert by["programs"] > 0, "no crypto library under Program Files"
+          PY
+          test -s "$W/out/report.html" && test -s "$W/out/cbom.json"
+          rm -rf "$W" && test ! -e "$W"
+
   terraform:
     # The terraform source on what OpenTofu writes today: plan tests/fixtures/terraform/main.tf, apply its tls
     # resources (no cloud account needed), and scan the plan JSON, the state JSON and the tfstate file.
@@ -303,8 +343,9 @@ jobs:
           PY
 
   ansible:
-    # deploy/ansible: lint the playbook, then run both plays against the runner, with the keycensus of this
-    # commit in place of the released binary, and check that the results came back and nothing was left.
+    # deploy/ansible: lint the playbook, then run it against the runner (the Linux, from-here and combine plays,
+    # with a mock BIG-IP) with the keycensus of this commit in place of the released binary, and check that the
+    # results came back, the BIG-IP password reached keycensus, and nothing was left on the host.
     name: Ansible playbook
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -319,7 +360,9 @@ jobs:
         run: pip install -e . ansible-core==2.22.1 ansible-lint==26.11.1
       - name: Lint
         working-directory: deploy/ansible
-        run: ansible-lint scan.yml
+        run: |
+          ansible-galaxy collection install -r requirements.yml
+          ansible-lint scan.yml
       - name: An image for the scan to find
         run: docker pull -q alpine:3.21
       - name: Run against the runner
@@ -327,13 +370,19 @@ jobs:
         run: |
           printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v keycensus)" > "$RUNNER_TEMP/keycensus-wrapper"
           chmod +x "$RUNNER_TEMP/keycensus-wrapper"
-          printf '[keycensus_targets]\nlocalhost ansible_connection=local keycensus_public_tls=\x27["127.0.0.1:1"]\x27\n' > ci.ini
+          python ../../tests/integration/ansible_f5_mock.py 8099 "$RUNNER_TEMP/login.txt" auditor s3cret > "$RUNNER_TEMP/mock.log" 2>&1 &
+          printf '[keycensus_linux]\nlocalhost ansible_connection=local keycensus_public_tls=\x27["127.0.0.1:1"]\x27\n' > ci.ini
+          printf '[keycensus_f5]\nbigip keycensus_url=http://127.0.0.1:8099 keycensus_username=auditor keycensus_password=s3cret\n' >> ci.ini
           ansible-playbook -i ci.ini scan.yml -e keycensus_binary_src="$RUNNER_TEMP/keycensus-wrapper" \
             -e keycensus_results_dir="$RUNNER_TEMP/results"
       - name: The results came back, and nothing was left on the host
         run: |
           test -s "$RUNNER_TEMP/results/localhost/report.html"
-          test -s "$RUNNER_TEMP/results/outside/report.html"
+          test -s "$RUNNER_TEMP/results/here/report.html"
+          test -s "$RUNNER_TEMP/results/all/report.html"
+          test "$(cat "$RUNNER_TEMP/login.txt")" = ok
+          if grep -rq s3cret "$RUNNER_TEMP/results"; then echo "the password reached a file"; exit 1; fi
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert [a for a in d['assets'] if a['source']=='bigip'], 'nothing from the BIG-IP'" "$RUNNER_TEMP/results/here/inventory.json"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); libs=[a for a in d['assets'] if a['kind']=='library' and 'alpine:3.21' in a['location']]; assert libs, 'no library from the image'; print(len(libs), 'from the image')" "$RUNNER_TEMP/results/localhost/inventory.json"
           if sudo find /tmp -maxdepth 1 -name 'keycensus-*' | grep .; then echo "work folder left on the host"; exit 1; fi
 

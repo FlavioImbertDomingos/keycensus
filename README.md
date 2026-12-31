@@ -269,7 +269,7 @@ Every option is in [docs/COLLECTORS.md](docs/COLLECTORS.md); a commented templat
 | A team deciding together | add a `ui:` block and OIDC sign-in, open `/ui/` | Owners, due dates, risk exceptions with two approvers, the annual PCI DSS 12.3.3 review ([docs/WEB-UI.md](docs/WEB-UI.md)) |
 | Several network zones | `keycensus agent -c agent.yml` in each zone, `keycensus server run -c server.yml` centrally | One inventory across zones; agents only connect out and sign every result ([docs/AGENT-SERVER.md](docs/AGENT-SERVER.md)) |
 | Kubernetes | `helm install keycensus ./helm/keycensus -f my-values.yaml` | A Deployment, a CronJob, or both ([docs/HELM.md](docs/HELM.md)) |
-| Linux servers over SSH, from your computer | `ansible-playbook deploy/ansible/scan.yml` | Servers with nothing installed: the binary is copied, run and removed ([deploy/ansible](deploy/ansible/README.md)) |
+| A whole estate, from your computer | `ansible-playbook deploy/ansible/scan.yml` | Linux and Windows servers with nothing left installed, plus load balancers, VPN gateways and cloud key stores read over their APIs, in one report ([deploy/ansible](deploy/ansible/README.md)) |
 | Air-gapped | `keycensus scan --offline -c keycensus.yml -o out --redact-paths` | Isolated networks; carry the signed result out ([docs/OFFLINE.md](docs/OFFLINE.md)) |
 
 When a source fails or comes back partial, `keycensus doctor` names the missing permission and the file in
