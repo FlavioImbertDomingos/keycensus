@@ -1425,7 +1425,9 @@ Each asset has `extra.cbom`: the file, the CBOM's serial number, the tool that w
 is matched to the same certificate found by another source by its public key, names and validity
 ([IDENTITY.md](IDENTITY.md)), so importing a CBOM of an estate keycensus also scans does not count those
 certificates twice. A CBOM keycensus wrote reads back with its own properties: rotation, export,
-hardware, FIPS, key exchange, legacy versions accepted, and the exact protocol name.
+hardware, FIPS, key exchange, legacy versions accepted, and the exact protocol name. A CBOM does not hold
+everything a scan records, so to put keycensus's own scans in one report, use `keycensus merge` on their
+`inventory.json` files ([DIFF.md](DIFF.md#several-scans-in-one-report)).
 
 The CBOM's own `vulnerabilities` are not imported: keycensus's policy makes the findings. Tested in CI on
 the CBOM CBOMkit-theia (PQCA, pinned commit) writes for a folder of keys and certificates made with

@@ -30,6 +30,17 @@ keycensus scan -c keycensus.yml -o out --baseline last/inventory.json
 keycensus diff old.json new.json -f review
 ```
 
+## Several scans in one report
+
+```bash
+keycensus merge web1=out/web1/inventory.json web2=out/web2/inventory.json out/cloud -o out/all
+```
+
+`merge` reads each `inventory.json` in full and applies the policy again, so the combined report has every asset
+and finding the parts have. A part is named after its folder unless you write `NAME=PATH`, and its sources appear
+as `web1: files`. Nothing is scanned. Links to applications, CMDB owners and observed use are not carried over:
+run `keycensus link` on the result.
+
 ### Exit codes (CI gates)
 
 | Command | Flag | Exit | Meaning |

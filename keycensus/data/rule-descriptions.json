@@ -86,8 +86,8 @@
  },
  "deprecated-signature-hash": {
   "default": "high",
-  "markdown": "certificate signed with MD5/SHA-1",
-  "text": "certificate signed with MD5/SHA-1"
+  "markdown": "certificate signed with MD5/SHA-1. Not a self-signed root: it is trusted for being in the trust store, and nothing checks its own signature",
+  "text": "certificate signed with MD5/SHA-1. Not a self-signed root: it is trusted for being in the trust store, and nothing checks its own signature"
  },
  "dnp3-sa-weak-algorithm": {
   "default": "medium",

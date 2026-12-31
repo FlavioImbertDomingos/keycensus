@@ -70,6 +70,9 @@ OPENSSL_EOL = {"0.9": "2015-12-31", "1.0": "2019-12-31", "1.1": "2023-09-11", "3
                "3.1": "2025-03-14", "3.2": "2025-11-23", "3.3": "2026-04-09", "3.4": "2026-10-22",
                "3.5": "2030-04-08", "3.6": "2026-11-01", "4.0": "2027-05-14"}  # fmt: skip
 
+# The names this source gives the libraries it recognises
+TLS_LIBRARIES = {"OpenSSL", "LibreSSL", "BoringSSL", "GnuTLS", "NSS", "wolfSSL", "Mbed TLS", "Go crypto/tls"}
+
 _MAGIC = (b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe", b"MZ",
           b"\xca\xfe\xba\xbe")  # fmt: skip
 _OPENSSL = re.compile(rb"OpenSSL (\d+\.\d+\.\d+[a-z]{0,2})(?:[-+][\w.~-]+)? +\d{1,2} [A-Z][a-z]{2} \d{4}")

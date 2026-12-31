@@ -359,6 +359,38 @@ def scan(
         sys.exit(rc)
 
 
+@main.command("merge")
+@click.argument("parts", nargs=-1, required=True, metavar="[NAME=]INVENTORY...")
+@click.option("-o", "--output-dir", default="./merged", show_default=True, help="Where to write the reports.")
+@click.option("-f", "--format", "formats", multiple=True, default=("json", "cbom", "csv", "html"),
+              type=click.Choice(sorted(FORMATS)), show_default=True, help="Repeatable.")  # fmt: skip
+@click.option("-p", "--policy", "policy_path", default=None, help="Policy YAML (default: built-in).")
+@click.option("--cbom-version", type=click.Choice(["1.6", "1.7"]), default="1.6", show_default=True)
+def merge_cmd(parts, output_dir, formats, policy_path, cbom_version):
+    """One report from several scans' inventory.json files.
+
+    Each part is an inventory.json or the folder that holds it, named after that folder unless you write
+    NAME=PATH. Nothing is scanned: the parts are reloaded in full and the policy is applied again.
+    """
+    from .merge import merge, parse_part
+
+    try:
+        inv = merge([parse_part(p) for p in parts], Policy.load(policy_path))
+    except (ValueError, FileNotFoundError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for fmt in formats:
+        _, filename = FORMATS[fmt]
+        (out / filename).write_text(render_format(fmt, inv, cbom_version), encoding="utf-8")
+    s = inv.summary()
+    click.echo(f"{len(parts)} scan(s), {s['sources']} source(s), {s['assets']} asset(s) -> {out}")
+    click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
+    click.echo("")
+    for b in inv.executive()["brief"]:
+        click.echo(f"{b['title']}{'.' if b['id'] == 'now' else ':'} {b['text']}")
+
+
 @main.command()
 @click.option("-c", "--config", "config_path", required=True, type=click.Path(exists=True))
 @click.option("-p", "--policy", "policy_path", default=None)

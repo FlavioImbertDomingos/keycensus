@@ -140,43 +140,44 @@
   vars:
     _results: "{{ keycensus_results_dir | default(playbook_dir ~ '/keycensus-results') }}"
   tasks:
-    - name: The CBOM of each part
+    - name: The inventory of each part
       ansible.builtin.find:
         paths: "{{ _results }}"
-        patterns: cbom.json
+        patterns: inventory.json
         recurse: true
-        excludes: [all]
-      register: _cboms
+      register: _found
 
-    - name: Read them back as one inventory
-      when: _cboms.files | length > 1
+    - name: Leave out the last combined report
+      ansible.builtin.set_fact:
+        _parts: "{{ _found.files | map(attribute='path') | reject('search', '/all/inventory.json$') | sort }}"
+
+    - name: Can keycensus on this computer merge scans
+      ansible.builtin.command: keycensus merge --help
+      register: _can_merge
+      changed_when: false
+      failed_when: false
+      when: _parts | length > 1
+
+    - name: Say so when it cannot
+      ansible.builtin.debug:
+        msg: >-
+          No combined report: it needs a keycensus on this computer that has the merge command. Upgrade it, then run
+          this playbook again with --tags combine. The report of each part is complete.
+      when:
+        - _parts | length > 1
+        - _can_merge.rc != 0
+
+    - name: Merge them into one inventory
+      when:
+        - _parts | length > 1
+        - _can_merge.rc == 0
       block:
-        - name: A folder for the combined report
-          ansible.builtin.file:
-            path: "{{ _results }}/all"
-            state: directory
-            mode: "0700"
-
-        - name: Write the config
-          ansible.builtin.copy:
-            dest: "{{ _results }}/all/keycensus.yml"
-            mode: "0600"
-            content: |
-              # Written by scan.yml: the CBOMs of every part, read back as one inventory.
-              sources:
-              {% for f in _cboms.files | sort(attribute='path') %}
-                - name: {{ f.path | dirname | basename | to_json }}
-                  type: cbom
-                  paths: [{{ f.path | to_json }}]
-              {% endfor %}
-
-        - name: Scan
+        - name: Merge
           ansible.builtin.command:
-            argv: [keycensus, scan, -c, "{{ _results }}/all/keycensus.yml", -o, "{{ _results }}/all"]
+            argv: "{{ ['keycensus', 'merge', '-o', _results ~ '/all'] + _parts }}"
           register: _all
           changed_when: false
-          failed_when: _all.rc not in [0, 2]
 
         - name: The summary
           ansible.builtin.debug:
-            msg: "{{ _all.stdout_lines[-12:] + ['results: ' ~ _results ~ '/all/report.html'] }}"
+            msg: "{{ _all.stdout_lines + ['results: ' ~ _results ~ '/all/report.html'] }}"

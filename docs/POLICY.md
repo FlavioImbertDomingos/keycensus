@@ -107,7 +107,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 |---|---|---|---|
 | `weak-algorithm` | algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code) | high | 3.5.1, 3.7.5, SP 800-131A |
 | `weak-key-size` | RSA/DSA/DH < 2048, ECC < 224, AES/HMAC < 128 (keys, certificates, key generation in code) | high | 3.7.1, 3.5.1 |
-| `deprecated-signature-hash` | certificate signed with MD5/SHA-1 | high | 4.2.1, 3.7.5, SP 800-131A, IR 8547 |
+| `deprecated-signature-hash` | certificate signed with MD5/SHA-1. Not a self-signed root: it is trusted for being in the trust store, and nothing checks its own signature | high | 4.2.1, 3.7.5, SP 800-131A, IR 8547 |
 | `rotation-overdue` | active key older than its cryptoperiod | medium | 3.7.4, SP 800-57 |
 | `rotation-disabled` | source supports auto-rotation and it's off | low | 3.7.4 |
 | `no-creation-date` | key has no created/rotated timestamp | info | 12.3.3, 3.6.1.1 |
