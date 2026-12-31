@@ -416,6 +416,8 @@ def rule_weak_key_size(p: Policy, a: CryptoAsset):
 
 
 def rule_deprecated_signature_hash(p: Policy, a: CryptoAsset):
+    if a.self_signed and (a.extra or {}).get("is_ca"):
+        return  # a root is trusted because it is in the trust store: nothing checks the signature it put on itself
     if a.kind == KIND_CERTIFICATE and (a.signature_hash or "").upper() in WEAK_HASHES:
         yield _f(p, "deprecated-signature-hash", a,
                  f"Certificate signed with {a.signature_hash}",
@@ -629,6 +631,13 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
             fix = (f"The server already negotiates {', '.join(pq)} with clients that offer it; the sessions on "
                    f"{a.key_exchange} come from clients that do not. Update those clients' TLS or SSH libraries "
                    "(extra.capture counts the sessions), then require the hybrid on the server.")  # fmt: skip
+        elif pq and all("kyber" in g.lower() for g in pq) and proto in ("TLS", "QUIC"):
+            fix = (f"The server's only post-quantum option is {', '.join(pq)}, a draft from before the "
+                   "standard that browsers and current libraries no longer accept, so moving it first would change "
+                   "nothing. Upgrade the program "
+                   "that ends TLS here to one with X25519MLKEM768. This draft is what programs built with Go 1.23 "
+                   "offer, such as Traefik 3.3: a release built with Go 1.24 or later offers the standard hybrid by "
+                   "default.")  # fmt: skip
         elif pq:
             fix = (f"The server already accepts {', '.join(pq)} but prefers {a.key_exchange}: put the hybrid first "
                    "in its group / kex preference order.")  # fmt: skip

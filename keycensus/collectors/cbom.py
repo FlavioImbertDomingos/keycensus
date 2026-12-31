@@ -71,6 +71,7 @@ from ..model import (
     CryptoAsset,
 )
 from .base import GAP_UNAVAILABLE, Collector, gap_kind
+from .crypto_libs import TLS_LIBRARIES, end_of_support, pq_support
 from .x509util import _CURVE_NAMES
 
 log = logging.getLogger(__name__)
@@ -421,6 +422,11 @@ class CbomCollector(Collector):
             extra["cbom"]["keycensus_source"] = own["source"]
         tags = {p["name"][4:]: str(p.get("value")) for p in c.get("properties") or []
                 if isinstance(p, dict) and str(p.get("name", "")).startswith("tag:")}  # fmt: skip
+        if own.get("source"):  # keycensus's own CBOM: a merged record's places read "<source>: <location>"
+            for s in str(own["source"]), *str(c.get("group") or "").split(","):
+                locs = [x.removeprefix(f"{s}: ") for x in locs]
+            if not locs and c.get("description") and c.get("type") == "cryptographic-asset":
+                locs = [str(c["description"])]  # a certificate or key seen once: its location is the description
         serial = origin.get("serial") or origin.get("file")
         return {
             "native_id": f"{serial}#{c.get('bom-ref') or c.get('name')}",
@@ -553,9 +559,17 @@ class CbomCollector(Collector):
         base = name.lower()
         if purl:
             base = purl.split("/")[-1].split("@")[0].lower()
-        if base not in self._libraries and name.lower() not in self._libraries:
+        tls_library = name in TLS_LIBRARIES  # as the crypto-libs source names them, "Go crypto/tls" included
+        if not tls_library and base not in self._libraries and name.lower() not in self._libraries:
             return None
         fields = self._common(c, origin)
+        if tls_library:
+            version = str(c["version"]) if c.get("version") else None
+            support, why = pq_support(name, version)
+            image, sep, file = fields["location"].partition(":/")
+            fields["extra"].update({"pq_hybrid": support, "pq_hybrid_why": why, "end_of_support":
+                                    end_of_support(name, version), "file": "/" + file if sep else fields["location"],
+                                    "image": image if sep and len(image) > 1 else None})  # fmt: skip
         fields["extra"].update({"library": name, "version": c.get("version"), "purl": purl or None})
         fields["extra"] = {k: v for k, v in fields["extra"].items() if v is not None}
         return self.asset(kind=KIND_LIBRARY, name=f"{name} {c.get('version') or ''}".strip(), algorithm=name,

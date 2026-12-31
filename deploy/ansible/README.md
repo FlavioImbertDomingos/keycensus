@@ -28,7 +28,7 @@ cp inventory.example.ini inventory.ini                     # then list your devi
 ## Run it
 
 ```bash
-ansible-playbook scan.yml --ask-become-pass   # leave out --ask-become-pass if sudo needs no password
+ansible-playbook -i inventory.ini scan.yml --ask-become-pass   # leave out --ask-become-pass if sudo needs no password
 open keycensus-results/all/report.html
 ```
 
@@ -36,7 +36,7 @@ open keycensus-results/all/report.html
 |---|---|
 | `keycensus-results/<server>/` | Inside one server: certificates, keys and SSH keys on disk, the TLS library in each program and Docker image, and on Windows the certificate stores |
 | `keycensus-results/here/` | Everything scanned from your computer: the servers from outside, the appliances, VPN gateways, OPC UA servers and `keycensus_local_sources` |
-| `keycensus-results/all/` | All of it as one inventory and report, read back from each part's CBOM |
+| `keycensus-results/all/` | All of it as one inventory and report (`keycensus merge`) |
 
 Each folder holds `report.html`, `inventory.json`, `inventory.csv` and `cbom.json`. Run one part with
 `--tags linux`, `windows`, `here` or `combine`.
@@ -116,9 +116,16 @@ Set them in the inventory, with `-e`, or in `group_vars/`.
 | `keycensus_windows_lib_paths` | `C:\Program Files`, `C:\Program Files (x86)` | Windows: programs, for the TLS library each ships |
 | `keycensus_windows_tls_endpoints`, `keycensus_windows_extra_sources` | none | Windows: as for Linux |
 | `keycensus_local_sources` | none | Sources scanned from your computer |
-| `keycensus_formats` | `json`, `cbom`, `csv`, `html` | The reports written and fetched. Keep `cbom` for the combined report |
+| `keycensus_formats` | `json`, `cbom`, `csv`, `html` | The reports written and fetched. Keep `json` for the combined report |
 | `keycensus_results_dir` | `keycensus-results` next to the playbook | Where the results land |
 | `keycensus_keep_on_host` | `false` | Leave the temporary folder on each server, to look at the config or rerun by hand |
+
+## If it stops
+
+- "No inventory was parsed": pass `-i inventory.ini`, as above. Ansible ignores the `ansible.cfg` here when
+  everyone can write to this folder; `chmod o-w .` fixes that.
+- A site served under another name than the server's (`example.com` on a server listed as `example.app`) is not
+  probed by default: list both in `keycensus_public_tls`.
 
 ## Reading the results
 

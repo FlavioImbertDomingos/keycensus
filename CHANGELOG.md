@@ -5,6 +5,15 @@
 - `deploy/ansible`: an inventory with no load balancer in it no longer stops with "Recursive loop detected in
   template". `keycensus_local_sources` and `keycensus_results_dir` set in `group_vars` now reach the part that
   runs from your computer, and an inventory with nothing to scan says so.
+- New command `keycensus merge`: several scans' `inventory.json` files as one inventory and report, with every
+  asset and finding the parts have. `deploy/ansible` uses it for the combined report, which was read back from
+  CBOMs and lost what CycloneDX does not carry: Go programs, end-of-support dates, SSH host key findings, and
+  which findings belong to the operating system's vendor.
+- `cbom` source: keycensus's own CBOMs read back with Go programs, each TLS library's post-quantum support and
+  end of support, and the path of each certificate and key.
+- `quantum-vulnerable-key-exchange`: a server whose only post-quantum option is the X25519Kyber768Draft00 draft is
+  told to upgrade. The advice was to prefer the draft, which clients no longer accept.
+- `deprecated-signature-hash` no longer fires on a self-signed root: nothing checks a root's own signature.
 
 ## 0.46.0 — 2026-12-30
 

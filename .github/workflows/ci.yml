@@ -400,6 +400,13 @@ jobs:
           if grep -rq s3cret "$RUNNER_TEMP/results"; then echo "the password reached a file"; exit 1; fi
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert [a for a in d['assets'] if a['source']=='bigip'], 'nothing from the BIG-IP'" "$RUNNER_TEMP/results/here/inventory.json"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); libs=[a for a in d['assets'] if a['kind']=='library' and 'alpine:3.21' in a['location']]; assert libs, 'no library from the image'; print(len(libs), 'from the image')" "$RUNNER_TEMP/results/localhost/inventory.json"
+          python - "$RUNNER_TEMP/results" <<'PY'
+          import json, sys
+          from collections import Counter
+          count = lambda *parts: sum((Counter((f["rule_id"], f["severity"], f["fix_owner"]) for f in json.load(
+              open(f"{sys.argv[1]}/{p}/inventory.json"))["findings"]) for p in parts), Counter())
+          assert count("all") == count("localhost", "here"), "the combined report lost or changed findings"
+          PY
           if sudo find /tmp -maxdepth 1 -name 'keycensus-*' | grep .; then echo "work folder left on the host"; exit 1; fi
 
   code-real:
