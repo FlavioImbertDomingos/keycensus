@@ -1,0 +1,20 @@
+KeyCensus training 31: What's new in 0.47.0
+
+KeyCensus 0.47.0 uses NIST's post-quantum dates of 30 December 2026: P-256 and Ed25519 until the end of 2027, RSA and larger curves until the end of 2032. It adds keycensus merge: several scans' inventories in one report, with every asset and finding the parts have. The Ansible playbook uses it for its combined report, and has the fixes from its first run on a real server.
+
+Recorded with KeyCensus 0.47.0.
+
+Chapters
+0:00 Welcome
+0:21 The changes
+0:32 The new dates
+1:07 How merge works
+1:27 A merge
+1:39 The playbook
+1:56 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Merging scans: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/DIFF.md
+Ansible playbook: https://github.com/FlavioImbertDomingos/keycensus/tree/main/deploy/ansible

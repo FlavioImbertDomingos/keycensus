@@ -2,13 +2,16 @@
 
 ## Unreleased
 
-NIST's new dates, and the algorithms the U.S. agencies say to move first (both published 30 December 2026).
+## 0.47.0 — 2026-12-31
+
+NIST's new dates, and the algorithms the U.S. agencies say to move first (both published 30 December 2026);
+several scans in one report; and what a first run on a real server turned up.
 
 - **NIST's dates changed.** Findings, the executive summary, `pqc-plan`, the report and the `nist-pqc` pack now
-  use the date of the algorithm and curve found: curves under 384 bits (P-256, Ed25519) are deprecated now and
-  disallowed after 2027; RSA, P-384 and larger and safe-prime DH are deprecated after 2028 and disallowed after
-  2032. Before, everything had IR 8547's 2030 and 2035. X25519, which NIST does not name, is dated by its size,
-  and the finding says so. A test checks the table against NIST's data file.
+  use the date of the algorithm and curve found. Curves under 384 bits (P-256, Ed25519) are deprecated now, and
+  disallowed after 2027. RSA, P-384 and larger, and safe-prime DH are deprecated after 2028, and disallowed after
+  the end of 2032. Before, everything had the dates of IR 8547, 2030 and 2035. X25519, which NIST does not name,
+  is dated by its size, and the finding says so. A test checks the table against NIST's data file.
 - **`quantum-vulnerable` is medium for curves under 384 bits** in the default pack (it stays low for RSA and
   P-384), so a gate on medium findings can start failing on P-256 and Ed25519 keys and certificates. The new rule
   setting `curves_below_384` changes it; a pack that sets the rule's `severity` keeps its own.
@@ -24,18 +27,20 @@ NIST's new dates, and the algorithms the U.S. agencies say to move first (both p
   disallows an algorithm it uses is flagged (`late_for_nist`, `nist_disallowed_after`).
 - **Renamed milestone:** `disallowed-2035` is now `disallowed-2032` in `inventory.json` and in the
   `keycensus_pqc_milestone_*` metrics, and `small-curves-2027` is new. Update alerts that name the old one.
-- `deploy/ansible`: an inventory with no load balancer in it no longer stops with "Recursive loop detected in
-  template". `keycensus_local_sources` and `keycensus_results_dir` set in `group_vars` now reach the part that
-  runs from your computer, and an inventory with nothing to scan says so.
 - New command `keycensus merge`: several scans' `inventory.json` files as one inventory and report, with every
   asset and finding the parts have. `deploy/ansible` uses it for the combined report, which was read back from
   CBOMs and lost what CycloneDX does not carry: Go programs, end-of-support dates, SSH host key findings, and
-  which findings belong to the operating system's vendor.
-- `cbom` source: keycensus's own CBOMs read back with Go programs, each TLS library's post-quantum support and
-  end of support, and the path of each certificate and key.
+  which findings belong to the operating system's vendor. A second run no longer counts the last combined report.
+- `deploy/ansible`: an inventory with no load balancer in it no longer stops with "Recursive loop detected in
+  template". `keycensus_local_sources` and `keycensus_results_dir` set in `group_vars` now reach the part that
+  runs from your computer, and an inventory with nothing to scan says so.
+- `files` and `crypto-libs` sources: `skip_missing: true` leaves out paths that are not there. The playbook sets
+  it for its own list of usual folders, so a server without nginx is no longer reported as partly scanned.
 - `quantum-vulnerable-key-exchange`: a server whose only post-quantum option is the X25519Kyber768Draft00 draft is
   told to upgrade. The advice was to prefer the draft, which clients no longer accept.
 - `deprecated-signature-hash` no longer fires on a self-signed root: nothing checks a root's own signature.
+- `cbom` source: keycensus's own CBOMs read back with Go programs, each TLS library's post-quantum support and
+  end of support, and the path of each certificate and key.
 
 ## 0.46.0 — 2026-12-30
 

@@ -4,7 +4,7 @@ How far each part of keycensus has been tested, against what, and what it is kno
 defined in [ROADMAP.md](ROADMAP.md#stages). Nothing here is field-validated yet: if you run keycensus
 against a real estate, an issue saying which collectors worked is the most useful report you can send.
 
-Last updated for 0.46.0. Every row runs in CI on every push unless it says otherwise.
+Last updated for 0.47.0. Every row runs in CI on every push unless it says otherwise.
 
 ## Collectors
 
@@ -97,7 +97,7 @@ was not read; and the `code` source did not report `KeyFactory`.
 | Jira and ServiceNow tickets | Mocked HTTP in the shapes of the Jira Cloud and Server REST APIs and the ServiceNow Table API: dry run, create, no duplicates on a second run, close after a complete scan, hold after a partial one, a missing transition, the audit log. Not yet run against a live Jira or ServiceNow instance | implemented |
 | CSV and OSCAL POA&M export | Unit tests: one row, risk and item per finding, stable UUIDs | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |
-| Ansible playbook (`deploy/ansible`) | In CI: `ansible-lint` (production profile); the Linux, from-here and combine plays against the runner with a mock BIG-IP, checking that each part's results come back, the appliance password reaches keycensus only through the environment, and nothing is left on the host; and the Windows role's steps on a Windows runner. Not in CI: the WinRM connection itself, and real F5 and NetScaler appliances | implemented |
+| Ansible playbook (`deploy/ansible`) | In CI: `ansible-lint` (production profile); the Linux, from-here and combine plays against the runner with a mock BIG-IP, checking that each part's results come back, the appliance password reaches keycensus only through the environment, and nothing is left on the host; and the Windows role's steps on a Windows runner; and that the combined report has exactly the findings of its parts. Run by the author against his own Ubuntu 24.04 server with 10 Docker images on 2026-12-31. Not in CI: the WinRM connection itself, and real F5 and NetScaler appliances | implemented |
 
 ## FIPS 140
 

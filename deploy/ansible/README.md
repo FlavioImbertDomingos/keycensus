@@ -104,7 +104,7 @@ Set them in the inventory, with `-e`, or in `group_vars/`.
 |---|---|---|
 | `keycensus_version` | the latest release when this file was written | The release the Linux binary and the Windows pip install use |
 | `keycensus_binary_src` | empty | Linux: a keycensus binary on your computer to copy instead of downloading |
-| `keycensus_files_paths` | `/etc/ssl`, `/etc/pki`, `/etc/letsencrypt`, `/etc/ssh`, web server configs, `/root`, `/home`, `/opt`, `/srv` | Linux: folders searched for certificates, keys, keystores and SSH keys |
+| `keycensus_files_paths` | `/etc/ssl`, `/etc/pki`, `/etc/letsencrypt`, `/etc/ssh`, web server configs, `/root`, `/home`, `/opt`, `/srv`, those that exist | Linux: folders searched for certificates, keys, keystores and SSH keys. A folder you list yourself is reported when it is not there |
 | `keycensus_lib_paths` | `/usr/lib`, `/usr/lib64`, `/usr/bin`, `/usr/sbin`, `/usr/local/bin`, `/usr/local/lib` | Linux: programs and libraries, for the TLS library each carries |
 | `keycensus_scan_images` | `true` | Linux: add every local Docker image |
 | `keycensus_tls_endpoints` | none | Linux: TLS services to probe from inside the server, such as `127.0.0.1:8443` |

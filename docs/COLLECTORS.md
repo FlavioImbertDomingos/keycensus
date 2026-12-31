@@ -585,6 +585,7 @@ Requires `pip install "keycensus[adcs]"` (ldap3) for the LDAP side. Exports need
   type: files                      # `pem` is the same collector
   paths: [/etc/ssl/app, /opt/kafka/config, /etc/ssh, /home]
   recursive: true
+  # skip_missing: true             # a path that is not there is left out, not reported as a gap
   # patterns: [...]                # default: PEM/DER extensions, *.p8 *.pk8, *.p12 *.pfx *.jks *.jceks *.keystore
   #                                # *.truststore, id_*, *-cert.pub, authorized_keys, known_hosts, ssh_host_*_key,
   #                                # wg*.conf, wireguard/*.conf, *.ovpn, openvpn/*.conf,
@@ -1312,6 +1313,7 @@ seconds; every key found was a test key, correctly flagged as such.
   image_archives: [/scans/api-1.4.tar]                # `docker image save` output or an OCI layout tar
   images: [ghcr.io/acme/api:1.4]                      # saved with the local docker CLI first
   max_file_mb: 256
+  # skip_missing: true                                # a path that is not there is left out, not reported as a gap
 ```
 
 A TLS scan shows what a server negotiates today. This shows which TLS library each program carries and

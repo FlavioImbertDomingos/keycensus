@@ -1,0 +1,128 @@
+1
+00:00:00,350 --> 00:00:03,255
+This is what changed in KeyCensus 0.47.0.
+
+2
+00:00:03,255 --> 00:00:08,144
+NIST moved its post-quantum dates closer at the end of December 2026,
+
+3
+00:00:08,144 --> 00:00:10,695
+and KeyCensus now uses the new ones.
+
+4
+00:00:10,695 --> 00:00:15,655
+There is a new command, merge, which puts several scans in one report.
+
+5
+00:00:15,655 --> 00:00:20,969
+And the Ansible playbook has the fixes from its first run on a real server.
+
+6
+00:00:21,969 --> 00:00:24,452
+Here is the release's changelog entry.
+
+7
+00:00:24,452 --> 00:00:29,026
+The new dates come first, with the rules that changed because of them.
+
+8
+00:00:29,026 --> 00:00:31,443
+Then the merge command and the fixes.
+
+9
+00:00:32,443 --> 00:00:34,385
+These are the new dates.
+
+10
+00:00:34,385 --> 00:00:39,969
+Small elliptic curves, such as P-256 and Ed25519, are deprecated now,
+
+11
+00:00:39,969 --> 00:00:43,691
+and NIST allows no new use of them after 2027.
+
+12
+00:00:43,691 --> 00:00:47,980
+RSA and the larger curves have until the end of 2032.
+
+13
+00:00:47,980 --> 00:00:51,055
+Checking old signatures stays allowed,
+
+14
+00:00:51,055 --> 00:00:56,881
+and so does a small curve inside a hybrid with a post-quantum algorithm.
+
+15
+00:00:56,881 --> 00:01:02,221
+So KeyCensus now grades a key on a small curve as medium, not low.
+
+16
+00:01:02,221 --> 00:01:07,319
+If your pipeline fails on medium findings, expect it to notice.
+
+17
+00:01:08,319 --> 00:01:13,045
+Merge takes the inventory dot json file of each scan, reads all of it,
+
+18
+00:01:13,045 --> 00:01:15,002
+and applies the policy again.
+
+19
+00:01:15,002 --> 00:01:16,150
+It scans nothing.
+
+20
+00:01:16,150 --> 00:01:21,820
+Each source is named after the part it came from, so you can tell two servers apart.
+
+21
+00:01:21,820 --> 00:01:26,477
+The combined report has every asset and every finding its parts have.
+
+22
+00:01:27,477 --> 00:01:29,397
+Here it is on two small scans.
+
+23
+00:01:29,397 --> 00:01:32,148
+It says how many scans and sources went in,
+
+24
+00:01:32,148 --> 00:01:35,092
+then gives the same plain summary a scan does:
+
+25
+00:01:35,092 --> 00:01:38,995
+what to fix now, what to plan, and what could not be checked.
+
+26
+00:01:39,995 --> 00:01:43,668
+The Ansible playbook now builds its combined report this way.
+
+27
+00:01:43,668 --> 00:01:48,065
+If it says no inventory was parsed, pass your inventory file with dash i.
+
+28
+00:01:48,065 --> 00:01:52,160
+And if the server has a website under another name, list both names,
+
+29
+00:01:52,160 --> 00:01:55,413
+or only the server's own name is checked from outside.
+
+30
+00:01:56,413 --> 00:02:01,324
+PQC-TIMELINE dot M D has the dates, DIFF dot M D has the merge command,
+
+31
+00:02:01,324 --> 00:02:04,367
+and the playbook's README has every setting.
+
+32
+00:02:04,367 --> 00:02:06,304
+That's all for this release.
+

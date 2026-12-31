@@ -4,7 +4,7 @@
 # (docs/COLLECTORS.md); credentials come from your usual login (aws sso login, az login, gcloud, kubeconfig)
 # or from environment variables named in the source.
 
-# keycensus_version: "0.46.0"
+# keycensus_version: "0.47.0"
 # keycensus_formats: [json, cbom, csv, html]
 
 keycensus_local_sources:

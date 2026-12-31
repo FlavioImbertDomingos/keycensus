@@ -2,16 +2,16 @@ KeyCensus training 9: Post-quantum planning
 
 The post-quantum deadlines (NIST IR 8547, EO 14412, PCI DSS 12.3.3), how KeyCensus classifies every key and endpoint, the dates table in the report, hybrid key exchange, and a migration order per application with keycensus pqc-plan and Mosca's inequality.
 
-Recorded with KeyCensus 0.31.0.
+Recorded with KeyCensus 0.47.0.
 
 Chapters
 0:00 Welcome
-0:17 The dates
-1:01 Classes
-1:37 In the report
-3:08 Migration order
-4:12 Declaring risk
-4:59 Summary
+0:18 The dates
+1:08 Classes
+1:43 In the report
+3:20 Migration order
+4:21 Declaring risk
+5:08 Summary
 
 KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
 What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md

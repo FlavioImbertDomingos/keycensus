@@ -207,7 +207,7 @@ class CryptoLibsCollector(Collector):
         self.max_bytes = int(float(self.opt.get("max_file_mb", 256)) * (1 << 20))
         self.skipped_large = 0
         out: list[CryptoAsset] = []
-        paths = [str(p) for p in self.opt.get("paths") or []]
+        paths = self.present([str(p) for p in self.opt.get("paths") or []])
         archives = [str(p) for p in self.opt.get("image_archives") or []]
         images = [str(p) for p in self.opt.get("images") or []]
         if not (paths or archives or images):

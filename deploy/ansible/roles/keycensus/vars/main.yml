@@ -1,0 +1,5 @@
+---
+# The usual folders. No server has them all, so the ones that are not there are skipped without a word.
+keycensus__common_files_paths:
+  [/etc/ssl, /etc/pki, /etc/letsencrypt, /etc/ssh, /etc/nginx, /etc/apache2, /root, /home, /opt, /srv]
+keycensus__common_lib_paths: [/usr/lib, /usr/lib64, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/lib]

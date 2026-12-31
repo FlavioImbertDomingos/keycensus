@@ -1,0 +1,9 @@
+---
+# The usual folders. No server has them all, so the ones that are not there are skipped without a word.
+keycensus_windows__common_files_paths:
+  - 'C:\ProgramData'
+  - 'C:\inetpub'
+  - 'C:\Users'
+keycensus_windows__common_lib_paths:
+  - 'C:\Program Files'
+  - 'C:\Program Files (x86)'

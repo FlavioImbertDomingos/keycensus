@@ -15,474 +15,474 @@ run it against a demo estate, and read what it tells you.
 Every later episode goes deeper into one part of what you see here.
 
 5
-00:00:15,886 --> 00:00:17,371
+00:00:15,886 --> 00:00:17,367
 Here is the problem.
 
 6
-00:00:17,371 --> 00:00:22,272
+00:00:17,367 --> 00:00:22,253
 Keys and certificates are spread across hardware security modules,
 
 7
-00:00:22,272 --> 00:00:26,506
+00:00:22,253 --> 00:00:26,474
 cloud key services, Vault, files on servers, source code,
 
 8
-00:00:26,506 --> 00:00:28,734
+00:00:26,474 --> 00:00:28,695
 load balancers and Kubernetes.
 
 9
-00:00:28,734 --> 00:00:33,561
+00:00:28,695 --> 00:00:33,508
 Most organizations cannot say how many they have, where they are,
 
 10
-00:00:33,561 --> 00:00:37,571
+00:00:33,508 --> 00:00:37,507
 or which application breaks if one of them is revoked.
 
 11
-00:00:37,571 --> 00:00:39,873
+00:00:37,507 --> 00:00:39,802
 Two deadlines make that urgent.
 
 12
-00:00:39,873 --> 00:00:45,740
+00:00:39,802 --> 00:00:45,651
 PCI DSS 4.0.1 requirement 12.3.3 asks for an inventory of the cipher suites and
 
 13
-00:00:45,740 --> 00:00:49,305
+00:00:45,651 --> 00:00:49,206
 protocols in use, reviewed at least once a year,
 
 14
-00:00:49,305 --> 00:00:52,424
+00:00:49,206 --> 00:00:52,315
 and it has been in force since March 2025.
 
 15
-00:00:52,424 --> 00:00:54,801
-And NIST IR 8547 deprecates RSA,
+00:00:52,315 --> 00:00:58,017
+And NIST disallows new use of small elliptic curves such as P-256 after 2027,
 
 16
-00:00:54,801 --> 00:01:00,742
-elliptic-curve and Diffie-Hellman cryptography after 2030 and disallows it after
+00:00:58,017 --> 00:01:00,979
+and of RSA and larger curves after 2032,
 
 17
-00:01:00,742 --> 00:01:04,752
-2035, because a large quantum computer could break it.
+00:01:00,979 --> 00:01:04,533
+because a large quantum computer could break it.
 
 18
-00:01:04,752 --> 00:01:09,059
+00:01:04,533 --> 00:01:08,827
 You cannot plan a migration for keys you have not counted.
 
 19
-00:01:10,059 --> 00:01:12,178
+00:01:09,827 --> 00:01:11,909
 KeyCensus works in four steps.
 
 20
-00:01:12,178 --> 00:01:16,769
+00:01:11,909 --> 00:01:16,420
 It reads from sources, from HSMs and cloud key services to files,
 
 21
-00:01:16,769 --> 00:01:18,676
+00:01:16,420 --> 00:01:18,293
 code and network endpoints.
 
 22
-00:01:18,676 --> 00:01:23,691
+00:01:18,293 --> 00:01:23,220
 It turns everything it finds into one inventory, with a record per key,
 
 23
-00:01:23,691 --> 00:01:26,022
+00:01:23,220 --> 00:01:25,510
 certificate, protocol or library,
 
 24
-00:01:26,022 --> 00:01:30,684
+00:01:25,510 --> 00:01:30,091
 and it keeps track of how much of each source it actually reached.
 
 25
-00:01:30,684 --> 00:01:36,546
+00:01:30,091 --> 00:01:35,850
 It analyses that inventory against a versioned policy pack, the post-quantum dates,
 
 26
-00:01:36,546 --> 00:01:38,100
+00:01:35,850 --> 00:01:37,377
 and who uses each key.
 
 27
-00:01:38,100 --> 00:01:40,784
+00:01:37,377 --> 00:01:40,014
 Then it writes the outputs people use:
 
 28
-00:01:40,784 --> 00:01:46,576
+00:01:40,014 --> 00:01:45,704
 an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export,
 
 29
-00:01:46,576 --> 00:01:47,211
+00:01:45,704 --> 00:01:46,329
 and more.
 
 30
-00:01:48,211 --> 00:01:52,884
+00:01:47,329 --> 00:01:52,001
 This is the same picture as a 3D map, which ships with the documentation.
 
 31
-00:01:52,884 --> 00:01:56,596
+00:01:52,001 --> 00:01:55,714
 Sources sit on the ground floor, the inventory above them,
 
 32
-00:01:56,596 --> 00:02:00,117
+00:01:55,714 --> 00:01:59,234
 then evidence and analysis, and the outputs at the top.
 
 33
-00:02:00,117 --> 00:02:05,301
+00:01:59,234 --> 00:02:04,419
 You can open it from the README, turn it, and click any stop to see what it does.
 
 34
-00:02:06,301 --> 00:02:10,088
+00:02:05,419 --> 00:02:09,205
 A tool that touches every key store has to be safe to run.
 
 35
-00:02:10,088 --> 00:02:12,830
+00:02:09,205 --> 00:02:11,947
 KeyCensus is read-only toward all of them:
 
 36
-00:02:12,830 --> 00:02:18,313
+00:02:11,947 --> 00:02:17,431
 it lists keys and reads their metadata, and it never uses, exports or changes a key.
 
 37
-00:02:18,313 --> 00:02:21,969
+00:02:17,431 --> 00:02:21,087
 Each source has a least-privilege grant ready to deploy,
 
 38
-00:02:21,969 --> 00:02:24,515
+00:02:21,087 --> 00:02:23,633
 in the deploy folder of the repository.
 
 39
-00:02:24,515 --> 00:02:27,127
+00:02:23,633 --> 00:02:26,244
 Credentials stay out of the config file:
 
 40
-00:02:27,127 --> 00:02:30,717
+00:02:26,244 --> 00:02:29,835
 each one can come from an environment variable, a file,
 
 41
-00:02:30,717 --> 00:02:34,308
+00:02:29,835 --> 00:02:33,426
 or a secret store such as Vault or AWS Secrets Manager,
 
 42
-00:02:34,308 --> 00:02:37,050
+00:02:33,426 --> 00:02:36,168
 and an inline value is only a last resort.
 
 43
-00:02:37,050 --> 00:02:41,555
+00:02:36,168 --> 00:02:40,672
 The only thing KeyCensus can write is a ticket in Jira or ServiceNow,
 
 44
-00:02:41,555 --> 00:02:44,753
+00:02:40,672 --> 00:02:43,871
 and only when you ask for it with the apply flag.
 
 45
-00:02:45,753 --> 00:02:49,708
+00:02:44,871 --> 00:02:48,826
 To install it on a Mac or on Linux, use the Homebrew tap,
 
 46
-00:02:49,708 --> 00:02:52,067
+00:02:48,826 --> 00:02:51,184
 or pipx with Python 3.11 or later.
 
 47
-00:02:52,067 --> 00:02:57,339
+00:02:51,184 --> 00:02:56,457
 The extras in brackets pull in the client libraries for each kind of source;
 
 48
-00:02:57,339 --> 00:03:03,028
+00:02:56,457 --> 00:03:02,146
 all takes every one, or you can name only the ones you need, such as vault or aws.
 
 49
-00:03:03,028 --> 00:03:08,301
+00:03:02,146 --> 00:03:07,419
 There are also single-file binaries on the releases page, a container image,
 
 50
-00:03:08,301 --> 00:03:10,521
+00:03:07,419 --> 00:03:09,639
 and a Helm chart for Kubernetes.
 
 51
-00:03:10,521 --> 00:03:14,268
+00:03:09,639 --> 00:03:13,385
 Episode two covers configuration and the guided setup.
 
 52
-00:03:15,268 --> 00:03:18,592
+00:03:14,385 --> 00:03:17,709
 The fastest way to see it working is the demo.
 
 53
-00:03:18,592 --> 00:03:21,988
+00:03:17,709 --> 00:03:21,106
 Clone the repository and run docker compose up.
 
 54
-00:03:21,988 --> 00:03:23,578
+00:03:21,106 --> 00:03:22,696
 You need nothing else:
 
 55
-00:03:23,578 --> 00:03:26,468
+00:03:22,696 --> 00:03:25,586
 no HSM, no cloud account and no licence.
 
 56
-00:03:26,468 --> 00:03:30,732
+00:03:25,586 --> 00:03:29,850
 After about a minute, the report is at localhost port 9742.
 
 57
-00:03:31,732 --> 00:03:36,084
+00:03:30,850 --> 00:03:35,201
 The demo uses real code paths with stand-in backends.
 
 58
-00:03:36,084 --> 00:03:40,517
+00:03:35,201 --> 00:03:39,635
 A real PKCS#11 token, using SoftHSM, seeded with keys.
 
 59
-00:03:40,517 --> 00:03:45,279
+00:03:39,635 --> 00:03:44,397
 A real Vault dev server with Transit keys and a PKI mount.
 
 60
-00:03:45,279 --> 00:03:51,847
+00:03:44,397 --> 00:03:50,965
 An AWS emulator called moto, which the real AWS client library cannot tell apart
 
 61
-00:03:51,847 --> 00:03:52,586
+00:03:50,965 --> 00:03:51,704
 from AWS.
 
 62
-00:03:52,586 --> 00:03:54,392
+00:03:51,704 --> 00:03:53,510
 A mock Voltage export.
 
 63
-00:03:54,392 --> 00:03:58,498
+00:03:53,510 --> 00:03:57,615
 A folder of deliberately flawed certificate files.
 
 64
-00:03:58,498 --> 00:04:00,386
+00:03:57,615 --> 00:03:59,504
 And one HTTPS endpoint.
 
 65
-00:04:00,386 --> 00:04:06,051
+00:03:59,504 --> 00:04:05,169
 Each one is planted with problems, so every kind of finding shows up.
 
 66
-00:04:07,051 --> 00:04:09,773
+00:04:06,169 --> 00:04:08,891
 This is the demo's configuration file.
 
 67
-00:04:09,773 --> 00:04:13,426
+00:04:08,891 --> 00:04:12,544
 It names a policy pack, and then lists the sources.
 
 68
-00:04:13,426 --> 00:04:19,085
+00:04:12,544 --> 00:04:18,203
 Each source has a name you choose, which shows on every asset it finds, a type,
 
 69
-00:04:19,085 --> 00:04:20,948
+00:04:18,203 --> 00:04:20,065
 and options for that type.
 
 70
-00:04:20,948 --> 00:04:22,953
+00:04:20,065 --> 00:04:22,071
 Look at the PIN for the HSM:
 
 71
-00:04:22,953 --> 00:04:28,397
+00:04:22,071 --> 00:04:27,515
 the file holds only the name of an environment variable, pin underscore env,
 
 72
-00:04:28,397 --> 00:04:29,902
+00:04:27,515 --> 00:04:29,019
 never the PIN itself.
 
 73
-00:04:29,902 --> 00:04:33,197
+00:04:29,019 --> 00:04:32,314
 That pattern is the same for every credential.
 
 74
-00:04:34,197 --> 00:04:35,817
+00:04:33,314 --> 00:04:34,934
 Now run a scan by hand.
 
 75
-00:04:35,817 --> 00:04:41,240
+00:04:34,934 --> 00:04:40,358
 Inside the demo container, keycensus scan takes the config file and an output
 
 76
-00:04:41,240 --> 00:04:41,733
+00:04:40,358 --> 00:04:40,851
 folder.
 
 77
-00:04:41,733 --> 00:04:47,579
+00:04:40,851 --> 00:04:46,697
 Each source runs on its own, so a broken one is reported and the rest still finish.
 
 78
-00:04:47,579 --> 00:04:53,003
+00:04:46,697 --> 00:04:52,120
 Then the applications declared in the config are linked to the keys they use,
 
 79
-00:04:53,003 --> 00:04:55,327
+00:04:52,120 --> 00:04:54,445
 and the output files are written.
 
 80
-00:04:56,327 --> 00:04:58,311
+00:04:55,445 --> 00:04:57,429
 The summary starts with counts:
 
 81
-00:04:58,311 --> 00:05:03,368
+00:04:57,429 --> 00:05:02,485
 assets by kind, how many are linked to the applications declared in the config,
 
 82
-00:05:03,368 --> 00:05:06,696
+00:05:02,485 --> 00:05:05,813
 how many no application claims yet, and the sources.
 
 83
-00:05:06,696 --> 00:05:09,000
+00:05:05,813 --> 00:05:08,118
 Here every source completed in full.
 
 84
-00:05:09,000 --> 00:05:11,368
+00:05:08,118 --> 00:05:10,486
 That line matters more than it looks:
 
 85
-00:05:11,368 --> 00:05:16,681
+00:05:10,486 --> 00:05:15,798
 if a source were only partly reached, because a permission was missing for example,
 
 86
-00:05:16,681 --> 00:05:21,033
+00:05:15,798 --> 00:05:20,151
 it would say partial here, and the report would say what was missed.
 
 87
-00:05:22,033 --> 00:05:24,154
+00:05:21,151 --> 00:05:23,271
 Next, the findings by severity.
 
 88
-00:05:24,154 --> 00:05:27,369
+00:05:23,271 --> 00:05:26,486
 The policy line names the pack and its version,
 
 89
-00:05:27,369 --> 00:05:30,447
+00:05:26,486 --> 00:05:29,565
 so every result says which rules produced it.
 
 90
-00:05:30,447 --> 00:05:34,825
+00:05:29,565 --> 00:05:33,943
 The PCI line counts the assets tagged as being in PCI DSS scope,
 
 91
-00:05:34,825 --> 00:05:38,519
+00:05:33,943 --> 00:05:37,637
 and warns about any endpoint not yet tagged in or out.
 
 92
-00:05:39,519 --> 00:05:44,775
+00:05:38,637 --> 00:05:43,662
 Then comes a plain-language brief for people who do not read finding lists.
 
 93
-00:05:44,775 --> 00:05:48,910
+00:05:43,662 --> 00:05:47,615
 The problems to fix now, with the most serious named first.
 
 94
-00:05:48,910 --> 00:05:53,325
+00:05:47,615 --> 00:05:51,836
 Plan ahead explains the post-quantum position in one paragraph,
 
 95
-00:05:53,325 --> 00:05:56,198
+00:05:51,836 --> 00:05:54,583
 starting with the keys that encrypt data,
 
 96
-00:05:56,198 --> 00:05:59,772
+00:05:54,583 --> 00:05:58,000
 because data copied today could be decrypted later.
 
 97
-00:05:59,772 --> 00:06:02,786
+00:05:58,000 --> 00:06:00,882
 Already done, and checked, close the brief.
 
 98
-00:06:03,786 --> 00:06:07,361
+00:06:01,882 --> 00:06:05,360
 The quantum block counts what has to move by each date:
 
 99
-00:06:07,361 --> 00:06:09,507
-what already fails today's rules,
+00:06:05,360 --> 00:06:10,545
+what already fails today's rules, the small curves that NIST disallows after 2027,
 
 100
-00:06:09,507 --> 00:06:13,928
-what must move to post-quantum key establishment by the end of 2030,
+00:06:10,545 --> 00:06:15,225
+what must move to post-quantum key establishment by the end of 2030 and to
 
 101
-00:06:13,928 --> 00:06:18,479
-to post-quantum signatures by the end of 2031, and everything by 2035.
+00:06:15,225 --> 00:06:19,462
+post-quantum signatures by the end of 2031, and everything by 2032.
 
 102
-00:06:18,479 --> 00:06:23,810
+00:06:19,462 --> 00:06:24,648
 Below it, the worst findings come first, each with the asset and a one-line title.
 
 103
-00:06:23,810 --> 00:06:25,566
+00:06:24,648 --> 00:06:26,355
 The rest are in the report.
 
 104
-00:06:26,566 --> 00:06:28,865
+00:06:27,355 --> 00:06:29,708
 These files come out of every scan.
 
 105
-00:06:28,865 --> 00:06:30,835
+00:06:29,708 --> 00:06:31,725
 The HTML report is for people.
 
 106
-00:06:30,835 --> 00:06:33,922
+00:06:31,725 --> 00:06:34,885
 The inventory JSON file is the source of truth:
 
 107
-00:06:33,922 --> 00:06:38,388
+00:06:34,885 --> 00:06:39,456
 every other output can be rendered from it again without rescanning.
 
 108
-00:06:38,388 --> 00:06:43,183
+00:06:39,456 --> 00:06:44,364
 The CBOM is a CycloneDX cryptographic bill of materials that other tools,
 
 109
-00:06:43,183 --> 00:06:45,482
+00:06:44,364 --> 00:06:46,717
 such as Dependency-Track, can read.
 
 110
-00:06:45,482 --> 00:06:50,473
+00:06:46,717 --> 00:06:51,826
 And the CSV file has one row per asset for anyone who prefers a spreadsheet.
 
 111
-00:06:50,473 --> 00:06:54,151
+00:06:51,826 --> 00:06:55,591
 Episode eleven covers the other outputs you can turn on.
 
 112
-00:06:55,151 --> 00:06:57,077
+00:06:56,591 --> 00:06:58,516
 Here is the top of the report.
 
 113
-00:06:57,077 --> 00:06:59,644
+00:06:58,516 --> 00:07:01,084
 The executive summary repeats the brief,
 
 114
-00:06:59,644 --> 00:07:02,918
+00:07:01,084 --> 00:07:04,358
 and the boxes below it give the counts at a glance.
 
 115
-00:07:02,918 --> 00:07:07,411
+00:07:04,358 --> 00:07:08,851
 Episode seven walks through every section of this page, one at a time.
 
 116
-00:07:08,411 --> 00:07:09,906
+00:07:09,851 --> 00:07:11,346
 That is the whole loop:
 
 117
-00:07:09,906 --> 00:07:12,831
+00:07:11,346 --> 00:07:14,270
 configure sources, scan, and read the result.
 
 118
-00:07:12,831 --> 00:07:15,885
+00:07:14,270 --> 00:07:17,325
 The rest of the series takes each part in turn:
 
 119
-00:07:15,885 --> 00:07:21,279
+00:07:17,325 --> 00:07:22,719
 configuration, then the sources in three episodes, the report, findings and policy,
 
 120
-00:07:21,279 --> 00:07:25,829
+00:07:22,719 --> 00:07:27,268
 post-quantum planning, acting on the results, and finally the outputs,
 
 121
-00:07:25,829 --> 00:07:27,843
+00:07:27,268 --> 00:07:29,283
 automation and AI agent access.
 
 122
-00:07:27,843 --> 00:07:31,678
+00:07:29,283 --> 00:07:33,117
 In the next episode, we write a configuration from scratch.
 

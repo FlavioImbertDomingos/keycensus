@@ -331,7 +331,10 @@ def test_c3_c4_every_keystore_format_and_algorithm(tmp_path, monkeypatch):
     # every file gets a quantum finding; the exported public keys share an identity with the secret export,
     # which carries it
     flagged = {Path(a.location.split(" ")[0].split("#")[0].split("!")[0]).name for a in r.assets if a.id in q}
-    assert set(want) - {"lab-public.asc"} <= flagged, sorted(set(want) - flagged)
+    # DSA is reported as disallowed today (weak-algorithm, high), which stands in for the quantum finding
+    assert set(want) - {"lab-public.asc", "dsa2048.pkcs8.pem"} <= flagged, sorted(set(want) - flagged)
+    dsa = {a.id for a in got["dsa2048.pkcs8.pem"]}
+    assert "weak-algorithm" in {f.rule_id for f in evaluate(r.assets, Policy.default()) if f.asset_id in dsa}
 
 
 # ---------------------------------------------------------------- C.5 and C.6

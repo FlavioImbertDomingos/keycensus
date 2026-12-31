@@ -106,6 +106,7 @@ class PemCollector(Collector):
             paths = [paths]
         if not paths:
             raise ValueError(f"{self.type_name} collector needs 'paths'")
+        paths = self.present([str(p) for p in paths])
         patterns = self.opt.get("patterns") or DEFAULT_PATTERNS
         recursive = bool(self.opt.get("recursive", True))
         self.max_bytes = int(self.opt.get("max_file_bytes", 10_000_000))

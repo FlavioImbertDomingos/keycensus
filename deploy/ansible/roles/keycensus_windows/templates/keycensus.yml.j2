@@ -8,10 +8,12 @@ sources:
   - name: keys-and-certs
     type: files
     paths: {{ keycensus_windows_files_paths | to_json }}
+    skip_missing: {{ (keycensus_windows_files_paths == keycensus_windows__common_files_paths) | to_json }}
     recursive: true
   - name: programs
     type: crypto-libs
     paths: {{ keycensus_windows_lib_paths | to_json }}
+    skip_missing: {{ (keycensus_windows_lib_paths == keycensus_windows__common_lib_paths) | to_json }}
 {% if keycensus_windows_tls_endpoints | length > 0 %}
   - name: local-tls
     type: tls
