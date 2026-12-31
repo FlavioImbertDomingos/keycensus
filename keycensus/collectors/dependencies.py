@@ -367,6 +367,7 @@ class DependenciesCollector(Collector):
             "does": info.get("does"),
             "algorithms": info.get("algorithms") or [],
             "public_key": bool(info.get("public_key")),
+            "pairing": bool(info.get("pairing")),
             "pq": status,
             "pq_from": pq_from,
             "pq_note": info.get("pq_note"),

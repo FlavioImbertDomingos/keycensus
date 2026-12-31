@@ -6,13 +6,14 @@
 # with `applies_to:`.
 #
 # Defaults are conservative readings of PCI DSS v4.0.1 "strong cryptography",
-# NIST SP 800-57 cryptoperiods and NIST SP 800-131A / IR 8547 (final, Oct 2026) transitions.
+# NIST SP 800-57 cryptoperiods and NIST's transition timelines of 30 December 2026, which replaced the
+# dates in SP 800-131A and IR 8547 (keycensus/analysis/transitions.py).
 
 name: default
-version: "2026.12.29"         # bump on every change; every scan and finding records it
-effective: 2026-12-22        # the date this version applies from
+version: "2026.12.31"         # bump on every change; every scan and finding records it
+effective: 2026-12-31        # the date this version applies from
 review_by: 2027-05-14        # keycensus warns after this date
-description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547.
+description: Conservative readings of PCI DSS v4.0.1, NIST SP 800-57 and NIST's transition timelines.
 references:
   - id: PCI-DSS-4.0.1
     title: PCI DSS v4.0.1
@@ -26,6 +27,12 @@ references:
   - id: NIST-IR-8547
     title: NIST IR 8547, Transition to Post-Quantum Cryptography Standards
     url: https://csrc.nist.gov/pubs/ir/8547/final
+  - id: NIST-TRANSITIONS
+    title: NIST Cryptographic Transitions, timelines of 30 December 2026
+    url: https://csrc.nist.gov/projects/crypto-transitions/timelines
+  - id: US-PQC-STATEMENT-2026
+    title: ODNI, ONCD, NSA, CISA and NIST, follow-up joint statement on post-quantum cryptography, 30 December 2026
+    url: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/
   - id: EO-14412
     title: Executive Order 14412
   - id: CHROME-P256-CA
@@ -71,6 +78,7 @@ certificate:
 rules:
   weak-algorithm:            {enabled: true, severity: high}
   weak-key-size:             {enabled: true, severity: high}
+  pairing-based-crypto:      {enabled: true, severity: high}   # BLS12-381, BN254: in code, or a package that exists for them
   deprecated-signature-hash: {enabled: true, severity: high}
   rotation-overdue:          {enabled: true, severity: medium}
   rotation-disabled:         {enabled: true, severity: low}
@@ -83,7 +91,10 @@ rules:
   key-exportable:            {enabled: true, severity: medium}
   key-software-backed:       {enabled: true, severity: low}
   key-not-active:            {enabled: true, severity: info}
-  quantum-vulnerable:        {enabled: true, severity: low}
+  quantum-vulnerable:
+    enabled: true
+    severity: low
+    curves_below_384: {severity: medium}   # P-256, Ed25519: NIST disallows new use after 2027, RSA and P-384 after 2032
   quantum-vulnerable-encryption: {enabled: true, severity: medium}  # harvest-now-decrypt-later
   quantum-reduced:           {enabled: true, severity: info}   # margin note: NIST keeps AES-128/192
   tls-weak-protocol:         {enabled: true, severity: high}
@@ -99,7 +110,7 @@ rules:
   ssh-weak-algorithm:        {enabled: true, severity: high}
   ssh-key-policy-weak:       {enabled: true, severity: medium}  # GitLab still lets users add DSA or short RSA keys
   cnsa-not-compliant:        {enabled: false, severity: medium}   # NSA CNSA 2.0; on in the cnsa pack (--policy cnsa)
-  ike-weak-algorithm:        {enabled: true, severity: high}    # VPN gateway accepts DH 1/2/5, DES, 3DES, MD5 or SHA-1
+  ike-weak-algorithm:        {enabled: true, severity: high}    # VPN gateway accepts DH 1/2/5/22/23/24, DES, 3DES, MD5 or SHA-1
   ike-pq-extensions-missing: {enabled: true, severity: info}    # no IKE_INTERMEDIATE or fragmentation for ML-KEM/ML-DSA
   openvpn-weak-setting:      {enabled: true, severity: high}    # BF-CBC, MD5, TLS 1.0/1.1, compression, static-key mode
   opcua-no-security:         {enabled: true, severity: high}    # OPC UA endpoint with security mode None

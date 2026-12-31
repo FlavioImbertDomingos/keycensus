@@ -20,6 +20,7 @@ import yaml
 from ..model import (
     ALG_3DES,
     ALG_DES,
+    ALG_DSA,
     ALG_RC4,
     ALG_UNKNOWN,
     KIND_ALGORITHM,
@@ -33,7 +34,7 @@ from ..model import (
     CryptoAsset,
     Finding,
 )
-from . import strength
+from . import strength, transitions
 
 WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
@@ -50,7 +51,10 @@ PROTECTIVE_PURPOSES = {"encrypt", "decrypt", "wrap", "unwrap", "sign"}
 
 
 SEVERITY_LEVELS = ("critical", "high", "medium", "low", "info")
-RULE_KEYS = {"enabled", "severity", "effective", "schedule", "applies_to", "controls", "references", "rationale"}
+RULE_KEYS = {"enabled", "severity", "effective", "schedule", "applies_to", "controls", "references", "rationale",
+             "curves_below_384"}  # fmt: skip
+# Rules that can grade curves under 384 bits apart: NIST disallows them five years before RSA and P-384.
+SMALL_CURVE_RULES = {"quantum-vulnerable", "quantum-vulnerable-encryption", "quantum-vulnerable-key-exchange"}
 APPLIES_KEYS = {"kinds", "sources", "source_types", "exclude_sources", "exclude_source_types"}
 PACK_KEYS = {"name", "version", "effective", "review_by", "owner", "description", "references", "extends",
              "applies_to", "rules", "cryptoperiod_days", "certificate"}  # fmt: skip
@@ -135,6 +139,10 @@ class Policy:
         if problems:
             raise PolicyError("\n".join(problems))
         merged = _deep_merge(parent.data, override)
+        for rid, r in (override.get("rules") or {}).items():
+            # a severity you set is the severity: the parent's grade for small curves does not outlive it
+            if {"severity", "schedule"} & set(r) and "curves_below_384" not in r:
+                merged["rules"][rid].pop("curves_below_384", None)
         for k in ("version", "effective", "review_by", "description", "references", "owner"):
             if k not in override:  # metadata describes this pack, never inherited from the parent
                 merged.pop(k, None)
@@ -158,10 +166,12 @@ class Policy:
             eff = _as_date(r.get("effective"))
             if eff and eff > today and r.get("enabled", True):
                 upcoming.append({"rule": rid, "from": eff.isoformat(), "change": "rule takes effect"})
-            for step in r.get("schedule") or []:
-                when = _as_date(step.get("from"))
-                if when and when > today:
-                    upcoming.append({"rule": rid, "from": when.isoformat(), "change": f"severity {step['severity']}"})
+            for grade, scope in ((r, ""), (r.get("curves_below_384") or {}, " for curves under 384 bits")):
+                for step in grade.get("schedule") or []:
+                    when = _as_date(step.get("from"))
+                    if when and when > today:
+                        upcoming.append({"rule": rid, "from": when.isoformat(),
+                                         "change": f"severity {step['severity']}{scope}"})  # fmt: skip
         upcoming.sort(key=lambda u: (u["from"], u["rule"]))
         return {
             "name": self.name,
@@ -186,8 +196,11 @@ class Policy:
         eff = _as_date(self.rules.get(rule, {}).get("effective"))
         return self.enabled(rule) and not (eff and eff > self.as_of)
 
-    def severity(self, rule: str, default: str = "medium") -> str:
+    def severity(self, rule: str, default: str = "medium", small_curve: bool = False) -> str:
+        """The rule's severity on `as_of`. `small_curve`: for a curve under 384 bits, which a rule can grade apart."""
         r = self.rules.get(rule, {})
+        if small_curve and r.get("curves_below_384"):
+            r = r["curves_below_384"]
         sev = str(r.get("severity", default))
         for step in sorted(r.get("schedule") or [], key=lambda st: _as_date(st.get("from")) or date.min):
             if (_as_date(step.get("from")) or date.min) <= self.as_of:
@@ -285,21 +298,39 @@ def validate_pack(pack: dict, known_rules: set[str], where: str = "policy") -> l
                 out.append(f"{at}: unknown setting {k!r} (known: {', '.join(sorted(RULE_KEYS))})")
         if "enabled" in r and not isinstance(r["enabled"], bool):
             out.append(f"{at}: enabled must be true or false")
-        if "severity" in r and r["severity"] not in SEVERITY_LEVELS:
-            out.append(f"{at}: severity {r['severity']!r} is not one of {', '.join(SEVERITY_LEVELS)}")
+        out += _validate_grade(r, at)
         if "effective" in r and _safe_date(r["effective"]) is None:
             out.append(f"{at}: effective {r['effective']!r} is not a date (YYYY-MM-DD)")
-        for i, step in enumerate(r.get("schedule") or []):
-            if not isinstance(step, dict) or _safe_date(step.get("from")) is None:
-                out.append(f"{at}: schedule[{i}] needs a from: date")
-            elif step.get("severity") not in SEVERITY_LEVELS:
-                out.append(f"{at}: schedule[{i}] severity {step.get('severity')!r} is not one of "
-                           f"{', '.join(SEVERITY_LEVELS)}")  # fmt: skip
+        if "curves_below_384" in r:
+            out += _validate_small_curves(rid, r["curves_below_384"], at)
         for k in ("controls", "references"):
             if k in r and not (isinstance(r[k], list) and all(isinstance(x, str) for x in r[k])):
                 out.append(f"{at}: {k} must be a list of ids")
         out += _validate_applies(r.get("applies_to"), f"{at}: applies_to")
     return out
+
+
+def _validate_grade(r: dict, at: str) -> list[str]:
+    """A severity, and the dated steps that change it."""
+    out = []
+    if "severity" in r and r["severity"] not in SEVERITY_LEVELS:
+        out.append(f"{at}: severity {r['severity']!r} is not one of {', '.join(SEVERITY_LEVELS)}")
+    for i, step in enumerate(r.get("schedule") or []):
+        if not isinstance(step, dict) or _safe_date(step.get("from")) is None:
+            out.append(f"{at}: schedule[{i}] needs a from: date")
+        elif step.get("severity") not in SEVERITY_LEVELS:
+            out.append(f"{at}: schedule[{i}] severity {step.get('severity')!r} is not one of "
+                       f"{', '.join(SEVERITY_LEVELS)}")  # fmt: skip
+    return out
+
+
+def _validate_small_curves(rid: str, block: Any, at: str) -> list[str]:
+    where = f"{at}: curves_below_384"
+    if rid not in SMALL_CURVE_RULES:
+        return [f"{where} only applies to {', '.join(sorted(SMALL_CURVE_RULES))}"]
+    if not isinstance(block, dict) or "severity" not in block or set(block) - {"severity", "schedule"}:
+        return [f"{where} needs a severity, and optionally a schedule"]
+    return _validate_grade(block, where)
 
 
 def _safe_date(v: Any) -> date | None:
@@ -381,7 +412,7 @@ def _f(policy: Policy, rule: str, asset: CryptoAsset, title: str, detail: str, r
        controls: list[str], refs: list[str] | None = None, default_sev: str = "medium") -> Finding:  # fmt: skip
     return Finding(
         rule_id=rule,
-        severity=policy.severity(rule, default_sev),
+        severity=policy.severity(rule, default_sev, transitions.is_small_curve(asset)),
         title=title,
         detail=detail,
         remediation=remediation,
@@ -397,7 +428,50 @@ Rule = Callable[[Policy, CryptoAsset], Iterable[Finding]]
 
 
 # ---------------------------------------------------------------- rules
+def _verify_only(a: CryptoAsset) -> bool:
+    """A public key that is not known to sign anything new: NIST allows verifying old signatures (legacy use)."""
+    if a.kind != KIND_KEY:
+        return False
+    purposes = {x.lower() for x in a.purposes}
+    return purposes == {"verify"} or (a.key_type == "public-key" and "sign" not in purposes)
+
+
+def _pairing(a: CryptoAsset) -> bool:
+    return a.curve in transitions.PAIRING_CURVES
+
+
+def rule_pairing(p: Policy, a: CryptoAsset):
+    """Pairing-based cryptography (BLS12-381, BN254): in code, or in a package that exists for it."""
+    ex = a.extra or {}
+    why = ("The joint statement of ODNI, ONCD, NSA, CISA and NIST of 30 December 2026 puts pairing-based "
+           "cryptography among the most vulnerable, to be mitigated immediately.")  # fmt: skip
+    if a.kind in (KIND_KEY, KIND_CERTIFICATE, KIND_ALGORITHM) and _pairing(a):
+        yield _f(p, "pairing-based-crypto", a, f"{a.curve}: pairing-based cryptography",
+                 f"{a.name}: {_where(a)}. {why}",
+                 "Find what it protects (BLS signatures, anonymous credentials, zero-knowledge proofs, identity-based "
+                 "encryption). NIST has no post-quantum replacement for aggregation or pairings: use separate ML-DSA "
+                 "signatures where you can, and until then add a second approved signature or limit exposure.",
+                 ["US-PQC-STATEMENT-2026", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+    elif a.kind == KIND_LIBRARY and ex.get("pairing"):
+        projects = ", ".join(ex.get("projects") or []) or a.location
+        yield _f(p, "pairing-based-crypto", a, f"{a.name} brings pairing-based cryptography",
+                 f"{projects} depends on {ex.get('package')} ({ex.get('does')}). {why}",
+                 "Check whether the application calls it or another package pulled it in. If it is used, find what it "
+                 "protects and plan its replacement; if not, remove it.",
+                 ["US-PQC-STATEMENT-2026", "PCI-DSS-4.0:12.3.4"], default_sev="high")  # fmt: skip
+
+
 def rule_weak_algorithm(p: Policy, a: CryptoAsset):
+    if a.algorithm == ALG_DSA and a.kind in (KIND_KEY, KIND_CERTIFICATE, KIND_ALGORITHM) and not _verify_only(a):
+        yield _f(p, "weak-algorithm", a,
+                 f"{a.display_algorithm}: NIST disallows DSA signatures",
+                 f"{a.name} uses {a.display_algorithm}. NIST disallows signing with DSA at every key size (SP 800-131A "
+                 "Rev. 3); verifying signatures made while it was allowed is legacy use. The joint statement of "
+                 "30 December 2026 puts DSA among the algorithms to mitigate immediately.",
+                 "Stop signing with this key and replace it: ML-DSA where the software supports it, else ECDSA P-384 "
+                 "or RSA-3072 for now. Keep the public key only to verify existing signatures.",
+                 ["NIST-SP-800-131A", "US-PQC-STATEMENT-2026", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
+        return
     if a.kind in (KIND_KEY, KIND_CERTIFICATE, KIND_ALGORITHM) and a.algorithm in WEAK_ALGORITHMS:
         yield _f(p, "weak-algorithm", a,
                  f"{a.algorithm} is a broken or deprecated algorithm",
@@ -407,6 +481,8 @@ def rule_weak_algorithm(p: Policy, a: CryptoAsset):
 
 
 def rule_weak_key_size(p: Policy, a: CryptoAsset):
+    if a.algorithm == ALG_DSA and not _verify_only(a):
+        return  # weak-algorithm covers DSA at every size
     if a.kind in (KIND_KEY, KIND_CERTIFICATE, KIND_ALGORITHM) and strength.is_weak_key_size(a):
         yield _f(p, "weak-key-size", a,
                  f"{a.display_algorithm} is below the strong-cryptography minimum",
@@ -556,6 +632,8 @@ def rule_quantum(p: Policy, a: CryptoAsset):
     if a.kind == KIND_PROTOCOL or _tunnel_key(a):
         return
     s = strength.assess(a)
+    if _pairing(a) or (a.algorithm == ALG_DSA and not _verify_only(a)):
+        return  # pairing-based-crypto and weak-algorithm ask for action now, not a place in the plan
     if s.quantum_class == strength.QUANTUM_VULNERABLE and a.algorithm not in WEAK_ALGORITHMS:
         # Certificates only carry public keys: the exposure is signature forgery, not decryption.
         encrypts = (a.kind in (KIND_KEY, KIND_ALGORITHM) and a.algorithm not in SIGNATURE_ONLY_ALGORITHMS
@@ -607,7 +685,7 @@ def rule_adcs_template_weak_key_size(p: Policy, a: CryptoAsset):
                      f"Template {t.get('name')} allows {alg}-{size} keys",
                      f"{a.name} publishes certificate template {t.get('name')}, whose minimum key size is "
                      f"{alg}-{size}. Every certificate enrolled from it can be below the strong-cryptography minimum.",
-                     "Raise msPKI-Minimal-Key-Size to 2048 (RSA) or move to an ECDSA P-256/P-384 template, "
+                     "Raise msPKI-Minimal-Key-Size to 2048 (RSA) or move to an ECDSA P-384 template, "
                      "supersede the old template, and re-enroll the certificates issued from it.",
                      ["PCI-DSS-4.0:3.7.1", "NIST-SP-800-131A"])  # fmt: skip
 
@@ -793,11 +871,15 @@ def rule_ike(p: Policy, a: CryptoAsset):
                  f"VPN gateway accepts {', '.join(weak)}",
                  f"{a.name} answered IKE_SA_INIT offers made only of weak transforms by accepting "
                  f"{', '.join(weak)}. DH groups 1, 2 and 5 (768 to 1536 bits) are below the 2048-bit minimum and "
-                 "within reach of precomputation; DES and 3DES, MD5 and SHA-1 are deprecated for IKE (RFC 8247). "
+                 "within reach of precomputation; NIST disallows the FIPS 186-type parameters of groups 22, 23 and 24 "
+                 "(modp1024s160, modp2048s224, modp2048s256), and the joint statement of 30 December 2026 says to "
+                 "mitigate them immediately; DES and 3DES, MD5 and SHA-1 are deprecated for IKE (RFC 8247). "
                  "A client or an attacker in the middle that offers only these gets them.",
                  "Remove them from the gateway's IKE proposals: keep AES-GCM or AES-CBC with SHA-2, and DH groups "
-                 "14 (2048-bit MODP) and above, 19, 20, 21 or 31, then re-check that every client still connects.",
-                 ["NIST-SP-800-131A", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
+                 "20 (P-384), 21 (P-521) or 14 to 18 (2048-bit MODP and larger), with ML-KEM added (RFC 9370) where "
+                 "the gateway supports it. NIST disallows group 19 (P-256) after 2027, and group 31 (Curve25519) is "
+                 "the same size. Then re-check that every client still connects.",
+                 ["NIST-SP-800-131A", "US-PQC-STATEMENT-2026", "PCI-DSS-4.0:4.2.1"], default_sev="high")  # fmt: skip
 
 
 def rule_ike_pq_extensions(p: Policy, a: CryptoAsset):
@@ -1341,7 +1423,7 @@ def rule_crypto_dependency(p: Policy, a: CryptoAsset):
                  f"{where} uses {ex.get('package')} {ex.get('version')}. {ex.get('pq_note') or ''}".strip(),
                  f"Upgrade to {ex.get('pq_from')} or later before the code can move to ML-KEM or ML-DSA.",
                  ["NIST-IR-8547"] + controls, default_sev="info")  # fmt: skip
-    elif ex.get("pq") == "none" and ex.get("public_key") and not ex.get("unmaintained"):
+    elif ex.get("pq") == "none" and ex.get("public_key") and not (ex.get("unmaintained") or ex.get("pairing")):
         algs = (
             ", ".join(x for x in ex.get("algorithms") or [] if x in _CLASSICAL_PK) or "classical public-key algorithms"
         )
@@ -1405,12 +1487,13 @@ def rule_hsm_no_pqc(p: Policy, a: CryptoAsset):
              f"{ex.get('token_model') or 'The token'}{fw} lists no ML-KEM, ML-DSA, SLH-DSA, HSS or XMSS "
              f"mechanism (PKCS#11 3.2). {keys}",
              "Ask the vendor which firmware or model adds ML-KEM and ML-DSA, and whether it keeps its FIPS 140-3 "
-             "validation, and plan the upgrade before the keys on it have to move (NIST IR 8547: RSA and "
-             "elliptic-curve deprecated after 2030).",
+             "validation, and plan the upgrade before the keys on it have to move (NIST disallows new use "
+             "of P-256 and Ed25519 after 2027, and of RSA and P-384 after 2032).",
              ["NIST-IR-8547", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
 
 
 RULES: dict[str, Rule] = {
+    "pairing-based-crypto": rule_pairing,
     "weak-algorithm": rule_weak_algorithm,
     "weak-key-size": rule_weak_key_size,
     "deprecated-signature-hash": rule_deprecated_signature_hash,

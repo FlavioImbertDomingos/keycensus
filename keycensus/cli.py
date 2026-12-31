@@ -910,7 +910,8 @@ def policy_show(pack, as_of, as_json):
     if as_of:
         pol.as_of = as_of.date()
     info = pol.describe()
-    rules_out = [{"rule": rid, "severity": pol.severity(rid), "in_effect": pol.in_effect(rid),
+    rules_out = [{"rule": rid, "severity": pol.severity(rid),
+                  "severity_curves_below_384": pol.severity(rid, small_curve=True), "in_effect": pol.in_effect(rid),
                   "effective": str(r.get("effective")) if r.get("effective") else None,
                   "applies_to": r.get("applies_to"), "references": r.get("references") or []}
                  for rid, r in pol.rules.items()]  # fmt: skip
@@ -931,7 +932,9 @@ def policy_show(pack, as_of, as_json):
     for r in rules_out:
         scope = ", ".join(f"{k}={','.join(v)}" for k, v in (r["applies_to"] or {}).items()) or "all"
         state = "yes" if r["in_effect"] else (f"from {r['effective']}" if r["effective"] else "no")
-        click.echo(f"{r['rule']:34} {r['severity']:9} {state:10} {scope}")
+        small = r["severity_curves_below_384"]
+        note = f"  ({small} for curves under 384 bits)" if small != r["severity"] else ""
+        click.echo(f"{r['rule']:34} {r['severity']:9} {state:10} {scope}{note}")
     if info["upcoming"]:
         click.echo("\nupcoming:")
         for u in info["upcoming"]:
@@ -1578,7 +1581,7 @@ def tickets_export(inventory_path, fmt, min_severity, fix_owner, output):
 )
 @click.option(
     "--crqc-year",
-    default=2035,
+    default=2032,
     show_default=True,
     type=int,
     help="Year assumed for a cryptographically relevant quantum computer (Z in Mosca's inequality).",

@@ -44,15 +44,17 @@ def _inv(risk_pay=None, risk_auth=None):
 
 def test_mosca_ranking_and_reasons():
     p = plan(_inv(), today=TODAY)
-    assert p["z_years"] == 9.0 and p["crqc_year"] == 2035 and p["unassigned_vulnerable"] == 1
+    assert p["z_years"] == 6.0 and p["crqc_year"] == 2032 and p["unassigned_vulnerable"] == 1
     pay, auth = p["applications"]
     assert (pay["application"], pay["rank"], pay["classification"]) == ("payments-api", 1, "pci")
-    assert pay["mosca"] == {"x": 7.0, "y": 2.0, "z": 9.0, "at_risk": False, "margin_years": 0.0, "applies": True}
-    assert pay["priority"] == "next" and pay["exposure"] == "internet"  # seen in CT logs
+    assert pay["mosca"] == {"x": 7.0, "y": 2.0, "z": 6.0, "at_risk": True, "margin_years": -3.0, "applies": True}
+    assert pay["late_for_nist"] and pay["nist_disallowed_after"] == "2027-12-31"  # x25519, a two-year move
+    assert not pay["late_for_2030"]
+    assert pay["priority"] == "start now" and pay["exposure"] == "internet"  # seen in CT logs
     assert pay["effort"] == "medium"  # an HSM key makes a small move medium
     assert pay["key_establishment"] == 2 and pay["already_post_quantum"] == 1 and pay["replacement"] == "supported"
     assert "classification" in pay["assumed"] and "pci data (assumed: declare risk.classification)" in pay["why"]
-    assert auth["mosca"]["applies"] is False and auth["priority"] == "later"
+    assert auth["mosca"]["applies"] is False and auth["priority"] == "later" and not auth["late_for_nist"]
     assert "no key establishment to harvest" in render_text(p)
 
 
@@ -80,7 +82,7 @@ def test_cli_report_and_mcp(tmp_path):
     path = tmp_path / "inventory.json"
     path.write_text(json.dumps(inv.to_dict(), default=str))
     r = CliRunner().invoke(main, ["pqc-plan", "-i", str(path)])
-    assert r.exit_code == 0 and " 1. payments-api  [next]" in r.output, r.output
+    assert r.exit_code == 0 and " 1. payments-api  [start now]" in r.output, r.output
     r = CliRunner().invoke(main, ["pqc-plan", "-i", str(path), "--crqc-year", "2030", "-f", "json"])
     assert json.loads(r.output)["applications"][0]["priority"] == "start now"
     assert "Migration order by application" in html_report.render(inv)

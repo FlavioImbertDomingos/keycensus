@@ -46,7 +46,7 @@ def test_every_builtin_pack_is_versioned_dated_and_valid(name):
 
 def test_custom_pack_does_not_inherit_the_defaults_version(tmp_path):
     p = Policy.load(pack(tmp_path, "name: acme\nrules:\n  rotation-overdue: {severity: high}\n"))
-    assert p.version is None and p.ref == "acme@unversioned" and p.base == "default@2026.12.29"
+    assert p.version is None and p.ref == "acme@unversioned" and p.base == "default@2026.12.31"
     assert p.severity("rotation-overdue") == "high" and p.severity("weak-algorithm") == "high"
 
 
@@ -93,12 +93,53 @@ def test_a_rule_with_a_future_effective_date_raises_nothing_until_then(tmp_path)
 
 
 @pytest.mark.parametrize(
-    "day,sev", [(TODAY, "medium"), (dt.date(2031, 1, 1), "high"), (dt.date(2036, 1, 1), "critical")]
+    "day,sev",
+    [
+        (TODAY, "medium"),
+        (dt.date(2028, 12, 31), "medium"),
+        (dt.date(2029, 1, 1), "high"),
+        (dt.date(2033, 1, 1), "critical"),
+    ],
 )
-def test_nist_pqc_grades_quantum_encryption_up_on_ir8547_dates(day, sev):
+def test_nist_pqc_grades_quantum_encryption_up_on_nists_dates(day, sev):
     f = rules_of(evaluate([rsa_encrypt_key()], Policy.load("nist-pqc"), today=day))["quantum-vulnerable-encryption"]
     assert f.severity == sev
-    assert "NIST-IR-8547" in f.references and f.policy == "nist-pqc@2026.12.0"
+    assert "NIST-TRANSITIONS" in f.references and f.policy == "nist-pqc@2026.12.1"
+
+
+def _p256(purposes, **kw):
+    return make_asset(name="ec", native_id="ec", algorithm="EC", curve="P-256", key_size=256, key_type="private-key",
+                      purposes=purposes, state="active", created=utcnow(), **kw)  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "ref,day,encrypts,signs",
+    [
+        ("default", TODAY, "medium", "medium"),
+        ("nist-pqc", TODAY, "high", "medium"),
+        ("nist-pqc", dt.date(2027, 12, 31), "high", "medium"),
+        ("nist-pqc", dt.date(2028, 1, 1), "critical", "high"),
+    ],
+)
+def test_curves_under_384_bits_are_graded_apart(ref, day, encrypts, signs):
+    p = Policy.load(ref)
+    enc = rules_of(evaluate([_p256(["derive"])], p, today=day))["quantum-vulnerable-encryption"]
+    sig = rules_of(evaluate([_p256(["sign"])], p, today=day))["quantum-vulnerable"]
+    assert (enc.severity, sig.severity) == (encrypts, signs)
+    rsa = make_asset(name="r", algorithm="RSA", key_size=3072, key_type="private-key", purposes=["sign"])
+    assert rules_of(evaluate([rsa], p, today=day))["quantum-vulnerable"].severity == "low"
+
+
+def test_a_severity_you_set_covers_small_curves_too(tmp_path):
+    p = Policy.load(pack(tmp_path, "rules:\n  quantum-vulnerable: {severity: info}\n"))
+    assert rules_of(evaluate([_p256(["sign"])], p, today=TODAY))["quantum-vulnerable"].severity == "info"
+    p = Policy.load(pack(tmp_path, "rules:\n  quantum-vulnerable: {controls: [X-1]}\n", "c.yml"))
+    assert rules_of(evaluate([_p256(["sign"])], p, today=TODAY))["quantum-vulnerable"].severity == "medium"
+    with pytest.raises(PolicyError, match="curves_below_384 only applies to"):
+        Policy.load(pack(tmp_path, "rules:\n  weak-hash: {curves_below_384: {severity: high}}\n", "d.yml"))
+    with pytest.raises(PolicyError, match="curves_below_384: severity 'urgent'"):
+        Policy.load(pack(tmp_path, "rules:\n  quantum-vulnerable: {curves_below_384: {severity: urgent}}\n", "e.yml"))
+    assert Policy.default().severity("quantum-vulnerable", small_curve=True) == "medium"  # the parent is untouched
 
 
 def test_the_default_pack_does_not_change_with_the_date():
@@ -128,7 +169,7 @@ def test_pack_controls_replace_and_references_add(tmp_path):
 
 def test_every_finding_records_the_pack(sample_inventory):
     p = Policy.load("nist-pqc")
-    assert {f.policy for f in evaluate(sample_inventory.assets, p, today=TODAY)} == {"nist-pqc@2026.12.0"}
+    assert {f.policy for f in evaluate(sample_inventory.assets, p, today=TODAY)} == {"nist-pqc@2026.12.1"}
 
 
 # ----------------------------------------------------------------------------- what a scan records
@@ -147,12 +188,12 @@ def _scan(tmp_path, cert_dir, policy_text=None):
 def test_the_scan_records_the_exact_pack(tmp_path, cert_dir):
     r, inv, bom = _scan(tmp_path, cert_dir)
     pp = inv["policy_pack"]
-    assert pp["ref"] == "default@2026.12.29" and pp["digest"] == Policy.default().digest
+    assert pp["ref"] == "default@2026.12.31" and pp["digest"] == Policy.default().digest
     assert pp["source"] == "builtin:default" and pp["review_by"] == "2027-05-14"
-    assert all(f["policy"] == "default@2026.12.29" for f in inv["findings"])
+    assert all(f["policy"] == "default@2026.12.31" for f in inv["findings"])
     props = {p["name"]: p["value"] for p in bom["metadata"]["properties"]}
-    assert props["keycensus:policy"] == "default@2026.12.29" and props["keycensus:policyDigest"] == pp["digest"]
-    assert "policy: default@2026.12.29" in r.output
+    assert props["keycensus:policy"] == "default@2026.12.31" and props["keycensus:policyDigest"] == pp["digest"]
+    assert "policy: default@2026.12.31" in r.output
     assert Inventory.from_dict(inv).policy_pack == pp
 
 
@@ -178,7 +219,7 @@ def test_a_diff_tells_policy_from_asset_from_time(tmp_path):
     stricter = Policy.load(pack(tmp_path, 'name: acme\nversion: "2"\nrules:\n  quantum-vulnerable-encryption: '
                                           "{severity: high}\n  key-software-backed: {enabled: false}\n"))  # fmt: skip
     d = diff_dicts(_inv([key], base, TODAY), _inv([key], stricter, TODAY))
-    assert d.policy_changed == {"before": "default@2026.12.29", "after": "acme@2"}
+    assert d.policy_changed == {"before": "default@2026.12.31", "after": "acme@2"}
     regraded = {f["rule_id"]: f for f in d.findings_regraded}
     assert regraded["quantum-vulnerable-encryption"]["severity_before"] == "medium"
     assert regraded["quantum-vulnerable-encryption"]["cause"] == "policy"
@@ -202,21 +243,21 @@ def test_a_diff_tells_policy_from_asset_from_time(tmp_path):
 # ----------------------------------------------------------------------------- the commands
 def test_policy_commands(tmp_path):
     r = CliRunner().invoke(main, ["policy", "show", "nist-pqc", "--as-of", "2031-06-01"])
-    assert r.exit_code == 0 and "nist-pqc@2026.12.0" in r.output
+    assert r.exit_code == 0 and "nist-pqc@2026.12.1" in r.output
     assert any(line.startswith("quantum-vulnerable-encryption") and " high " in line for line in r.output.splitlines())
     body = json.loads(CliRunner().invoke(main, ["policy", "show", "default", "--json"]).output)
-    assert body["ref"] == "default@2026.12.29" and body["rules"]
+    assert body["ref"] == "default@2026.12.31" and body["rules"]
 
     bad = pack(tmp_path, "rules:\n  weak-hsh: {severity: high}\n", "bad.yml")
     r = CliRunner().invoke(main, ["policy", "validate", bad])
     assert r.exit_code == 1 and "did you mean weak-hash?" in r.output
     r = CliRunner().invoke(main, ["policy", "validate", "default"])
-    assert r.exit_code == 0 and "ok: default@2026.12.29" in r.output
+    assert r.exit_code == 0 and "ok: default@2026.12.31" in r.output
     r = CliRunner().invoke(main, ["policy", "validate", pack(tmp_path, "name: x\n", "nov.yml")])
     assert r.exit_code == 0 and "no version" in r.output
 
     r = CliRunner().invoke(main, ["policy", "diff", "default", "nist-pqc"])
-    assert r.exit_code == 0 and 'rules.quantum-vulnerable-encryption.schedule: - -> [{"from": "2031-01-01"' in r.output
+    assert r.exit_code == 0 and 'rules.quantum-vulnerable-encryption.schedule: - -> [{"from": "2029-01-01"' in r.output
     assert CliRunner().invoke(main, ["rules", "-p", "nist-pqc"]).exit_code == 0
 
 

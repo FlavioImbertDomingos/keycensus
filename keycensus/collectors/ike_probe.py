@@ -6,13 +6,15 @@ with the one it chose. With RFC 9370 the proposal can carry Additional Key Excha
 transform types 6 to 12); a gateway that picks ML-KEM there (transform IDs 35, 36, 37 for ML-KEM-512, -768
 and -1024) runs it in IKE_INTERMEDIATE after this exchange, which makes the IKE SA a hybrid.
 
-The probe sends at most four IKE_SA_INIT requests per gateway, each answered by itself:
+The probe sends at most five IKE_SA_INIT requests per gateway, each answered by itself:
 
 * a modern offer (AES-GCM, ChaCha20-Poly1305 or AES-CBC with SHA-2; X25519, P-384, P-256, MODP 3072 or 2048;
-  ML-KEM-768, -1024 or -512 as ADDKE1, or none) to learn what the gateway prefers and whether it adds ML-KEM
-* with `probe_weak`, three offers that each allow only weak transforms of one kind (Diffie-Hellman groups
-  MODP 768, 1024 and 1536; DES and 3DES; MD5 and SHA-1) and anything for the rest, so the gateway accepts
-  one only if it would really use that weak transform
+  ML-KEM-768, -1024 or -512 as ADDKE1, then the same without ADDKE1 for gateways older than RFC 9370)
+  to learn what the gateway prefers and whether it adds ML-KEM
+* with `probe_weak`, four offers that each allow only weak transforms of one kind (Diffie-Hellman groups
+  MODP 768, 1024 and 1536; groups 22, 23 and 24, whose FIPS 186-type parameters NIST disallows; DES and
+  3DES; MD5 and SHA-1) and anything for the rest, so the gateway accepts one only if it would really use
+  that weak transform
 
 A gateway that wants another group answers INVALID_KE_PAYLOAD with the group it wants, and one under load
 answers with a COOKIE; the probe then repeats that one request as RFC 7296 says. It never sends IKE_AUTH,
@@ -45,12 +47,51 @@ PRF = {1: "hmac-md5", 2: "hmac-sha1", 5: "hmac-sha2-256", 6: "hmac-sha2-384", 7:
 INTEG = {1: "hmac-md5-96", 2: "hmac-sha1-96", 12: "hmac-sha2-256-128", 13: "hmac-sha2-384-192",
          14: "hmac-sha2-512-256"}  # fmt: skip
 GROUPS = {0: "none", 1: "modp768", 2: "modp1024", 5: "modp1536", 14: "modp2048", 15: "modp3072", 16: "modp4096",
-          19: "ecp256", 20: "ecp384", 21: "ecp521", 31: "curve25519", 32: "curve448", 35: "ml-kem-512",
+          19: "ecp256", 20: "ecp384", 21: "ecp521", 22: "modp1024s160", 23: "modp2048s224", 24: "modp2048s256",
+          31: "curve25519", 32: "curve448", 35: "ml-kem-512",
           36: "ml-kem-768", 37: "ml-kem-1024"}  # fmt: skip
 MODP_BYTES = {1: 96, 2: 128, 5: 192, 14: 256, 15: 384, 16: 512}
 ML_KEM = {35, 36, 37}
-WEAK_GROUPS = {1, 2, 5}
-WEAK = {"des", "3des", "hmac-md5", "hmac-sha1", "hmac-md5-96", "hmac-sha1-96", "modp768", "modp1024", "modp1536"}
+# RFC 5114 groups 22, 23 and 24: (prime p, generator g of a subgroup of order q, bits of q). NIST calls these
+# FIPS 186-type parameters. A gateway may check that a public value is in the subgroup (RFC 6989), so ours is.
+SUBGROUP_GROUPS = {
+    22: (int(
+        "B10B8F96A080E01DDE92DE5EAE5D54EC52C99FBCFB06A3C69A6A9DCA52D23B616073E28675A23D189838EF1E2EE652C0"
+        "13ECB4AEA906112324975C3CD49B83BFACCBDD7D90C4BD7098488E9C219A73724EFFD6FAE5644738FAA31A4FF55BCCC0"
+        "A151AF5F0DC8B4BD45BF37DF365C1A65E68CFDA76D4DA708DF1FB2BC2E4A4371", 16), int(
+        "A4D1CBD5C3FD34126765A442EFB99905F8104DD258AC507FD6406CFF14266D31266FEA1E5C41564B777E690F5504F213"
+        "160217B4B01B886A5E91547F9E2749F4D7FBD7D3B9A92EE1909D0D2263F80A76A6A24C087A091F531DBF0A0169B6A28A"
+        "D662A4D18E73AFA32D779D5918D08BC8858F4DCEF97C2A24855E6EEB22B3B2E5", 16), 160),
+    23: (int(
+        "AD107E1E9123A9D0D660FAA79559C51FA20D64E5683B9FD1B54B1597B61D0A75E6FA141DF95A56DBAF9A3C407BA1DF15"
+        "EB3D688A309C180E1DE6B85A1274A0A66D3F8152AD6AC2129037C9EDEFDA4DF8D91E8FEF55B7394B7AD5B7D0B6C12207"
+        "C9F98D11ED34DBF6C6BA0B2C8BBC27BE6A00E0A0B9C49708B3BF8A317091883681286130BC8985DB1602E714415D9330"
+        "278273C7DE31EFDC7310F7121FD5A07415987D9ADC0A486DCDF93ACC44328387315D75E198C641A480CD86A1B9E587E8"
+        "BE60E69CC928B2B9C52172E413042E9B23F10B0E16E79763C9B53DCF4BA80A29E3FB73C16B8E75B97EF363E2FFA31F71"
+        "CF9DE5384E71B81C0AC4DFFE0C10E64F", 16), int(
+        "AC4032EF4F2D9AE39DF30B5C8FFDAC506CDEBE7B89998CAF74866A08CFE4FFE3A6824A4E10B9A6F0DD921F01A70C4AFA"
+        "AB739D7700C29F52C57DB17C620A8652BE5E9001A8D66AD7C17669101999024AF4D027275AC1348BB8A762D0521BC98A"
+        "E247150422EA1ED409939D54DA7460CDB5F6C6B250717CBEF180EB34118E98D119529A45D6F834566E3025E316A330EF"
+        "BB77A86F0C1AB15B051AE3D428C8F8ACB70A8137150B8EEB10E183EDD19963DDD9E263E4770589EF6AA21E7F5F2FF381"
+        "B539CCE3409D13CD566AFBB48D6C019181E1BCFE94B30269EDFE72FE9B6AA4BD7B5A0F1C71CFFF4C19C418E1F6EC0179"
+        "81BC087F2A7065B384B890D3191F2BFA", 16), 224),
+    24: (int(
+        "87A8E61DB4B6663CFFBBD19C651959998CEEF608660DD0F25D2CEED4435E3B00E00DF8F1D61957D4FAF7DF4561B2AA30"
+        "16C3D91134096FAA3BF4296D830E9A7C209E0C6497517ABD5A8A9D306BCF67ED91F9E6725B4758C022E0B1EF4275BF7B"
+        "6C5BFC11D45F9088B941F54EB1E59BB8BC39A0BF12307F5C4FDB70C581B23F76B63ACAE1CAA6B7902D52526735488A0E"
+        "F13C6D9A51BFA4AB3AD8347796524D8EF6A167B5A41825D967E144E5140564251CCACB83E6B486F6B3CA3F7971506026"
+        "C0B857F689962856DED4010ABD0BE621C3A3960A54E710C375F26375D7014103A4B54330C198AF126116D2276E11715F"
+        "693877FAD7EF09CADB094AE91E1A1597", 16), int(
+        "3FB32C9B73134D0B2E77506660EDBD484CA7B18F21EF205407F4793A1A0BA12510DBC15077BE463FFF4FED4AAC0BB555"
+        "BE3A6C1B0C6B47B1BC3773BF7E8C6F62901228F8C28CBB18A55AE31341000A650196F931C77A57F2DDF463E5E9EC144B"
+        "777DE62AAAB8A8628AC376D282D6ED3864E67982428EBC831D14348F6F2F9193B5045AF2767164E1DFC967C1FB3F2E55"
+        "A4BD1BFFE83B9C80D052B985D182EA0ADB2A3B7313D3FE14C8484B1E052588B9B7D2BBD2DF016199ECD06E1557CD0915"
+        "B3353BBB64E0EC377FD028370DF92B52C7891428CDC67EB6184B523D1DB246C32F63078490F00EF8D647D148D4795451"
+        "5E2327CFEF98C582664B4C0F6CC41659", 16), 256),
+}  # fmt: skip
+WEAK_GROUPS = {1, 2, 5, 22, 23, 24}
+WEAK = {"des", "3des", "hmac-md5", "hmac-sha1", "hmac-md5-96", "hmac-sha1-96", "modp768", "modp1024", "modp1536",
+        "modp1024s160", "modp2048s224", "modp2048s256"}  # fmt: skip
 
 AEAD = [(T_ENCR, 20, 256), (T_ENCR, 20, 128), (T_ENCR, 28, None)]
 CBC = [(T_ENCR, 12, 256), (T_ENCR, 12, 128)]
@@ -62,13 +103,18 @@ OLD_ENCR = [(T_ENCR, 3, None), (T_ENCR, 2, None)]
 OLD_PRF = [(T_PRF, 2, None), (T_PRF, 1, None)]
 OLD_INTEG = [(T_INTEG, 2, None), (T_INTEG, 1, None)]
 OLD_KE = [(T_KE, g, None) for g in (2, 5, 1)]
-ANY_KE = [*MODERN_KE, *OLD_KE]
+SUBGROUP_KE = [(T_KE, g, None) for g in (24, 23, 22)]
+ANY_KE = [*MODERN_KE, *OLD_KE, *SUBGROUP_KE]
 # Each weak offer restricts one kind of transform to weak ones and offers everything else, so a gateway
 # whose only weak proposal mixes kinds (3des-sha1-modp1024) still matches one of them.
 WEAK_OFFERS = {
     "weak-groups": (
         [[*AEAD, *PRFS, *OLD_PRF, *OLD_KE], [*CBC, *OLD_ENCR, *PRFS, *OLD_PRF, *INTEGS, *OLD_INTEG, *OLD_KE]],
         2,
+    ),
+    "subgroup-groups": (
+        [[*AEAD, *PRFS, *OLD_PRF, *SUBGROUP_KE], [*CBC, *OLD_ENCR, *PRFS, *OLD_PRF, *INTEGS, *OLD_INTEG, *SUBGROUP_KE]],
+        24,
     ),
     "weak-ciphers": ([[*OLD_ENCR, *PRFS, *OLD_PRF, *INTEGS, *OLD_INTEG, *ANY_KE]], 31),
     "weak-hashes": ([[*AEAD, *OLD_PRF, *ANY_KE], [*CBC, *OLD_ENCR, *OLD_PRF, *OLD_INTEG, *ANY_KE]], 31),
@@ -137,6 +183,10 @@ def _ke_value(group: int) -> bytes:
         point = ec.generate_private_key(curve).public_key().public_bytes(
             serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)  # fmt: skip
         return point[1:]  # RFC 5903: x and y, without the 04 prefix
+    if group in SUBGROUP_GROUPS:
+        p, g, q_bits = SUBGROUP_GROUPS[group]
+        x = int.from_bytes(os.urandom(q_bits // 8 - 1)) + 2  # below q, whose top byte is never zero
+        return pow(g, x, p).to_bytes((p.bit_length() + 7) // 8)
     if group in MODP_BYTES:  # every RFC 2409 / 3526 prime starts with 64 one bits, so this is below it
         return b"\x7f" + os.urandom(MODP_BYTES[group] - 1)
     raise ValueError(f"cannot make a key exchange value for group {group}")
@@ -302,7 +352,10 @@ def _error(ans: Answer) -> str:
 def probe(host: str, port: int = 500, timeout: float = 5.0, probe_weak: bool = True) -> IkeInfo:
     gw = _Gateway(host, port, timeout)
     try:
-        modern = [[*AEAD, *PRFS, *MODERN_KE, *ADDKE1], [*CBC, *PRFS, *INTEGS, *MODERN_KE, *ADDKE1]]
+        aead, cbc = [*AEAD, *PRFS, *MODERN_KE], [*CBC, *PRFS, *INTEGS, *MODERN_KE]
+        # The same twice, the second time without ADDKE1: a gateway older than RFC 9370 must reject a proposal
+        # with a transform type it does not know (RFC 7296, 3.3.6), "none" or not.
+        modern = [[*aead, *ADDKE1], [*cbc, *ADDKE1], aead, cbc]
         ans = gw.ask(modern, 31)
         refused: dict[str, str] = {}
         accepted = [ans] if ans.proposal else []

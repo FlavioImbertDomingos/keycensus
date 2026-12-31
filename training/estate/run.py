@@ -113,7 +113,7 @@ def main() -> None:
         "tickets.csv",
     )
     kc("keycensus pqc-plan -i /work/full-out/inventory.json", "pqc-plan.txt")
-    kc("keycensus pqc-plan -i /work/full-out/inventory.json --crqc-year 2032", "pqc-plan-2032.txt")
+    kc("keycensus pqc-plan -i /work/full-out/inventory.json --crqc-year 2030", "pqc-plan-2030.txt")
 
     step("a change between two scans")
     certs = "/app/demo/certs"

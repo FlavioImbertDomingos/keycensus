@@ -105,9 +105,10 @@ CONTROLS: dict[str, dict[str, str]] = {
         "why": "Services that carry sensitive data or credentials are expected to use TLS 1.2 or 1.3.",
     },
     "NIST-SP-800-131A": {
-        "framework": "NIST SP 800-131A Rev. 2",
+        "framework": "NIST SP 800-131A",
         "title": "Transitioning the use of cryptographic algorithms and key lengths",
-        "why": "3DES disallowed after 2023; SHA-1 signatures disallowed; RSA/DSA/DH < 2048 disallowed.",
+        "why": "3DES disallowed after 2023; SHA-1 and DSA signatures disallowed; RSA and DH under 2048 bits and DH "
+        "with FIPS 186-type parameters disallowed.",
     },
     "CNSA-2.0": {
         "framework": "NSA CNSA 2.0",
@@ -116,10 +117,10 @@ CONTROLS: dict[str, dict[str, str]] = {
         "only until the system's category must use CNSA 2.0 exclusively.",
     },
     "NIST-IR-8547": {
-        "framework": "NIST IR 8547 (final, October 2026)",
+        "framework": "NIST IR 8547 and NIST transition timelines (30 December 2026)",
         "title": "Transition to Post-Quantum Cryptography Standards",
-        "why": "RSA, ECDSA, EdDSA, DH and ECDH at every security strength: deprecated after 2030, "
-        "disallowed after 2035. SHA-1 disallowed in FIPS 140 modules after 2030.",
+        "why": "Curves under 384 bits (P-256, Ed25519): deprecated now, disallowed after 2027. RSA, P-384 and larger, "
+        "safe-prime DH: deprecated after 2028, disallowed after 2032. SHA-1 disallowed in FIPS 140 modules after 2030.",
     },
     # ---- US federal ----------------------------------------------------
     "US-EO-14412": {
@@ -127,6 +128,12 @@ CONTROLS: dict[str, dict[str, str]] = {
         "title": "Securing the Nation Against Advanced Cryptographic Attacks",
         "why": "Federal high value assets and high-impact systems: post-quantum key establishment by "
         "31 Dec 2030, post-quantum signatures by 31 Dec 2031.",
+    },
+    "US-PQC-STATEMENT-2026": {
+        "framework": "US joint statement on post-quantum cryptography (ODNI, ONCD, NSA, CISA, NIST; 30 December 2026)",
+        "title": "Algorithms to prioritise for post-quantum migration",
+        "why": "DSA, deprecated DH groups such as IKE 22, 23 and 24, and pairing-based cryptography should be "
+        "mitigated immediately; P-256, Ed25519 and other small curves should move quickly.",
     },
     # ---- Industrial control systems -------------------------------------
     "IEC-62443-3-3": {

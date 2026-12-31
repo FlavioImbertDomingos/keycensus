@@ -4,7 +4,7 @@
       type: ike
       endpoints: ["vpn.example.com", "203.0.113.10:4500"]   # UDP; port defaults to 500
       timeout: 5
-      probe_weak: true          # three more IKE_SA_INIT requests: weak DH groups, weak ciphers, weak hashes
+      probe_weak: true          # four more IKE_SA_INIT requests: weak DH groups (two), weak ciphers, weak hashes
 
 One `protocol` asset per gateway, from its answers to IKE_SA_INIT before any authentication (see
 `ike_probe.py`): the encryption, PRF, integrity and Diffie-Hellman group it picks from a modern offer, and

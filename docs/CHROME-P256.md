@@ -88,7 +88,8 @@ authority key identifier against the list.
 Reissue from a chain whose CA keys are P-384 or RSA 3072 or larger, and deploy the new intermediate with the
 certificate. Most CAs offer one: for ACME clients it is usually a key type or a preferred chain setting, and
 some CAs move their ECDSA issuance to new P-384 intermediates on their own (Google Trust Services has said it
-will). The server's P-256 key can stay. Run `keycensus diff` after the change: the findings clear.
+will). These programs still accept a P-256 key in the server certificate itself, but NIST
+disallows new signatures with one after 2027, so plan for P-384 or RSA 3072 there too. Run `keycensus diff` after the change: the findings clear.
 
 ## Limits
 

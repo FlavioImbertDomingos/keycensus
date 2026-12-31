@@ -46,7 +46,7 @@ application breaks if one is revoked. Two deadlines make that a problem now:
 | Driver | What it requires | Date |
 |---|---|---|
 | PCI DSS 4.0.1, requirement 12.3.3 | An inventory of cipher suites and protocols in use, reviewed at least once a year | In force since 31 March 2025 |
-| NIST IR 8547 | RSA, ECDSA, EdDSA, DH and ECDH deprecated, then disallowed at every key size | Deprecated after 2030, disallowed after 2035 |
+| NIST transition timelines (30 December 2026) | No new use of quantum-vulnerable public-key cryptography, small curves first | P-256 and Ed25519 after 2027; RSA and P-384 after 2032 |
 | US executive order 14412 | Post-quantum key establishment, then signatures, for federal high-value systems | 2030 and 2031 |
 
 You cannot plan a migration for keys you have not counted. keycensus does the counting, and keeps
@@ -62,7 +62,7 @@ full list in a format auditors and other tools can read.
 | Capability | Details |
 |---|---|
 | Discovers | 32 kinds of source: HSMs, Vault, AWS, Azure and Google Cloud KMS, CipherTrust, KeySafe 5, Voltage, AD CS, Atalla payment HSMs, F5 and NetScaler, Kubernetes, files and keystores, macOS and Windows certificate stores, source code, crypto libraries in programs and images, cryptography packages in lockfiles and SBOMs, CBOMs other tools wrote, Terraform and OpenTofu plans and state, recorded traffic and Zeek logs, Certificate Transparency, GitHub and GitLab developer and deploy keys, how commits and tags are signed, TLS, LDAP and SSH endpoints, DTLS services, HTTP/3 over QUIC, IPsec VPN gateways and WireGuard tunnels, OPC UA servers, whole network ranges |
-| Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547, and an NSA CNSA 2.0 pack; every finding names its control |
+| Grades | Versioned policy packs mapped to PCI DSS 4.0.1, NIST SP 800-57 and NIST's transition timelines, and an NSA CNSA 2.0 pack; every finding names its control |
 | Answers | What do we have, what got worse since the last scan, what breaks if this key is revoked, what must move before each post-quantum date, which application migrates first and why, who fixes each finding and by when |
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
@@ -487,13 +487,13 @@ The report's post-quantum section says how many keys fall due at each NIST date.
 application, so `keycensus pqc-plan` ranks applications by Mosca's inequality: data protected by RSA or
 elliptic-curve key establishment today can be recorded now and read later, so it is at risk when the years
 it must stay confidential (X) plus the years the move takes (Y) exceed the years until a quantum computer
-(Z, the end of 2035 by default, a planning assumption).
+(Z, the end of 2032 by default, a planning assumption).
 
 ```
 $ keycensus pqc-plan -i out/inventory.json
 
  1. payments-api  [start now]  owner: payments-team
-    X 10 + Y 2 vs Z 9: AT RISK; 2 key-establishment, 0 signature, 1 already post-quantum
+    X 10 + Y 2 vs Z 6: AT RISK; 2 key-establishment, 0 signature, 1 already post-quantum
     - harvest now, decrypt later: its data must stay confidential 10 years and the move takes 2, ...
     - pci data
     - internet exposure
@@ -502,8 +502,8 @@ $ keycensus pqc-plan -i out/inventory.json
 
 Data classification, years confidential, exposure, post-quantum support and migration years come from each
 application's `risk:` block or the CMDB; whatever was assumed instead is named, so the order can be corrected
-rather than trusted blindly. Applications whose key-establishment move would finish after 2030, when NIST
-deprecates it, are flagged. The order is also in the report and the MCP `pqc_plan` tool. Details:
+rather than trusted blindly. Applications whose move would finish after NIST disallows the algorithms they
+use (the end of 2027 for P-256 and similar curves), or after the 2030 date in EO 14412, are flagged. The order is also in the report and the MCP `pqc_plan` tool. Details:
 [docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order).
 
 ## Alerting on change

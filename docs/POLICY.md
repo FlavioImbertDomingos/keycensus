@@ -9,7 +9,7 @@ keycensus ships three packs, `default`
 
 ```bash
 keycensus policy show default                     # version, dates, references, every rule
-keycensus policy show nist-pqc --as-of 2031-06-01 # severities on a future date
+keycensus policy show nist-pqc --as-of 2029-06-01 # severities on a future date
 keycensus policy validate my-policy.yml           # unknown rules, bad severities and dates
 keycensus policy diff default my-policy.yml       # what your pack changes, for review
 keycensus scan -c config.yml --policy my-policy.yml   # or `policy: my-policy.yml` in the config
@@ -54,6 +54,7 @@ rules:
 | `severity` | `critical`, `high`, `medium`, `low` or `info`. |
 | `effective` | The rule raises nothing before this date. |
 | `schedule` | Severity steps: from each `from:` date the rule uses that step's severity. |
+| `curves_below_384` | A `severity`, and optionally a `schedule`, for curves under 384 bits (P-256, Ed25519, X25519), which NIST disallows five years before RSA and P-384. Only for `quantum-vulnerable`, `quantum-vulnerable-encryption` and `quantum-vulnerable-key-exchange`. If your pack sets the rule's own `severity` or `schedule` and not this, your setting covers these curves too. |
 | `applies_to` | `kinds`, `sources`, `source_types`, `exclude_sources`, `exclude_source_types`. A pack-level `applies_to` limits every rule. |
 | `controls` | The control ids the finding cites, replacing the built-in ones. |
 | `references` | Extra reference ids added to the finding. |
@@ -83,8 +84,8 @@ differently if it has a `schedule:`. `policy show --as-of` shows what a pack doe
 
 | Pack | What it is |
 |---|---|
-| `default` | Conservative readings of PCI DSS v4.0.1, NIST SP 800-57, SP 800-131A and IR 8547. Severities do not change with the date. |
-| `nist-pqc` | `default`, with the quantum findings graded up on NIST IR 8547's dates: from 2031-01-01 (deprecated after 2030) quantum-vulnerable encryption and key exchange are high and signatures medium; from 2036-01-01 (disallowed after 2035) they are critical and high. |
+| `default` | Conservative readings of PCI DSS v4.0.1, NIST SP 800-57 and NIST's transition timelines of 30 December 2026. Severities do not change with the date. |
+| `nist-pqc` | `default`, with the quantum findings graded up on the dates NIST set on 30 December 2026. Curves under 384 bits (P-256, Ed25519, X25519): encryption and key exchange are high now and critical from 2028-01-01, signatures medium and then high. RSA, P-384 and larger: encryption and key exchange high from 2029-01-01 and critical from 2033-01-01, signatures medium and then high. |
 | `cnsa` | `default` plus `cnsa-not-compliant`: every key, certificate, endpoint and algorithm in code graded against the NSA's CNSA 2.0 and CNSA 1.0 suites, by each kind of system's date ([below](#cnsa-20)). |
 
 ## Cryptoperiods
@@ -105,7 +106,8 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 
 | Rule id | Triggers when | Default | Controls |
 |---|---|---|---|
-| `weak-algorithm` | algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code) | high | 3.5.1, 3.7.5, SP 800-131A |
+| `weak-algorithm` | algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code), or DSA of any size unless the key only verifies | high | 3.5.1, 3.7.5, SP 800-131A, US joint statement |
+| `pairing-based-crypto` | pairing-friendly curves (BLS12-381, BLS12-377, BN254) in code, or a dependency that exists for them (blst, py-ecc, gnark-crypto …) | high | US joint statement, 12.3.3, 12.3.4 |
 | `weak-key-size` | RSA/DSA/DH < 2048, ECC < 224, AES/HMAC < 128 (keys, certificates, key generation in code) | high | 3.7.1, 3.5.1 |
 | `deprecated-signature-hash` | certificate signed with MD5/SHA-1. Not a self-signed root: it is trusted for being in the trust store, and nothing checks its own signature | high | 4.2.1, 3.7.5, SP 800-131A, IR 8547 |
 | `rotation-overdue` | active key older than its cryptoperiod | medium | 3.7.4, SP 800-57 |
@@ -120,7 +122,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `key-software-backed` | `hardware_backed: false` with a protective purpose | low | 3.6.1, FIPS 140-3 |
 | `key-not-active` | state is disabled / pending deletion / destroyed | info | 3.7.5 |
 | `quantum-vulnerable-encryption` | RSA/EC/DH **key** used to encrypt/wrap/derive | medium | IR 8547, EO 14412, 12.3.3 |
-| `quantum-vulnerable` | RSA/EC/DH/Ed used for signatures, or any certificate | low | IR 8547, EO 14412, 12.3.3 |
+| `quantum-vulnerable` | RSA/EC/DH/Ed used for signatures, or any certificate; medium for curves under 384 bits (P-256, Ed25519) | low | IR 8547, EO 14412, 12.3.3 |
 | `quantum-reduced` | AES-128/192, short HMAC (margin note; NIST keeps AES-128/192) | info | none |
 | `tls-weak-protocol` | negotiates or accepts SSLv3/TLS 1.0/1.1, or DTLS 1.0 | high | 4.2.1, 12.3.3 |
 | `tls-weak-cipher` | RC4, 3DES, NULL, EXPORT, anon, MD5, RC2, IDEA | high | 4.2.1, 12.3.3 |
@@ -131,7 +133,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `quic-key-exchange-differs` | HTTP/3 (QUIC) and TLS on TCP for the same host disagree: one negotiates a hybrid or ML-KEM group, the other a classical one | medium | IR 8547, 12.3.3 |
 | `hybrid-key-exchange` | TLS 1.3 group or SSH kex is hybrid (X25519MLKEM768, mlkem768x25519-sha256, sntrup761x25519 …): allowed, but temporary | info | IR 8547 |
 | `cnsa-not-compliant` | off by default, on with `--policy cnsa`: an algorithm not in CNSA 2.0; CNSA 1.0 ones until the system's category must use CNSA 2.0 exclusively ([CNSA 2.0](#cnsa-20)) | medium (low for CNSA 1.0), high after the category's date | CNSA 2.0 |
-| `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, 4.2.1 |
+| `ike-weak-algorithm` | IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, groups 22, 23 or 24, DES or 3DES, MD5 or SHA-1 when they are all a client offers | high | SP 800-131A, US joint statement, 4.2.1 |
 | `ike-pq-extensions-missing` | IKEv2 gateway that does not agree to IKE_INTERMEDIATE (RFC 9242) or IKE fragmentation (RFC 7383), which carry ML-KEM key shares and ML-DSA signatures; from the `ike` probe, or from a capture when the client offered them | info | IR 8547 |
 | `openvpn-weak-setting` | OpenVPN configuration with a 64-bit or broken data channel cipher (BF-CBC, DES, RC2, CAST5, none), `auth MD5`, `tls-version-min` 1.0 or 1.1, compression (VORACLE), or static-key mode | high | SP 800-131A, 4.2.1 |
 | `opcua-no-security` | OPC UA server with an endpoint whose security mode is None: values read and written with no signing or encryption | high | IEC 62443-3-3, SP 800-82, 4.2.1 |
@@ -189,15 +191,18 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 
 ### The quantum rules, briefly
 
-NIST IR 8547 (final, 27 October 2026): RSA, ECDSA, ECDH, DH, DSA and EdDSA are **deprecated after
-2030 and disallowed after 2035**, at every security strength. The 2024 draft deprecated only the
-112-bit sizes in 2030; RSA-3072 and P-256 now get the same date as RSA-2048. Executive Order 14412
-puts federal high-impact systems on post-quantum key establishment by the end of 2030 and signatures
+On 30 December 2026 NIST replaced the dates in IR 8547 (2030 and 2035 for everything) with dates per
+algorithm. **Curves under 384 bits (P-256, P-224, Ed25519) are deprecated now and disallowed after 2027.
+RSA from 2048 bits, P-384 and larger curves and safe-prime DH are deprecated after 2028 and disallowed after
+2032.** Signing with DSA is disallowed already. "Disallowed" is about new use: verifying old signatures and
+decrypting old data stay allowed. NIST does not name X25519; keycensus dates it by its size, with P-256, and
+the finding says so. Executive Order 14412 puts federal high-impact systems on post-quantum key establishment by the end of 2030 and signatures
 by the end of 2031.
 
 Keys that *encrypt* are worse than keys that *sign*: ciphertext captured today can be decrypted
 later, signatures cannot be forged retroactively. That is why `quantum-vulnerable-encryption` is
-medium and `quantum-vulnerable` is low.
+medium and `quantum-vulnerable` is low. Signatures on curves under 384 bits are medium too, because their
+date is five years closer.
 
 NIST does not expect to move off AES-128/192/256 or SHA-2. keycensus still flags AES-128 and AES-192
 as `quantum-reduced` (info) as a margin note for data that must stay secret for decades, and the

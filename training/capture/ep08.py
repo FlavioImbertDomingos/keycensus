@@ -63,7 +63,8 @@ S.append(
         s.doc(POL, "### The quantum rules", name="quantum-rules"),
         """The quantum rules deserve a word. A quantum-vulnerable key that encrypts or wraps other keys is
              medium, because data recorded today can be decrypted later: harvest now, decrypt later. A
-             signing-only key is low, because a forged signature only matters once a quantum computer exists.
+             signing-only key is low, because a forged signature only matters once a quantum computer exists, unless
+             it is on a small curve such as P-256: NIST disallows those after 2027, so they are medium.
              Classical key exchange on an endpoint is medium, and a hybrid exchange is informational: allowed,
              but temporary.""",
     )
@@ -164,8 +165,8 @@ S.append(
         s.doc(POL, "### Built-in packs", upto="## Cryptoperiods", name="builtin"),
         """Three packs are built in. Default is a conservative reading of PCI DSS 4.0.1 and the NIST
              publications, with severities that do not change with the date. nist-pqc is the default plus
-             NIST IR 8547's dates: from 2031 quantum-vulnerable encryption and key exchange become high, and from
-             2036 critical. cnsa is the default plus the NSA's CNSA 2.0 suite, for national security systems
+             NIST's dates of December 2026: encryption and key exchange on small curves are high now and critical
+             from 2028, and on RSA and larger curves high from 2029 and critical from 2033. cnsa is the default plus the NSA's CNSA 2.0 suite, for national security systems
              and their suppliers, with a deadline for each kind of system.""",
     )
 )

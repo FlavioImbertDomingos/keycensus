@@ -11,14 +11,14 @@ Who is bound by what:
   it asks for an inventory and a plan, and broken crypto is a finding today.
 * EO 14412 (22 Jun 2026) binds US federal agencies for high-value assets and high-impact systems:
   post-quantum key establishment by 31 Dec 2030, post-quantum signatures by 31 Dec 2031.
-* NIST IR 8547 (final, 27 Oct 2026) deprecates RSA, ECDSA, EdDSA, DH and ECDH after 2030 and
-  disallows them after 2035 at every key size. It governs FIPS-validated use and is what auditors
-  and vendors follow outside government too.
+* NIST's transition timelines (30 Dec 2026, replacing the dates in IR 8547) disallow new use of curves
+  under 384 bits (P-256, Ed25519) after 2027, and of RSA, P-384 and larger after 2032. They govern
+  FIPS-validated use and are what auditors and vendors follow outside government too.
 * The G7 roadmap (Jan 2026) aims at 2030 to 2032 for critical systems and 2035 overall. Not binding.
 
 Hybrid endpoints (X25519MLKEM768 and friends) meet the key-establishment dates: their ML-KEM half
-protects the traffic. IR 8547 treats hybrids as a transition step, so they are counted separately
-as a second change still to make, never as overdue.
+protects the traffic, and NIST lets the classical half stay. IR 8547 treats hybrids as a transition step,
+so they are counted separately as a second change still to make, never as overdue.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from ..model import (
     CryptoAsset,
     Inventory,
 )
-from . import strength
+from . import strength, transitions
 from .brief import brief
 
 # Findings that mean the crypto is broken or disallowed already, whatever the quantum timeline says.
@@ -64,11 +64,21 @@ MILESTONES: list[dict[str, Any]] = [
         "covers": "Assets with a weak algorithm, short key, SHA-1 or MD5 signature, weak TLS or SSH setting",
     },
     {
+        "id": "small-curves-2027",
+        "date": transitions.SMALL_CURVES_DISALLOWED,
+        "title": "Curves under 384 bits disallowed",
+        "basis": "NIST transition timelines, 30 Dec 2026: P-256, P-224 and Ed25519 deprecated now, disallowed after "
+        "2027. X25519 and other curves of that size are counted with them",
+        "binding": "FIPS-validated use. Verifying old signatures and hybrids with ML-KEM or ML-DSA stay allowed",
+        "covers": "P-256, Ed25519, X25519 and similar keys and certificates, and endpoints whose key exchange uses "
+        "only such a curve",
+    },
+    {
         "id": "key-establishment-2030",
         "date": date(2030, 12, 31),
         "title": "Post-quantum key establishment",
-        "basis": "EO 14412; NIST IR 8547 deprecates RSA, ECDH and DH after 2030",
-        "binding": "EO 14412: US federal high-value assets and high-impact systems. IR 8547: FIPS-validated use",
+        "basis": "EO 14412. NIST deprecates RSA, P-384 and larger and safe-prime DH after 2028",
+        "binding": "EO 14412: US federal high-value assets and high-impact systems",
         "covers": "Quantum-vulnerable encryption, wrapping and key-agreement keys, and endpoints with "
         "classical key exchange",
     },
@@ -76,16 +86,16 @@ MILESTONES: list[dict[str, Any]] = [
         "id": "signatures-2031",
         "date": date(2031, 12, 31),
         "title": "Post-quantum signatures",
-        "basis": "EO 14412; NIST IR 8547 deprecates RSA, ECDSA and EdDSA after 2030",
-        "binding": "EO 14412: US federal high-value assets and high-impact systems. IR 8547: FIPS-validated use",
+        "basis": "EO 14412. NIST deprecates RSA, P-384 and larger after 2028",
+        "binding": "EO 14412: US federal high-value assets and high-impact systems",
         "covers": "Quantum-vulnerable signing keys and certificates",
     },
     {
-        "id": "disallowed-2035",
-        "date": date(2035, 12, 31),
+        "id": "disallowed-2032",
+        "date": transitions.CLASSICAL_DISALLOWED,
         "title": "Classical public-key crypto disallowed",
-        "basis": "NIST IR 8547: RSA, ECDSA, EdDSA, DH and ECDH disallowed after 2035 at every strength",
-        "binding": "FIPS-validated use; G7 general target",
+        "basis": "NIST transition timelines, 30 Dec 2026: RSA, P-384 and larger curves and DH disallowed after 2032",
+        "binding": "FIPS-validated use. The G7 roadmap's general target is 2035",
         "covers": "Everything still quantum-vulnerable, whatever its purpose",
     },
 ]
@@ -166,9 +176,13 @@ def summarize(inv: Inventory, today: date | datetime | None = None) -> dict[str,
 
     members: dict[str, tuple[list[CryptoAsset], list[CryptoAsset]]] = {
         "now": ([a for a in broken if a.kind != KIND_PROTOCOL], [a for a in broken if a.kind == KIND_PROTOCOL]),
+        "small-curves-2027": (
+            [a for a in vulnerable if transitions.is_small_curve(a)],
+            [a for a in classical_eps if transitions.is_small_curve(a)],
+        ),
         "key-establishment-2030": (by_use["key-establishment"], classical_eps),
         "signatures-2031": (by_use["signature"], []),
-        "disallowed-2035": (vulnerable, classical_eps),
+        "disallowed-2032": (vulnerable, classical_eps),
     }
 
     milestones = []

@@ -3,6 +3,7 @@
 #   does:        what it is for, in a few words
 #   algorithms:  the public-key and other algorithms it brings
 #   public_key:  true when it offers classical public-key cryptography (RSA, ECDSA, EdDSA, ECDH, DH)
+#   pairing:     true when the package exists for pairing-based cryptography (BLS12-381, BN254)
 #   pq:          true when it provides ML-KEM, ML-DSA or SLH-DSA itself
 #   pq_from:     the first version with ML-KEM or ML-DSA, where the project has said so (pq_note says how)
 #   unmaintained: why the package should be replaced, when it is no longer developed
@@ -18,6 +19,10 @@ npm:
   jsrsasign: {does: RSA, ECDSA, JWT and X.509 in pure JavaScript, algorithms: [RSA, ECDSA, DSA], public_key: true}
   elliptic: {does: elliptic-curve signatures and key exchange in pure JavaScript, algorithms: [ECDSA, EdDSA, ECDH], public_key: true}
   "@noble/curves": {does: elliptic-curve signatures and key exchange, algorithms: [ECDSA, EdDSA, ECDH, X25519], public_key: true}
+  "@noble/bls12-381": {does: BLS12-381 pairings and BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
+  "@chainsafe/bls": {does: BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
+  "@chainsafe/blst": {does: BLS signatures (blst bindings), algorithms: [BLS12-381], public_key: true, pairing: true}
+  bls-eth-wasm: {does: BLS signatures (WebAssembly), algorithms: [BLS12-381], public_key: true, pairing: true}
   "@noble/post-quantum": {does: post-quantum algorithms, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
   tweetnacl: {does: NaCl box and sign, algorithms: [X25519, Ed25519, XSalsa20-Poly1305], public_key: true}
   libsodium-wrappers: {does: libsodium for JavaScript, algorithms: [X25519, Ed25519, XChaCha20-Poly1305], public_key: true}
@@ -50,6 +55,8 @@ pypi:
   paramiko: {does: SSH client and server, algorithms: [RSA, ECDSA, Ed25519, ECDH, DH], public_key: true}
   pynacl: {does: libsodium for Python, algorithms: [X25519, Ed25519, XSalsa20-Poly1305], public_key: true}
   pyopenssl: {does: OpenSSL bindings (TLS contexts and X.509), algorithms: [RSA, ECDSA, ECDH], public_key: true}
+  py-ecc: {does: BLS12-381 and BN254 pairings and BLS signatures, algorithms: [BLS12-381, BN254], public_key: true, pairing: true}
+  blspy: {does: BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
   liboqs-python: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
 
 maven:
@@ -107,6 +114,11 @@ go:
     unmaintained: moved to github.com/go-jose/go-jose; the square repository is archived
   github.com/lestrrat-go/jwx/v2: {does: JOSE and JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA, ECDH-ES, AES], public_key: true}
   github.com/cloudflare/circl: {does: Cloudflare's post-quantum and elliptic-curve library, algorithms: [ML-KEM, ML-DSA, SLH-DSA, X25519, Ed25519, HPKE], public_key: true, pq: true}
+  github.com/supranational/blst: {does: BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
+  github.com/consensys/gnark-crypto: {does: pairing-friendly curves for zero-knowledge proofs, algorithms: [BLS12-381, BLS12-377, BN254], public_key: true, pairing: true}
+  github.com/cloudflare/bn256: {does: BN254 pairings, algorithms: [BN254], public_key: true, pairing: true}
+  github.com/kilic/bls12-381: {does: BLS12-381 pairings, algorithms: [BLS12-381], public_key: true, pairing: true}
+  github.com/herumi/bls-eth-go-binary: {does: BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
   github.com/open-quantum-safe/liboqs-go: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}
 
 nuget:
@@ -129,6 +141,10 @@ cargo:
   x25519-dalek: {does: X25519 key exchange, algorithms: [X25519], public_key: true}
   p256: {does: NIST P-256 (ECDSA, ECDH), algorithms: [ECDSA, ECDH], public_key: true}
   jsonwebtoken: {does: JWT, algorithms: [HMAC, RSA, ECDSA, EdDSA], public_key: true}
+  blst: {does: BLS signatures, algorithms: [BLS12-381], public_key: true, pairing: true}
+  bls12_381: {does: BLS12-381 pairings, algorithms: [BLS12-381], public_key: true, pairing: true}
+  ark-bls12-381: {does: BLS12-381 curve for arkworks, algorithms: [BLS12-381], public_key: true, pairing: true}
+  ark-bn254: {does: BN254 curve for arkworks, algorithms: [BN254], public_key: true, pairing: true}
   ml-kem: {does: ML-KEM (RustCrypto), algorithms: [ML-KEM], public_key: false, pq: true}
   ml-dsa: {does: ML-DSA (RustCrypto), algorithms: [ML-DSA], public_key: false, pq: true}
   oqs: {does: Open Quantum Safe bindings, algorithms: [ML-KEM, ML-DSA, SLH-DSA], public_key: false, pq: true}

@@ -146,8 +146,8 @@
  },
  "ike-weak-algorithm": {
   "default": "high",
-  "markdown": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers",
-  "text": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1 when they are all a client offers"
+  "markdown": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, groups 22, 23 or 24, DES or 3DES, MD5 or SHA-1 when they are all a client offers",
+  "text": "IKEv2 VPN gateway that accepts DH groups 1, 2 or 5, groups 22, 23 or 24, DES or 3DES, MD5 or SHA-1 when they are all a client offers"
  },
  "key-exportable": {
   "default": "medium",
@@ -229,6 +229,11 @@
   "markdown": "a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it",
   "text": "a P-256 root in a Windows root store that no public root program trusts: Microsoft has not said whether Windows' 2027-02-23 change reaches it"
  },
+ "pairing-based-crypto": {
+  "default": "high",
+  "markdown": "pairing-friendly curves (BLS12-381, BLS12-377, BN254) in code, or a dependency that exists for them (blst, py-ecc, gnark-crypto …)",
+  "text": "pairing-friendly curves (BLS12-381, BLS12-377, BN254) in code, or a dependency that exists for them (blst, py-ecc, gnark-crypto …)"
+ },
  "private-key-copied": {
   "default": "medium",
   "markdown": "the same private key (same public key) in more than one place: files, keystores, secrets, code. One finding per copy, naming the others; a copy outside an HSM that holds the same key says so. Keys whose public half cannot be read (encrypted, locked, non-exportable) cannot be matched",
@@ -251,8 +256,8 @@
  },
  "quantum-vulnerable": {
   "default": "low",
-  "markdown": "RSA/EC/DH/Ed used for signatures, or any certificate",
-  "text": "RSA/EC/DH/Ed used for signatures, or any certificate"
+  "markdown": "RSA/EC/DH/Ed used for signatures, or any certificate; medium for curves under 384 bits (P-256, Ed25519)",
+  "text": "RSA/EC/DH/Ed used for signatures, or any certificate; medium for curves under 384 bits (P-256, Ed25519)"
  },
  "quantum-vulnerable-encryption": {
   "default": "medium",
@@ -346,8 +351,8 @@
  },
  "weak-algorithm": {
   "default": "high",
-  "markdown": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code)",
-  "text": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code)"
+  "markdown": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code), or DSA of any size unless the key only verifies",
+  "text": "algorithm ∈ {DES, 3DES, RC4, RC2, Blowfish, IDEA, CAST5} (keys, certificates, code), or DSA of any size unless the key only verifies"
  },
  "weak-cipher-mode": {
   "default": "high",

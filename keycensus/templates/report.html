@@ -121,7 +121,7 @@
   {% endif %}
 </div>
 <div class="legend">
-  <span><i style="background:#64748b"></i>quantum-vulnerable: {{ pqc.vulnerable }} (RSA / ECC / DH — deprecated 2030, disallowed 2035 per NIST IR 8547)</span>
+  <span><i style="background:#64748b"></i>quantum-vulnerable: {{ pqc.vulnerable }} (NIST disallows new use of P-256 and Ed25519 after 2027, RSA and larger curves after 2032)</span>
   <span><i style="background:#8e3b9e"></i>classically weak: {{ pqc.weak }} (3DES, DES, RC4: replace now)</span>
   <span><i style="background:#f0b429"></i>reduced: {{ pqc.reduced }} (AES-128 etc.)</span>
   <span><i style="background:#2f9e63"></i>quantum-safe: {{ pqc.safe }}</span>
@@ -145,7 +145,7 @@
         <td>{% if m.id == 'now' %}Now<div class="small muted">rule in force since {{ m.date }}</div>{% else %}{{ m.date }}<div class="small muted">{{ m.days_left }} days left</div>{% endif %}</td>
         <td><strong>{{ m.title }}</strong><div class="small muted">{{ m.covers }}</div></td>
         <td class="num">{{ m.assets }}{% if m.ca_certificates %}<div class="small muted">{{ m.ca_certificates }} CA</div>{% endif %}</td>
-        <td class="num">{{ m.endpoints if m.id in ('now', 'key-establishment-2030', 'disallowed-2035') else '' }}</td>
+        <td class="num">{{ m.endpoints if m.id != 'signatures-2031' else '' }}</td>
         <td class="num">{{ m.valid_past_date if m.id != 'now' else '' }}</td>
         <td class="small">{{ m.basis }}<div class="muted">{{ m.binding }}</div></td>
       </tr>
@@ -155,7 +155,7 @@
 <p class="small muted">
     "Still valid on the date" counts keys and certificates whose expiry falls after the deadline: replacing them at normal renewal will be late.
     {% if ex.ca_certificates %}CA certificates are in the table but not in the percentage: replace the ones you run; the rest move when your CA does.{% endif %}
-    {% if ex.vulnerable_by_use['unknown'] %}{{ ex.vulnerable_by_use['unknown'] }} quantum-vulnerable key{{ 's' if ex.vulnerable_by_use['unknown'] != 1 }} {{ 'have' if ex.vulnerable_by_use['unknown'] != 1 else 'has' }} no recorded purpose and {{ 'appear' if ex.vulnerable_by_use['unknown'] != 1 else 'appears' }} only in the 2035 row; treat them as 2030 if they could encrypt.{% endif %}
+    {% if ex.vulnerable_by_use['unknown'] %}{{ ex.vulnerable_by_use['unknown'] }} quantum-vulnerable key{{ 's' if ex.vulnerable_by_use['unknown'] != 1 }} {{ 'have' if ex.vulnerable_by_use['unknown'] != 1 else 'has' }} no recorded purpose and {{ 'appear' if ex.vulnerable_by_use['unknown'] != 1 else 'appears' }} only in the rows for NIST's dates (2027, 2032); treat them as 2030 if they could encrypt.{% endif %}
     {% if ex.endpoints.hybrid %}{{ ex.endpoints.hybrid }} hybrid endpoint{{ 's' if ex.endpoints.hybrid != 1 }} {{ 'meet' if ex.endpoints.hybrid != 1 else 'meets' }} the 2030 date but NIST treats hybrids as temporary.{% endif %}
     {% if ex.endpoints.unprobed %}{{ ex.endpoints.unprobed }} endpoint{{ 's' if ex.endpoints.unprobed != 1 }} had no key exchange probed and {{ 'are' if ex.endpoints.unprobed != 1 else 'is' }} not counted.{% endif %}
     {% for n in ex.notes[:1] %}{{ n }}{% endfor %}
@@ -176,7 +176,7 @@
   {% for r in migration.applications %}
   <tr><td>{{ r.rank }}</td><td><strong>{{ r.application }}</strong><div class="small muted">{{ r.owner or 'owner unknown' }}</div></td>
       <td><span class="pill">{{ r.priority }}</span></td>
-      <td class="small">{% if r.mosca.applies %}{{ r.mosca.x }} + {{ r.mosca.y }} vs {{ r.mosca.z }}{% if r.mosca.at_risk %}<div class="bad">at risk</div>{% endif %}{% else %}<span class="muted">no key establishment</span>{% endif %}{% if r.late_for_2030 %}<div class="bad">late for 2030</div>{% endif %}</td>
+      <td class="small">{% if r.mosca.applies %}{{ r.mosca.x }} + {{ r.mosca.y }} vs {{ r.mosca.z }}{% if r.mosca.at_risk %}<div class="bad">at risk</div>{% endif %}{% else %}<span class="muted">no key establishment</span>{% endif %}{% if r.late_for_nist %}<div class="bad">late for NIST {{ r.nist_disallowed_after[:4] }}</div>{% endif %}{% if r.late_for_2030 %}<div class="bad">late for 2030</div>{% endif %}</td>
       <td>{{ r.key_establishment }} / {{ r.signatures }}{% if r.already_post_quantum %}<div class="small muted">{{ r.already_post_quantum }} already post-quantum</div>{% endif %}</td>
       <td class="small">{% if r.agility %}<strong>{{ r.agility.verdict }}</strong><div class="muted">{{ r.agility.by_origin.code + r.agility.by_origin.constant }} in code, {{ r.agility.by_origin.configuration }} from configuration{% if r.agility.by_origin.unknown %}, {{ r.agility.by_origin.unknown }} not followed{% endif %}</div>{% else %}<span class="muted">no code scanned</span>{% endif %}</td>
       <td class="small">{{ r.why|join('; ') }}{% if r.assumed %}<div class="muted">assumed: {{ r.assumed|join(', ') }}</div>{% endif %}</td></tr>

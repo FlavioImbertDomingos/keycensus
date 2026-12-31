@@ -21,6 +21,7 @@ QUANTUM_RULES = frozenset({
     "quantum-vulnerable",
     "quantum-vulnerable-encryption",
     "quantum-vulnerable-key-exchange",
+    "quantum-vulnerable-host-key",
     "quantum-reduced",
     "hybrid-key-exchange",
 })  # fmt: skip
@@ -133,8 +134,8 @@ def _plan(ex: dict[str, Any]) -> dict[str, str] | None:
         who = ("The one key or certificate found uses" if total == 1 else
                f"{vulnerable} of {total} keys and certificates {'uses' if vulnerable == 1 else 'use'}")  # fmt: skip
         parts.append(f"{who} RSA, elliptic-curve or similar cryptography, as almost every system does today. A future "
-                     "quantum computer could break it, so NIST deprecates it after 2030 and disallows it after "
-                     "2035.")  # fmt: skip
+                     "quantum computer could break it, so NIST disallows new use of P-256, Ed25519 and other "
+                     "small curves after 2027, and of RSA and larger curves after 2032.")  # fmt: skip
         if hndl:
             first = "one that encrypts" if hndl == 1 else f"{hndl} that encrypt"
             parts.append(f"Start with the {first} data or other keys: data copied today could be read then.")

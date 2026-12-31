@@ -810,7 +810,7 @@ OpenSSH 10.6p1.
   type: ike
   endpoints: ["vpn.example.com", "203.0.113.10:4500"]   # UDP; the port defaults to 500
   timeout: 5
-  probe_weak: true          # three more requests: weak DH groups, weak ciphers, weak hashes
+  probe_weak: true          # four more requests: weak DH groups (two), weak ciphers, weak hashes
 ```
 
 One `protocol` asset per gateway (`protocol: IKEv2`, location `host:port/udp`), read from its answers to
@@ -828,12 +828,12 @@ IKE_SA_INIT, the first IKEv2 exchange, which is sent in the clear before any aut
   certificates and signatures make IKE_AUTH larger than one packet, so a gateway without both cannot move
   to post-quantum IKE whatever its proposals say. The `capture` source reports the same from recorded
   traffic, for gateways whose clients offered the two extensions.
-* With `probe_weak`, three more offers each allow only weak transforms of one kind (DH groups 1, 2 and 5;
-  DES and 3DES; MD5 and SHA-1) and anything for the rest. A gateway that accepts one would really use that
+* With `probe_weak`, four more offers each allow only weak transforms of one kind (DH groups 1, 2 and 5;
+  groups 22, 23 and 24, whose FIPS 186-type parameters NIST disallows; DES and 3DES; MD5 and SHA-1) and anything for the rest. A gateway that accepts one would really use that
   weak transform, and gets `ike-weak-algorithm` (high), listing them (`extra.weak_algorithms`).
 
 The probe follows INVALID_KE_PAYLOAD (the gateway wants another group) and COOKIE (the gateway is under
-load) as RFC 7296 says, so a gateway sees at most four IKE_SA_INIT requests, a few more if it asks for
+load) as RFC 7296 says, so a gateway sees at most five IKE_SA_INIT requests, a few more if it asks for
 cookies. It never sends IKE_AUTH, never authenticates and sends nothing after an answer: each request leaves
 a half-open SA on the gateway that times out as an abandoned client's does. Off port 500 the requests carry
 the RFC 3948 non-ESP marker, as gateways expect on 4500. A gateway that does not answer becomes an asset in
@@ -842,7 +842,9 @@ state `unknown` with the error; UDP gives no way to tell a filtered port from a 
 Tested against strongSwan 6.0.4 with `aes256gcm16-prfsha384-x25519-ke1_mlkem768`,
 `aes256gcm16-prfsha512-ecp384-ke1_mlkem1024`, `aes256-sha256-modp2048`, `aes128-sha1-modp2048` and
 `aes256-sha256-ecp256,3des-sha1-modp1024`, on ports 500, 4500 and a custom one, and a COOKIE under load. In
-CI the same cases run against a fake gateway that answers as strongSwan does; `KEYCENSUS_STRONGSWAN=host:port`
+CI the same cases, and one that accepts group 24, run against a fake gateway that answers as strongSwan
+does; groups 22, 23 and 24 and
+a gateway older than RFC 9370 were also tested against strongSwan 5.9.13; `KEYCENSUS_STRONGSWAN=host:port`
 runs the test against a real one.
 
 ## `dtls`: DTLS services (TLS over UDP)
