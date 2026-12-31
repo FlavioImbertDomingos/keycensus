@@ -1,340 +1,344 @@
 1
-00:00:00,350 --> 00:00:04,655
+00:00:00,350 --> 00:00:04,904
 Most organizations know they must move to post-quantum cryptography.
 
 2
-00:00:04,655 --> 00:00:06,428
+00:00:04,904 --> 00:00:06,779
 Few know what to move first.
 
 3
-00:00:06,428 --> 00:00:09,783
+00:00:06,779 --> 00:00:10,328
 This episode goes from the dates that drive the work,
 
 4
-00:00:09,783 --> 00:00:13,012
+00:00:10,328 --> 00:00:13,743
 to how KeyCensus classifies every key and endpoint,
 
 5
-00:00:13,012 --> 00:00:17,254
+00:00:13,743 --> 00:00:18,229
 to a migration order per application with the reasons written down.
 
 6
-00:00:18,254 --> 00:00:19,940
+00:00:19,229 --> 00:00:21,009
 Start with the dates.
 
 7
-00:00:19,940 --> 00:00:25,562
+00:00:21,009 --> 00:00:26,939
 NIST published the post-quantum standards, ML-KEM, ML-DSA and SLH-DSA,
 
 8
-00:00:25,562 --> 00:00:26,766
+00:00:26,939 --> 00:00:28,210
 in August 2024.
 
 9
-00:00:26,766 --> 00:00:32,468
+00:00:28,210 --> 00:00:34,225
 PCI DSS 12.3.3 has required a cryptographic inventory since March 2025.
 
 10
-00:00:32,468 --> 00:00:38,651
+00:00:34,225 --> 00:00:40,749
 US Executive Order 14412 moves federal high-value systems to post-quantum key
 
 11
-00:00:38,651 --> 00:00:44,031
+00:00:40,749 --> 00:00:46,425
 establishment by the end of 2030 and signatures by the end of 2031.
 
 12
-00:00:44,031 --> 00:00:47,404
-And the final NIST IR 8547 deprecates RSA,
+00:00:46,425 --> 00:00:53,034
+And in December 2026 NIST replaced its single deadline with one per algorithm:
 
 13
-00:00:47,404 --> 00:00:53,427
-elliptic-curve and Diffie-Hellman after 2030 and disallows them after 2035,
+00:00:53,034 --> 00:00:58,456
+no new use of small curves such as P-256 and Ed25519 after 2027,
 
 14
-00:00:53,427 --> 00:00:54,872
-at every key size.
+00:00:58,456 --> 00:01:01,845
+and of RSA and larger curves after 2032.
 
 15
-00:00:54,872 --> 00:01:00,654
+00:01:01,845 --> 00:01:07,945
 Each row says whether it is binding and what KeyCensus gives you for it.
 
 16
-00:01:01,654 --> 00:01:05,965
+00:01:08,945 --> 00:01:13,097
 Every key, certificate and endpoint gets a quantum class.
 
 17
-00:01:05,965 --> 00:01:11,789
+00:01:13,097 --> 00:01:18,707
 Quantum-vulnerable covers RSA, elliptic-curve and Diffie-Hellman at any size.
 
 18
-00:01:11,789 --> 00:01:15,193
+00:01:18,707 --> 00:01:21,985
 Hybrid is classical plus ML-KEM key exchange:
 
 19
-00:01:15,193 --> 00:01:16,933
+00:01:21,985 --> 00:01:23,660
 allowed, but temporary.
 
 20
-00:01:16,933 --> 00:01:21,925
+00:01:23,660 --> 00:01:28,468
 Quantum-safe covers the new standards and strong symmetric crypto.
 
 21
-00:01:21,925 --> 00:01:25,026
+00:01:28,468 --> 00:01:31,455
 Classically weak is already broken today.
 
 22
-00:01:25,026 --> 00:01:27,674
+00:01:31,455 --> 00:01:34,005
 And reduced is AES-128 and AES-192,
 
 23
-00:01:27,674 --> 00:01:31,456
+00:01:34,005 --> 00:01:37,647
 a note for data that must stay secret for decades;
 
 24
-00:01:31,456 --> 00:01:36,902
+00:01:37,647 --> 00:01:42,892
 NIST does not ask you to move off them, so you can switch that rule off.
 
 25
-00:01:37,902 --> 00:01:41,896
+00:01:43,892 --> 00:01:48,202
 In the report, the readiness bar shows the share of each class.
 
 26
-00:01:41,896 --> 00:01:46,143
+00:01:48,202 --> 00:01:52,785
 Below it, the dates table counts what has to move by each deadline.
 
 27
-00:01:46,143 --> 00:01:50,518
-A key that encrypts falls due in 2030, at the key establishment date,
+00:01:52,785 --> 00:01:56,547
+Keys and endpoints on small curves come first, in 2027.
 
 28
-00:01:50,518 --> 00:01:53,307
-because data copied today can be read later.
+00:01:56,547 --> 00:02:01,268
+A key that encrypts falls due in 2030, at the key establishment date,
 
 29
-00:01:53,307 --> 00:01:55,336
-A signing key falls due in 2031.
+00:02:01,268 --> 00:02:04,277
+because data copied today can be read later.
 
 30
-00:01:55,336 --> 00:01:58,823
-Everything quantum-vulnerable is disallowed after 2035.
+00:02:04,277 --> 00:02:06,466
+A signing key falls due in 2031.
 
 31
-00:01:58,823 --> 00:02:04,021
-Still valid on the date counts keys and certificates that will still be in service
+00:02:06,466 --> 00:02:10,229
+Everything quantum-vulnerable is disallowed after 2032.
 
 32
-00:02:04,021 --> 00:02:08,459
-when the deadline passes, so normal renewal will be too late for them.
+00:02:10,229 --> 00:02:15,838
+Still valid on the date counts keys and certificates that will still be in service
 
 33
-00:02:09,459 --> 00:02:13,369
-The documentation spells out exactly what each row counts.
+00:02:15,838 --> 00:02:20,626
+when the deadline passes, so normal renewal will be too late for them.
 
 34
-00:02:13,369 --> 00:02:15,121
-Two choices worth knowing.
+00:02:21,626 --> 00:02:25,372
+The documentation spells out exactly what each row counts.
 
 35
-00:02:15,121 --> 00:02:19,368
-CA certificates are counted apart from the headline percentage,
+00:02:25,372 --> 00:02:27,051
+Two choices worth knowing.
 
 36
-00:02:19,368 --> 00:02:21,727
-because most belong to a public CA:
+00:02:27,051 --> 00:02:31,119
+CA certificates are counted apart from the headline percentage,
 
 37
-00:02:21,727 --> 00:02:25,906
-replace the ones you run, and the rest move when your CA does.
+00:02:31,119 --> 00:02:33,379
+because most belong to a public CA:
 
 38
-00:02:25,906 --> 00:02:30,557
-And a key that both signs and decrypts falls due at the earlier date.
+00:02:33,379 --> 00:02:37,383
+replace the ones you run, and the rest move when your CA does.
 
 39
-00:02:30,557 --> 00:02:34,062
-The same numbers are exported as Prometheus metrics,
+00:02:37,383 --> 00:02:41,839
+And a key that both signs and decrypts falls due at the earlier date.
 
 40
-00:02:34,062 --> 00:02:39,320
-so you can alert when anything still waits on the 2030 date with a year to go.
+00:02:41,839 --> 00:02:45,196
+The same numbers are exported as Prometheus metrics,
 
 41
-00:02:40,320 --> 00:02:43,966
-For endpoints, the question is key exchange.
+00:02:45,196 --> 00:02:50,233
+so you can alert when anything still waits on the 2030 date with a year to go.
 
 42
-00:02:43,966 --> 00:02:48,441
-TLS 1.3 groups and SSH key exchange are read directly.
+00:02:51,233 --> 00:02:54,952
+For endpoints, the question is key exchange.
 
 43
-00:02:48,441 --> 00:02:54,822
-A hybrid such as X25519MLKEM768 meets the 2030 date and gets an informational
+00:02:54,952 --> 00:02:59,515
+TLS 1.3 groups and SSH key exchange are read directly.
 
 44
-00:02:54,822 --> 00:03:00,126
-finding, so the second move, to ML-KEM alone, stays on the plan.
+00:02:59,515 --> 00:03:05,685
+A hybrid such as X25519MLKEM768 meets the 2027 and 2030 dates and gets an
 
 45
-00:03:00,126 --> 00:03:06,424
-A classical exchange is medium, because recorded traffic is the harvest-now,
+00:03:05,685 --> 00:03:12,276
+informational finding, so the second move, to ML-KEM alone, stays on the plan.
 
 46
-00:03:06,424 --> 00:03:07,998
-decrypt-later case.
+00:03:12,276 --> 00:03:18,699
+A classical exchange is medium, because recorded traffic is the harvest-now,
 
 47
-00:03:08,998 --> 00:03:09,982
-Now the order.
+00:03:18,699 --> 00:03:20,305
+decrypt-later case.
 
 48
-00:03:09,982 --> 00:03:13,354
-keycensus pqc-plan ranks applications, not keys,
+00:03:21,305 --> 00:03:22,181
+Now the order.
 
 49
-00:03:13,354 --> 00:03:16,445
-because applications are what teams migrate.
+00:03:22,181 --> 00:03:25,186
+keycensus pqc-plan ranks applications, not keys,
 
 50
-00:03:16,445 --> 00:03:20,590
-Each application gets a priority, start now, next or later,
+00:03:25,186 --> 00:03:27,941
+because applications are what teams migrate.
 
 51
-00:03:20,590 --> 00:03:23,330
-and the lines under it are the reasons:
+00:03:27,941 --> 00:03:31,634
+Each application gets a priority, start now, next or later,
 
 52
-00:03:23,330 --> 00:03:25,999
-how many keys must move by which date,
+00:03:31,634 --> 00:03:34,076
+and the lines under it are the reasons:
 
 53
-00:03:25,999 --> 00:03:31,268
-how much work that is and where the keys live, and how much margin is left.
+00:03:34,076 --> 00:03:36,454
+how many keys must move by which date,
 
 54
-00:03:31,268 --> 00:03:35,273
-An application that holds card data can still rank later,
+00:03:36,454 --> 00:03:41,150
+how much work that is and where the keys live, and how much margin is left.
 
 55
-00:03:35,273 --> 00:03:39,277
-when its key-establishment keys are already post-quantum.
+00:03:41,150 --> 00:03:44,718
+An application that holds card data can still rank later,
 
 56
-00:03:40,277 --> 00:03:44,298
-The ranking applies Mosca's inequality to each application.
+00:03:44,718 --> 00:03:48,286
+when its key-establishment keys are already post-quantum.
 
 57
-00:03:44,298 --> 00:03:49,750
-X is how long its data must stay confidential, Y is how long the move will take,
+00:03:49,286 --> 00:03:53,307
+The ranking applies Mosca's inequality to each application.
 
 58
-00:03:49,750 --> 00:03:54,589
-and Z is the years until a quantum computer can break the cryptography.
+00:03:53,307 --> 00:03:58,759
+X is how long its data must stay confidential, Y is how long the move will take,
 
 59
-00:03:54,589 --> 00:04:00,041
-If X plus Y is more than Z, data recorded today will still matter when it can be
+00:03:58,759 --> 00:04:03,598
+and Z is the years until a quantum computer can break the cryptography.
 
 60
-00:04:00,041 --> 00:04:00,382
-read:
+00:04:03,598 --> 00:04:09,050
+If X plus Y is more than Z, data recorded today will still matter when it can be
 
 61
-00:04:00,382 --> 00:04:01,063
-start now.
+00:04:09,050 --> 00:04:09,391
+read:
 
 62
-00:04:01,063 --> 00:04:03,994
-Signatures cannot be forged after the fact,
+00:04:09,391 --> 00:04:10,073
+start now.
 
 63
-00:04:03,994 --> 00:04:06,924
-so signing keys only need to move before Z.
+00:04:10,073 --> 00:04:13,003
+Signatures cannot be forged after the fact,
 
 64
-00:04:06,924 --> 00:04:11,763
-The table shows where each input comes from when you do not declare it.
+00:04:13,003 --> 00:04:15,934
+so signing keys only need to move before Z.
 
 65
-00:04:12,763 --> 00:04:17,904
-Values you do not declare are assumed, and the plan names every assumption.
+00:04:15,934 --> 00:04:20,773
+The table shows where each input comes from when you do not declare it.
 
 66
-00:04:17,904 --> 00:04:21,194
-Declare them under the application's risk block:
+00:04:21,773 --> 00:04:26,913
+Values you do not declare are assumed, and the plan names every assumption.
 
 67
-00:04:21,194 --> 00:04:24,621
-data classification, years confidential, exposure,
+00:04:26,913 --> 00:04:30,203
+Declare them under the application's risk block:
 
 68
-00:04:24,621 --> 00:04:29,830
-and whether a post-quantum replacement is supported, planned or unsupported.
+00:04:30,203 --> 00:04:33,630
+data classification, years confidential, exposure,
 
 69
-00:04:29,830 --> 00:04:32,915
-The CMDB's data classification also feeds in.
+00:04:33,630 --> 00:04:38,840
+and whether a post-quantum replacement is supported, planned or unsupported.
 
 70
-00:04:32,915 --> 00:04:38,398
-A plan built on declared values is one you can defend to an assessor or a board.
+00:04:38,840 --> 00:04:41,924
+The CMDB's data classification also feeds in.
 
 71
-00:04:39,398 --> 00:04:43,198
-Z is a planning assumption, not a prediction, so test it.
+00:04:41,924 --> 00:04:47,407
+A plan built on declared values is one you can defend to an assessor or a board.
 
 72
-00:04:43,198 --> 00:04:46,264
-With an earlier crqc-year, the margin shrinks,
+00:04:48,407 --> 00:04:52,153
+Z is a planning assumption, not a prediction, so test it.
 
 73
-00:04:46,264 --> 00:04:51,530
-and applications whose confidentiality years plus migration years no longer fit
+00:04:52,153 --> 00:04:55,176
+With an earlier crqc-year, the margin shrinks,
 
 74
-00:04:51,530 --> 00:04:52,930
-move up to start now.
+00:04:55,176 --> 00:05:00,367
+and applications whose confidentiality years plus migration years no longer fit
 
 75
-00:04:52,930 --> 00:04:56,663
-Run the plan with a pessimistic year in your board pack,
+00:05:00,367 --> 00:05:01,747
+move up to start now.
 
 76
-00:04:56,663 --> 00:04:58,996
-and show which applications change.
+00:05:01,747 --> 00:05:05,427
+Run the plan with a pessimistic year in your board pack,
 
 77
-00:04:59,996 --> 00:05:00,866
-To remember:
+00:05:05,427 --> 00:05:07,726
+and show which applications change.
 
 78
-00:05:00,866 --> 00:05:04,201
-key establishment by 2030, signatures by 2031,
+00:05:08,726 --> 00:05:09,627
+To remember:
 
 79
-00:05:04,201 --> 00:05:07,246
-and nothing quantum-vulnerable after 2035.
+00:05:09,627 --> 00:05:14,731
+small curves by 2027, key establishment by 2030, signatures by 2031,
 
 80
-00:05:07,246 --> 00:05:12,902
-Encryption and key exchange come first, because of harvest now, decrypt later.
+00:05:14,731 --> 00:05:17,884
+and nothing quantum-vulnerable after 2032.
 
 81
-00:05:12,902 --> 00:05:16,817
-pqc-plan ranks applications and shows its assumptions;
+00:05:17,884 --> 00:05:23,738
+Encryption and key exchange come first, because of harvest now, decrypt later.
 
 82
-00:05:16,817 --> 00:05:18,920
-declare risk to replace them.
+00:05:23,738 --> 00:05:27,792
+pqc-plan ranks applications and shows its assumptions;
 
 83
-00:05:18,920 --> 00:05:23,560
-And the nist-pqc pack raises the severities as the dates arrive.
+00:05:27,792 --> 00:05:29,968
+declare risk to replace them.
 
 84
-00:05:23,560 --> 00:05:24,503
-Next episode:
+00:05:29,968 --> 00:05:34,772
+And the nist-pqc pack raises the severities as the dates arrive.
 
 85
-00:05:24,503 --> 00:05:29,578
+00:05:34,772 --> 00:05:35,748
+Next episode:
+
+86
+00:05:35,748 --> 00:05:41,002
 turning findings into work with triage, tickets, PCI scope and owners.
 

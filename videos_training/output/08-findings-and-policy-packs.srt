@@ -79,358 +79,362 @@ Most are on by default;
 a few, such as ignore without reason, are off until you turn them on.
 
 21
-00:01:17,375 --> 00:01:19,577
+00:01:17,375 --> 00:01:19,536
 The severities follow one idea:
 
 22
-00:01:19,577 --> 00:01:21,139
+00:01:19,536 --> 00:01:21,070
 how soon you must act.
 
 23
-00:01:21,139 --> 00:01:26,252
+00:01:21,070 --> 00:01:26,089
 Critical means something is failing now, such as an expired certificate.
 
 24
-00:01:26,252 --> 00:01:32,075
+00:01:26,089 --> 00:01:31,805
 High means a control is failed outright, such as a broken algorithm or a weak key;
 
 25
-00:01:32,075 --> 00:01:34,135
+00:01:31,805 --> 00:01:33,827
 an assessor will write it up.
 
 26
-00:01:34,135 --> 00:01:38,821
+00:01:33,827 --> 00:01:38,428
 Medium means a control is at risk or there is a real security gap,
 
 27
-00:01:38,821 --> 00:01:42,088
+00:01:38,428 --> 00:01:41,634
 such as overdue rotation or an exportable key.
 
 28
-00:01:42,088 --> 00:01:45,568
+00:01:41,634 --> 00:01:45,050
 Low is hygiene, to fix in the next change window.
 
 29
-00:01:45,568 --> 00:01:50,255
+00:01:45,050 --> 00:01:49,651
 And info is the inventory facts an assessor wants to see you know.
 
 30
-00:01:51,255 --> 00:01:53,496
+00:01:50,651 --> 00:01:52,991
 The quantum rules deserve a word.
 
 31
-00:01:53,496 --> 00:01:58,182
+00:01:52,991 --> 00:01:57,883
 A quantum-vulnerable key that encrypts or wraps other keys is medium,
 
 32
-00:01:58,182 --> 00:02:01,646
+00:01:57,883 --> 00:02:01,500
 because data recorded today can be decrypted later:
 
 33
-00:02:01,646 --> 00:02:03,480
+00:02:01,500 --> 00:02:03,414
 harvest now, decrypt later.
 
 34
-00:02:03,480 --> 00:02:08,982
+00:02:03,414 --> 00:02:09,158
 A signing-only key is low, because a forged signature only matters once a quantum
 
 35
-00:02:08,982 --> 00:02:10,068
-computer exists.
+00:02:09,158 --> 00:02:13,483
+computer exists, unless it is on a small curve such as P-256:
 
 36
-00:02:10,068 --> 00:02:13,329
-Classical key exchange on an endpoint is medium,
+00:02:13,483 --> 00:02:17,170
+NIST disallows those after 2027, so they are medium.
 
 37
-00:02:13,329 --> 00:02:15,978
-and a hybrid exchange is informational:
+00:02:17,170 --> 00:02:20,574
+Classical key exchange on an endpoint is medium,
 
 38
-00:02:15,978 --> 00:02:17,540
-allowed, but temporary.
+00:02:20,574 --> 00:02:23,339
+and a hybrid exchange is informational:
 
 39
-00:02:18,540 --> 00:02:19,880
-Now your own pack.
+00:02:23,339 --> 00:02:24,970
+allowed, but temporary.
 
 40
-00:02:19,880 --> 00:02:24,275
-A pack lists only what it changes, and extends the default.
+00:02:25,970 --> 00:02:27,208
+Now your own pack.
 
 41
-00:02:24,275 --> 00:02:29,936
-It has a name, a version you bump on every change, the date it takes effect,
+00:02:27,208 --> 00:02:31,267
+A pack lists only what it changes, and extends the default.
 
 42
-00:02:29,936 --> 00:02:32,022
-a review date, and an owner.
+00:02:31,267 --> 00:02:36,496
+It has a name, a version you bump on every change, the date it takes effect,
 
 43
-00:02:32,022 --> 00:02:34,554
-Here we set shorter cryptoperiods,
+00:02:36,496 --> 00:02:38,422
+a review date, and an owner.
 
 44
-00:02:34,554 --> 00:02:40,290
-which the default puts at 365 days for symmetric keys and 730 for asymmetric,
+00:02:38,422 --> 00:02:40,761
+Here we set shorter cryptoperiods,
 
 45
-00:02:40,290 --> 00:02:44,461
-make overdue rotation high with the reason written down,
+00:02:40,761 --> 00:02:46,059
+which the default puts at 365 days for symmetric keys and 730 for asymmetric,
 
 46
-00:02:44,461 --> 00:02:50,048
-add a schedule that raises quantum-vulnerable encryption to high from 2028,
+00:02:46,059 --> 00:02:49,911
+make overdue rotation high with the reason written down,
 
 47
-00:02:50,048 --> 00:02:52,580
-and treat software keys as medium.
+00:02:49,911 --> 00:02:55,071
+add a schedule that raises quantum-vulnerable encryption to high from 2028,
 
 48
-00:02:53,580 --> 00:02:57,980
-Each rule can be switched off, re-graded, given a start date,
+00:02:55,071 --> 00:02:57,410
+and treat software keys as medium.
 
 49
-00:02:57,980 --> 00:03:02,236
-stepped up on a schedule, limited to some sources or kinds,
+00:02:58,410 --> 00:03:02,810
+Each rule can be switched off, re-graded, given a start date,
 
 50
-00:03:02,236 --> 00:03:08,223
-mapped to your own control IDs and references, and given a rationale for reviewers.
+00:03:02,810 --> 00:03:07,066
+stepped up on a schedule, limited to some sources or kinds,
 
 51
-00:03:08,223 --> 00:03:13,777
-Cryptoperiods and certificate thresholds are replaced wholesale when present:
+00:03:07,066 --> 00:03:13,053
+mapped to your own control IDs and references, and given a rationale for reviewers.
 
 52
-00:03:13,777 --> 00:03:15,869
-your numbers are the numbers.
+00:03:13,053 --> 00:03:18,607
+Cryptoperiods and certificate thresholds are replaced wholesale when present:
 
 53
-00:03:15,869 --> 00:03:21,351
-That policy file is also the documented cryptoperiod PCI DSS 3.7.4 asks for.
+00:03:18,607 --> 00:03:20,699
+your numbers are the numbers.
 
 54
-00:03:22,351 --> 00:03:24,756
-Before rolling a pack out, validate it.
+00:03:20,699 --> 00:03:26,181
+That policy file is also the documented cryptoperiod PCI DSS 3.7.4 asks for.
 
 55
-00:03:24,756 --> 00:03:28,824
-A pack with an unknown rule, setting, severity or date is refused,
+00:03:27,181 --> 00:03:29,585
+Before rolling a pack out, validate it.
 
 56
-00:03:28,824 --> 00:03:31,105
-with the closest rule name suggested.
+00:03:29,585 --> 00:03:33,654
+A pack with an unknown rule, setting, severity or date is refused,
 
 57
-00:03:31,105 --> 00:03:31,907
-That matters:
+00:03:33,654 --> 00:03:35,935
+with the closest rule name suggested.
 
 58
-00:03:31,907 --> 00:03:36,469
-a typo in a rule name used to switch nothing off, and nobody would notice.
+00:03:35,935 --> 00:03:36,737
+That matters:
 
 59
-00:03:37,469 --> 00:03:43,882
-policy diff shows what a new pack changes compared with another, setting by setting.
+00:03:36,737 --> 00:03:41,299
+a typo in a rule name used to switch nothing off, and nobody would notice.
 
 60
-00:03:43,882 --> 00:03:49,761
-Put that in the change request, so reviewers see exactly which thresholds and
+00:03:42,299 --> 00:03:48,712
+policy diff shows what a new pack changes compared with another, setting by setting.
 
 61
-00:03:49,761 --> 00:03:50,983
-severities move.
+00:03:48,712 --> 00:03:54,591
+Put that in the change request, so reviewers see exactly which thresholds and
 
 62
-00:03:51,983 --> 00:03:53,736
-policy show prints a pack:
+00:03:54,591 --> 00:03:55,813
+severities move.
 
 63
-00:03:53,736 --> 00:03:56,839
-its version, dates, references and every rule.
+00:03:56,813 --> 00:03:58,566
+policy show prints a pack:
 
 64
-00:03:56,839 --> 00:04:02,436
-With as-of, it shows what the pack does on any date, so you can preview a schedule.
+00:03:58,566 --> 00:04:01,668
+its version, dates, references and every rule.
 
 65
-00:04:02,436 --> 00:04:07,494
-Shown a date after its review date, the pack says it is overdue for review.
+00:04:01,668 --> 00:04:07,266
+With as-of, it shows what the pack does on any date, so you can preview a schedule.
 
 66
-00:04:08,494 --> 00:04:10,914
-Every scan records the pack it used:
+00:04:07,266 --> 00:04:12,324
+Shown a date after its review date, the pack says it is overdue for review.
 
 67
-00:04:10,914 --> 00:04:14,544
-name, version, a digest of the merged pack, its dates,
+00:04:13,324 --> 00:04:15,761
+Every scan records the pack it used:
 
 68
-00:04:14,544 --> 00:04:17,300
-and the date the rules were evaluated on.
+00:04:15,761 --> 00:04:19,416
+name, version, a digest of the merged pack, its dates,
 
 69
-00:04:17,300 --> 00:04:20,459
-Every finding records the pack and version too.
+00:04:19,416 --> 00:04:22,191
+and the date the rules were evaluated on.
 
 70
-00:04:20,459 --> 00:04:22,677
-The digest changes with any edit,
+00:04:22,191 --> 00:04:25,373
+Every finding records the pack and version too.
 
 71
-00:04:22,677 --> 00:04:28,324
-so a pack edited without a version bump still shows up as a policy change in a diff.
+00:04:25,373 --> 00:04:27,607
+The digest changes with any edit,
 
 72
-00:04:29,324 --> 00:04:31,412
-Three packs are built in.
+00:04:27,607 --> 00:04:33,293
+so a pack edited without a version bump still shows up as a policy change in a diff.
 
 73
-00:04:31,412 --> 00:04:37,846
-Default is a conservative reading of PCI DSS 4.0.1 and the NIST publications,
+00:04:34,293 --> 00:04:36,285
+Three packs are built in.
 
 74
-00:04:37,846 --> 00:04:41,940
-with severities that do not change with the date.
+00:04:36,285 --> 00:04:42,423
+Default is a conservative reading of PCI DSS 4.0.1 and the NIST publications,
 
 75
-00:04:41,940 --> 00:04:46,117
-nist-pqc is the default plus NIST IR 8547's dates:
+00:04:42,423 --> 00:04:46,328
+with severities that do not change with the date.
 
 76
-00:04:46,117 --> 00:04:51,882
-from 2031 quantum-vulnerable encryption and key exchange become high,
+00:04:46,328 --> 00:04:51,031
+nist-pqc is the default plus NIST's dates of December 2026:
 
 77
-00:04:51,882 --> 00:04:53,804
-and from 2036 critical.
+00:04:51,031 --> 00:04:57,407
+encryption and key exchange on small curves are high now and critical from 2028,
 
 78
-00:04:53,804 --> 00:04:57,981
-cnsa is the default plus the NSA's CNSA 2.0 suite,
+00:04:57,407 --> 00:05:02,747
+and on RSA and larger curves high from 2029 and critical from 2033.
 
 79
-00:04:57,981 --> 00:05:02,158
-for national security systems and their suppliers,
+00:05:02,747 --> 00:05:06,733
+cnsa is the default plus the NSA's CNSA 2.0 suite,
 
 80
-00:05:02,158 --> 00:05:05,500
-with a deadline for each kind of system.
+00:05:06,733 --> 00:05:10,718
+for national security systems and their suppliers,
 
 81
-00:05:06,500 --> 00:05:09,491
-One rule is about a set of dated changes.
+00:05:10,718 --> 00:05:13,906
+with a deadline for each kind of system.
 
 82
-00:05:09,491 --> 00:05:15,180
-Windows stops trusting P-256 root certificates on the twenty-third of February
+00:05:14,906 --> 00:05:17,995
+One rule is about a set of dated changes.
 
 83
-00:05:15,180 --> 00:05:21,160
-2027, and Chrome, Edge, Firefox and Apple stop trusting CA keys on the P-256 curve
+00:05:17,995 --> 00:05:23,873
+Windows stops trusting P-256 root certificates on the twenty-third of February
 
 84
-00:05:21,160 --> 00:05:23,056
-on the fifteenth of March.
+00:05:23,873 --> 00:05:30,052
+2027, and Chrome, Edge, Firefox and Apple stop trusting CA keys on the P-256 curve
 
 85
-00:05:23,056 --> 00:05:29,037
-KeyCensus carries the list of affected CA keys and which root programs trust each,
+00:05:30,052 --> 00:05:32,011
+on the fifteenth of March.
 
 86
-00:05:29,037 --> 00:05:34,799
-walks each certificate's chain, and raises chrome-p256-ca with the clients that
+00:05:32,011 --> 00:05:38,190
+KeyCensus carries the list of affected CA keys and which root programs trust each,
 
 87
-00:05:34,799 --> 00:05:36,549
-will reject it and when:
+00:05:38,190 --> 00:05:44,142
+walks each certificate's chain, and raises chrome-p256-ca with the clients that
 
 88
-00:05:36,549 --> 00:05:40,123
-high now, critical from the first of those dates.
+00:05:44,142 --> 00:05:45,951
+will reject it and when:
 
 89
-00:05:41,123 --> 00:05:43,928
-Each finding also says whose fix it is:
+00:05:45,951 --> 00:05:49,643
+high now, critical from the first of those dates.
 
 90
-00:05:43,928 --> 00:05:49,322
-yours, a public CA's, the operating system vendor's, or a product vendor's,
+00:05:50,643 --> 00:05:53,448
+Each finding also says whose fix it is:
 
 91
-00:05:49,322 --> 00:05:50,472
-with the reason.
+00:05:53,448 --> 00:05:58,842
+yours, a public CA's, the operating system vendor's, or a product vendor's,
 
 92
-00:05:50,472 --> 00:05:52,630
-The test is narrow on purpose:
+00:05:58,842 --> 00:05:59,993
+with the reason.
 
 93
-00:05:52,630 --> 00:05:55,507
-anything it does not recognise is yours.
+00:05:59,993 --> 00:06:02,150
+The test is narrow on purpose:
 
 94
-00:05:55,507 --> 00:05:59,678
-Certificates you add to a trust store yourself stay yours,
+00:06:02,150 --> 00:06:05,027
+anything it does not recognise is yours.
 
 95
-00:05:59,678 --> 00:06:05,647
-and so do CA certificates an administrator or Group Policy added to a system store,
+00:06:05,027 --> 00:06:09,198
+Certificates you add to a trust store yourself stay yours,
 
 96
-00:06:05,647 --> 00:06:07,733
-unless a public CA runs them.
+00:06:09,198 --> 00:06:15,167
+and so do CA certificates an administrator or Group Policy added to a system store,
 
 97
-00:06:08,733 --> 00:06:10,889
-Finally, a pack is also a gate.
+00:06:15,167 --> 00:06:17,253
+unless a public CA runs them.
 
 98
-00:06:10,889 --> 00:06:16,315
-scan with fail-on critical exits with code 1 when any finding is at least that
+00:06:18,253 --> 00:06:20,409
+Finally, a pack is also a gate.
 
 99
-00:06:16,315 --> 00:06:18,471
-severe, so a pipeline can stop.
+00:06:20,409 --> 00:06:25,835
+scan with fail-on critical exits with code 1 when any finding is at least that
 
 100
-00:06:18,471 --> 00:06:21,462
-Episode eleven covers the other exit codes,
+00:06:25,835 --> 00:06:27,991
+severe, so a pipeline can stop.
 
 101
-00:06:21,462 --> 00:06:24,383
-for new findings and for incomplete scans.
+00:06:27,991 --> 00:06:30,982
+Episode eleven covers the other exit codes,
 
 102
-00:06:25,383 --> 00:06:26,157
-To remember:
+00:06:30,982 --> 00:06:33,903
+for new findings and for incomplete scans.
 
 103
-00:06:26,157 --> 00:06:29,189
-every finding names its rule, pack and version.
+00:06:34,903 --> 00:06:35,677
+To remember:
 
 104
-00:06:29,189 --> 00:06:31,834
-Your own pack lists only what it changes;
+00:06:35,677 --> 00:06:38,709
+every finding names its rule, pack and version.
 
 105
-00:06:31,834 --> 00:06:35,124
-validate it, diff it and preview it before rollout,
+00:06:38,709 --> 00:06:41,354
+Your own pack lists only what it changes;
 
 106
-00:06:35,124 --> 00:06:38,092
-and write down why each setting is what it is,
+00:06:41,354 --> 00:06:44,644
+validate it, diff it and preview it before rollout,
 
 107
-00:06:38,092 --> 00:06:40,865
-because the pack is your documented policy.
+00:06:44,644 --> 00:06:47,612
+and write down why each setting is what it is,
 
 108
-00:06:40,865 --> 00:06:41,704
-Next episode:
+00:06:47,612 --> 00:06:50,386
+because the pack is your documented policy.
 
 109
-00:06:41,704 --> 00:06:43,123
+00:06:50,386 --> 00:06:51,224
+Next episode:
+
+110
+00:06:51,224 --> 00:06:52,643
 post-quantum planning.
 
