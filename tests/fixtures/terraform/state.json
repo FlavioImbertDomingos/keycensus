@@ -1,0 +1,211 @@
+{
+ "format_version": "1.0",
+ "terraform_version": "1.11.2",
+ "values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "tls_cert_request.api",
+     "mode": "managed",
+     "type": "tls_cert_request",
+     "name": "api",
+     "provider_name": "registry.opentofu.org/hashicorp/tls",
+     "schema_version": 0,
+     "values": {
+      "cert_request_pem": "-----BEGIN CERTIFICATE REQUEST-----\nMIICaDCCAVACAQAwIzEhMB8GA1UEAxMYYXBpLmludGVybmFsLmV4YW1wbGUuY29t\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAve+tkEWw1w+ZlIH/oXpi\nB4extBm8Z0j4Q9+zgjKe7+BPC7X4URoaVIDbqkFmfow92fUMs/LKM4uOPPg9joFz\n9n2wN9niF7QsMhAvLyyGhzI3RyMhJHM4sa3VLXEHbgqXMJXrSXs/fKFq4AvYh918\nORsoWjxoxotHTvj4qUJyNF1uedAOlFbiFIpioBvQA+vSuqVcLQsY7fmy/5aOXc/H\nOBfo//mcwPWMeLSw4nH3cMvlUL3fimf3sQRnQs9SUmN5/vrsP+PSLGeQhTbTkI1M\n0Vc+9SwfSDEB6c+22S3+5v6ssevLEXiSLaspIxERXRHFLRjsWbFZmWKHQ4SNFyDG\nrwIDAQABoAAwDQYJKoZIhvcNAQELBQADggEBAICYRNzCHaGCuqDbE1wTw/wqiF7L\npVO8pXnalqtUMWAuDbSW+W2BKIA6rA06g1NULs2Q7aJLjrz+5DsivFXr0Mr3OSf5\n5EEicSaH7XgYGQxjE4fO6VlVyw8/HWDC1DRL7aqixp6xwGa2chSg8g/BcfrqyMfa\n8FklvZkN9n0QKfmULDi03f+ykpT2kgNLQN4glhEvm+lRQZv9vEEjO5rkeUKDbvCQ\nHczXjbQQX3JeadOWYcvS5w7kXhUx4/0buE2DkkZE4eqWI/2vQML5kmQwwvc4hk/9\nxtkSwlJ6Pr6fObEMuwCtsuRdMozRXo6LXlMEnHWuWse3hWh8ziyqcz0Vp1I=\n-----END CERTIFICATE REQUEST-----\n",
+      "dns_names": null,
+      "id": "3f7a0f1ffca42afbff5a99ef2a23718dfb1ddff7",
+      "ip_addresses": null,
+      "key_algorithm": "RSA",
+      "private_key_pem": "(private key removed from this fixture)",
+      "private_key_pem_wo": null,
+      "private_key_pem_wo_version": null,
+      "subject": [
+       {
+        "common_name": "api.internal.example.com",
+        "country": null,
+        "email_address": null,
+        "locality": null,
+        "organization": null,
+        "organizational_unit": null,
+        "postal_code": null,
+        "province": null,
+        "serial_number": null,
+        "street_address": null
+       }
+      ],
+      "uris": null
+     },
+     "sensitive_values": {
+      "private_key_pem": true,
+      "private_key_pem_wo": true,
+      "subject": [
+       {}
+      ]
+     },
+     "depends_on": [
+      "tls_private_key.api"
+     ]
+    },
+    {
+     "address": "tls_locally_signed_cert.api",
+     "mode": "managed",
+     "type": "tls_locally_signed_cert",
+     "name": "api",
+     "provider_name": "registry.opentofu.org/hashicorp/tls",
+     "schema_version": 0,
+     "values": {
+      "allowed_uses": [
+       "digital_signature",
+       "key_encipherment",
+       "server_auth"
+      ],
+      "ca_cert_pem": "-----BEGIN CERTIFICATE-----\nMIIB4TCCAWagAwIBAgIRAIPGnitjPJRDeXH+SKoURHowCgYIKoZIzj0EAwMwMTEQ\nMA4GA1UEChMHRXhhbXBsZTEdMBsGA1UEAxMUUGF5bWVudHMgSW50ZXJuYWwgQ0Ew\nHhcNMjYxMjMxMDMwMDAxWhcNMzYxMjI4MDMwMDAxWjAxMRAwDgYDVQQKEwdFeGFt\ncGxlMR0wGwYDVQQDExRQYXltZW50cyBJbnRlcm5hbCBDQTB2MBAGByqGSM49AgEG\nBSuBBAAiA2IABB4ZSzUMUrUQaSn2rfX8mmY9Btt5Xs4ll1Q80yIWqukNRCG2LNae\nIbcQEqq2UdNKzb3o/+VVe9vJb9TcO0eQ9ZNmmr5NIjBEMZpZbT1pKlOf+r4MvlXU\n86g2Gim9oTFIAqNCMEAwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQFMAMBAf8w\nHQYDVR0OBBYEFKLyAsCBdQPo/Ow66ARQL1T8pNHnMAoGCCqGSM49BAMDA2kAMGYC\nMQC/Eyehr1Y1Sc3x89LvHgGLBYiqBa9wgATD5rLAfKJXkVg3xxxH0pVb2ZPUDl/j\nhwUCMQC0HymP6wi5Dha/rxtPxL21e/0r3NrgJgtD/DR00B0oi6SgRUvasyG+MUoo\niDqfRP0=\n-----END CERTIFICATE-----\n",
+      "ca_key_algorithm": "ECDSA",
+      "ca_private_key_pem": "(private key removed from this fixture)",
+      "ca_private_key_pem_wo": null,
+      "ca_private_key_pem_wo_version": null,
+      "cert_pem": "-----BEGIN CERTIFICATE-----\nMIIClDCCAhqgAwIBAgIRAIXaH2OvM60KTIPzoaPpIxgwCgYIKoZIzj0EAwMwMTEQ\nMA4GA1UEChMHRXhhbXBsZTEdMBsGA1UEAxMUUGF5bWVudHMgSW50ZXJuYWwgQ0Ew\nHhcNMjYxMjMxMDMwMDAxWhcNMjgxMjMwMDMwMDAxWjAjMSEwHwYDVQQDExhhcGku\naW50ZXJuYWwuZXhhbXBsZS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK\nAoIBAQC9762QRbDXD5mUgf+hemIHh7G0GbxnSPhD37OCMp7v4E8LtfhRGhpUgNuq\nQWZ+jD3Z9Qyz8sozi448+D2OgXP2fbA32eIXtCwyEC8vLIaHMjdHIyEkczixrdUt\ncQduCpcwletJez98oWrgC9iH3Xw5GyhaPGjGi0dO+PipQnI0XW550A6UVuIUimKg\nG9AD69K6pVwtCxjt+bL/lo5dz8c4F+j/+ZzA9Yx4tLDicfdwy+VQvd+KZ/exBGdC\nz1JSY3n++uw/49IsZ5CFNtOQjUzRVz71LB9IMQHpz7bZLf7m/qyx68sReJItqykj\nERFdEcUtGOxZsVmZYodDhI0XIMavAgMBAAGjVjBUMA4GA1UdDwEB/wQEAwIFoDAT\nBgNVHSUEDDAKBggrBgEFBQcDATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFKLy\nAsCBdQPo/Ow66ARQL1T8pNHnMAoGCCqGSM49BAMDA2gAMGUCMBCSN/k1WkaXZiCW\ncwbwhO/txm7znD+oN5raEUCVlUzXebCxVFPk9yQBz56pvH21KwIxAIIfBN8W1+Yd\n/KDz5ZyV0Gx2fA2ttuCCwkewBBHrQEvBylxFp2BtU5JsAPLtk2VH+A==\n-----END CERTIFICATE-----\n",
+      "cert_request_pem": "-----BEGIN CERTIFICATE REQUEST-----\nMIICaDCCAVACAQAwIzEhMB8GA1UEAxMYYXBpLmludGVybmFsLmV4YW1wbGUuY29t\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAve+tkEWw1w+ZlIH/oXpi\nB4extBm8Z0j4Q9+zgjKe7+BPC7X4URoaVIDbqkFmfow92fUMs/LKM4uOPPg9joFz\n9n2wN9niF7QsMhAvLyyGhzI3RyMhJHM4sa3VLXEHbgqXMJXrSXs/fKFq4AvYh918\nORsoWjxoxotHTvj4qUJyNF1uedAOlFbiFIpioBvQA+vSuqVcLQsY7fmy/5aOXc/H\nOBfo//mcwPWMeLSw4nH3cMvlUL3fimf3sQRnQs9SUmN5/vrsP+PSLGeQhTbTkI1M\n0Vc+9SwfSDEB6c+22S3+5v6ssevLEXiSLaspIxERXRHFLRjsWbFZmWKHQ4SNFyDG\nrwIDAQABoAAwDQYJKoZIhvcNAQELBQADggEBAICYRNzCHaGCuqDbE1wTw/wqiF7L\npVO8pXnalqtUMWAuDbSW+W2BKIA6rA06g1NULs2Q7aJLjrz+5DsivFXr0Mr3OSf5\n5EEicSaH7XgYGQxjE4fO6VlVyw8/HWDC1DRL7aqixp6xwGa2chSg8g/BcfrqyMfa\n8FklvZkN9n0QKfmULDi03f+ykpT2kgNLQN4glhEvm+lRQZv9vEEjO5rkeUKDbvCQ\nHczXjbQQX3JeadOWYcvS5w7kXhUx4/0buE2DkkZE4eqWI/2vQML5kmQwwvc4hk/9\nxtkSwlJ6Pr6fObEMuwCtsuRdMozRXo6LXlMEnHWuWse3hWh8ziyqcz0Vp1I=\n-----END CERTIFICATE REQUEST-----\n",
+      "early_renewal_hours": 0,
+      "id": "177919880807062554728096779887557813016",
+      "is_ca_certificate": false,
+      "max_path_length": null,
+      "ready_for_renewal": false,
+      "set_subject_key_id": false,
+      "validity_end_time": "2028-12-29T20:00:01.615090916-07:00",
+      "validity_period_hours": 17520,
+      "validity_start_time": "2026-12-30T20:00:01.615090916-07:00"
+     },
+     "sensitive_values": {
+      "allowed_uses": [
+       false,
+       false,
+       false
+      ],
+      "ca_private_key_pem": true,
+      "ca_private_key_pem_wo": true
+     },
+     "depends_on": [
+      "tls_cert_request.api",
+      "tls_private_key.api",
+      "tls_private_key.ca",
+      "tls_self_signed_cert.ca"
+     ]
+    },
+    {
+     "address": "tls_private_key.api",
+     "mode": "managed",
+     "type": "tls_private_key",
+     "name": "api",
+     "provider_name": "registry.opentofu.org/hashicorp/tls",
+     "schema_version": 1,
+     "values": {
+      "algorithm": "RSA",
+      "ecdsa_curve": "P224",
+      "id": "3e08eedf756b4f2045ce92c03b2b76145dc80ade",
+      "private_key_openssh": "(private key removed from this fixture)",
+      "private_key_pem": "(private key removed from this fixture)",
+      "private_key_pem_pkcs8": "(private key removed from this fixture)",
+      "public_key_fingerprint_md5": "b2:d0:85:14:14:ea:0d:9a:cb:87:e7:42:6d:ea:d4:ba",
+      "public_key_fingerprint_sha256": "SHA256:CQVXVImTimyuFXLpc3LBc8+OrwN+KWZqIIyZPDUrHFs",
+      "public_key_openssh": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC9762QRbDXD5mUgf+hemIHh7G0GbxnSPhD37OCMp7v4E8LtfhRGhpUgNuqQWZ+jD3Z9Qyz8sozi448+D2OgXP2fbA32eIXtCwyEC8vLIaHMjdHIyEkczixrdUtcQduCpcwletJez98oWrgC9iH3Xw5GyhaPGjGi0dO+PipQnI0XW550A6UVuIUimKgG9AD69K6pVwtCxjt+bL/lo5dz8c4F+j/+ZzA9Yx4tLDicfdwy+VQvd+KZ/exBGdCz1JSY3n++uw/49IsZ5CFNtOQjUzRVz71LB9IMQHpz7bZLf7m/qyx68sReJItqykjERFdEcUtGOxZsVmZYodDhI0XIMav\n",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAve+tkEWw1w+ZlIH/oXpi\nB4extBm8Z0j4Q9+zgjKe7+BPC7X4URoaVIDbqkFmfow92fUMs/LKM4uOPPg9joFz\n9n2wN9niF7QsMhAvLyyGhzI3RyMhJHM4sa3VLXEHbgqXMJXrSXs/fKFq4AvYh918\nORsoWjxoxotHTvj4qUJyNF1uedAOlFbiFIpioBvQA+vSuqVcLQsY7fmy/5aOXc/H\nOBfo//mcwPWMeLSw4nH3cMvlUL3fimf3sQRnQs9SUmN5/vrsP+PSLGeQhTbTkI1M\n0Vc+9SwfSDEB6c+22S3+5v6ssevLEXiSLaspIxERXRHFLRjsWbFZmWKHQ4SNFyDG\nrwIDAQAB\n-----END PUBLIC KEY-----\n",
+      "rsa_bits": 2048
+     },
+     "sensitive_values": {
+      "private_key_openssh": true,
+      "private_key_pem": true,
+      "private_key_pem_pkcs8": true
+     }
+    },
+    {
+     "address": "tls_private_key.ca",
+     "mode": "managed",
+     "type": "tls_private_key",
+     "name": "ca",
+     "provider_name": "registry.opentofu.org/hashicorp/tls",
+     "schema_version": 1,
+     "values": {
+      "algorithm": "ECDSA",
+      "ecdsa_curve": "P384",
+      "id": "c0339d3f5adebf2ab5b52b0755d795492d6a2f26",
+      "private_key_openssh": "(private key removed from this fixture)",
+      "private_key_pem": "(private key removed from this fixture)",
+      "private_key_pem_pkcs8": "(private key removed from this fixture)",
+      "public_key_fingerprint_md5": "25:54:e7:7a:34:3e:bf:73:16:bd:26:94:31:6d:04:7d",
+      "public_key_fingerprint_sha256": "SHA256:RZBvDsCdbab6INIRwjuXURtp92wS/ZVLtQ1z+B/amG4",
+      "public_key_openssh": "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBB4ZSzUMUrUQaSn2rfX8mmY9Btt5Xs4ll1Q80yIWqukNRCG2LNaeIbcQEqq2UdNKzb3o/+VVe9vJb9TcO0eQ9ZNmmr5NIjBEMZpZbT1pKlOf+r4MvlXU86g2Gim9oTFIAg==\n",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEHhlLNQxStRBpKfat9fyaZj0G23leziWX\nVDzTIhaq6Q1EIbYs1p4htxASqrZR00rNvej/5VV728lv1Nw7R5D1k2aavk0iMEQx\nmlltPWkqU5/6vgy+VdTzqDYaKb2hMUgC\n-----END PUBLIC KEY-----\n",
+      "rsa_bits": 2048
+     },
+     "sensitive_values": {
+      "private_key_openssh": true,
+      "private_key_pem": true,
+      "private_key_pem_pkcs8": true
+     }
+    },
+    {
+     "address": "tls_self_signed_cert.ca",
+     "mode": "managed",
+     "type": "tls_self_signed_cert",
+     "name": "ca",
+     "provider_name": "registry.opentofu.org/hashicorp/tls",
+     "schema_version": 0,
+     "values": {
+      "allowed_uses": [
+       "cert_signing",
+       "crl_signing"
+      ],
+      "cert_pem": "-----BEGIN CERTIFICATE-----\nMIIB4TCCAWagAwIBAgIRAIPGnitjPJRDeXH+SKoURHowCgYIKoZIzj0EAwMwMTEQ\nMA4GA1UEChMHRXhhbXBsZTEdMBsGA1UEAxMUUGF5bWVudHMgSW50ZXJuYWwgQ0Ew\nHhcNMjYxMjMxMDMwMDAxWhcNMzYxMjI4MDMwMDAxWjAxMRAwDgYDVQQKEwdFeGFt\ncGxlMR0wGwYDVQQDExRQYXltZW50cyBJbnRlcm5hbCBDQTB2MBAGByqGSM49AgEG\nBSuBBAAiA2IABB4ZSzUMUrUQaSn2rfX8mmY9Btt5Xs4ll1Q80yIWqukNRCG2LNae\nIbcQEqq2UdNKzb3o/+VVe9vJb9TcO0eQ9ZNmmr5NIjBEMZpZbT1pKlOf+r4MvlXU\n86g2Gim9oTFIAqNCMEAwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQFMAMBAf8w\nHQYDVR0OBBYEFKLyAsCBdQPo/Ow66ARQL1T8pNHnMAoGCCqGSM49BAMDA2kAMGYC\nMQC/Eyehr1Y1Sc3x89LvHgGLBYiqBa9wgATD5rLAfKJXkVg3xxxH0pVb2ZPUDl/j\nhwUCMQC0HymP6wi5Dha/rxtPxL21e/0r3NrgJgtD/DR00B0oi6SgRUvasyG+MUoo\niDqfRP0=\n-----END CERTIFICATE-----\n",
+      "dns_names": null,
+      "early_renewal_hours": 0,
+      "id": "175160150284054491974553675697273193594",
+      "ip_addresses": null,
+      "is_ca_certificate": true,
+      "key_algorithm": "ECDSA",
+      "max_path_length": null,
+      "private_key_pem": "(private key removed from this fixture)",
+      "private_key_pem_wo": null,
+      "private_key_pem_wo_version": null,
+      "ready_for_renewal": false,
+      "set_authority_key_id": false,
+      "set_subject_key_id": false,
+      "subject": [
+       {
+        "common_name": "Payments Internal CA",
+        "country": null,
+        "email_address": null,
+        "locality": null,
+        "organization": "Example",
+        "organizational_unit": null,
+        "postal_code": null,
+        "province": null,
+        "serial_number": null,
+        "street_address": null
+       }
+      ],
+      "uris": null,
+      "validity_end_time": "2036-12-27T20:00:01.449097017-07:00",
+      "validity_period_hours": 87600,
+      "validity_start_time": "2026-12-30T20:00:01.449097017-07:00"
+     },
+     "sensitive_values": {
+      "allowed_uses": [
+       false,
+       false
+      ],
+      "private_key_pem": true,
+      "private_key_pem_wo": true,
+      "subject": [
+       {}
+      ]
+     },
+     "depends_on": [
+      "tls_private_key.ca"
+     ]
+    }
+   ]
+  }
+ }
+}

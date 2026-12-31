@@ -49,6 +49,7 @@ SOURCE_LABELS = {
     "opcua": "OPC UA servers",
     "dependencies": "crypto packages",
     "cbom": "imported CBOMs",
+    "terraform": "infrastructure code",
     "capture": "recorded traffic",
     "dtls": "DTLS services",
     "git": "commit signing",

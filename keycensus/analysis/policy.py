@@ -450,8 +450,10 @@ def rule_rotation_disabled(p: Policy, a: CryptoAsset):
 
 
 def _hardcoded(a: CryptoAsset) -> bool:
-    """A key committed to source: hardcoded-private-key says everything; storage findings would repeat it."""
-    return bool((a.extra or {}).get("hardcoded"))
+    """A key committed to source, or held in Terraform state: hardcoded-private-key or terraform-state-private-key
+    says everything, and storage findings would repeat it."""
+    ex = a.extra or {}
+    return bool(ex.get("hardcoded") or (ex.get("terraform") or {}).get("secret_in_state"))
 
 
 def rule_no_creation_date(p: Policy, a: CryptoAsset):
@@ -461,7 +463,8 @@ def rule_no_creation_date(p: Policy, a: CryptoAsset):
         and a.last_rotated is None
         and not _hardcoded(a)
         and not (a.extra or {}).get("git_signing_key")
-    ):  # a signature does not carry its key's creation date
+        and a.source_type != "terraform"
+    ):  # a signature does not carry its key's creation date; plans and state record none
         yield _f(p, "no-creation-date", a,
                  "No creation date: cryptoperiod cannot be assessed",
                  f"{a.name} in {a.source} reports no creation/rotation timestamp.",
@@ -629,6 +632,8 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
         elif pq:
             fix = (f"The server already accepts {', '.join(pq)} but prefers {a.key_exchange}: put the hybrid first "
                    "in its group / kex preference order.")  # fmt: skip
+        elif info.get("probe") == "configuration" and info.get("fix"):
+            fix = info["fix"]
         elif proto == "SSH":
             fix = "Enable mlkem768x25519-sha256 (OpenSSH 9.9+) and list it first in KexAlgorithms."
         elif proto == "OPC UA":
@@ -675,6 +680,8 @@ def rule_key_exchange(p: Policy, a: CryptoAsset):
         else:
             fix = ("Enable X25519MLKEM768 (OpenSSL 3.5+, BoringSSL, Go 1.24+, current load balancers and CDNs) and "
                    "prefer it.")  # fmt: skip
+        if info.get("probe") == "configuration" and info.get("note"):
+            note = f"{note} {info['note']}"
         yield _f(p, "quantum-vulnerable-key-exchange", a,
                  f"{proto} key exchange {a.key_exchange} is quantum-vulnerable",
                  f"{a.name}: {note}", fix,
@@ -944,7 +951,8 @@ def rule_tls(p: Policy, a: CryptoAsset):
                  f"Endpoint accepts {', '.join(sorted(weak_versions))}",
                  f"{a.name} negotiates deprecated protocol versions.",
                  "Disable everything below DTLS 1.2 in the service's DTLS settings." if dtls else
-                 "Disable everything below TLS 1.2 on the server / load balancer.",
+                 (a.extra or {}).get("version_fix")
+                 or "Disable everything below TLS 1.2 on the server / load balancer.",
                  ["PCI-DSS-4.0:4.2.1", "PCI-DSS-4.0:12.3.3"], default_sev="high")  # fmt: skip
     not_tested = (a.extra or {}).get("versions_not_tested") or []
     if not_tested:
@@ -1041,6 +1049,25 @@ def rule_hardcoded_private_key(p: Policy, a: CryptoAsset):
                  "Treat the key as compromised: revoke or rotate it, remove it from the tree and from git history, "
                  "and load the replacement from a secret store or KMS at run time.",
                  ["PCI-DSS-4.0:3.6.1", "PCI-DSS-4.0:3.7.3"], default_sev="critical")  # fmt: skip
+
+
+def rule_terraform_state_private_key(p: Policy, a: CryptoAsset):
+    tf = (a.extra or {}).get("terraform") or {}
+    if a.kind == KIND_KEY and tf.get("secret_in_state"):
+        if tf.get("from") == "plan" and tf.get("action") in ("create", "replace"):
+            when = "will be there after the next apply"
+        else:
+            when = "is there now, and every saved plan carries a copy"
+        yield _f(p, "terraform-state-private-key", a, f"{a.display_algorithm} private key kept in Terraform state",
+                 f"{tf.get('address')} ({tf.get('type')}): Terraform and OpenTofu store `{tf.get('secret')}` in plain "
+                 f"text in the state, and it {when}. Anyone who can read the state backend (the S3 bucket, the "
+                 "Terraform Cloud workspace, a terraform.tfstate on a laptop or in CI artefacts) has the key.",
+                 "Create the key where it will be used instead: a KMS or HSM key, ACM or cert-manager for "
+                 "certificates, or the service's own key generation. If Terraform must make it, use an ephemeral "
+                 "tls_private_key (Terraform 1.10 and later), which never reaches the state. Until then, encrypt the "
+                 "state (OpenTofu 1.7 and later can encrypt it itself), limit who can read the backend, and rotate "
+                 "the key when that list changes.",
+                 ["PCI-DSS-4.0:3.6.1", "PCI-DSS-4.0:3.5.1"], default_sev="high")  # fmt: skip
 
 
 def rule_keystore_weak_protection(p: Policy, a: CryptoAsset):
@@ -1409,6 +1436,7 @@ RULES: dict[str, Rule] = {
     "weak-hash": rule_weak_hash,
     "weak-cipher-mode": rule_weak_cipher_mode,
     "hardcoded-private-key": rule_hardcoded_private_key,
+    "terraform-state-private-key": rule_terraform_state_private_key,
     "keystore-weak-protection": rule_keystore_weak_protection,
     "ct-unexpected-issuer": rule_ct_unexpected_issuer,
     "ldap-cleartext": rule_ldap_cleartext,

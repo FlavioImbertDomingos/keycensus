@@ -146,6 +146,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `unknown-algorithm` | collector could not identify the algorithm | info | 12.3.3 |
 | `adcs-template-weak-key-size` | an AD CS CA publishes a template whose minimum key size is weak by the `weak-key-size` test | medium | 3.7.1, SP 800-131A |
 | `hardcoded-private-key` | `code` collector: a private key or keystore in the source tree (keys under test paths are flagged in the detail). For these keys `key-exportable`, `key-software-backed` and `no-creation-date` are not raised: this finding covers them | critical | 3.6.1, 3.7.3 |
+| `terraform-state-private-key` | `terraform` collector: a private key Terraform or OpenTofu keeps in plain text in its state (`tls_private_key`, `acme_certificate`, a certificate imported into ACM). For these keys `key-exportable`, `key-software-backed` and `no-creation-date` are not raised: this finding covers them | high | 3.5.1, 3.6.1 |
 | `weak-hash` | `code` collector: MD5 or SHA-1 calls | medium | SP 800-131A, 3.5.1, 12.3.3 |
 | `weak-cipher-mode` | `code` collector: ECB mode, including Java's `Cipher.getInstance("AES")` | high | 3.5.1, SP 800-131A |
 | `keystore-weak-protection` | JKS or JCEKS; PKCS#12 with RC2, RC4, DES or 3DES, a SHA-1/MD5 MAC or under 1000 MAC iterations; or a keystore that opens with no password or a well-known one | medium | 3.6.1, 3.7.3 |

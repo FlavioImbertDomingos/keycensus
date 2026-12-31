@@ -110,6 +110,7 @@ rules:
   unknown-algorithm:         {enabled: true, severity: info}
   adcs-template-weak-key-size: {enabled: true, severity: medium}  # AD CS template permits weak keys
   hardcoded-private-key:     {enabled: true, severity: critical} # code: a private key or keystore in the tree
+  terraform-state-private-key: {enabled: true, severity: high}  # terraform: a private key Terraform keeps in state
   weak-hash:                 {enabled: true, severity: medium}   # code: MD5 / SHA-1 calls
   weak-cipher-mode:          {enabled: true, severity: high}     # code: ECB (incl. Java's Cipher.getInstance("AES"))
   keystore-weak-protection:  {enabled: true, severity: medium}   # JKS/JCEKS, legacy PKCS#12, default passwords

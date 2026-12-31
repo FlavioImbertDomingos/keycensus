@@ -251,6 +251,57 @@ jobs:
       - name: Walk the flows
         run: python tests/integration/web_ui_browser_check.py
 
+  terraform:
+    # The terraform source on what OpenTofu writes today: plan tests/fixtures/terraform/main.tf, apply its tls
+    # resources (no cloud account needed), and scan the plan JSON, the state JSON and the tfstate file.
+    name: Terraform plans and state (OpenTofu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TOFU_VERSION: 1.11.2
+      TOFU_SHA256: 1bfb425c940098952df7a74e2f67dd318614bbea2767a25de94e46ca5d5b85ec
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -e .
+          curl -sSfL -o "$RUNNER_TEMP/tofu.zip" \
+            "https://github.com/opentofu/opentofu/releases/download/v${TOFU_VERSION}/tofu_${TOFU_VERSION}_linux_amd64.zip"
+          echo "${TOFU_SHA256}  $RUNNER_TEMP/tofu.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/tofu.zip" tofu -d "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Plan, apply the tls resources, write the JSON
+        run: |
+          mkdir -p "$RUNNER_TEMP/tf" && cp tests/fixtures/terraform/main.tf "$RUNNER_TEMP/tf/"
+          cd "$RUNNER_TEMP/tf"
+          tofu init -input=false
+          tofu plan -refresh=false -input=false -out plan.bin && tofu show -json plan.bin > plan.json
+          tofu apply -input=false -auto-approve -target=tls_locally_signed_cert.api -target=tls_self_signed_cert.ca
+          tofu show -json > state.json
+      - name: Scan, and check what came back
+        run: |
+          printf 'sources:\n  - name: infra\n    type: terraform\n    paths: [%s]\n' "$RUNNER_TEMP/tf" > "$RUNNER_TEMP/kc.yml"
+          keycensus scan -c "$RUNNER_TEMP/kc.yml" -o out -f json --require-complete
+          python - <<'PY'
+          import json
+          d = json.load(open("out/inventory.json"))
+          seen = {(a["extra"]["terraform"]["from"], a["name"]) for a in d["assets"]}
+          rules = {(f["asset_name"], f["rule_id"]) for f in d["findings"]}
+          for want in [("plan", "aws_lb_listener.web (port 443)"), ("plan", "aws_kms_key.payments"),
+                       ("state", "api.internal.example.com"), ("state", "tls_private_key.ca")]:
+              assert want in seen, want
+          for want in [("aws_lb_listener.web (port 443)", "quantum-vulnerable-key-exchange"),
+                       ("aws_lb_listener.api (port 443)", "hybrid-key-exchange"),
+                       ("tls_private_key.ca", "terraform-state-private-key")]:
+              assert want in rules, want
+          assert "PRIVATE KEY" not in json.dumps(d), "a secret value reached the inventory"
+          print(len(d["assets"]), "assets,", len(d["findings"]), "findings")
+          PY
+
   ansible:
     # deploy/ansible: lint the playbook, then run both plays against the runner, with the keycensus of this
     # commit in place of the released binary, and check that the results came back and nothing was left.

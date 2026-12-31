@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `terraform` source: Terraform and OpenTofu plans and state. It reads the JSON `terraform show -json` (or
+  `tofu show -json`) writes, and `terraform.tfstate` files, and runs nothing. KMS, Key Vault, Cloud KMS and
+  Vault Transit keys, certificates from the tls, acme and ACM resources, and the TLS settings of AWS load
+  balancers, CloudFront, API Gateway, Azure Application Gateway, App Service, storage, SQL, Redis and Front
+  Door, and Google SSL policies, graded by the same rules as live endpoints, with the setting to change in the
+  remediation. ELB `-PQ-` and API Gateway `_PQ_` policies, and CloudFront, are read as hybrid post-quantum key
+  exchange. Tested on a plan and state written by OpenTofu 1.11.2.
+- New rule `terraform-state-private-key` (high): a private key Terraform keeps in plain text in its state
+  (`tls_private_key`, `acme_certificate`, a certificate imported into ACM).
+- A protocol asset's own remediation, when it has one, replaces the generic text of `tls-weak-protocol` and
+  `quantum-vulnerable-key-exchange`.
 - `deploy/ansible`: a playbook that scans Linux servers over SSH from your own computer, with nothing installed
   on them. It downloads the keycensus binary into a temporary folder on each server (checked against SHA256SUMS)
   or copies it there, scans keys, certificates, SSH keys, the TLS library in each program and every local Docker

@@ -304,6 +304,11 @@
   "markdown": "SSH server offers SHA-1 kex or `ssh-rsa`, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs",
   "text": "SSH server offers SHA-1 kex or ssh-rsa, DSA, CBC/RC4/3DES, MD5 or truncated SHA-1 MACs"
  },
+ "terraform-state-private-key": {
+  "default": "high",
+  "markdown": "`terraform` collector: a private key Terraform or OpenTofu keeps in plain text in its state (`tls_private_key`, `acme_certificate`, a certificate imported into ACM). For these keys `key-exportable`, `key-software-backed` and `no-creation-date` are not raised: this finding covers them",
+  "text": "terraform collector: a private key Terraform or OpenTofu keeps in plain text in its state (tls_private_key, acme_certificate, a certificate imported into ACM). For these keys key-exportable, key-software-backed and no-creation-date are not raised: this finding covers them"
+ },
  "tls-no-forward-secrecy": {
   "default": "low",
   "markdown": "non-(EC)DHE suite",

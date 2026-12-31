@@ -33,6 +33,7 @@ def test_registry_has_all_types():
         "opcua",
         "dependencies",
         "cbom",
+        "terraform",
         "capture",
         "dtls",
         "git",
