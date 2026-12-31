@@ -2,3 +2,4 @@ inventory.ini
 keycensus-results/
 group_vars/
 host_vars/
+ci.ini

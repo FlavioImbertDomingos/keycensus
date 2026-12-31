@@ -376,6 +376,21 @@ jobs:
           ansible-playbook -i ci.ini scan.yml -e keycensus_binary_src="$RUNNER_TEMP/keycensus-wrapper" \
             -e keycensus_results_dir="$RUNNER_TEMP/results" \
             -e '{"keycensus_files_paths": ["/etc/ssl", "/etc/ssh"], "keycensus_lib_paths": ["/usr/bin"]}'
+      - name: One server and nothing else in the inventory, and an empty inventory
+        working-directory: deploy/ansible
+        run: |
+          printf '[keycensus_linux]\nlocalhost ansible_connection=local keycensus_public_tls=\x27["127.0.0.1:1"]\x27\n' > ci.ini
+          ansible-playbook -i ci.ini scan.yml --tags here -e keycensus_results_dir="$RUNNER_TEMP/one"
+          test -s "$RUNNER_TEMP/one/here/report.html"
+          mkdir -p group_vars
+          printf 'keycensus_local_sources:\n  - {name: infra, type: terraform, paths: ["%s"]}\n' \
+            "$GITHUB_WORKSPACE/tests/fixtures/terraform/plan.json" > group_vars/all.yml
+          printf '[keycensus_linux]\n' > ci.ini
+          ansible-playbook -i ci.ini scan.yml -e keycensus_results_dir="$RUNNER_TEMP/vars"
+          grep -q '"infra"' "$RUNNER_TEMP/vars/here/inventory.json"
+          rm -r group_vars
+          if ansible-playbook -i ci.ini scan.yml > "$RUNNER_TEMP/empty.log" 2>&1; then echo "an empty inventory passed"; exit 1; fi
+          grep -q "Nothing to scan" "$RUNNER_TEMP/empty.log"
       - name: The results came back, and nothing was left on the host
         run: |
           test -s "$RUNNER_TEMP/results/localhost/report.html"
