@@ -1,0 +1,375 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.14.0",
+ "timestamp": "2026-12-30T12:00:00Z",
+ "resource_changes": [
+  {
+   "address": "azurerm_key_vault_key.cmk",
+   "mode": "managed",
+   "type": "azurerm_key_vault_key",
+   "name": "cmk",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "storage-cmk",
+     "key_type": "RSA-HSM",
+     "key_size": 3072,
+     "key_opts": [
+      "wrapKey",
+      "unwrapKey"
+     ],
+     "rotation_policy": [
+      {
+       "expire_after": "P2Y"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_key_vault_key.signer",
+   "mode": "managed",
+   "type": "azurerm_key_vault_key",
+   "name": "signer",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "signer",
+     "key_type": "EC",
+     "curve": "P-256",
+     "key_opts": [
+      "sign",
+      "verify"
+     ],
+     "rotation_policy": []
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_application_gateway.front",
+   "mode": "managed",
+   "type": "azurerm_application_gateway",
+   "name": "front",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "front",
+     "ssl_policy": [
+      {
+       "policy_type": "Predefined",
+       "policy_name": "AppGwSslPolicy20150501"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_application_gateway.new",
+   "mode": "managed",
+   "type": "azurerm_application_gateway",
+   "name": "new",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "new",
+     "ssl_policy": [
+      {
+       "policy_type": "CustomV2",
+       "min_protocol_version": "TLSv1_3"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_storage_account.logs",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "logs",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "logs",
+     "min_tls_version": "TLS1_0"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_storage_account.data",
+   "mode": "managed",
+   "type": "azurerm_storage_account",
+   "name": "data",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "data"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_linux_web_app.shop",
+   "mode": "managed",
+   "type": "azurerm_linux_web_app",
+   "name": "shop",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "shop",
+     "site_config": [
+      {
+       "minimum_tls_version": "1.1"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_mssql_server.db",
+   "mode": "managed",
+   "type": "azurerm_mssql_server",
+   "name": "db",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {},
+    "after": {
+     "name": "db",
+     "minimum_tls_version": "1.2"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "azurerm_cdn_frontdoor_custom_domain.www",
+   "mode": "managed",
+   "type": "azurerm_cdn_frontdoor_custom_domain",
+   "name": "www",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "www",
+     "tls": [
+      {
+       "minimum_tls_version": "TLS10"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "vault_transit_secret_backend_key.pan",
+   "mode": "managed",
+   "type": "vault_transit_secret_backend_key",
+   "name": "pan",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "backend": "transit",
+     "name": "pan",
+     "type": "aes256-gcm96",
+     "exportable": false,
+     "auto_rotate_period": 0
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "vault_transit_secret_backend_key.jwt",
+   "mode": "managed",
+   "type": "vault_transit_secret_backend_key",
+   "name": "jwt",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "backend": "transit",
+     "name": "jwt",
+     "type": "rsa-2048",
+     "exportable": true,
+     "auto_rotate_period": 2592000
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "acme_certificate.www",
+   "mode": "managed",
+   "type": "acme_certificate",
+   "name": "www",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "common_name": "www.example.com",
+     "key_type": "P384"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "acme_certificate.csr",
+   "mode": "managed",
+   "type": "acme_certificate",
+   "name": "csr",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "common_name": "csr.example.com",
+     "certificate_request_pem": "-----BEGIN CERTIFICATE REQUEST-----"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lb_listener.old",
+   "mode": "managed",
+   "type": "aws_lb_listener",
+   "name": "old",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {},
+    "after": {
+     "protocol": "TLS",
+     "port": 8443
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lb_listener.default",
+   "mode": "managed",
+   "type": "aws_lb_listener",
+   "name": "default",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {},
+    "after": {
+     "protocol": "HTTPS",
+     "port": 443
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_lb_listener.plain",
+   "mode": "managed",
+   "type": "aws_lb_listener",
+   "name": "plain",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "protocol": "HTTP",
+     "port": 80
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_api_gateway_rest_api.edge",
+   "mode": "managed",
+   "type": "aws_api_gateway_rest_api",
+   "name": "edge",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "edge",
+     "security_policy": "SecurityPolicy_TLS13_1_3_2025_09"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_apigatewayv2_domain_name.http",
+   "mode": "managed",
+   "type": "aws_apigatewayv2_domain_name",
+   "name": "http",
+   "provider_name": "registry.terraform.io/x/y",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "domain_name": "http.example.com",
+     "domain_name_configuration": [
+      {
+       "security_policy": "TLS_1_2"
+      }
+     ]
+    },
+    "after_unknown": {}
+   }
+  }
+ ]
+}

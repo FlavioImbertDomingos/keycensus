@@ -9,6 +9,7 @@ import hashlib
 from typing import Any
 
 from cryptography import x509
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric import dh, dsa, ec, ed448, ed25519, rsa, x448, x25519
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
@@ -76,25 +77,90 @@ def spki_sha256(key: Any) -> str | None:
         return None
 
 
-def _key_ids(cert: x509.Certificate) -> dict[str, str]:
+def _der(data: bytes, at: int = 0) -> tuple[int, int, int]:
+    """(tag, start of the content, end) of the DER element at `at`."""
+    size, body = data[at + 1], at + 2
+    if size & 0x80:
+        n = size & 0x7F
+        size, body = int.from_bytes(data[body : body + n], "big"), body + n
+    if body + size > len(data):
+        raise ValueError("DER element runs past its end")
+    return data[at], body, body + size
+
+
+def _der_encode(tag: int, content: bytes) -> bytes:
+    n = len(content)
+    size = (
+        bytes([n]) if n < 0x80 else (lambda b: bytes([0x80 | len(b)]) + b)(n.to_bytes((n.bit_length() + 7) // 8, "big"))
+    )
+    return bytes([tag]) + size + content
+
+
+def _with_extensions(der: bytes, keep: set[int] | None) -> tuple[bytes, int]:
+    """The certificate with only the extensions at these positions (all of them for None), and how many it has."""
+    _, cert_at, cert_end = _der(der)
+    _, tbs_at, tbs_end = _der(der, cert_at)
+    at, before = tbs_at, b""
+    while at < tbs_end:
+        tag, body, end = _der(der, at)
+        if tag == 0xA3:  # [3] EXPLICIT Extensions, the last field
+            _, ext_at, ext_end = _der(der, body)
+            exts = []
+            while ext_at < ext_end:
+                e = _der(der, ext_at)[2]
+                exts.append(der[ext_at:e])
+                ext_at = e
+            kept = b"".join(x for i, x in enumerate(exts) if keep is None or i in keep)
+            tbs = before + (_der_encode(0xA3, _der_encode(0x30, kept)) if kept else b"")
+            return _der_encode(0x30, _der_encode(0x30, tbs) + der[tbs_end:cert_end]), len(exts)
+        before += der[at:end]
+        at = end
+    return der, 0
+
+
+def readable_extensions(cert: x509.Certificate) -> tuple[list[x509.Extension], int]:
+    """The certificate's extensions that can be read, and how many cannot. One malformed extension (old public
+    roots have a policy notice with characters its string type does not allow) makes `cert.extensions` raise for
+    all of them, so then each is read on its own, from a copy of the certificate that has only that one."""
+    try:
+        return list(cert.extensions), 0
+    except (ValueError, x509.DuplicateExtension, x509.UnsupportedGeneralNameType):
+        pass
+    der = cert.public_bytes(Encoding.DER)
+    out: list[x509.Extension] = []
+    bad = 0
+    try:
+        count = _with_extensions(der, None)[1]
+    except (ValueError, IndexError):
+        return [], 1
+    for i in range(count):
+        try:
+            out += list(x509.load_der_x509_certificate(_with_extensions(der, {i})[0]).extensions)
+        except (ValueError, IndexError, x509.UnsupportedGeneralNameType):
+            bad += 1
+    return out, bad
+
+
+def _key_ids(extensions: dict[type, Any]) -> dict[str, str]:
     """Subject and authority key identifiers (hex), which tie a certificate to the CA certificate that issued it."""
     out: dict[str, str] = {}
-    try:
-        out["ski"] = cert.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value.digest.hex()
-    except (x509.ExtensionNotFound, ValueError):
-        pass
-    try:
-        aki = cert.extensions.get_extension_for_class(x509.AuthorityKeyIdentifier).value.key_identifier
-        if aki:
-            out["aki"] = aki.hex()
-    except (x509.ExtensionNotFound, ValueError):
-        pass
+    if ski := extensions.get(x509.SubjectKeyIdentifier):
+        out["ski"] = ski.digest.hex()
+    aki = extensions.get(x509.AuthorityKeyIdentifier)
+    if aki and aki.key_identifier:
+        out["aki"] = aki.key_identifier.hex()
     return out
 
 
 def certificate_fields(cert: x509.Certificate) -> dict[str, Any]:
     """Everything CryptoAsset needs from a certificate, as kwargs."""
-    alg, size, curve = describe_public_key(cert.public_key())
+    try:
+        key = cert.public_key()
+    except (ValueError, UnsupportedAlgorithm):  # an algorithm or curve the library does not know
+        key = None
+    alg, size, curve = describe_public_key(key)
+    found, unreadable = readable_extensions(cert)
+    extensions = {type(e.value): e.value for e in found}
     subject = cert.subject.rfc4514_string()
     issuer = cert.issuer.rfc4514_string()
     cn = None
@@ -102,31 +168,21 @@ def certificate_fields(cert: x509.Certificate) -> dict[str, Any]:
         cn = cert.subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_NAME)[0].value
     except (IndexError, ValueError):
         pass
-    sans: list[str] = []
-    try:
-        ext = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName)
-        sans = [str(n.value) for n in ext.value]
-    except x509.ExtensionNotFound:
-        pass
-    is_ca = False
-    try:
-        is_ca = cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca
-    except x509.ExtensionNotFound:
-        pass
+    san = extensions.get(x509.SubjectAlternativeName)
+    sans = [str(n.value) for n in san] if san else []
+    constraints = extensions.get(x509.BasicConstraints)
+    is_ca = bool(constraints and constraints.ca)
     key_usage: list[str] = []
-    try:
-        ku = cert.extensions.get_extension_for_class(x509.KeyUsage).value
-        for attr, label in (
-            ("digital_signature", "sign"),
-            ("key_encipherment", "encrypt"),
-            ("key_cert_sign", "sign"),
-            ("crl_sign", "sign"),
-            ("key_agreement", "derive"),
-        ):
-            if getattr(ku, attr, False) and label not in key_usage:
-                key_usage.append(label)
-    except (x509.ExtensionNotFound, ValueError):
-        pass
+    ku = extensions.get(x509.KeyUsage)
+    for attr, label in (
+        ("digital_signature", "sign"),
+        ("key_encipherment", "encrypt"),
+        ("key_cert_sign", "sign"),
+        ("crl_sign", "sign"),
+        ("key_agreement", "derive"),
+    ):
+        if getattr(ku, attr, False) and label not in key_usage:
+            key_usage.append(label)
     not_after = cert.not_valid_after_utc
     return {
         "kind": KIND_CERTIFICATE,
@@ -145,12 +201,13 @@ def certificate_fields(cert: x509.Certificate) -> dict[str, Any]:
         "signature_hash": signature_hash_name(cert),
         "self_signed": subject == issuer,
         "fingerprint_sha256": hashlib.sha256(cert.public_bytes(Encoding.DER)).hexdigest(),
-        "public_key_sha256": spki_sha256(cert.public_key()),
+        "public_key_sha256": spki_sha256(key) if key is not None else None,
         "extra": {
             "serial": format(cert.serial_number, "x"),
             "sans": sans,
             "is_ca": is_ca,
-            **_key_ids(cert),
+            **_key_ids(extensions),
+            **({"unreadable_extensions": unreadable} if unreadable else {}),
             **({"serial_not_positive": True} if cert.serial_number <= 0 else {}),
         },
     }

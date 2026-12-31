@@ -37,6 +37,7 @@ CWE = {
     "weak-key-size": ("326", "Inadequate Encryption Strength"),
     "deprecated-signature-hash": ("328", "Use of Weak Hash"),
     "hardcoded-private-key": ("321", "Use of Hard-coded Cryptographic Key"),
+    "terraform-state-private-key": ("312", "Cleartext Storage of Sensitive Information"),
     "keystore-weak-protection": ("522", "Insufficiently Protected Credentials"),
     "private-key-world-readable": ("732", "Incorrect Permission Assignment for Critical Resource"),
     "private-key-no-passphrase": ("312", "Cleartext Storage of Sensitive Information"),

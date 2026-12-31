@@ -153,6 +153,19 @@ QUESTIONS: dict[str, SourceType] = {
             note="Reads the files only: their certificates, keys, protocols and algorithms join the inventory",
         ),  # fmt: skip
         SourceType(
+            "terraform",
+            "infrastructure code",
+            [
+                Question(
+                    "paths",
+                    "Plan or state JSON, terraform.tfstate files, or folders that hold them",
+                    LIST,
+                    required=True,
+                )
+            ],
+            note="Reads the files only: keycensus never runs terraform or tofu, and keeps no secret value",
+        ),  # fmt: skip
+        SourceType(
             "git",
             "repositories",
             [

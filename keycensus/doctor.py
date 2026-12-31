@@ -69,6 +69,7 @@ CREDENTIALS = {
     "capture": "read access to the capture files and Zeek logs (no network, no packet capture rights)",
     "dependencies": "read access to the repositories' lockfiles and the SBOM files (no network)",
     "cbom": "read access to the CBOM files (no network, no credentials)",
+    "terraform": "read access to the plan and state files (no network, no credentials, terraform not needed)",
     "git": "git on the PATH and read access to the repositories (no network, no credentials)",
 }  # fmt: skip
 
@@ -322,6 +323,11 @@ def gap_fix(stype: str, scope: str, kind: str) -> Fix | None:  # noqa: C901, PLR
             return Fix("the path does not exist; fix paths: in the source")
         return Fix("a CBOM could not be read; check it is CycloneDX 1.6 or 1.7 JSON (gzip is fine) and not "
                    "truncated. Older CycloneDX versions have no cryptographic assets")  # fmt: skip
+    if stype == "terraform":
+        if unavailable:
+            return Fix("the path does not exist; fix paths: in the source")
+        return Fix("a file could not be read as a plan or state; write it with `terraform show -json plan.bin` (or "
+                   "`tofu show -json`), not the binary plan itself, and check it is not truncated")  # fmt: skip
     if stype == "git":
         if unavailable:
             return Fix("git is not installed here, or the path holds no repository; install git, fix paths:, or "

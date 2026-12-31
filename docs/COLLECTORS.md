@@ -1433,6 +1433,71 @@ OpenSSL, checked against the `files` source on the same folder; and in unit test
 on keycensus's own CBOM 1.6 and 1.7 read back field by field, and on CBOMs in the shapes the CycloneDX
 examples and cbomkit use.
 
+## `terraform`: Terraform and OpenTofu plans and state
+
+```yaml
+- name: infra
+  type: terraform
+  paths: [plan.json, envs/]   # plan or state JSON, terraform.tfstate files, or folders that hold them
+  depth: 4                    # how far below a folder to look
+```
+
+This source reads the cryptography in infrastructure code before it is deployed: the KMS keys, the
+certificates and the TLS policies a plan is about to create, and the private keys Terraform keeps in its
+state. keycensus reads files and runs nothing, so it needs no cloud credentials and no Terraform. Make the
+files with Terraform or OpenTofu, where the plan already runs:
+
+```bash
+terraform plan -out plan.bin && terraform show -json plan.bin > plan.json   # what the next apply makes
+terraform show -json > state.json                                            # what the last apply made
+tofu plan -out plan.bin && tofu show -json plan.bin > plan.json              # the same with OpenTofu
+```
+
+A `terraform.tfstate` (state format 4, on disk or from `terraform state pull`) is read as it is. The binary
+`plan.bin` is not: `show -json` turns it into JSON. In a folder, `.terraform/` is skipped and only JSON files
+that look like a plan or state are read.
+
+| Resource | Becomes |
+|---|---|
+| `tls_private_key` | a private key, with `extra.terraform.secret_in_state`: Terraform stores it in plain text in the state. The `terraform-state-private-key` finding reports it |
+| `tls_self_signed_cert`, `tls_locally_signed_cert` | a certificate. From state, the certificate itself; from a plan, the key algorithm of the `tls_private_key` it refers to (for a locally signed certificate, the key of its `tls_cert_request`) and its validity period |
+| `acme_certificate` | a certificate, and its private key in state unless the certificate came from a request made outside Terraform |
+| `aws_acm_certificate` | a certificate: its `key_algorithm`, or the certificate itself when it is imported, with the imported private key reported as kept in state |
+| `aws_kms_key`, `aws_kms_external_key` | a key: key spec, usage, automatic rotation (symmetric keys), imported key material |
+| `azurerm_key_vault_key` | a key: type, size, curve, operations, HSM or software, and whether a rotation policy is set |
+| `google_kms_crypto_key` | a key: algorithm, purpose, protection level, rotation period |
+| `vault_transit_secret_backend_key` | a key: Transit key type, exportable, automatic rotation |
+| `aws_lb_listener` (HTTPS and TLS) | TLS: the versions the security policy accepts, TLS 1.3, and hybrid post-quantum key exchange for `-PQ-` policies. A listener with no `ssl_policy` gets AWS's API default, ELBSecurityPolicy-2016-08 |
+| `aws_cloudfront_distribution` | TLS to viewers (every CloudFront policy offers hybrid key exchange to TLS 1.3 viewers; the default certificate allows TLS 1.0), and the versions allowed to each custom origin |
+| `aws_api_gateway_domain_name`, `aws_api_gateway_rest_api`, `aws_apigatewayv2_domain_name` | TLS: legacy `TLS_1_0` and `TLS_1_2`, and the `SecurityPolicy_*` policies, hybrid when `_PQ_` is in the name |
+| `azurerm_application_gateway` | TLS: the predefined policy, or the custom policy's minimum version |
+| `google_compute_ssl_policy` | TLS: the minimum version |
+| `azurerm_storage_account`, `azurerm_linux_web_app`, `azurerm_windows_web_app`, `azurerm_linux_function_app`, `azurerm_windows_function_app`, `azurerm_mssql_server`, `azurerm_redis_cache`, `azurerm_cdn_frontdoor_custom_domain` | TLS: the minimum version, or the provider's default when none is set |
+
+The TLS assets go through the same rules as live endpoints: `tls-weak-protocol`, `tls13-not-offered`, and
+`quantum-vulnerable-key-exchange` or `hybrid-key-exchange` where the provider's policy says which key
+exchange it offers. Their remediation names the setting to change in the code (`ssl_policy =
+"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"`, `origin_ssl_protocols = ["TLSv1.2"]`). For Azure and Google
+the key exchange is not in the setting, so it is left unknown rather than guessed: scan the deployed endpoint
+with the `tls` source for that.
+
+Each asset has `extra.terraform`: the resource address, its type, the action the plan takes (`create`,
+`update`, `replace`, `no-op`, or `state`), the file, and the setting a TLS asset was read from. Resources a
+plan deletes are left out. Secret values are never kept, only whether the state holds one; a key's public
+half, when the state has it, is reduced to its SHA-256, which links the key to the certificates made from
+it. Plans and state record no creation dates, so `no-creation-date` is not raised on these assets.
+
+In CI, scan the plan before apply and fail on what you do not want to ship:
+
+```bash
+terraform show -json plan.bin > plan.json
+keycensus scan -c keycensus.yml -o out --fail-on high
+```
+
+The state holds every secret Terraform manages, not only keys. Make the JSON where the state already is (the
+job that plans), keep it with the same access as the state, and delete it after the scan. Tested on a plan
+and state written by OpenTofu 1.11.2 with the tls, aws and google providers (`tests/fixtures/terraform`).
+
 ## `keychain`: macOS Keychain
 
 ```yaml

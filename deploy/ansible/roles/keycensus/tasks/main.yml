@@ -1,0 +1,100 @@
+---
+- name: The host can run the keycensus binary
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["system"] == "Linux"
+      - ansible_facts["architecture"] == "x86_64"
+    fail_msg: >-
+      The keycensus binary is for Linux x86_64; this host is {{ ansible_facts['system'] }} {{ ansible_facts['architecture'] }}.
+      Install keycensus with pipx there, or use the container image (docs/INSTALL.md).
+
+- name: Read the glibc version
+  ansible.builtin.command: ldd --version
+  register: keycensus__ldd
+  changed_when: false
+
+- name: The glibc version is 2.36 or later
+  ansible.builtin.assert:
+    that: (keycensus__ldd.stdout_lines[0] | regex_search('\d+\.\d+(?=\s*$)')) is version('2.36', '>=')
+    fail_msg: "The keycensus binary needs glibc 2.36 or later; this host has: {{ keycensus__ldd.stdout_lines[0] }}"
+
+- name: Scan, fetch the results, clean up
+  become: true
+  block:
+    - name: A private work folder
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: keycensus-
+      register: keycensus__work
+
+    - name: Copy the keycensus binary from this computer
+      ansible.builtin.copy:
+        src: "{{ keycensus_binary_src }}"
+        dest: "{{ keycensus__work.path }}/keycensus"
+        mode: "0700"
+      when: keycensus_binary_src | length > 0
+
+    - name: Download the keycensus binary, checked against SHA256SUMS
+      ansible.builtin.get_url:
+        url: "{{ keycensus_release_url }}/keycensus-{{ keycensus_version }}-linux-x86_64"
+        checksum: "sha256:{{ keycensus_release_url }}/SHA256SUMS"
+        dest: "{{ keycensus__work.path }}/keycensus"
+        mode: "0700"
+      when: keycensus_binary_src | length == 0
+
+    - name: Is docker on the host
+      ansible.builtin.command: docker version --format "{% raw %}{{.Server.Version}}{% endraw %}"
+      register: keycensus__docker
+      changed_when: false
+      failed_when: false
+      when: keycensus_scan_images | bool
+
+    - name: List the local Docker images
+      ansible.builtin.command: docker image ls --format "{% raw %}{{.Repository}}:{{.Tag}}{% endraw %}"
+      register: keycensus__image_list
+      changed_when: false
+      when: keycensus_scan_images | bool and keycensus__docker.rc | default(1) == 0
+
+    - name: The images to scan
+      ansible.builtin.set_fact:
+        keycensus__images: "{{ (keycensus__image_list.stdout_lines | default([])) | reject('search', '<none>') | unique | list }}"
+
+    - name: Write the config
+      ansible.builtin.template:
+        src: keycensus.yml.j2
+        dest: "{{ keycensus__work.path }}/keycensus.yml"
+        mode: "0600"
+
+    - name: Scan
+      ansible.builtin.command:
+        argv: "{{ [keycensus__work.path ~ '/keycensus', 'scan', '-c', keycensus__work.path ~ '/keycensus.yml',
+                  '-o', keycensus__work.path ~ '/out'] + (['-f'] | product(keycensus_formats) | flatten) }}"
+      register: keycensus__scan
+      changed_when: false  # keycensus is read-only toward the host
+      failed_when: keycensus__scan.rc not in [0, 2]  # 2: a source could not be read; the report says which
+
+    - name: Find the results
+      ansible.builtin.find:
+        paths: "{{ keycensus__work.path }}/out"
+        recurse: true
+      register: keycensus__out
+
+    - name: Fetch the results to this computer
+      ansible.builtin.fetch:
+        src: "{{ item.path }}"
+        dest: "{{ keycensus_results_dir }}/{{ inventory_hostname }}/{{ item.path | relpath(keycensus__work.path ~ '/out') }}"
+        flat: true
+      loop: "{{ keycensus__out.files }}"
+      loop_control:
+        label: "{{ item.path | basename }}"
+
+    - name: The summary
+      ansible.builtin.debug:
+        msg: "{{ keycensus__scan.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/' ~ inventory_hostname ~ '/report.html'] }}"
+
+  always:
+    - name: Remove the work folder from the host
+      ansible.builtin.file:
+        path: "{{ keycensus__work.path }}"
+        state: absent
+      when: keycensus__work.path is defined and not (keycensus_keep_on_host | bool)

@@ -184,11 +184,11 @@ class WindowsCertStoreCollector(Collector):
     def _assets(self, row: dict[str, Any], store: str) -> list[CryptoAsset]:
         try:
             cert = x509.load_der_x509_certificate(base64.b64decode(row.get("der") or ""))
+            fields = certificate_fields(cert)
         except ValueError:
             self.coverage.gap("certificates", store, "a certificate could not be parsed", GAP_ERROR)
             return []
         location = f"Cert:\\{store}"
-        fields = certificate_fields(cert)
         fields["extra"].update({"store": store, "friendly_name": row.get("friendly") or None})
         fp = fields["fingerprint_sha256"]
         out = [self.asset(native_id=f"{store}#{fp}", location=location, **fields)]

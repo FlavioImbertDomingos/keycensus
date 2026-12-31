@@ -1,0 +1,171 @@
+---
+# Scan every kind of device with keycensus from this computer. Nothing stays installed anywhere, and keycensus
+# only reads.
+#
+#   Linux servers (group keycensus_linux): the binary is copied over SSH, run with sudo and removed.
+#   Windows servers (group keycensus_windows): keycensus is installed into a temporary Python environment over
+#     WinRM or SSH, run, and removed.
+#   Load balancers (keycensus_f5, keycensus_netscaler), VPN gateways (keycensus_vpn), OPC UA servers
+#     (keycensus_opcua), cloud key stores and clusters (keycensus_local_sources): read from this computer over
+#     their APIs and protocols. Nothing runs on them.
+#   Every server is also scanned from outside: TLS and SSH as the internet sees them.
+#
+#   ansible-playbook -i inventory.ini scan.yml                  # everything
+#   ansible-playbook -i inventory.ini scan.yml --tags linux     # or windows, here, combine
+#
+# Results: keycensus-results/<host>/ for each server, keycensus-results/here/ for what was scanned from this
+# computer, and keycensus-results/all/report.html for all of it in one report.
+
+- name: Linux servers
+  hosts: keycensus_linux:keycensus_targets
+  tags: [linux, inside]
+  roles:
+    - keycensus
+
+- name: Windows servers
+  hosts: keycensus_windows
+  tags: [windows, inside]
+  roles:
+    - keycensus_windows
+
+- name: From this computer, over each device's API or protocol (needs keycensus on this computer)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [here, outside]
+  vars:
+    keycensus_results_dir: "{{ playbook_dir }}/keycensus-results"
+    keycensus_local_sources: []
+    _servers: "{{ (groups['keycensus_linux'] | default([])) + (groups['keycensus_targets'] | default([])) }}"
+    _all_hosts: "{{ _servers + (groups['keycensus_windows'] | default([])) + (groups['keycensus_f5'] | default([]))
+                    + (groups['keycensus_netscaler'] | default([])) + (groups['keycensus_vpn'] | default([]))
+                    + (groups['keycensus_opcua'] | default([])) }}"
+  tasks:
+    - name: Is keycensus on this computer
+      ansible.builtin.command: keycensus --version
+      register: _local_keycensus
+      changed_when: false
+      failed_when: false
+
+    - name: Say so when it is not
+      ansible.builtin.debug:
+        msg: >-
+          keycensus is not on this computer's PATH, so this part is skipped.
+          brew install flavioimbertdomingos/keycensus/keycensus, or pipx install keycensus.
+      when: _local_keycensus.rc != 0
+
+    - name: Scan from here
+      when: _local_keycensus.rc == 0
+      block:
+        - name: A results folder
+          ansible.builtin.file:
+            path: "{{ keycensus_results_dir }}/here"
+            state: directory
+            mode: "0700"
+
+        # Linux servers default to their name on 443; any host can list its own TLS endpoints
+        - name: TLS and SSH endpoints
+          ansible.builtin.set_fact:
+            _tls: "{{ _tls | default([]) + (hostvars[item].keycensus_public_tls
+                      | default([item ~ ':443'] if item in _servers else [])) }}"
+            _ssh: "{{ _ssh | default([]) + ([item ~ ':' ~ (hostvars[item].ansible_port | default(22))] if item in _servers else []) }}"
+          loop: "{{ _all_hosts | unique }}"
+
+        - name: VPN gateways and OPC UA servers
+          ansible.builtin.set_fact:
+            _ike: "{{ groups['keycensus_vpn'] | default([]) }}"
+            _opcua: "{{ (groups['keycensus_opcua'] | default([])) | map('regex_replace', '^(.*)$', '\\1:4840') | list }}"
+
+        # Each appliance's password comes from the inventory (keep it in Ansible Vault) or from an environment
+        # variable you set. Either way the config file holds only the variable's name.
+        - name: Load balancers
+          ansible.builtin.set_fact:
+            _appliances: "{{ _appliances | default([]) + [{
+                'name': item.0,
+                'type': item.1,
+                'url': hostvars[item.0].keycensus_url | default('https://' ~ (hostvars[item.0].ansible_host | default(item.0))),
+                'username': hostvars[item.0].keycensus_username | default('keycensus'),
+                'password_env': hostvars[item.0].keycensus_password_env
+                                | default('KEYCENSUS_PASSWORD_' ~ (item.0 | upper | regex_replace('[^A-Z0-9]', '_'))),
+                'verify_tls': hostvars[item.0].keycensus_verify_tls | default(true)}] }}"
+            _secrets: "{{ _secrets | default({}) | combine({('KEYCENSUS_PASSWORD_' ~ (item.0 | upper | regex_replace('[^A-Z0-9]', '_'))):
+                          hostvars[item.0].keycensus_password} if hostvars[item.0].keycensus_password is defined else {}) }}"
+          loop: "{{ (groups['keycensus_f5'] | default([]) | product(['f5-bigip']) | list)
+                    + (groups['keycensus_netscaler'] | default([]) | product(['netscaler']) | list) }}"
+          loop_control:
+            label: "{{ item.0 }}"
+          no_log: true
+
+        - name: Write the config
+          ansible.builtin.template:
+            src: templates/from-here.yml.j2
+            dest: "{{ keycensus_results_dir }}/here/keycensus.yml"
+            mode: "0600"
+          vars:
+            _appliances: "{{ _appliances | default([]) }}"
+          when: _tls | default([]) | length + _ssh | default([]) | length + _ike | length + _opcua | length
+                + _appliances | default([]) | length + keycensus_local_sources | length > 0
+          register: _here_config
+
+        - name: Scan
+          ansible.builtin.command:
+            argv: [keycensus, scan, -c, "{{ keycensus_results_dir }}/here/keycensus.yml", -o, "{{ keycensus_results_dir }}/here"]
+          environment: "{{ _secrets | default({}) }}"
+          register: _here
+          changed_when: false
+          failed_when: _here.rc not in [0, 2]
+          when: _here_config is not skipped
+
+        - name: The summary
+          ansible.builtin.debug:
+            msg: "{{ _here.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/here/report.html'] }}"
+          when: _here_config is not skipped
+
+- name: All of it in one report (needs keycensus on this computer)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [combine]
+  vars:
+    keycensus_results_dir: "{{ playbook_dir }}/keycensus-results"
+  tasks:
+    - name: The CBOM of each part
+      ansible.builtin.find:
+        paths: "{{ keycensus_results_dir }}"
+        patterns: cbom.json
+        recurse: true
+        excludes: [all]
+      register: _cboms
+
+    - name: Read them back as one inventory
+      when: _cboms.files | length > 1
+      block:
+        - name: A folder for the combined report
+          ansible.builtin.file:
+            path: "{{ keycensus_results_dir }}/all"
+            state: directory
+            mode: "0700"
+
+        - name: Write the config
+          ansible.builtin.copy:
+            dest: "{{ keycensus_results_dir }}/all/keycensus.yml"
+            mode: "0600"
+            content: |
+              # Written by scan.yml: the CBOMs of every part, read back as one inventory.
+              sources:
+              {% for f in _cboms.files | sort(attribute='path') %}
+                - name: {{ f.path | dirname | basename | to_json }}
+                  type: cbom
+                  paths: [{{ f.path | to_json }}]
+              {% endfor %}
+
+        - name: Scan
+          ansible.builtin.command:
+            argv: [keycensus, scan, -c, "{{ keycensus_results_dir }}/all/keycensus.yml", -o, "{{ keycensus_results_dir }}/all"]
+          register: _all
+          changed_when: false
+          failed_when: _all.rc not in [0, 2]
+
+        - name: The summary
+          ansible.builtin.debug:
+            msg: "{{ _all.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/all/report.html'] }}"

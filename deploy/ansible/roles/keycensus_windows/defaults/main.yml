@@ -1,0 +1,39 @@
+---
+# What gets scanned on each Windows server. Every path is read only; keycensus changes nothing.
+keycensus_windows_version: "{{ keycensus_version | default('0.45.0') }}"
+
+# How to start Python 3.11 or later on the server: the py launcher by default.
+keycensus_windows_python: ["py", "-3"]
+
+# What pip installs into a temporary virtual environment: keycensus from PyPI, or a wheel copied from this
+# computer (keycensus_windows_wheel_src) for a server that cannot reach PyPI. pip still needs an index for
+# keycensus's dependencies: point keycensus_windows_pip_args at your mirror (["--index-url", "https://..."]).
+keycensus_windows_package: "keycensus=={{ keycensus_windows_version }}"
+keycensus_windows_wheel_src: ""
+keycensus_windows_pip_args: []
+
+# Certificate stores (empty: the collector's default, LocalMachine My, WebHosting, Root, CA, AuthRoot and
+# CurrentUser My). Reading LocalMachine key details needs an administrator.
+keycensus_windows_stores: []
+
+# Folders searched for certificates, keys, keystores and SSH keys
+keycensus_windows_files_paths:
+  - 'C:\ProgramData'
+  - 'C:\inetpub'
+  - 'C:\Users'
+
+# Programs and libraries, for the TLS library each carries (OpenSSL DLLs bundled with applications, NSS ...)
+keycensus_windows_lib_paths:
+  - 'C:\Program Files'
+  - 'C:\Program Files (x86)'
+
+# TLS services to probe from inside the server, e.g. ["127.0.0.1:8443"]
+keycensus_windows_tls_endpoints: []
+
+# More keycensus sources, as config entries
+keycensus_windows_extra_sources: []
+
+# The same settings as the Linux role's, so one value in the inventory serves both
+keycensus_windows_formats: "{{ keycensus_formats | default(['json', 'cbom', 'csv', 'html']) }}"
+keycensus_windows_results_dir: "{{ keycensus_results_dir | default(playbook_dir ~ '/keycensus-results') }}"
+keycensus_windows_keep_on_host: "{{ keycensus_keep_on_host | default(false) }}"

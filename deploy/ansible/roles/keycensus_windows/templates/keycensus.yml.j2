@@ -1,0 +1,24 @@
+# Written by the keycensus_windows Ansible role for {{ inventory_hostname }}. Read-only: keycensus changes nothing.
+sources:
+  - name: certificate-stores
+    type: windows-certstore
+{% if keycensus_windows_stores | length > 0 %}
+    stores: {{ keycensus_windows_stores | to_json }}
+{% endif %}
+  - name: keys-and-certs
+    type: files
+    paths: {{ keycensus_windows_files_paths | to_json }}
+    recursive: true
+  - name: programs
+    type: crypto-libs
+    paths: {{ keycensus_windows_lib_paths | to_json }}
+{% if keycensus_windows_tls_endpoints | length > 0 %}
+  - name: local-tls
+    type: tls
+    endpoints: {{ keycensus_windows_tls_endpoints | to_json }}
+    probe_pqc: true
+    probe_legacy: true
+{% endif %}
+{% for source in keycensus_windows_extra_sources %}
+  - {{ source | to_json }}
+{% endfor %}

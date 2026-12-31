@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- `terraform` source: Terraform and OpenTofu plans and state. It reads the JSON `terraform show -json` (or
+  `tofu show -json`) writes, and `terraform.tfstate` files, and runs nothing. KMS, Key Vault, Cloud KMS and
+  Vault Transit keys, certificates from the tls, acme and ACM resources, and the TLS settings of AWS load
+  balancers, CloudFront, API Gateway, Azure Application Gateway, App Service, storage, SQL, Redis and Front
+  Door, and Google SSL policies, graded by the same rules as live endpoints, with the setting to change in the
+  remediation. ELB `-PQ-` and API Gateway `_PQ_` policies, and CloudFront, are read as hybrid post-quantum key
+  exchange. Tested on a plan and state written by OpenTofu 1.11.2.
+- New rule `terraform-state-private-key` (high): a private key Terraform keeps in plain text in its state
+  (`tls_private_key`, `acme_certificate`, a certificate imported into ACM).
+- A protocol asset's own remediation, when it has one, replaces the generic text of `tls-weak-protocol` and
+  `quantum-vulnerable-key-exchange`.
+- `deploy/ansible`: a playbook that scans a whole estate from your own computer, with one inventory, and
+  leaves nothing installed. Linux servers: the keycensus binary is copied over SSH into a temporary folder
+  (checked against SHA256SUMS), run with sudo over keys, certificates, SSH keys, the TLS library in each
+  program and every local Docker image, and removed. Windows servers: keycensus is installed with pip into a
+  temporary virtual environment over WinRM or OpenSSH and scans the certificate stores, files and programs.
+  F5 BIG-IP, NetScaler, IPsec VPN gateways, OPC UA servers and any other source (cloud key stores,
+  Kubernetes, Vault, Terraform plans) are read from your computer; appliance passwords come from Ansible
+  Vault or the environment and never reach the config file. Every server is also scanned from outside, and
+  a last step reads every part's CBOM back as one report. CI lints it, runs it against the runner with a
+  mock BIG-IP, and runs the Windows role's steps on a Windows runner.
+- A certificate with one malformed extension (some old public roots in the Windows store have one) no longer
+  fails the whole source. Its other extensions are still read, and `extra.unreadable_extensions` counts the rest.
+
 ## 0.45.0 — 2026-12-29
 
 The code collector measured on 24 open-source repositories, and local variables followed.

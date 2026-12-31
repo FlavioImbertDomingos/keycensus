@@ -30,6 +30,7 @@ from .opcua_endpoint import OpcUaCollector
 from .pem_files import FilesCollector, PemCollector
 from .pkcs11 import Pkcs11Collector
 from .ssh_endpoint import SshCollector
+from .terraform import TerraformCollector
 from .tls_endpoint import TlsCollector
 from .vault import VaultCollector
 from .voltage import VoltageCollector
@@ -70,6 +71,7 @@ REGISTRY: dict[str, type[Collector]] = {
         DtlsCollector,
         KeychainCollector,
         WindowsCertStoreCollector,
+        TerraformCollector,
     )
 }
 
@@ -107,6 +109,8 @@ DESCRIPTIONS = {
     "atalla": "Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory",
     "f5-bigip": "F5 BIG-IP certificates and keys (iControl REST), with the virtual servers that serve each one",
     "netscaler": "NetScaler (Citrix ADC) certificate-key pairs (NITRO), with the SSL virtual servers bound to each",
+    "terraform": "Terraform and OpenTofu plans and state: keys, certificates and TLS policies before they are "
+    "deployed, and private keys kept in state",
     "adcs": "Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil",
 }
 

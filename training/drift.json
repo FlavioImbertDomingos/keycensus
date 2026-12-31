@@ -149,7 +149,7 @@
       {
        "cmd": "keycensus collectors",
        "kind": "cmd",
-       "sha": "9171c57180efb0c8"
+       "sha": "7dd2bc7a413a0f1d"
       }
      ],
      "image": "03-collectors.png",
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "d80319bda46e20b3"
+       "sha": "f69600da393ce29d"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "46134abd5c6a01bf"
+       "sha": "ce0820aae93677f2"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "3eeb47dc8071b021"
+       "sha": "6eddb316ee37ac6f"
       }
      ],
      "image": "10-asof.png",
@@ -1674,7 +1674,7 @@
        "file": "docs/OFFLINE.md",
        "kind": "doc",
        "section": "# Offline",
-       "sha": "8c3515063417df02",
+       "sha": "23f78410f343fb12",
        "upto": "## The proof"
       }
      ],
