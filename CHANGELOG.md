@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `deploy/ansible`: an inventory with no load balancer in it no longer stops with "Recursive loop detected in
+  template". `keycensus_local_sources` and `keycensus_results_dir` set in `group_vars` now reach the part that
+  runs from your computer, and an inventory with nothing to scan says so.
+
 ## 0.46.0 — 2026-12-30
 
 Infrastructure code read before it is deployed, and one playbook for a whole estate.

@@ -33,6 +33,6 @@ sources:
     password_env: {{ a.password_env }}
     verify_tls: {{ a.verify_tls | to_json }}
 {% endfor %}
-{% for source in keycensus_local_sources %}
+{% for source in _local_sources %}
   - {{ source | to_json }}
 {% endfor %}

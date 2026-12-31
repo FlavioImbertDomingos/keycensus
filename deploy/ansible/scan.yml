@@ -34,13 +34,26 @@
   gather_facts: false
   tags: [here, outside]
   vars:
-    keycensus_results_dir: "{{ playbook_dir }}/keycensus-results"
-    keycensus_local_sources: []
+    _results: "{{ keycensus_results_dir | default(playbook_dir ~ '/keycensus-results') }}"
+    _local_sources: "{{ keycensus_local_sources | default([], true) }}"
+    # empty until the tasks below add to them, so a group nobody uses is an empty list
+    _tls: []
+    _ssh: []
+    _appliances: []
+    _secrets: {}
     _servers: "{{ (groups['keycensus_linux'] | default([])) + (groups['keycensus_targets'] | default([])) }}"
     _all_hosts: "{{ _servers + (groups['keycensus_windows'] | default([])) + (groups['keycensus_f5'] | default([]))
                     + (groups['keycensus_netscaler'] | default([])) + (groups['keycensus_vpn'] | default([]))
                     + (groups['keycensus_opcua'] | default([])) }}"
   tasks:
+    - name: The inventory lists something to scan
+      ansible.builtin.assert:
+        that: _all_hosts | length + _local_sources | length > 0
+        fail_msg: >-
+          Nothing to scan: no device was read from the inventory. Copy inventory.example.ini to inventory.ini, list
+          your servers in it, and run with -i inventory.ini.
+        quiet: true
+
     - name: Is keycensus on this computer
       ansible.builtin.command: keycensus --version
       register: _local_keycensus
@@ -59,16 +72,16 @@
       block:
         - name: A results folder
           ansible.builtin.file:
-            path: "{{ keycensus_results_dir }}/here"
+            path: "{{ _results }}/here"
             state: directory
             mode: "0700"
 
         # Linux servers default to their name on 443; any host can list its own TLS endpoints
         - name: TLS and SSH endpoints
           ansible.builtin.set_fact:
-            _tls: "{{ _tls | default([]) + (hostvars[item].keycensus_public_tls
+            _tls: "{{ _tls + (hostvars[item].keycensus_public_tls
                       | default([item ~ ':443'] if item in _servers else [])) }}"
-            _ssh: "{{ _ssh | default([]) + ([item ~ ':' ~ (hostvars[item].ansible_port | default(22))] if item in _servers else []) }}"
+            _ssh: "{{ _ssh + ([item ~ ':' ~ (hostvars[item].ansible_port | default(22))] if item in _servers else []) }}"
           loop: "{{ _all_hosts | unique }}"
 
         - name: VPN gateways and OPC UA servers
@@ -80,7 +93,7 @@
         # variable you set. Either way the config file holds only the variable's name.
         - name: Load balancers
           ansible.builtin.set_fact:
-            _appliances: "{{ _appliances | default([]) + [{
+            _appliances: "{{ _appliances + [{
                 'name': item.0,
                 'type': item.1,
                 'url': hostvars[item.0].keycensus_url | default('https://' ~ (hostvars[item.0].ansible_host | default(item.0))),
@@ -88,7 +101,7 @@
                 'password_env': hostvars[item.0].keycensus_password_env
                                 | default('KEYCENSUS_PASSWORD_' ~ (item.0 | upper | regex_replace('[^A-Z0-9]', '_'))),
                 'verify_tls': hostvars[item.0].keycensus_verify_tls | default(true)}] }}"
-            _secrets: "{{ _secrets | default({}) | combine({('KEYCENSUS_PASSWORD_' ~ (item.0 | upper | regex_replace('[^A-Z0-9]', '_'))):
+            _secrets: "{{ _secrets | combine({('KEYCENSUS_PASSWORD_' ~ (item.0 | upper | regex_replace('[^A-Z0-9]', '_'))):
                           hostvars[item.0].keycensus_password} if hostvars[item.0].keycensus_password is defined else {}) }}"
           loop: "{{ (groups['keycensus_f5'] | default([]) | product(['f5-bigip']) | list)
                     + (groups['keycensus_netscaler'] | default([]) | product(['netscaler']) | list) }}"
@@ -99,18 +112,16 @@
         - name: Write the config
           ansible.builtin.template:
             src: templates/from-here.yml.j2
-            dest: "{{ keycensus_results_dir }}/here/keycensus.yml"
+            dest: "{{ _results }}/here/keycensus.yml"
             mode: "0600"
-          vars:
-            _appliances: "{{ _appliances | default([]) }}"
-          when: _tls | default([]) | length + _ssh | default([]) | length + _ike | length + _opcua | length
-                + _appliances | default([]) | length + keycensus_local_sources | length > 0
+          when: _tls | length + _ssh | length + _ike | length + _opcua | length + _appliances | length
+                + _local_sources | length > 0
           register: _here_config
 
         - name: Scan
           ansible.builtin.command:
-            argv: [keycensus, scan, -c, "{{ keycensus_results_dir }}/here/keycensus.yml", -o, "{{ keycensus_results_dir }}/here"]
-          environment: "{{ _secrets | default({}) }}"
+            argv: [keycensus, scan, -c, "{{ _results }}/here/keycensus.yml", -o, "{{ _results }}/here"]
+          environment: "{{ _secrets }}"
           register: _here
           changed_when: false
           failed_when: _here.rc not in [0, 2]
@@ -118,7 +129,7 @@
 
         - name: The summary
           ansible.builtin.debug:
-            msg: "{{ _here.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/here/report.html'] }}"
+            msg: "{{ _here.stdout_lines[-12:] + ['results: ' ~ _results ~ '/here/report.html'] }}"
           when: _here_config is not skipped
 
 - name: All of it in one report (needs keycensus on this computer)
@@ -127,11 +138,11 @@
   gather_facts: false
   tags: [combine]
   vars:
-    keycensus_results_dir: "{{ playbook_dir }}/keycensus-results"
+    _results: "{{ keycensus_results_dir | default(playbook_dir ~ '/keycensus-results') }}"
   tasks:
     - name: The CBOM of each part
       ansible.builtin.find:
-        paths: "{{ keycensus_results_dir }}"
+        paths: "{{ _results }}"
         patterns: cbom.json
         recurse: true
         excludes: [all]
@@ -142,13 +153,13 @@
       block:
         - name: A folder for the combined report
           ansible.builtin.file:
-            path: "{{ keycensus_results_dir }}/all"
+            path: "{{ _results }}/all"
             state: directory
             mode: "0700"
 
         - name: Write the config
           ansible.builtin.copy:
-            dest: "{{ keycensus_results_dir }}/all/keycensus.yml"
+            dest: "{{ _results }}/all/keycensus.yml"
             mode: "0600"
             content: |
               # Written by scan.yml: the CBOMs of every part, read back as one inventory.
@@ -161,11 +172,11 @@
 
         - name: Scan
           ansible.builtin.command:
-            argv: [keycensus, scan, -c, "{{ keycensus_results_dir }}/all/keycensus.yml", -o, "{{ keycensus_results_dir }}/all"]
+            argv: [keycensus, scan, -c, "{{ _results }}/all/keycensus.yml", -o, "{{ _results }}/all"]
           register: _all
           changed_when: false
           failed_when: _all.rc not in [0, 2]
 
         - name: The summary
           ansible.builtin.debug:
-            msg: "{{ _all.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/all/report.html'] }}"
+            msg: "{{ _all.stdout_lines[-12:] + ['results: ' ~ _results ~ '/all/report.html'] }}"
