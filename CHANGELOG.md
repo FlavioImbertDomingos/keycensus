@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.46.0 — 2026-12-30
+
+Infrastructure code read before it is deployed, and one playbook for a whole estate.
+
 - `terraform` source: Terraform and OpenTofu plans and state. It reads the JSON `terraform show -json` (or
   `tofu show -json`) writes, and `terraform.tfstate` files, and runs nothing. KMS, Key Vault, Cloud KMS and
   Vault Transit keys, certificates from the tls, acme and ACM resources, and the TLS settings of AWS load

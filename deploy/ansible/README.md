@@ -72,17 +72,17 @@ included (for example the virtual servers a BIG-IP publishes).
 ### Appliance passwords
 
 An appliance's password reaches keycensus as an environment variable, set only for the scan, and the config
-file names the variable, never the value. Either:
+file names the variable, never the value. There are two ways to give it.
 
-- keep it in the inventory, encrypted with Ansible Vault, as `keycensus_password` (the playbook sets
-  `KEYCENSUS_PASSWORD_<HOST>` from it), for example in `host_vars/adc-dc1.example.com.yml`:
+Keep it in the inventory as `keycensus_password`, encrypted with Ansible Vault, and the playbook sets
+`KEYCENSUS_PASSWORD_<HOST>` from it:
 
-  ```bash
-  ansible-vault encrypt_string 'the-password' --name keycensus_password >> host_vars/adc-dc1.example.com.yml
-  ansible-playbook scan.yml --ask-vault-pass
-  ```
+```bash
+ansible-vault encrypt_string 'the-password' --name keycensus_password >> host_vars/adc-dc1.example.com.yml
+ansible-playbook scan.yml --ask-vault-pass
+```
 
-- or export it yourself and name it with `keycensus_password_env`, as for the BIG-IP above.
+Or export it yourself and name the variable with `keycensus_password_env`, as for the BIG-IP above.
 
 `keycensus_url` sets the management address (default `https://<host>`), `keycensus_username` the account
 (default `keycensus`), and `keycensus_verify_tls` a CA file, or `false` for a self-signed management

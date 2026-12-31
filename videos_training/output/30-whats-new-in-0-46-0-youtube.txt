@@ -1,0 +1,22 @@
+KeyCensus training 30: What's new in 0.46.0
+
+KeyCensus 0.46.0 reads Terraform and OpenTofu plans and state: KMS keys, certificates and the TLS policies of load balancers, CDNs and API gateways, graded before they are deployed, and private keys Terraform keeps in its state. And one Ansible playbook scans Linux and Windows servers, load balancers, VPN gateways and cloud key stores from your own computer, leaving nothing installed, in one report.
+
+Recorded with KeyCensus 0.46.0.
+
+Chapters
+0:00 Welcome
+0:22 The changes
+0:29 Reading a plan
+0:51 What it reads
+1:16 A scan
+1:36 The findings
+1:51 One playbook
+2:16 Passwords
+2:33 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Terraform source: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/COLLECTORS.md
+Ansible playbook: https://github.com/FlavioImbertDomingos/keycensus/tree/main/deploy/ansible
