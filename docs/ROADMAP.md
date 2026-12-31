@@ -19,7 +19,15 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 Nothing yet.
 
-## Now: 0.46.0, infrastructure code and a whole estate from one playbook
+## Now: 0.47.0, NIST's new dates, and several scans in one report
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| NIST's dates of 30 December 2026 | implemented | Findings, the executive summary, `pqc-plan`, the report and the `nist-pqc` pack use the date of the algorithm and curve found. A test checks the table against the data file NIST publishes with its page ([PQC-TIMELINE.md](PQC-TIMELINE.md#nists-dates-per-algorithm)). |
+| `keycensus merge` | implemented | Several `inventory.json` files become one inventory and report. The unit tests and the `ansible` CI job compare finding counts by rule, severity and who can fix it: the merged report has exactly those of its parts ([DIFF.md](DIFF.md#several-scans-in-one-report)). |
+| The Ansible playbook on a real server | implemented | The author ran it against his own Ubuntu 24.04 server with 10 Docker images. That run found the bugs this release fixes, and a website with no usable post-quantum key exchange, confirmed fixed by a second scan. Field-validated still needs someone else's estate. |
+
+## Shipped in 0.46.0, infrastructure code and a whole estate from one playbook
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

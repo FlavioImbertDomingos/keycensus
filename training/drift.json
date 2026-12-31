@@ -235,7 +235,7 @@
       {
        "cmd": "keycensus validate -c config/keycensus.demo.yml",
        "kind": "cmd",
-       "sha": "14a62cecdcf01e56"
+       "sha": "615de395f0120dd5"
       },
       {
        "cmd": "keycensus validate -c training/estate/bad.yml",
@@ -605,7 +605,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `files`",
-       "sha": "68859a96f748b362"
+       "sha": "9ed1e09d3a481cd5"
       }
      ],
      "image": "02-files-doc.png",
@@ -859,7 +859,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `crypto-libs`",
-       "sha": "4d3f809de6b09550"
+       "sha": "6705ca2fa3ce141f"
       }
      ],
      "image": "08-libs-doc.png",
@@ -962,7 +962,7 @@
        "end": "h3:Migration order",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "764c0bb4bf861dd9",
+       "sha": "a30c42e09d3948d4",
        "start": "h2:Post-quantum readiness"
       }
      ],
@@ -976,7 +976,7 @@
        "end": "h2:PCI DSS scope",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "79d2b6fa56cee6bc",
+       "sha": "b56e0443ff43a098",
        "start": "h3:Migration order"
       }
      ],
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "f69600da393ce29d"
+       "sha": "896f4696ed03e34e"
       }
      ],
      "image": "03-rules.png",
@@ -1195,7 +1195,7 @@
        "file": "docs/POLICY.md",
        "kind": "doc",
        "section": "### The quantum rules",
-       "sha": "a4e36c81b40a2cd2"
+       "sha": "8381b1599fe375fc"
       }
      ],
      "image": "05-quantum-rules.png",
@@ -1222,7 +1222,7 @@
        "file": "docs/POLICY.md",
        "kind": "doc",
        "section": "## Packs",
-       "sha": "550f741f48085791",
+       "sha": "365a8415ac81c305",
        "upto": "### What a scan records"
       }
      ],
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "ce0820aae93677f2"
+       "sha": "6a617a64622f63cb"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1255,7 +1255,7 @@
        "cmd": "keycensus policy diff default acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "6bf33ae89e747d6e"
+       "sha": "dc49965fb002e76b"
       }
      ],
      "image": "09-diff.png",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "6eddb316ee37ac6f"
+       "sha": "b2503a2a0bd127f0"
       }
      ],
      "image": "10-asof.png",
@@ -1295,7 +1295,7 @@
        "file": "docs/POLICY.md",
        "kind": "doc",
        "section": "### Built-in packs",
-       "sha": "15158ad531d951a7",
+       "sha": "dc9e7a5450db39d3",
        "upto": "## Cryptoperiods"
       }
      ],
@@ -1359,7 +1359,7 @@
        "file": "docs/PQC-TIMELINE.md",
        "kind": "doc",
        "section": "# Post-quantum transition timeline",
-       "sha": "fbe6ebcb19d5b1b6",
+       "sha": "c8711a013d2dfa4e",
        "upto": "## The executive summary"
       }
      ],
@@ -1379,7 +1379,7 @@
        "end": "h3:Migration order",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "764c0bb4bf861dd9",
+       "sha": "a30c42e09d3948d4",
        "start": "h2:Post-quantum readiness"
       }
      ],
@@ -1393,7 +1393,7 @@
        "file": "docs/PQC-TIMELINE.md",
        "kind": "doc",
        "section": "## The executive summary",
-       "sha": "dac6ef6777204317",
+       "sha": "7416e02ae1562ae6",
        "upto": "## What changed"
       }
      ],
@@ -1427,7 +1427,7 @@
        "file": "docs/PQC-TIMELINE.md",
        "kind": "doc",
        "section": "## Migration order",
-       "sha": "3de22f5f7cd86202",
+       "sha": "1a98b394e996d7cf",
        "upto": "```yaml"
       }
      ],
@@ -3307,7 +3307,83 @@
     }
    ],
    "title": "KeyCensus training 30: What's new in 0.46.0"
+  },
+  "31": {
+   "segments": [
+    {
+     "content": "780e635247d3e3b0",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.47.0. NIST moved its post-quantum dates closer at the end of December 2026, and KeyCensus now uses the new ones. There is a new command, merge, which puts several scans in one report. And the Ansible playbook has the fixes from its first run on a real server."
+    },
+    {
+     "content": "d96407ee345bee4f",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.47.0 ",
+       "sha": "8d95f4bc8eb1f1c3"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. The new dates come first, with the rules that changed because of them. Then the merge command and the fixes."
+    },
+    {
+     "content": "ee72984681908e86",
+     "deps": [
+      {
+       "file": "docs/PQC-TIMELINE.md",
+       "kind": "doc",
+       "section": "## NIST's dates per algorithm",
+       "sha": "cdd0d0e10efecbe1"
+      }
+     ],
+     "image": "03-dates.png",
+     "text": "These are the new dates. Small elliptic curves, such as P-256 and Ed25519, are deprecated now, and NIST allows no new use of them after 2027. RSA and the larger curves have until the end of 2032. Checking old signatures stays allowed, and so does a small curve inside a hybrid with a post-quantum algorithm. So KeyCensus now grades a key on a small curve as medium, not low. If your pipeline fails on medium findings, expect it to notice."
+    },
+    {
+     "content": "84b57e729986bfa9",
+     "deps": [
+      {
+       "file": "docs/DIFF.md",
+       "kind": "doc",
+       "section": "## Several scans in one report",
+       "sha": "2e2028c01925f30b",
+       "upto": "## Example output"
+      }
+     ],
+     "image": "04-merge-doc.png",
+     "text": "Merge takes the inventory dot json file of each scan, reads all of it, and applies the policy again. It scans nothing. Each source is named after the part it came from, so you can tell two servers apart. The combined report has every asset and every finding its parts have."
+    },
+    {
+     "content": "48f67b2b910f863b",
+     "deps": [],
+     "image": "05-merge.png",
+     "text": "Here it is on two small scans. It says how many scans and sources went in, then gives the same plain summary a scan does: what to fix now, what to plan, and what could not be checked."
+    },
+    {
+     "content": "909de8b63d6f6e10",
+     "deps": [
+      {
+       "file": "deploy/ansible/README.md",
+       "kind": "doc",
+       "section": "## If it stops",
+       "sha": "909de8b63d6f6e10"
+      }
+     ],
+     "image": "06-ansible-stops.png",
+     "text": "The Ansible playbook now builds its combined report this way. If it says no inventory was parsed, pass your inventory file with dash i. And if the server has a website under another name, list both names, or only the server's own name is checked from outside."
+    },
+    {
+     "content": "1f8ef2b770eb52b2",
+     "deps": [],
+     "image": "07-next.png",
+     "text": "PQC-TIMELINE dot M D has the dates, DIFF dot M D has the merge command, and the playbook's README has every setting. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 31: What's new in 0.47.0"
   }
  },
- "recorded_with": "0.46.0"
+ "recorded_with": "0.47.0"
 }

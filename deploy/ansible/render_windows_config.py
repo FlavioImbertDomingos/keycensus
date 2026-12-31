@@ -16,8 +16,13 @@ ROLE = Path(__file__).parent / "roles" / "keycensus_windows"
 
 
 def render(overrides: dict) -> str:
-    values = {k: v for k, v in yaml.safe_load((ROLE / "defaults" / "main.yml").read_text()).items()
-              if not (isinstance(v, str) and "{{" in v)}  # fmt: skip
+    values = yaml.safe_load((ROLE / "vars" / "main.yml").read_text())
+    for k, v in yaml.safe_load((ROLE / "defaults" / "main.yml").read_text()).items():
+        other = v[3:-3] if isinstance(v, str) and v.startswith("{{ ") else None
+        if not (isinstance(v, str) and "{{" in v):
+            values[k] = v
+        elif other in values:  # a default that is one of the role's own lists
+            values[k] = values[other]
     values.update(overrides, inventory_hostname="ci")
     env = jinja2.Environment(undefined=jinja2.StrictUndefined, keep_trailing_newline=True, trim_blocks=True)
     env.filters["to_json"] = json.dumps  # trim_blocks and to_json as Ansible has them

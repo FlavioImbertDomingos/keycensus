@@ -22,6 +22,7 @@ import logging
 import re
 import time
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 from ..config import SourceConfig
 from ..model import (
@@ -99,6 +100,26 @@ class Collector(ABC):
         return result
 
     # ------------------------------------------------------------ helpers
+    def present(self, paths: list[str]) -> list[str]:
+        """The configured paths to scan. With `skip_missing: true`, for a list of usual places no machine has all
+        of, the ones that are not there are left out; when none is there, all stay and are reported as gaps. A
+        path that cannot be looked at is never left out."""
+        if not self.opt.get("skip_missing"):
+            return paths
+
+        def missing(p: str) -> bool:
+            try:
+                Path(p).expanduser().stat()
+            except FileNotFoundError:
+                return True
+            except OSError:
+                return False
+            return False
+
+        there = [p for p in paths if not missing(p)]
+        log.info("[%s] not there, skipped: %s", self.name, ", ".join(p for p in paths if p not in there) or "none")
+        return there or paths
+
     VENDOR_FIPS_NOTE = (
         "The vendor documents this key store as running on FIPS-validated modules. The API does not "
         "say which standard, level or certificate; add fips_evidence to the source to record them."

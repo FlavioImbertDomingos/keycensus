@@ -346,6 +346,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `audit.jsonl` | Security, assessors | Every scan, config change, report read and refused request, hash-chained |
 | Dependency-Track | Software composition teams | `keycensus upload dtrack` ([docs/DEPENDENCY-TRACK.md](docs/DEPENDENCY-TRACK.md)) |
 | Webhooks | Slack, Teams | Page-worthy changes, for teams without Prometheus |
+| `keycensus merge` | Teams that scan server by server | One report from several scans' `inventory.json` files, with every asset and finding they have ([docs/DIFF.md](docs/DIFF.md#several-scans-in-one-report)) |
 | `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
 | `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 | `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |

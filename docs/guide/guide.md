@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.46.0: Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.47.0: NIST's dates of December 2026, several scans merged into one report, Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.46.0
+keycensus, version 0.47.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -1744,10 +1744,22 @@ In Kubernetes, log in to Vault with `auth: kubernetes`: the pod's service accoun
 ```console
 cd deploy/ansible
 cp inventory.example.ini inventory.ini
-ansible-playbook scan.yml --ask-become-pass
+ansible-playbook -i inventory.ini scan.yml --ask-become-pass
 ```
 
 Linux servers get the KeyCensus binary copied over SSH, run with sudo and removed. Windows servers get it installed into a temporary Python environment over WinRM, run and removed. F5, NetScaler, VPN gateways, OPC UA servers and anything with an API (cloud key stores, Kubernetes, Vault) are read from your computer, and every server is also scanned from outside. Each part gets its own report, and `keycensus-results/all/report.html` puts them together. An appliance password comes from Ansible Vault or an environment variable, and reaches KeyCensus only for the scan: the config file holds the variable's name, never the value. `deploy/ansible/README.md` has the inventory groups and every setting.
+
+If a site on the server has another name than the server itself, list both in the inventory, or only the server's own name is checked from outside: `keycensus_public_tls='["example.app:443","example.com:443"]'`.
+
+### Several scans in one report (0.47)
+
+The playbook joins its parts with `keycensus merge`, and you can use the same command on any scans you have:
+
+```console
+keycensus merge web1=out/web1/inventory.json web2=out/web2/inventory.json -o out/all
+```
+
+It reads each `inventory.json` in full, scans nothing, and applies the policy again, so the combined report has every asset and finding the parts have. Each source is named after its part, such as `web1: files`. Use this rather than reading the CBOMs back: a CBOM is made for exchange and does not hold everything a scan records. Links to applications are not carried over; run `keycensus link` on the result.
 
 ### Deciding together: the web UI
 
@@ -2316,7 +2328,8 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Check the audit log | `keycensus audit verify audit.jsonl` |
 | Air-gapped scan | `keycensus scan --offline -c keycensus.yml -o out --redact-paths` |
 | Scan a Terraform plan | `terraform show -json plan.bin > plan.json`, then a `terraform` source |
-| Scan a whole estate from your computer | `cd deploy/ansible && ansible-playbook scan.yml` |
+| Scan a whole estate from your computer | `cd deploy/ansible && ansible-playbook -i inventory.ini scan.yml` |
+| Several scans in one report | `keycensus merge web1=a/inventory.json web2=b/inventory.json -o all` |
 | AI agent access | `keycensus mcp --inventory out/inventory.json --redact-paths --audit-log mcp-audit.jsonl` |
 | Fix proposals | `keycensus proposals propose / list / show` |
 | Demo | `docker compose up -d`, then http://localhost:9742/report.html |

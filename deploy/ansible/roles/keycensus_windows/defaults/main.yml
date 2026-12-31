@@ -1,6 +1,6 @@
 ---
 # What gets scanned on each Windows server. Every path is read only; keycensus changes nothing.
-keycensus_windows_version: "{{ keycensus_version | default('0.46.0') }}"
+keycensus_windows_version: "{{ keycensus_version | default('0.47.0') }}"
 
 # How to start Python 3.11 or later on the server: the py launcher by default.
 keycensus_windows_python: ["py", "-3"]
@@ -17,15 +17,10 @@ keycensus_windows_pip_args: []
 keycensus_windows_stores: []
 
 # Folders searched for certificates, keys, keystores and SSH keys
-keycensus_windows_files_paths:
-  - 'C:\ProgramData'
-  - 'C:\inetpub'
-  - 'C:\Users'
+keycensus_windows_files_paths: "{{ keycensus_windows__common_files_paths }}"
 
 # Programs and libraries, for the TLS library each carries (OpenSSL DLLs bundled with applications, NSS ...)
-keycensus_windows_lib_paths:
-  - 'C:\Program Files'
-  - 'C:\Program Files (x86)'
+keycensus_windows_lib_paths: "{{ keycensus_windows__common_lib_paths }}"
 
 # TLS services to probe from inside the server, e.g. ["127.0.0.1:8443"]
 keycensus_windows_tls_endpoints: []

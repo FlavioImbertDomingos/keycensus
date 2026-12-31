@@ -1,18 +1,19 @@
 ---
 # The keycensus release to run on each host. The binary is for Linux x86_64 with glibc 2.36 or later
 # (Debian 12, Ubuntu 24.04, RHEL 10 and newer).
-keycensus_version: "0.46.0"
+keycensus_version: "0.47.0"
 keycensus_release_url: "https://github.com/FlavioImbertDomingos/keycensus/releases/download/v{{ keycensus_version }}"
 
 # A keycensus binary on the computer you run Ansible from, to copy to each host instead of downloading it there:
 # for hosts with no internet access. Leave empty to download (checked against the release's SHA256SUMS).
 keycensus_binary_src: ""
 
-# Certificates, private keys, keystores and SSH keys on disk. A folder that is not there is reported as not found.
-keycensus_files_paths: [/etc/ssl, /etc/pki, /etc/letsencrypt, /etc/ssh, /etc/nginx, /etc/apache2, /root, /home, /opt, /srv]
+# Certificates, private keys, keystores and SSH keys on disk. By default, the
+# usual folders that exist (vars/main.yml). In a list of your own, a folder that is not there is reported.
+keycensus_files_paths: "{{ keycensus__common_files_paths }}"
 
 # Programs and shared libraries, for the TLS library each one carries and whether it can do post-quantum hybrid.
-keycensus_lib_paths: [/usr/lib, /usr/lib64, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/lib]
+keycensus_lib_paths: "{{ keycensus__common_lib_paths }}"
 
 # Add every local Docker image to the crypto-libs source, when docker is on the host.
 keycensus_scan_images: true
