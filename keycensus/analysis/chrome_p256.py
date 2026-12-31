@@ -281,7 +281,8 @@ def findings(assets: Iterable[CryptoAsset], policy, skip: set[str] | None = None
                  f"{schedule(clients)}.{when}{_not_known()}",
                  "Reissue the certificate from a chain whose CA keys are P-384 or RSA 3072 or larger (most "
                  "CAs offer one; for ACME clients this is usually a key-type or chain preference), and "
-                 "deploy the new intermediate with it. The server's own P-256 key can stay.",
+                 "deploy the new intermediate with it. These programs still accept a P-256 key in the "
+                 "server certificate itself, but NIST disallows new signatures with one after 2027.",
                  _refs(clients))  # fmt: skip
 
     if policy.in_effect(PRIVATE_RULE):

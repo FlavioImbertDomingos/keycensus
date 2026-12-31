@@ -41,7 +41,7 @@ S.append(
                 "Keys and certificates live in <b>HSMs, cloud KMS, Vault, files, code, load balancers and Kubernetes</b>",
                 "Few organizations can say how many they have, where they are, or <b>which application breaks</b> if one is revoked",
                 "<b>PCI DSS 4.0.1, requirement 12.3.3:</b> an inventory of cipher suites and protocols in use, reviewed every year",
-                "<b>NIST IR 8547:</b> RSA, elliptic-curve and Diffie-Hellman are deprecated after 2030 and disallowed after 2035",
+                "<b>NIST:</b> no new use of P-256 and Ed25519 after 2027, or of RSA and larger curves after 2032",
             ],
             name="problem",
         ),
@@ -49,9 +49,9 @@ S.append(
     services, Vault, files on servers, source code, load balancers and Kubernetes. Most organizations cannot
     say how many they have, where they are, or which application breaks if one of them is revoked. Two
     deadlines make that urgent. PCI DSS 4.0.1 requirement 12.3.3 asks for an inventory of the cipher suites and
-    protocols in use, reviewed at least once a year, and it has been in force since March 2025. And NIST IR
-    8547 deprecates RSA, elliptic-curve and Diffie-Hellman cryptography after 2030 and disallows it after
-    2035, because a large quantum computer could break it. You cannot plan a migration for keys you have not
+    protocols in use, reviewed at least once a year, and it has been in force since March 2025. And NIST
+    disallows new use of small elliptic curves such as P-256 after 2027, and of RSA and larger curves after
+    2032, because a large quantum computer could break it. You cannot plan a migration for keys you have not
     counted.""",
         "The problem",
     )
@@ -277,9 +277,9 @@ S.append(
             name="scan-quantum",
             font=26,
         ),
-        """The quantum block counts what has to move by each date: what already fails today's rules, what
-             must move to post-quantum key establishment by the end of 2030, to post-quantum signatures by the end
-             of 2031, and everything by 2035. Below it, the worst findings come first, each with the asset and a
+        """The quantum block counts what has to move by each date: what already fails today's rules, the
+             small curves that NIST disallows after 2027, what must move to post-quantum key establishment by the
+             end of 2030 and to post-quantum signatures by the end of 2031, and everything by 2032. Below it, the worst findings come first, each with the asset and a
              one-line title. The rest are in the report.""",
     )
 )

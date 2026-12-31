@@ -197,3 +197,12 @@ def test_max_validity_in_a_custom_pack(tmp_path):
         f.write_text(f"certificate: {{max_validity_days: {bad}}}\n")
         with pytest.raises(PolicyError, match="max_validity_days"):
             Policy.load(str(f))
+
+
+def test_dsa_is_disallowed_for_signing_at_every_size():
+    for size in (1024, 2048, 3072):
+        f = findings_for(make_asset(algorithm="DSA", key_size=size, purposes=["sign"], key_type="private-key"))
+        assert f["weak-algorithm"].severity == "high" and "disallows" in f["weak-algorithm"].title
+        assert not {"quantum-vulnerable", "weak-key-size"} & set(f)
+    old = findings_for(make_asset(algorithm="DSA", key_size=2048, purposes=["verify"], key_type="public-key"))
+    assert "weak-algorithm" not in old and "quantum-vulnerable" in old  # legacy use: checking old signatures

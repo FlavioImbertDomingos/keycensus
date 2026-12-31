@@ -37,7 +37,7 @@ when the config or policy changed, and who read the inventory.
 |---|---|---|
 | SP 800-57 Part 1 Rev. 5 | Security strengths (Table 2) and cryptoperiod guidance (Table 1) | `classicalSecurityLevel` in the CBOM; default cryptoperiods |
 | SP 800-131A Rev. 2 | Algorithm/key-length transitions: 3DES disallowed after 2023, SHA-1 signatures disallowed, < 112-bit keys disallowed | `weak-algorithm`, `weak-key-size`, `deprecated-signature-hash`, `adcs-template-weak-key-size` |
-| IR 8547 (final, Oct 2026) | PQC transition: RSA, ECDSA, EdDSA, DH and ECDH deprecated after 2030 and disallowed after 2035, at every security strength; SHA-1 disallowed in FIPS modules after 2030; AES and SHA-2 stay; ML-KEM-768 is the default; hybrids allowed but temporary | `quantum-vulnerable(-encryption)`, `deprecated-signature-hash`, `quantum-vulnerable-key-exchange` and `hybrid-key-exchange` for TLS / SSH endpoints; `nistQuantumSecurityLevel` in the CBOM; the PQC readiness bar in the report. See [PQC-TIMELINE.md](PQC-TIMELINE.md) |
+| IR 8547 (final, Oct 2026), with NIST's dates of 30 December 2026 | PQC transition: P-256, Ed25519 and other curves under 384 bits disallowed after 2027, RSA and larger curves after 2032; SHA-1 disallowed in FIPS modules after 2030; AES and SHA-2 stay; ML-KEM-768 is the default; hybrids allowed but temporary | `quantum-vulnerable(-encryption)`, `deprecated-signature-hash`, `quantum-vulnerable-key-exchange` and `hybrid-key-exchange` for TLS / SSH endpoints; `nistQuantumSecurityLevel` in the CBOM; the PQC readiness bar in the report. See [PQC-TIMELINE.md](PQC-TIMELINE.md) |
 | FIPS 140-3 | Validated modules | `fipsValidated` / `certificationLevel` where the source tells us (AWS KMS, or your `fips_validated: true` on a PKCS#11 source) |
 | FIPS 203 / 204 / 205 | ML-KEM, ML-DSA, SLH-DSA | Recognised as `quantum-safe`; Vault `ml-dsa-*` and KMS `ML_DSA_*` specs are mapped |
 | SP 800-218 (SSDF) v1.1 | Secure software development practices. NCCoE SP 1800-38B maps cryptographic discovery in code to PS.3.2, PW.6.1, PW.7.2 and RV.1.2 | Findings on what the `code` source finds cite PW.7.2 and RV.1.2; commit signing findings cite PS.1.1. The CBOM, kept with each release, is the provenance record PS.3.2 asks for |
@@ -56,6 +56,8 @@ when the config or policy changed, and who read the inventory.
 | Document | Relevance | keycensus |
 |---|---|---|
 | Executive Order 14412 (22 Jun 2026) | High value assets and high-impact systems: post-quantum key establishment by 31 Dec 2030, post-quantum signatures by 31 Dec 2031; directs NIST and CISA to write CBOM guidance | `quantum-vulnerable-encryption` and `quantum-vulnerable-key-exchange` (the 2030 key-establishment deadline) and `quantum-vulnerable` (2031) cite `US-EO-14412`. Tag federal-scope sources (`tags: {fisma: high}`) and filter, because the order does not reach every system |
+| Joint statement of ODNI, ONCD, NSA, CISA and NIST (30 Dec 2026) | Names what to move first: DSA, deprecated DH groups such as IKE 22, 23 and 24, and pairing-based cryptography at once; then P-256, Ed25519 and other small curves | `weak-algorithm` (DSA), `ike-weak-algorithm` and `pairing-based-crypto` cite `US-PQC-STATEMENT-2026`; `quantum-vulnerable` is medium for curves under 384 bits |
+| NIST Cryptographic Transitions timelines (30 Dec 2026) | Replaces the dates in SP 800-131A and IR 8547 | Every finding that cites `NIST-IR-8547` gives the date for that algorithm and curve; the `nist-pqc` pack grades up on them ([PQC-TIMELINE.md](PQC-TIMELINE.md)) |
 
 ## Financial sector guidance
 

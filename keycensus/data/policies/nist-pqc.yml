@@ -1,18 +1,26 @@
-# keycensus built-in pack: the default policy plus NIST IR 8547's dates.
+# keycensus built-in pack: the default policy plus NIST's transition dates.
 #
 #   keycensus scan -c keycensus.yml --policy nist-pqc
 #
-# NIST IR 8547 deprecates RSA, ECDSA, ECDH, DH, DSA and EdDSA after 2030 and disallows them after 2035,
-# at every key size. This pack raises the quantum findings on those dates, so a scan in 2031 grades
-# them more severely than one today, and `keycensus diff` reports the change as a policy change.
+# On 30 December 2026 NIST replaced the dates in IR 8547 (2030 and 2035 for everything) with dates per algorithm:
+#
+#   curves under 384 bits (P-256, Ed25519)        deprecated now,         disallowed after 2027
+#   RSA, P-384 and larger curves, safe-prime DH   deprecated after 2028,  disallowed after 2032
+#
+# This pack raises the quantum findings on those dates, so a scan in 2029 grades them more severely than one
+# today, and `keycensus diff` reports the change as a policy change. `curves_below_384` holds the grades of the
+# first row; X25519, which NIST does not name, is graded with it.
 
 name: nist-pqc
-version: "2026.12.0"
-effective: 2026-12-22
-review_by: 2027-05-14
+version: "2026.12.1"
+effective: 2026-12-31
+review_by: 2027-06-30
 extends: default
-description: The default policy, with quantum findings graded up on NIST IR 8547's 2030 and 2035 dates.
+description: The default policy, with quantum findings graded up on the dates NIST set on 30 December 2026.
 references:
+  - id: NIST-TRANSITIONS
+    title: NIST Cryptographic Transitions, timelines of 30 December 2026
+    url: https://csrc.nist.gov/projects/crypto-transitions/timelines
   - id: NIST-IR-8547
     title: NIST IR 8547, Transition to Post-Quantum Cryptography Standards
     url: https://csrc.nist.gov/pubs/ir/8547/final
@@ -21,24 +29,33 @@ rules:
   quantum-vulnerable-encryption:      # harvest-now-decrypt-later: graded up first
     severity: medium
     schedule:
-      - {from: 2031-01-01, severity: high}       # deprecated after 2030
-      - {from: 2036-01-01, severity: critical}   # disallowed after 2035
-    references: [NIST-IR-8547]
+      - {from: 2029-01-01, severity: high}
+      - {from: 2033-01-01, severity: critical}
+    curves_below_384:
+      severity: high
+      schedule: [{from: 2028-01-01, severity: critical}]
+    references: [NIST-TRANSITIONS]
   quantum-vulnerable-key-exchange:
     severity: medium
     schedule:
-      - {from: 2031-01-01, severity: high}
-      - {from: 2036-01-01, severity: critical}
-    references: [NIST-IR-8547]
+      - {from: 2029-01-01, severity: high}
+      - {from: 2033-01-01, severity: critical}
+    curves_below_384:
+      severity: high
+      schedule: [{from: 2028-01-01, severity: critical}]
+    references: [NIST-TRANSITIONS]
   quantum-vulnerable-host-key:        # SSH server authentication
     severity: low
     schedule:
-      - {from: 2031-01-01, severity: medium}
-      - {from: 2036-01-01, severity: high}
-    references: [NIST-IR-8547]
+      - {from: 2029-01-01, severity: medium}
+      - {from: 2033-01-01, severity: high}
+    references: [NIST-TRANSITIONS]
   quantum-vulnerable:                 # signatures and certificates
     severity: low
     schedule:
-      - {from: 2031-01-01, severity: medium}
-      - {from: 2036-01-01, severity: high}
-    references: [NIST-IR-8547]
+      - {from: 2029-01-01, severity: medium}
+      - {from: 2033-01-01, severity: high}
+    curves_below_384:
+      severity: medium
+      schedule: [{from: 2028-01-01, severity: high}]
+    references: [NIST-TRANSITIONS]

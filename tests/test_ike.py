@@ -29,6 +29,7 @@ P = ike_probe
 HYBRID = (20, 256, 6, None, 31, 36)
 CLASSICAL = (12, 256, 5, 12, 19, None)
 LEGACY = (3, None, 2, 2, 2, None)
+GROUP24 = (12, 256, 5, 12, 24, None)
 SHA1_ONLY = (12, 128, 2, 2, 14, None)
 
 
@@ -74,8 +75,8 @@ def _covers(offer, conf) -> bool:
 
 
 class FakeGateway:
-    def __init__(self, proposals, cookie=False, port_500=False):
-        self.proposals, self.cookie = proposals, cookie
+    def __init__(self, proposals, cookie=False, port_500=False, before_rfc9370=False):
+        self.proposals, self.cookie, self.old = proposals, cookie, before_rfc9370
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(("127.0.0.1", 0))
         self.port = self.sock.getsockname()[1]
@@ -103,6 +104,8 @@ class FakeGateway:
             msg = data[4:] if marker else data
             self.seen.append(msg)
             spi, offers, group, cookie = _offer(msg)
+            if self.old:  # a proposal with an unknown transform type is rejected (RFC 7296, 3.3.6)
+                offers = [o for o in offers if all(t < 6 for t, _i, _k in o)]
             notify = lambda t, d=b"": (P.PL_NOTIFY, struct.pack(">BBH", 0, 0, t) + d)  # noqa: E731
             if self.cookie and cookie != b"c00k1e":
                 out = self._reply(spi, [notify(P.COOKIE, b"c00k1e")])
@@ -142,10 +145,17 @@ def test_a_gateway_with_ml_kem_is_hybrid(gateway):
     info = P.probe("127.0.0.1", gw.port, 2)
     assert info.chosen.key_exchange == "curve25519+ml-kem-768" and info.intermediate
     assert info.chosen.names == ["aes-gcm-16-256", "hmac-sha2-384", "curve25519", "ml-kem-768"]
-    assert info.weak_accepted == [] and set(info.refused) == {"weak-groups", "weak-ciphers", "weak-hashes"}
+    assert info.weak_accepted == [] and set(info.refused) == {"weak-groups", "subgroup-groups", "weak-ciphers",
+                                                                "weak-hashes"}  # fmt: skip
     assert all(m.startswith(b"\0" * 4) is False for m in gw.seen)  # the fake strips the marker; port != 500 sends it
     q, _ = strength.key_exchange_class(info.chosen.key_exchange)
     assert q == strength.QUANTUM_HYBRID
+
+
+def test_a_gateway_older_than_rfc_9370_is_read(gateway):
+    gw = gateway(CLASSICAL, before_rfc9370=True)
+    info = P.probe("127.0.0.1", gw.port, 2)
+    assert info.chosen.key_exchange == "ecp256" and "modern" not in info.refused
 
 
 def test_the_probe_follows_invalid_ke_and_cookies(gateway):
@@ -168,6 +178,29 @@ def test_a_gateway_that_only_takes_weak_hashes(gateway):
     info = P.probe("127.0.0.1", gw.port, 2)
     assert info.refused["modern"] == "NO_PROPOSAL_CHOSEN" and info.chosen.key_exchange == "modp2048"
     assert info.weak_accepted == ["hmac-sha1", "hmac-sha1-96"]
+
+
+def test_groups_22_to_24_are_found_beside_a_weak_modp_group(gateway):
+    gw = gateway(CLASSICAL, LEGACY, GROUP24)
+    a = build(source("vpn", "ike", endpoints=[f"127.0.0.1:{gw.port}"], timeout=2)).run().assets[0]
+    assert {"modp1024", "modp2048s256"} <= set(a.extra["weak_algorithms"])
+    f = {x.rule_id: x for x in evaluate([a], Policy.default())}["ike-weak-algorithm"]
+    assert f.severity == "high" and "FIPS 186-type" in f.detail and "US-PQC-STATEMENT-2026" in f.controls
+
+
+def test_the_probe_sends_group_22_to_24_values_in_the_subgroup():
+    # q from RFC 5114, sections 2.1 to 2.3
+    orders = {
+        22: 0xF518AA8781A8DF278ABA4E7D64B7CB9D49462353,
+        23: 0x801C0D34C58D93FE997177101F80535A4738CEBCBF389A99B36371EB,
+        24: 0x8CF83642A709A097B447997640129DA299B1A47D1EB3750BA308B0FE64F5FBD3,
+    }
+    for group, q in orders.items():
+        p, g, bits = P.SUBGROUP_GROUPS[group]
+        assert (p - 1) % q == 0 and pow(g, q, p) == 1 and q.bit_length() == bits
+        value = P._ke_value(group)
+        assert len(value) == (128 if group == 22 else 256) and 1 < int.from_bytes(value) < p
+        assert pow(int.from_bytes(value), q, p) == 1
 
 
 def test_no_answer_and_refusals_are_errors(gateway):

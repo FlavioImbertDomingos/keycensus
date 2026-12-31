@@ -102,6 +102,7 @@ class RegistryName:
 _CURVES = {"P-224": "nist/P-224", "P-256": "nist/P-256", "P-384": "nist/P-384", "P-521": "nist/P-521",
            "secp256k1": "secg/secp256k1", "Ed25519": "other/Ed25519", "Ed448": "other/Ed448",
            "X25519": "other/Curve25519", "X448": "other/Curve448"}  # fmt: skip
+_PAIRING = {"BLS12-381": "bls/BLS12-381", "BLS12-377": "bls/BLS12-377", "BN254": None}
 _BRAINPOOL = re.compile(r"brainpoolP(\d+)[rt]1", re.I)
 _HASHES = {"MD5": "MD5", "MD4": "MD4", "MD2": "MD2", "SHA-1": "SHA-1"}
 _SIMPLE_CIPHERS = {  # keycensus algorithm -> (registry family, name prefix, size in name?)
@@ -198,6 +199,8 @@ def _aes(asset: CryptoAsset) -> RegistryName:
 def normalise(asset: CryptoAsset) -> RegistryName:
     """Registry family and name for the algorithm of a key, certificate key or code call site."""
     alg = asset.algorithm or ""
+    if alg == "EC" and asset.curve in _PAIRING:
+        return RegistryName(f"BLS-{asset.curve}", "BLS", "signature", _PAIRING[asset.curve])
     ex = asset.extra or {}
     mode = str(ex.get("mode") or "").upper() or None
     if alg == "RSA":

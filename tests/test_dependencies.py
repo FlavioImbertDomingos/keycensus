@@ -238,3 +238,20 @@ def test_a_missing_path_counts_as_a_gap(repos, tmp_path):
     r = build(source("deps", "dependencies", paths=[str(root), str(tmp_path / "gone")], sboms=[str(sbom)])).run()
     cov = r.coverage.to_dict()["scopes"]["files"]
     assert cov["expected"] == cov["scanned"] + 1 and [g["id"] for g in cov["gaps"]] == [f"files:{tmp_path / 'gone'}"]
+
+
+def test_pairing_packages_get_their_own_finding(tmp_path):
+    write(
+        tmp_path / "chain" / "go.mod",
+        """
+        module example.com/chain
+
+        go 1.24
+
+        require github.com/supranational/blst v0.3.13
+        """,
+    )
+    r = build(source("deps", "dependencies", paths=[str(tmp_path)])).run()
+    found = {f.rule_id: f for f in evaluate(r.assets, Policy.default())}
+    assert found["pairing-based-crypto"].severity == "high" and "blst" in found["pairing-based-crypto"].title
+    assert "crypto-dependency-quantum-vulnerable" not in found

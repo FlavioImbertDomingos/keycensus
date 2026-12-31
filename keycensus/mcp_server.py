@@ -450,7 +450,7 @@ TOOLS = [
          "(the permission or setting) keycensus doctor names.",
          _obj(), tool_coverage),
     Tool("pqc_plan", "Post-quantum dates",
-         "The post-quantum and deprecation dates (NIST IR 8547, CNSA 2.0, PCI DSS) and the keys, certificates "
+         "The post-quantum and deprecation dates (NIST, EO 14412, CNSA 2.0, PCI DSS) and the keys, certificates "
          "and endpoints that must move before each, with the applications that use them. With by=application, "
          "the migration order instead: each application ranked by Mosca's X + Y > Z, data classification, "
          "exposure and effort, with why and which values are assumed.",

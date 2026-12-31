@@ -63,13 +63,15 @@ def test_shares_and_milestones():
     assert ex["endpoints"] == {"probed": 2, "unprobed": 1, "classical": 1, "hybrid": 1, "post_quantum": 0}
 
     m = {x["id"]: x for x in ex["milestones"]}
-    assert list(m) == ["now", "key-establishment-2030", "signatures-2031", "disallowed-2035"]
+    assert list(m) == ["now", "small-curves-2027", "key-establishment-2030", "signatures-2031",
+                       "disallowed-2032"]  # fmt: skip
+    assert m["small-curves-2027"]["assets"] == 1 and m["small-curves-2027"]["endpoints"] == 1  # P-256, x25519
     assert m["now"]["past"] and m["now"]["assets"] >= 1  # the RSA-1024 / SHA-1 certificate
     assert m["key-establishment-2030"]["assets"] == 2 and m["key-establishment-2030"]["endpoints"] == 1
     assert m["key-establishment-2030"]["days_left"] == (dt.date(2030, 12, 31) - TODAY).days
     assert not m["key-establishment-2030"]["past"]
     assert m["signatures-2031"]["assets"] == 3 and m["signatures-2031"]["valid_past_date"] == 1  # www, 2033
-    assert m["disallowed-2035"]["assets"] == 6 and m["disallowed-2035"]["endpoints"] == 1
+    assert m["disallowed-2032"]["assets"] == 6 and m["disallowed-2032"]["endpoints"] == 1
     assert "6 of 8 keys and certificates (75.0%)" in ex["headline"]
     assert "1 of 2 probed endpoints still use classical key exchange (1 hybrid" in ex["headline"]
 
@@ -99,7 +101,8 @@ def test_classically_weak_ciphers_are_due_now_not_in_the_pqc_rows():
     assert ex["keys_and_certificates"] == 4 and ex["quantum_vulnerable"] == 0
     assert ex["harvest_now_decrypt_later"] == 0
     assert {m["id"]: m["assets"] for m in ex["milestones"]} == {
-        "now": 4, "key-establishment-2030": 0, "signatures-2031": 0, "disallowed-2035": 0}  # fmt: skip
+        "now": 4, "small-curves-2027": 0, "key-establishment-2030": 0, "signatures-2031": 0,
+        "disallowed-2032": 0}  # fmt: skip
 
 
 def _chain():
@@ -118,7 +121,7 @@ def test_ca_certificates_are_counted_apart_from_the_headline():
     assert "1 of 1 keys and certificates" in ex["headline"]
     assert "Counted apart: 2 of 2 CA certificates." in ex["headline"]
     m = {x["id"]: x for x in ex["milestones"]}
-    for row in ("signatures-2031", "disallowed-2035"):  # still due, and labelled
+    for row in ("signatures-2031", "disallowed-2032"):  # still due, and labelled
         assert m[row]["assets"] == 3 and m[row]["ca_certificates"] == 2
     html = render(_inv(_chain()))
     assert "2 CA</div>" in html and "replace the ones you run" in html
@@ -135,7 +138,7 @@ def test_past_dates_after_the_deadline():
     ex = summarize(_inv(_estate()), today=dt.date(2032, 1, 2))
     m = {x["id"]: x for x in ex["milestones"]}
     assert m["key-establishment-2030"]["past"] and m["signatures-2031"]["past"]
-    assert not m["disallowed-2035"]["past"]
+    assert not m["disallowed-2032"]["past"]
 
 
 def test_empty_inventory():
@@ -154,9 +157,9 @@ def test_report_puts_the_summary_first():
     assert "75.0%" not in section and "2030-12-31" not in section  # figures and dates are further down
     dates = html[html.index('id="quantum-dates"') : html.index("<h2>Findings (")]
     assert "75.0%" in dates
-    for d in ("2030-12-31", "2031-12-31", "2035-12-31"):
+    for d in ("2027-12-31", "2030-12-31", "2031-12-31", "2032-12-31"):
         assert d in dates
-    assert "EO 14412" in dates and "IR 8547" in dates and "12.3.3" in dates
+    assert "EO 14412" in dates and "NIST transition timelines" in dates and "12.3.3" in dates
     assert "no recorded purpose" in dates and "hybrid endpoint" in dates
     assert not re.search(r"<script", section)
 
@@ -174,7 +177,7 @@ def test_inventory_json_and_metrics():
     text = generate_latest(reg).decode()
     assert "keycensus_quantum_vulnerable_ratio 0.75" in text
     assert 'keycensus_pqc_milestone_assets{date="2031-12-31",kind="asset",milestone="signatures-2031"} 3.0' in text
-    assert 'keycensus_pqc_milestone_days_left{date="2035-12-31",milestone="disallowed-2035"}' in text
+    assert 'keycensus_pqc_milestone_days_left{date="2032-12-31",milestone="disallowed-2032"}' in text
 
 
 def test_scan_prints_the_summary(tmp_path, cert_dir, monkeypatch):

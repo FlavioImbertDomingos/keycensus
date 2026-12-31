@@ -10,11 +10,12 @@
 #
 # Dates: the NSA's CNSA 2.0 advisory (September 2022) and CNSA 2.0 FAQ, and the December 2, 2026 advisory
 # "Immediate Actions to Push Toward Post-Quantum", which asks for an inventory of algorithms outside both
-# suites and sets no new dates. Check them against the NSA's current documents before relying on them.
+# suites and sets no new dates. The joint statement of December 30, 2026 repeats CNSA 2.0 as the target for
+# national security systems and CNSA 1.0 as the interim. Check them against the NSA's current documents before relying on them.
 
 name: cnsa
-version: "2026.12.0"
-effective: 2026-12-22
+version: "2026.12.1"
+effective: 2026-12-31
 review_by: 2027-06-30
 extends: default
 description: The default policy plus NSA CNSA 2.0, graded by each kind of system's date.
@@ -25,9 +26,12 @@ references:
   - id: NSA-PQ-ACTIONS-2026
     title: NSA, Immediate Actions to Push Toward Post-Quantum (December 2, 2026)
     url: https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/
+  - id: US-PQC-STATEMENT-2026
+    title: ODNI, ONCD, NSA, CISA and NIST, follow-up joint statement on post-quantum cryptography, 30 December 2026
+    url: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/
 
 rules:
   cnsa-not-compliant:
     enabled: true
     severity: medium          # in neither suite; CNSA 1.0 is low; both are high after the category's date
-    references: [CNSA-2.0, NSA-PQ-ACTIONS-2026]
+    references: [CNSA-2.0, NSA-PQ-ACTIONS-2026, US-PQC-STATEMENT-2026]

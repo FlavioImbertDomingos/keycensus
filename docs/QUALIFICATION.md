@@ -93,7 +93,7 @@ was not read; and the `code` source did not report `KeyFactory`.
 | Who can fix it | Unit tests: OS trust-store paths, local anchors, JDK cacerts and certifi bundles, public and private CA certificates, AWS-managed keys; the summary, report, triage and MCP filters | implemented |
 | PCI DSS scope | Unit tests and a CLI scan with tagged and untagged sources: both tables, untagged endpoints counted, the scope marked not complete | implemented |
 | Owners from the CMDB | Unit tests on a ServiceNow-shaped CSV and a table-API JSON export with display values: hostname, account and tag matches, an ambiguous asset left unlinked | implemented |
-| PQC migration order | Unit tests: Mosca at the default and a nearer Z, declared and assumed values, the 2030 flag, the CLI, report and MCP | implemented |
+| PQC migration order | Unit tests: Mosca at the default and a nearer Z, declared and assumed values, the 2030 and NIST date flags, the CLI, report and MCP | implemented |
 | Jira and ServiceNow tickets | Mocked HTTP in the shapes of the Jira Cloud and Server REST APIs and the ServiceNow Table API: dry run, create, no duplicates on a second run, close after a complete scan, hold after a partial one, a missing transition, the audit log. Not yet run against a live Jira or ServiceNow instance | implemented |
 | CSV and OSCAL POA&M export | Unit tests: one row, risk and item per finding, stable UUIDs | implemented |
 | `serve` end to end | The docker compose smoke test in CI: SoftHSM, Vault, the demo sources, `/inventory.json`, `/cbom.json`, `/metrics` | integration-tested |

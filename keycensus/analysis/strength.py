@@ -6,11 +6,10 @@ Two questions every inventory has to answer per asset:
    the 90s. RSA-2048 ≈ 112 bits, P-256 = 128 bits, AES-256 = 256 bits.
    Sources: NIST SP 800-57 Part 1 Rev. 5, Table 2.
 
-2. **Quantum readiness** -- NIST IR 8547 (final, 27 October 2026) sets the clock:
-   quantum-vulnerable public-key algorithms (RSA, ECDSA, ECDH, DH, DSA, EdDSA)
-   are *deprecated after 2030* and *disallowed after 2035*, at every security
-   strength (the 2024 draft deprecated only the 112-bit ones in 2030). NIST does
-   not expect to move off AES-128/192/256 or SHA-2, because Grover's algorithm
+2. **Quantum readiness** -- quantum-vulnerable public-key algorithms (RSA, ECDSA,
+   ECDH, DH, DSA, EdDSA) are all broken by Shor's algorithm. NIST's dates for them
+   depend on the algorithm and curve since 30 December 2026; they are in
+   transitions.py. NIST does not expect to move off AES-128/192/256 or SHA-2, because Grover's algorithm
    costs them far less than Shor's costs RSA and ECC. keycensus still marks
    AES-128/192 "quantum-reduced" as a margin note, not as a NIST requirement.
    3DES, DES, RC4 and the old 64-bit block ciphers are "classically-weak": they fail
@@ -47,6 +46,7 @@ from ..model import (
     ALG_X25519,
     CryptoAsset,
 )
+from . import transitions
 
 QUANTUM_VULNERABLE = "quantum-vulnerable"  # broken by Shor's algorithm
 QUANTUM_REDUCED = "quantum-reduced"  # Grover halves the strength; may still be OK
@@ -76,6 +76,7 @@ CURVE_BITS = {
     "P-192": 192, "secp192r1": 192,
     "secp256k1": 256,
     "brainpoolP256r1": 256, "brainpoolP384r1": 384, "brainpoolP512r1": 512,
+    "BLS12-381": 255, "BLS12-377": 253, "BN254": 254,
     "Ed25519": 256, "X25519": 256, "Ed448": 448, "X448": 448,
 }  # fmt: skip
 
@@ -135,9 +136,13 @@ def key_exchange_class(name: str | None) -> tuple[str, str]:
             "Protects against harvest-now-decrypt-later, but move to an ML-KEM hybrid."
         )
     return QUANTUM_VULNERABLE, (
-        f"{name}: classical key exchange, broken by Shor's algorithm. Traffic recorded today can be decrypted later "
-        "(NIST IR 8547: deprecated after 2030, disallowed after 2035)."
+        f"{name}: classical key exchange, broken by Shor's algorithm. Traffic recorded today can be decrypted later. "
+        f"{_dates(transitions.for_key_exchange(name))}"
     )
+
+
+def _dates(t: transitions.Transition | None) -> str:
+    return t.note if t else transitions.GENERAL
 
 
 def assess(asset: CryptoAsset) -> Strength:
@@ -155,7 +160,15 @@ def assess(asset: CryptoAsset) -> Strength:
             bits,
             QUANTUM_VULNERABLE,
             0,
-            "Broken by Shor's algorithm; migrate to ML-KEM / ML-DSA (NIST IR 8547: deprecated 2030, disallowed 2035).",
+            f"Broken by Shor's algorithm; migrate to ML-KEM / ML-DSA. {_dates(transitions.for_asset(asset))}",
+        )
+    if alg == ALG_EC and asset.curve in transitions.PAIRING_CURVES:
+        return Strength(
+            _table_lookup(size or 0, _EC_STRENGTH) or None,
+            QUANTUM_VULNERABLE,
+            0,
+            f"{asset.curve} is a pairing-friendly curve. U.S. agencies said on 30 December 2026 that pairing-based "
+            "cryptography is among the most vulnerable and should be mitigated immediately.",
         )
     if alg in (ALG_EC, ALG_ED25519, ALG_ED448, ALG_X25519, ALG_X448):
         bits = _table_lookup(size or 0, _EC_STRENGTH) if size else None
@@ -163,8 +176,8 @@ def assess(asset: CryptoAsset) -> Strength:
             bits,
             QUANTUM_VULNERABLE,
             0,
-            "Elliptic-curve: broken by Shor's algorithm; migrate to ML-KEM / ML-DSA "
-            "(NIST IR 8547: deprecated 2030, disallowed 2035).",
+            "Elliptic-curve: broken by Shor's algorithm; migrate to ML-KEM / ML-DSA. "
+            f"{_dates(transitions.for_asset(asset))}",
         )
     if alg in PQC and (asset.extra or {}).get("composite"):
         level = {44: 2, 65: 3, 87: 5}.get(size or 0)

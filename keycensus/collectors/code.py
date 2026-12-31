@@ -186,7 +186,9 @@ def cipher_spec(spec: str, java_default_ecb: bool = False) -> dict | None:
 _CURVES = {"secp256r1": "P-256", "prime256v1": "P-256", "p256": "P-256", "p-256": "P-256", "nistp256": "P-256",
            "x9-62-prime256v1": "P-256", "secp384r1": "P-384", "p384": "P-384", "p-384": "P-384", "nistp384": "P-384",
            "secp521r1": "P-521", "p521": "P-521", "p-521": "P-521", "nistp521": "P-521", "secp224r1": "P-224", "p224": "P-224",
-           "secp256k1": "secp256k1"}  # fmt: skip
+           "secp256k1": "secp256k1",
+           "bls12-381": "BLS12-381", "bls12381": "BLS12-381", "bls12-377": "BLS12-377", "bn254": "BN254",
+           "bn256": "BN254", "bn128": "BN254", "alt-bn128": "BN254"}  # fmt: skip
 
 
 def curve_name(raw: str) -> str | None:
@@ -203,6 +205,12 @@ def _compared(line: str, name: str) -> bool:
 def _pk(alg: str, size: int | None = None, curve: str | None = None, purpose: str = "sign") -> dict:
     bits = {"P-256": 256, "P-384": 384, "P-521": 521, "P-224": 224, "secp256k1": 256}.get(curve or "")
     return {"algorithm": alg, "key_size": size or bits, "curve": curve, "mode": None, "purpose": purpose}
+
+
+def _pairing(name: str) -> dict:
+    """A pairing-friendly curve named in an import; BLS12-381, which BLS signature libraries use, when none is."""
+    m = re.search(r"bls12[-_]?377|bn(?:128|25[46])", name)
+    return _pk("EC", curve=(curve_name(m[0]) if m else None) or "BLS12-381")
 
 
 def _hash(raw: str) -> dict | None:
@@ -358,6 +366,10 @@ PATTERNS: dict[str, list[Pattern]] = {
         P("cryptography PSS", r"\bpadding\.PSS\(", lambda m, L, i: dict(_pk("RSA"), scheme="PSS")),
         P("pycryptodome ECC", r"\bECC\.generate\(\s*curve\s*=\s*['\"]([\w-]+)['\"]",
           lambda m, L, i: _pk("EC", curve=curve_name(m[1]))),
+        P("py_ecc", r"\b(?:from\s+py_ecc(?:\.(?:optimized_)?(bls12_381|bn128))?\s+import\s+(bls12_381|bn128|\w+)"
+          r"|from\s+py_ecc\.bls\b|import\s+py_ecc\.(?:optimized_)?(bls12_381|bn128|bls))",
+          lambda m, L, i: _pairing(m[1] or m[2] or m[3] or "")),
+        P("blspy", r"\b(?:from\s+blspy\s+import|import\s+blspy)\b", lambda m, L, i: _pairing("")),
         P("pycryptodome hash", r"\b(MD5|SHA1|SHA256|SHA384|SHA512)\.new\(", lambda m, L, i: _hash(m[1])),
     ],
     "java": [
@@ -407,6 +419,10 @@ PATTERNS: dict[str, list[Pattern]] = {
         P("crypto/rsa PKCS1v15", r"\brsa\.(Sign|Verify|Encrypt|Decrypt)PKCS1v15\((?:[^)\n]*?\bcrypto\.(SHA\d+))?",
           lambda m, L, i: dict(_pk("RSA", purpose="sign" if m[1] in ("Sign", "Verify") else "encrypt"), scheme="PKCS1",
                                hash=hash_name(m[2]) if m[2] else None)),
+        P("Go pairing library", r"(?m)^[ \t]*(?:import[ \t]+)?(?:[\w.]+[ \t]+)?[\"`]github\.com/"
+          r"(?:supranational/blst|cloudflare/bn256|kilic/bls12-381|"
+          r"herumi/bls-eth-go-binary|consensys/gnark-crypto/ecc/(?:bls12-381|bls12-377|bn254)|"
+          r"cloudflare/circl/ecc/bls12381)\b", lambda m, L, i: _pairing(m[0])),
         P("crypto/mlkem", r"\bmlkem\.GenerateKey(768|1024)\(", lambda m, L, i: _pk("ML-KEM", int(m[1]), purpose="derive")),
     ],
     "javascript": [
@@ -415,6 +431,9 @@ PATTERNS: dict[str, list[Pattern]] = {
           lambda m, L, i: cipher_spec(m[1])),
         P("crypto.generateKeyPair", r"\bgenerateKeyPair(?:Sync)?\(\s*['\"`]([\w-]+)['\"`]",
           lambda m, L, i: _js_keypair(m[1], L, i)),
+        P("JavaScript pairing library", r"(?:\bfrom\s*|\brequire\(\s*|\bimport\(\s*)['\"`](?:@noble/curves/"
+          r"(?:bls12-381|bn254)|@noble/bls12-381|@chainsafe/(?:bls|blst)|bls-eth-wasm)(?:\.js)?['\"`]",
+          lambda m, L, i: _pairing(m[0])),
         P("WebCrypto", r"\bname\s*:\s*['\"`](RSA-OAEP|RSASSA-PKCS1-v1_5|RSA-PSS|ECDSA|ECDH|AES-CBC|AES-GCM|AES-CTR|AES-KW)"
           r"['\"`]", lambda m, L, i: _webcrypto(m[1], L, i)),
     ],

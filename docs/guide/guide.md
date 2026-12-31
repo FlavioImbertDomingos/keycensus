@@ -49,7 +49,7 @@ Two deadlines make the gap expensive:
 | Driver | What it asks for | When |
 |---|---|---|
 | PCI DSS 4.0.1, requirement 12.3.3 | An inventory of the cryptographic cipher suites and protocols in use, reviewed at least once a year | In force since 31 March 2025 |
-| NIST IR 8547 | RSA, elliptic-curve and Diffie-Hellman cryptography deprecated, then disallowed, because a future quantum computer can break them | Deprecated after 2030, disallowed after 2035 |
+| NIST transition timelines (30 December 2026) | No new use of RSA, elliptic-curve and Diffie-Hellman cryptography, because a future quantum computer can break them. Small curves go first | P-256 and Ed25519 after 2027; RSA and P-384 after 2032 |
 
 You cannot plan a migration for keys you have not counted. KeyCensus does the counting, grades what it finds, and keeps counting on a schedule.
 
@@ -309,7 +309,7 @@ The report is one self-contained HTML file. It opens with plain words for a mana
 |---|---|
 | Executive summary | Four short paragraphs. Fix now: the critical and high findings that are yours. Plan ahead: how much uses quantum-vulnerable cryptography and where to start. Already done: what is already in good shape. Checked: whether every source was scanned in full |
 | At a glance | Counts: distinct assets, findings by severity (the ones you can fix, with "+N for others to fix" underneath), quantum-vulnerable assets, sources complete |
-| Post-quantum readiness | How many keys and endpoints fall due at each NIST date: now, 2030 key establishment, 2031 signatures, 2035 disallowed |
+| Post-quantum readiness | How many keys and endpoints fall due at each NIST date: now, 2027 small curves, 2030 key establishment, 2031 signatures, 2032 disallowed |
 | PCI DSS scope | The protocols, cipher suites and keys of applications tagged as carrying card data |
 | Findings | Every finding, most severe first, each with what is wrong, why it matters, what to do and the control it maps to |
 | Compliance controls touched | Which PCI DSS and NIST controls the findings map to |
@@ -535,6 +535,8 @@ quantum:  16 of 24 keys and certificates (66.7%) use quantum-vulnerable algorith
   [high    ] AES-128/ECB in code-sample — AES in ECB mode
   ...
 ```
+
+The output above was recorded before 0.47. From 0.47 the list has a 2027-12-31 row for curves under 384 bits (P-256, Ed25519), its last row is 2032-12-31, and signatures on those curves are medium findings, so your counts differ.
 
 Open `out/report.html` in your browser.
 
@@ -1004,10 +1006,10 @@ From 0.39 recorded traffic also shows DNP3, the protocol most North American uti
 - name: vpn
   type: ike
   endpoints: ["vpn.example.com", "203.0.113.10:4500"]   # UDP; the port defaults to 500
-  probe_weak: true          # three more requests: weak DH groups, weak ciphers, weak hashes
+  probe_weak: true          # four more requests: weak DH groups (two), weak ciphers, weak hashes
 ```
 
-A gateway answers the first IKEv2 exchange before anyone signs in. From that answer KeyCensus reads the encryption, the integrity check and the Diffie-Hellman group the gateway picks, and whether it adds ML-KEM as an additional key exchange (RFC 9370), which makes the tunnel a hybrid. With `probe_weak`, three more offers made only of weak choices show whether it would accept DH groups 1, 2 or 5, DES or 3DES, MD5 or SHA-1; if it does, the gateway gets `ike-weak-algorithm` (high). From 0.36 a gateway that does not agree to IKE_INTERMEDIATE or IKE fragmentation gets `ike-pq-extensions-missing` (info): ML-KEM key shares and ML-DSA signatures need both, so such a gateway cannot move to post-quantum IKE until it is upgraded. No tunnel is set up and nothing is authenticated, but the requests show in the gateway's log, so agree the scan with the gateway's owner.
+A gateway answers the first IKEv2 exchange before anyone signs in. From that answer KeyCensus reads the encryption, the integrity check and the Diffie-Hellman group the gateway picks, and whether it adds ML-KEM as an additional key exchange (RFC 9370), which makes the tunnel a hybrid. With `probe_weak`, four more offers made only of weak choices show whether it would accept DH groups 1, 2 or 5, groups 22, 23 or 24 (from 0.47; NIST disallows their parameters), DES or 3DES, MD5 or SHA-1; if it does, the gateway gets `ike-weak-algorithm` (high). From 0.36 a gateway that does not agree to IKE_INTERMEDIATE or IKE fragmentation gets `ike-pq-extensions-missing` (info): ML-KEM key shares and ML-DSA signatures need both, so such a gateway cannot move to post-quantum IKE until it is upgraded. No tunnel is set up and nothing is authenticated, but the requests show in the gateway's log, so agree the scan with the gateway's owner.
 
 #### OPC UA servers on plant networks (0.30)
 
@@ -1129,7 +1131,7 @@ A policy pack is a versioned YAML file with rules and thresholds. Every finding 
 
 | Pack | What it is |
 |---|---|
-| `default` | Conservative readings of PCI DSS 4.0.1, NIST SP 800-57, SP 800-131A and IR 8547 |
+| `default` | Conservative readings of PCI DSS 4.0.1, NIST SP 800-57 and NIST's transition timelines |
 | `nist-pqc` | `default`, with quantum findings graded up on NIST's dates: high from 2031, critical from 2036 |
 | `cnsa` | `default`, plus every key, certificate, endpoint and algorithm in code graded against the NSA's CNSA 2.0 suite (0.30, below) |
 
@@ -1376,7 +1378,7 @@ Post-quantum migration order (Z = 9 years to 2035, as of 2026-12-19)
     - unknown data (assumed: declare risk.classification)
 ```
 
-**Why it works this way: Mosca's inequality.** Data encrypted with RSA or elliptic-curve key exchange today can be recorded now and decrypted later by a quantum computer ("harvest now, decrypt later"). It is at risk when X, the years the data must stay confidential, plus Y, the years the migration takes, exceed Z, the years until such a computer exists (the end of 2035 by default, a planning assumption). `payments-api` must keep data confidential 7 years and needs 1 to migrate: 8 fits in 9, with one year of margin. Values you did not declare are marked assumed, so you know what to correct in each application's `risk:` block.
+**Why it works this way: Mosca's inequality.** Data encrypted with RSA or elliptic-curve key exchange today can be recorded now and decrypted later by a quantum computer ("harvest now, decrypt later"). It is at risk when X, the years the data must stay confidential, plus Y, the years the migration takes, exceed Z, the years until such a computer exists, a planning assumption. The output above was recorded before 0.47, when Z ended in 2035: `payments-api` must keep data confidential 7 years and needs 1 to migrate, and 8 fits in 9. From 0.47 Z ends in 2032 by default, the date NIST set on 30 December 2026, so the same 8 no longer fits in 6 and `payments-api` becomes "start now". The plan also flags an application whose move would finish after NIST disallows an algorithm it uses: the end of 2027 for P-256, Ed25519 and X25519. Values you did not declare are marked assumed, so you know what to correct in each application's `risk:` block.
 
 ### Crypto-agility: a code change or a configuration change? (0.30)
 

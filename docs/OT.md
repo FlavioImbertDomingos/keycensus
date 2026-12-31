@@ -201,5 +201,6 @@ server and a fake server, not yet against a PLC or a vendor server ([QUALIFICATI
   62351-5 and IEC 62351-3 (TLS profile).
 - Modbus Organization, MB-TCP-Security v36 (2021): https://www.modbus.org/docs/MB-TCP-Security-v36_2021-07-30.pdf
 - NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security: https://csrc.nist.gov/pubs/sp/800/82/r3/final
+- NIST Cryptographic Transitions, timelines: https://csrc.nist.gov/projects/crypto-transitions/timelines
 - NIST IR 8547, Transition to Post-Quantum Cryptography Standards: https://csrc.nist.gov/pubs/ir/8547/final
 - NSA, CNSA 2.0 FAQ: https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF

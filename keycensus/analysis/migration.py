@@ -26,20 +26,21 @@ Per application, from what you declare and what the scan saw:
 Each application also says whether swapping the algorithms in its code is a code change or a configuration
 change (analysis/agility.py), when it uses code the `code` collector scanned.
 
-Z defaults to the years left until the end of 2035, when NIST IR 8547 disallows quantum-vulnerable algorithms;
+Z defaults to the years left until the end of 2032, when NIST disallows the last quantum-vulnerable algorithms;
 it is a planning assumption, not a prediction, and `--crqc-year` changes it. Separately from Mosca, an
-application whose key-establishment move would finish after 2030, when NIST deprecates those algorithms, is
-flagged as late for that date. Anything that is assumed rather than declared says so, so the plan can be checked
-and corrected.
+application is flagged as late when its key-establishment move would finish after 2030 (the date in EO 14412), or
+when the move of anything linked to it would finish after NIST disallows the algorithm it uses: the end of 2027
+for P-256, Ed25519 and other curves under 384 bits, the end of 2032 for RSA and larger curves.
+Anything that is assumed rather than declared says so, so the plan can be checked and corrected.
 """
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from ..model import KIND_ALGORITHM, KIND_LIBRARY, KIND_PROTOCOL, CryptoAsset, Inventory
-from . import agility, strength
+from . import agility, strength, transitions
 from .executive import _is_ca, _use
 
 # X by classification, in years, when an application does not declare confidential_years. Card data: cards
@@ -48,8 +49,8 @@ CONFIDENTIAL_YEARS = {"public": 0, "internal": 2, "confidential": 5, "restricted
 SENSITIVITY = {"public": 0, "internal": 1, "unknown": 2, "confidential": 2, "restricted": 3, "pci": 3}
 EXPOSURE = {"internet": 2, "partner": 1, "internal": 0, "unknown": 1}
 REPLACEMENT = {"supported": 0, "planned": 1, "unknown": 1, "unsupported": 2}
-DEFAULT_CRQC_YEAR = 2035
-KEX_DEADLINE = date(2030, 12, 31)  # NIST IR 8547: quantum-vulnerable key establishment deprecated after 2030
+DEFAULT_CRQC_YEAR = transitions.CLASSICAL_DISALLOWED.year
+KEX_DEADLINE = date(2030, 12, 31)  # EO 14412: post-quantum key establishment
 PUBLIC_SOURCES = {"ct"}
 
 
@@ -123,11 +124,16 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
         replacement = str(risk.get("replacement") or ("supported" if ready else "unknown")).lower()
         at_risk = bool(kex) and x + y > z
         sig_late = bool(sig) and y > z
-        late_2030 = bool(kex) and today.toordinal() + y * 365.25 > KEX_DEADLINE.toordinal()
+        done = today + timedelta(days=int(y * 365.25))
+        late_2030 = bool(kex) and done > KEX_DEADLINE
+        dates = [t.disallowed_after for t in map(transitions.for_asset, vuln + classical_eps)
+                 if t and t.disallowed_after]  # fmt: skip
+        nist_date = min(dates, default=None)
+        late_nist = nist_date is not None and done > nist_date
         score = (
             (100 if at_risk else 0)
             + (40 if sig_late else 0)
-            + (30 if late_2030 else 0)
+            + (30 if late_2030 or late_nist else 0)
             + 10 * SENSITIVITY.get(cls, 2)
             + 8 * EXPOSURE.get(exposure, 1)
             + 4 * REPLACEMENT.get(replacement, 1)
@@ -144,7 +150,16 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
         elif kex:
             why.append(f"{len(kex)} key-establishment key(s) or endpoint(s), but X + Y = {x + y:g} fits in Z = {z:g}")
         if late_2030:
-            why.append(f"at {y:g} year(s), moving its key establishment finishes after 2030, when NIST deprecates it")
+            why.append(f"at {y:g} year(s), moving its key establishment finishes after 2030, the date in EO 14412")
+        if late_nist:
+            what = (
+                "P-256, Ed25519 and similar curves"
+                if nist_date == transitions.SMALL_CURVES_DISALLOWED
+                else "RSA and the like"
+            )
+            why.append(
+                f"at {y:g} year(s), the move finishes after {nist_date.year}, when NIST disallows new use of {what}"
+            )
         if sig_late:
             why.append(f"the signing keys take {y:g} years to replace, longer than the {z:g} left")
         if vuln or classical_eps:
@@ -158,7 +173,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
         close = bool(kex) and z - (x + y) <= 2
         if not vuln and not classical_eps:
             priority = "nothing to move"
-        elif at_risk or late_2030:
+        elif at_risk or late_2030 or late_nist:
             priority = "start now"
         elif close or (kex and SENSITIVITY.get(cls, 2) >= 3) or score >= 40:
             priority = "next"
@@ -173,6 +188,7 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
             "mosca": {"x": x, "y": y, "z": z, "at_risk": at_risk, "margin_years": round(z - (x + y), 1),
                       "applies": bool(kex)},
             "late_for_2030": late_2030,
+            "nist_disallowed_after": nist_date.isoformat() if nist_date else None, "late_for_nist": late_nist,
             "agility": ag,
             "key_establishment": len(kex), "signatures": len(sig), "already_post_quantum": len(ready),
             "assets": [a.id for a in kex + sig][:50],
@@ -189,8 +205,8 @@ def plan(inv: Inventory, today: date | None = None, crqc_year: int = DEFAULT_CRQ
         "as_of": today.isoformat(), "crqc_year": crqc_year, "z_years": z,
         "applications": rows,
         "unassigned_vulnerable": len(orphans),
-        "note": (f"Z is a planning assumption (the end of {crqc_year}; NIST IR 8547 disallows quantum-vulnerable "
-                 "algorithms after 2035), not a prediction. Values marked assumed are defaults: declare them under "
+        "note": (f"Z is a planning assumption (the end of {crqc_year}; NIST disallows the last quantum-vulnerable "
+                 "algorithms after 2032), not a prediction. Values marked assumed are defaults: declare them under "
                  "each application's risk: block."),
     }  # fmt: skip
 

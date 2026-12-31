@@ -180,3 +180,24 @@ def test_cbom_carries_call_sites(tmp_path, cdx_validator):  # noqa: F811
     hard = [c for c in bom["components"] if c["cryptoProperties"]["assetType"] == "related-crypto-material"
             and c.get("evidence")]  # fmt: skip
     assert {c["evidence"]["occurrences"][0]["location"] for c in hard} >= {"settings.py", "deploy.yaml"}
+
+
+def test_pairing_libraries_in_code(tmp_path):
+    files = {
+        "a.py": "from py_ecc.bls import G2ProofOfPossession as bls\n",
+        "b.py": "from py_ecc.optimized_bn128 import pairing\n",
+        "c.go": 'package x\n\nimport (\n\tblst "github.com/supranational/blst/bindings/go"\n)\n',
+        "d.go": 'package x\n\nimport "github.com/consensys/gnark-crypto/ecc/bn254/fr"\n',
+        "e.js": "import { bls12_381 } from '@noble/curves/bls12-381.js';\n",
+        "f.js": "const { secp256k1 } = require('@noble/curves/secp256k1');\n",
+        "g.go": "package x\n\n// see github.com/supranational/blst\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    r = _scan(tmp_path)
+    where = {a.curve: {o["file"] for o in a.extra["occurrences"]} for a in r.assets}
+    assert where == {"BLS12-381": {"a.py", "c.go", "e.js"}, "BN254": {"b.py", "d.go"}}
+    from keycensus.analysis.policy import Policy, evaluate
+
+    rules = {(f.rule_id, f.severity) for f in evaluate(r.assets, Policy.default())}
+    assert ("pairing-based-crypto", "high") in rules and not any(x.startswith("quantum") for x, _ in rules)
