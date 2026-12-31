@@ -23,6 +23,8 @@
   Vault or the environment and never reach the config file. Every server is also scanned from outside, and
   a last step reads every part's CBOM back as one report. CI lints it, runs it against the runner with a
   mock BIG-IP, and runs the Windows role's steps on a Windows runner.
+- A certificate with one malformed extension (some old public roots in the Windows store have one) no longer
+  fails the whole source. Its other extensions are still read, and `extra.unreadable_extensions` counts the rest.
 
 ## 0.45.0 — 2026-12-29
 

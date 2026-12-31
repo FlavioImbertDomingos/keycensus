@@ -44,7 +44,7 @@ from cryptography import x509
 from .. import secrets
 from ..model import CryptoAsset, utcnow
 from .base import Collector, CollectorError, gap_kind
-from .x509util import certificate_fields
+from .x509util import certificate_fields, readable_extensions
 
 log = logging.getLogger(__name__)
 
@@ -206,7 +206,7 @@ class CtCollector(Collector):
 
     def _asset(self, cert: x509.Certificate, uid: str | None, extra: dict, issuer_names: list[str]) -> CryptoAsset:
         fields = certificate_fields(cert)
-        precert = any(e.oid.dotted_string == PRECERT_POISON for e in cert.extensions)
+        precert = any(e.oid.dotted_string == PRECERT_POISON for e in readable_extensions(cert)[0])
         fields["extra"].update(extra, precertificate=precert,
                                unexpected_issuer=self._unexpected(issuer_names + [fields["issuer"] or ""]))  # fmt: skip
         if self.expected:

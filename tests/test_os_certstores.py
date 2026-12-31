@@ -239,3 +239,75 @@ def test_offline_allows_local_host_sources():
     assert problems(ok) == []
     bad = Config(sources=[SourceConfig("l", "crypto-libs", {"images": ["ghcr.io/acme/api:1"]})])
     assert "image_archives" in problems(bad)[0]
+
+
+def _root_with_malformed_policy(cn="Old Public Root"):
+    """A CA certificate whose policy notice is a VisibleString holding a (c) sign, which the type does not allow:
+    some old public roots in the Windows store are like this, and `cert.extensions` raises for every extension."""
+    import datetime as dt
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+
+    def tlv(tag, body):
+        return bytes([tag, len(body)]) + body
+
+    notice = tlv(0x30, tlv(0x06, bytes.fromhex("2b06010505070202")) + tlv(0x30, tlv(0x1A, b"\xa9 1999 Example Inc.")))
+    policies = tlv(0x30, tlv(0x30, tlv(0x06, bytes.fromhex("2a0304")) + tlv(0x30, notice)))
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, cn)])
+    now = dt.datetime.now(dt.UTC)
+    usage = dict.fromkeys(
+        ("digital_signature", "content_commitment", "key_encipherment", "data_encipherment", "key_agreement",
+         "encipher_only", "decipher_only"), False)  # fmt: skip
+    return (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(7)
+        .not_valid_before(now)
+        .not_valid_after(now + dt.timedelta(days=3650))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(x509.UnrecognizedExtension(x509.ObjectIdentifier("2.5.29.32"), policies), critical=False)
+        .add_extension(x509.KeyUsage(key_cert_sign=True, crl_sign=True, **usage), critical=True)
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+
+
+def test_a_malformed_extension_hides_neither_the_certificate_nor_the_store(tmp_path):
+    bad = _root_with_malformed_policy()
+    with pytest.raises(ValueError):
+        list(bad.extensions)
+    _, good = make_cert("good")
+    f = tmp_path / "store.json"
+    f.write_text(json.dumps([_row("LocalMachine\\Root", bad), _row("LocalMachine\\Root", good)]))
+    c = WindowsCertStoreCollector(source("w", "windows-certstore", stores=["LocalMachine\\Root"], from_file=str(f)))
+    r = c.run()
+    assert r.error is None
+    a = {x.name: x for x in r.assets}
+    assert set(a) == {"Old Public Root", "good"}
+    old = a["Old Public Root"]
+    assert old.extra["is_ca"] is True and old.purposes == ["sign"] and old.extra["ski"]
+    assert old.extra["unreadable_extensions"] == 1
+    assert old.fingerprint_sha256 == hashlib.sha256(bad.public_bytes(Encoding.DER)).hexdigest()
+    assert "unreadable_extensions" not in a["good"].extra
+
+
+def test_a_certificate_that_cannot_be_described_is_a_gap_not_a_failed_store(tmp_path, monkeypatch):
+    _, one = make_cert("one")
+    _, two = make_cert("two")
+    real = windows_certstore.certificate_fields
+
+    def fields(cert):
+        if cert == one:
+            raise ValueError("malformed")
+        return real(cert)
+
+    monkeypatch.setattr(windows_certstore, "certificate_fields", fields)
+    f = tmp_path / "store.json"
+    f.write_text(json.dumps([_row("LocalMachine\\My", one), _row("LocalMachine\\My", two)]))
+    r = WindowsCertStoreCollector(source("w", "windows-certstore", stores=["LocalMachine\\My"], from_file=str(f))).run()
+    assert [x.name for x in r.assets] == ["two"] and r.error is None
+    assert r.coverage.to_dict()["scopes"]["certificates"]["gaps"]
