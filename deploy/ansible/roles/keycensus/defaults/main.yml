@@ -1,7 +1,7 @@
 ---
 # The keycensus release to run on each host. The binary is for Linux x86_64 with glibc 2.36 or later
 # (Debian 12, Ubuntu 24.04, RHEL 10 and newer).
-keycensus_version: "0.45.0"
+keycensus_version: "0.46.0"
 keycensus_release_url: "https://github.com/FlavioImbertDomingos/keycensus/releases/download/v{{ keycensus_version }}"
 
 # A keycensus binary on the computer you run Ansible from, to copy to each host instead of downloading it there:

@@ -19,7 +19,14 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 Nothing yet.
 
-## Now: 0.45.0, code analysis on real repositories
+## Now: 0.46.0, infrastructure code and a whole estate from one playbook
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| Terraform and OpenTofu plans and state | integration-tested | The `terraform` source reads `terraform show -json` and `tofu show -json` output and `terraform.tfstate` files, and runs nothing: KMS, Key Vault, Cloud KMS and Vault Transit keys, certificates from the tls, acme and ACM resources, and the TLS settings of AWS, Azure and Google load balancers, CDNs, API gateways and PaaS services, with hybrid post-quantum key exchange read from ELB `-PQ-`, API Gateway `_PQ_` and CloudFront policies. Private keys kept in state get `terraform-state-private-key`; no secret value is kept. The `terraform` CI job plans with OpenTofu 1.11.2 and the tls, aws and google providers, applies the tls resources and scans the plan, the state JSON and the tfstate file ([COLLECTORS.md](COLLECTORS.md#terraform-terraform-and-opentofu-plans-and-state)). |
+| Ansible across an estate | implemented | `deploy/ansible/scan.yml` scans Linux servers (binary copied, run with sudo, removed), Windows servers (temporary virtual environment over WinRM or OpenSSH), F5, NetScaler, VPN gateways, OPC UA servers and any API source from the operator's computer, every server from outside, and reads the parts back as one report. Appliance passwords reach keycensus only through the environment. CI runs it against the runner with a mock BIG-IP and runs the Windows role's steps on a Windows runner; the WinRM connection is not in CI ([deploy/ansible](../deploy/ansible/README.md)). |
+
+## Shipped in 0.45.0, code analysis on real repositories
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

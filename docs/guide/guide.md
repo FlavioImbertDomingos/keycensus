@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.45.0: code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.46.0: Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.45.0
+keycensus, version 0.46.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -1068,6 +1068,16 @@ The `code` source sees the calls an application makes; this one sees the cryptog
 
 Other tools write CBOMs too: scanners such as CBOMkit-theia, build plugins, and vendors who ship one with a product. The `cbom` source reads them, so their certificates, keys, protocols and algorithms are graded by the same policy and appear in the same migration plan. Each asset says which file and which tool it came from. A certificate another tool listed and one KeyCensus found itself are recognised as the same, even when the CBOM has no fingerprint for it, so an estate scanned both ways is not counted twice. The algorithms behind a certificate or a cipher suite are graded through that certificate or protocol, so a CBOM listing hundreds of them does not flood the inventory. Key values are never kept.
 
+#### Terraform and OpenTofu plans (0.46)
+
+```console
+- name: infra
+  type: terraform
+  paths: [plan.json]
+```
+
+Make the file where the plan already runs, usually the CI job: `terraform plan -out plan.bin && terraform show -json plan.bin > plan.json` (`tofu` works the same way). KeyCensus reads the file and runs nothing, so it needs no cloud credentials. It finds the KMS and Key Vault keys, the certificates and the TLS policies of load balancers, CloudFront, API gateways and Azure and Google services that the next apply would create, and grades them like the deployed thing: an `aws_lb_listener` on `ELBSecurityPolicy-2016-08` gets `tls-weak-protocol` and `quantum-vulnerable-key-exchange`, with the policy name to put in the code instead. A private key Terraform makes (`tls_private_key`) gets `terraform-state-private-key`: Terraform keeps it in plain text in the state. Pointed at a `terraform.tfstate`, the source reads what the last apply made. The plan and state hold every secret Terraform manages, so keep the JSON with the same access as the state and delete it after the scan.
+
 #### Source code
 
 ```console
@@ -1725,6 +1735,18 @@ helm install keycensus ./helm/keycensus -f my-values.yaml
 
 In Kubernetes, log in to Vault with `auth: kubernetes`: the pod's service account is the credential, so nothing needs delivering.
 
+### A whole estate from your computer: Ansible (0.46)
+
+`deploy/ansible` scans every kind of device from one inventory, and leaves nothing installed:
+
+```console
+cd deploy/ansible
+cp inventory.example.ini inventory.ini
+ansible-playbook scan.yml --ask-become-pass
+```
+
+Linux servers get the KeyCensus binary copied over SSH, run with sudo and removed. Windows servers get it installed into a temporary Python environment over WinRM, run and removed. F5, NetScaler, VPN gateways, OPC UA servers and anything with an API (cloud key stores, Kubernetes, Vault) are read from your computer, and every server is also scanned from outside. Each part gets its own report, and `keycensus-results/all/report.html` puts them together. An appliance password comes from Ansible Vault or an environment variable, and reaches KeyCensus only for the scan: the config file holds the variable's name, never the value. `deploy/ansible/README.md` has the inventory groups and every setting.
+
 ### Deciding together: the web UI
 
 From 0.44, a `ui:` block adds pages under `/ui/` where people record owners, due dates, risk exceptions and the annual review. Module 17 walks through it.
@@ -2291,6 +2313,8 @@ When something is wrong, run `keycensus doctor -c keycensus.yml` first. It names
 | Verify a signed scan | `keycensus verify out --public-key signing.pub.pem` |
 | Check the audit log | `keycensus audit verify audit.jsonl` |
 | Air-gapped scan | `keycensus scan --offline -c keycensus.yml -o out --redact-paths` |
+| Scan a Terraform plan | `terraform show -json plan.bin > plan.json`, then a `terraform` source |
+| Scan a whole estate from your computer | `cd deploy/ansible && ansible-playbook scan.yml` |
 | AI agent access | `keycensus mcp --inventory out/inventory.json --redact-paths --audit-log mcp-audit.jsonl` |
 | Fix proposals | `keycensus proposals propose / list / show` |
 | Demo | `docker compose up -d`, then http://localhost:9742/report.html |

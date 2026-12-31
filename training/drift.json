@@ -3202,7 +3202,112 @@
     }
    ],
    "title": "KeyCensus training 29: What's new in 0.45.0"
+  },
+  "30": {
+   "segments": [
+    {
+     "content": "0b49d252e1299017",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.46.0. Two things. KeyCensus can now read infrastructure code, so a weak key or an old TLS policy is found in the pull request, before it is deployed. And one Ansible playbook scans every kind of device from your own computer, and leaves nothing installed on them."
+    },
+    {
+     "content": "69090f9d0e93003d",
+     "deps": [
+      {
+       "file": "CHANGELOG.md",
+       "kind": "doc",
+       "section": "## 0.46.0 ",
+       "sha": "61a99f54c04987d3"
+      }
+     ],
+     "image": "02-changelog.png",
+     "text": "Here is the release's changelog entry. The first part is the new source, the second the playbook."
+    },
+    {
+     "content": "cce706e3bd25f22e",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `terraform`: Terraform and OpenTofu plans and state",
+       "sha": "c9121b57532b0edf",
+       "upto": "A `terraform.tfstate`"
+      }
+     ],
+     "image": "03-source.png",
+     "text": "The new source is called terraform. Terraform or OpenTofu writes the plan as JSON, where the plan already runs, usually in CI, and KeyCensus reads that file. It runs nothing itself, so it needs no cloud credentials and no Terraform. Pointed at a state file, it reads what the last apply made instead."
+    },
+    {
+     "content": "1751fc0c675969d5",
+     "deps": [
+      {
+       "file": "docs/COLLECTORS.md",
+       "kind": "doc",
+       "section": "## `terraform`: Terraform and OpenTofu plans and state",
+       "sha": "1a2d22020fbd6df4",
+       "upto": "The TLS assets go through"
+      }
+     ],
+     "image": "04-resources.png",
+     "text": "This table is what it reads. Keys in the cloud key stores and Vault, the certificates Terraform makes or requests, and the TLS settings of AWS, Azure and Google load balancers, CDNs and API gateways. Where the provider's policy says so, it also knows whether the key exchange is hybrid post-quantum: AWS names those policies with P Q."
+    },
+    {
+     "content": "97070dd8b4419bb7",
+     "deps": [],
+     "image": "05-scan.png",
+     "text": "Here it is on a plan OpenTofu wrote for a small estate. A load balancer listener still on AWS's old default policy accepts TLS one point oh, and has no post-quantum key exchange. And two private keys will sit in the Terraform state in plain text, because Terraform made them."
+    },
+    {
+     "content": "6476b83b6de4ebfc",
+     "deps": [
+      {
+       "file": "keycensus/templates/report.html",
+       "kind": "template",
+       "sha": "4fc39e3ffd1fa67d",
+       "start": "h2:Findings"
+      }
+     ],
+     "image": "06-report.png",
+     "text": "In the report each finding names the resource and the setting to change in the code: for the listener, the post-quantum policy to put in ssl policy. The private key finding explains why the state is the problem, and how to keep the key out of it."
+    },
+    {
+     "content": "fc54bb4517647813",
+     "deps": [
+      {
+       "file": "deploy/ansible/README.md",
+       "kind": "doc",
+       "section": "# Scanning every kind of device with Ansible",
+       "sha": "40ebe2aad50ceb52",
+       "upto": "Each Linux and Windows server"
+      }
+     ],
+     "image": "07-ansible.png",
+     "text": "The second change is the Ansible playbook. One inventory lists every kind of device. Linux servers get KeyCensus copied over SSH, run and removed. Windows servers get it in a temporary Python environment. Load balancers, VPN gateways and cloud key stores are read from your own computer, over their APIs, and every server is also scanned from outside."
+    },
+    {
+     "content": "48556fefdcf6ba52",
+     "deps": [
+      {
+       "file": "deploy/ansible/README.md",
+       "kind": "doc",
+       "section": "### Appliance passwords",
+       "sha": "e9daea3bd1f3d7b9",
+       "upto": "`keycensus_url` sets"
+      }
+     ],
+     "image": "08-passwords.png",
+     "text": "Appliance passwords never reach a file. Each one comes from Ansible Vault or from an environment variable you set, and the playbook hands it to KeyCensus only for the scan. The config file names the variable, not the value, and the playbook's own CI checks that."
+    },
+    {
+     "content": "dac73524e757b332",
+     "deps": [],
+     "image": "09-next.png",
+     "text": "COLLECTORS dot M D has the terraform source, and the playbook's README has the inventory groups and every setting. After a run, one report covers the whole estate. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 30: What's new in 0.46.0"
   }
  },
- "recorded_with": "0.45.0"
+ "recorded_with": "0.46.0"
 }
