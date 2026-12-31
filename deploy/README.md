@@ -17,6 +17,7 @@ Kubernetes secrets, whose values RBAC cannot separate from their metadata).
 | `f5/README.md` | `f5-bigip` | An Auditor user for iControl REST, and what each read needs |
 | `netscaler/README.md` | `netscaler` | A system user with the read-only command policy, and the one extra command for certificate files |
 | `windows/certstore.ps1` | `windows-certstore` with `from_file:` | The read-only PowerShell the collector runs, to run on hosts where keycensus does not: lists the stores and each private key's provider and export policy as JSON |
+| `ansible/` | Linux servers over SSH | A playbook that copies the keycensus binary to each server, scans with sudo, fetches the results and removes what it copied; plus a scan from outside ([ansible/README.md](ansible/README.md)) |
 | `kubernetes/keycensus-reader.yaml` | `kubernetes` | Service account and ClusterRole: secrets, pods, ingresses, cert-manager resources (the Helm chart has the same as `rbac.kubernetesSource`) |
 
 Every kit here is read-only. keycensus never changes a scanned system, so none grants a write; a fix keycensus

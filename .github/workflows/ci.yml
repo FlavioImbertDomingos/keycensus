@@ -251,6 +251,41 @@ jobs:
       - name: Walk the flows
         run: python tests/integration/web_ui_browser_check.py
 
+  ansible:
+    # deploy/ansible: lint the playbook, then run both plays against the runner, with the keycensus of this
+    # commit in place of the released binary, and check that the results came back and nothing was left.
+    name: Ansible playbook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e . ansible-core==2.22.1 ansible-lint==26.11.1
+      - name: Lint
+        working-directory: deploy/ansible
+        run: ansible-lint scan.yml
+      - name: An image for the scan to find
+        run: docker pull -q alpine:3.21
+      - name: Run against the runner
+        working-directory: deploy/ansible
+        run: |
+          printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v keycensus)" > "$RUNNER_TEMP/keycensus-wrapper"
+          chmod +x "$RUNNER_TEMP/keycensus-wrapper"
+          printf '[keycensus_targets]\nlocalhost ansible_connection=local keycensus_public_tls=\x27["127.0.0.1:1"]\x27\n' > ci.ini
+          ansible-playbook -i ci.ini scan.yml -e keycensus_binary_src="$RUNNER_TEMP/keycensus-wrapper" \
+            -e keycensus_results_dir="$RUNNER_TEMP/results"
+      - name: The results came back, and nothing was left on the host
+        run: |
+          test -s "$RUNNER_TEMP/results/localhost/report.html"
+          test -s "$RUNNER_TEMP/results/outside/report.html"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); libs=[a for a in d['assets'] if a['kind']=='library' and 'alpine:3.21' in a['location']]; assert libs, 'no library from the image'; print(len(libs), 'from the image')" "$RUNNER_TEMP/results/localhost/inventory.json"
+          if sudo find /tmp -maxdepth 1 -name 'keycensus-*' | grep .; then echo "work folder left on the host"; exit 1; fi
+
   code-real:
     # The code collector on 24 open-source repositories pinned to a commit, scored against the labels in
     # tests/fixtures/code-real. Fails when a change to the collector moves the numbers without updating

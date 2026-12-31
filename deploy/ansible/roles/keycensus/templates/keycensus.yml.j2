@@ -1,0 +1,22 @@
+# Written by the keycensus Ansible role for {{ inventory_hostname }}. Read-only: keycensus changes nothing.
+sources:
+  - name: keys-and-certs
+    type: files
+    paths: {{ keycensus_files_paths | to_json }}
+    recursive: true
+  - name: programs-and-images
+    type: crypto-libs
+    paths: {{ keycensus_lib_paths | to_json }}
+{% if keycensus__images | length > 0 %}
+    images: {{ keycensus__images | to_json }}
+{% endif %}
+{% if keycensus_tls_endpoints | length > 0 %}
+  - name: local-tls
+    type: tls
+    endpoints: {{ keycensus_tls_endpoints | to_json }}
+    probe_pqc: true
+    probe_legacy: true
+{% endif %}
+{% for source in keycensus_extra_sources %}
+  - {{ source | to_json }}
+{% endfor %}

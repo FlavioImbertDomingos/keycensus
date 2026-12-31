@@ -1,0 +1,78 @@
+---
+# Scan servers with keycensus from this computer. Nothing is installed on them: each run copies the binary to a
+# private temporary folder, scans with sudo, fetches the results here and removes the folder.
+#
+#   ansible-playbook -i inventory.ini scan.yml                 # inside each server, and from outside
+#   ansible-playbook -i inventory.ini scan.yml --tags inside   # only inside
+#   ansible-playbook -i inventory.ini scan.yml --tags outside  # only what the internet sees (no login)
+#
+# Results: keycensus-results/<host>/report.html (inside) and keycensus-results/outside/report.html.
+
+- name: Inside each server
+  hosts: keycensus_targets
+  tags: [inside]
+  roles:
+    - keycensus
+
+- name: From outside, the way the internet sees the servers (needs keycensus on this computer)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [outside]
+  vars:
+    keycensus_results_dir: "{{ playbook_dir }}/keycensus-results"
+    _targets: "{{ groups['keycensus_targets'] | default([]) }}"
+  tasks:
+    - name: Is keycensus on this computer
+      ansible.builtin.command: keycensus --version
+      register: _local_keycensus
+      changed_when: false
+      failed_when: false
+
+    - name: Say so when it is not
+      ansible.builtin.debug:
+        msg: "keycensus is not on this computer's PATH, so the outside scan is skipped. pipx install keycensus, or brew install."
+      when: _local_keycensus.rc != 0
+
+    - name: Scan from outside
+      when: _local_keycensus.rc == 0 and _targets | length > 0
+      block:
+        - name: A results folder
+          ansible.builtin.file:
+            path: "{{ keycensus_results_dir }}/outside"
+            state: directory
+            mode: "0700"
+
+        - name: The endpoints, one host at a time
+          ansible.builtin.set_fact:
+            _tls: "{{ _tls | default([]) + (hostvars[item].keycensus_public_tls | default([item ~ ':443'])) }}"
+            _ssh: "{{ _ssh | default([]) + [item ~ ':' ~ (hostvars[item].ansible_port | default(22))] }}"
+          loop: "{{ _targets }}"
+
+        - name: Write the config
+          ansible.builtin.copy:
+            dest: "{{ keycensus_results_dir }}/outside/keycensus.yml"
+            mode: "0600"
+            content: |
+              # Written by scan.yml: TLS and SSH as the internet sees them. No login, nothing changed.
+              sources:
+                - name: tls
+                  type: tls
+                  endpoints: {{ _tls | to_json }}
+                  probe_pqc: true
+                  probe_legacy: true
+                  probe_quic: true
+                  probe_http: true
+                - name: ssh
+                  type: ssh
+                  endpoints: {{ _ssh | to_json }}
+
+        - name: Scan
+          ansible.builtin.command:
+            argv: [keycensus, scan, -c, "{{ keycensus_results_dir }}/outside/keycensus.yml", -o, "{{ keycensus_results_dir }}/outside"]
+          register: _outside
+          changed_when: false
+
+        - name: The summary
+          ansible.builtin.debug:
+            msg: "{{ _outside.stdout_lines[-12:] + ['results: ' ~ keycensus_results_dir ~ '/outside/report.html'] }}"

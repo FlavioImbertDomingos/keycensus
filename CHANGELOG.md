@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `deploy/ansible`: a playbook that scans Linux servers over SSH from your own computer, with nothing installed
+  on them. It downloads the keycensus binary into a temporary folder on each server (checked against SHA256SUMS)
+  or copies it there, scans keys, certificates, SSH keys, the TLS library in each program and every local Docker
+  image with sudo, fetches the results and removes the folder. A second play scans the servers' TLS and SSH from
+  outside. The `ansible` CI job lints it and runs it against the runner.
+
 ## 0.45.0 — 2026-12-29
 
 The code collector measured on 24 open-source repositories, and local variables followed.
