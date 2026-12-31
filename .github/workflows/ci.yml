@@ -275,7 +275,7 @@ jobs:
           py -3 -m venv "$W/venv"
           "$W/venv/Scripts/python.exe" -m pip install --quiet --disable-pip-version-check . jinja2 pyyaml
           "$W/venv/Scripts/python.exe" deploy/ansible/render_windows_config.py \
-            '{"keycensus_windows_files_paths": ["C:/ProgramData"]}' > "$W/keycensus.yml"
+            '{"keycensus_windows_files_paths": ["C:/ProgramData/ssh"], "keycensus_windows_lib_paths": ["C:/Program Files/Git"]}' > "$W/keycensus.yml"
           cat "$W/keycensus.yml"
           rc=0; "$W/venv/Scripts/keycensus.exe" scan -c "$W/keycensus.yml" -o "$W/out" -f json -f cbom -f html || rc=$?
           test "$rc" = 0 -o "$rc" = 2
@@ -355,7 +355,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"  # ansible-core 2.22 needs 3.13
       - name: Install
         run: pip install -e . ansible-core==2.22.1 ansible-lint==26.11.1
       - name: Lint
@@ -374,7 +374,8 @@ jobs:
           printf '[keycensus_linux]\nlocalhost ansible_connection=local keycensus_public_tls=\x27["127.0.0.1:1"]\x27\n' > ci.ini
           printf '[keycensus_f5]\nbigip keycensus_url=http://127.0.0.1:8099 keycensus_username=auditor keycensus_password=s3cret\n' >> ci.ini
           ansible-playbook -i ci.ini scan.yml -e keycensus_binary_src="$RUNNER_TEMP/keycensus-wrapper" \
-            -e keycensus_results_dir="$RUNNER_TEMP/results"
+            -e keycensus_results_dir="$RUNNER_TEMP/results" \
+            -e '{"keycensus_files_paths": ["/etc/ssl", "/etc/ssh"], "keycensus_lib_paths": ["/usr/bin"]}'
       - name: The results came back, and nothing was left on the host
         run: |
           test -s "$RUNNER_TEMP/results/localhost/report.html"
