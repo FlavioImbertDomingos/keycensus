@@ -1,6 +1,6 @@
 ---
 # What gets scanned on each Windows server. Every path is read only; keycensus changes nothing.
-keycensus_windows_version: "{{ keycensus_version | default('0.47.0') }}"
+keycensus_windows_version: "{{ keycensus_version | default('0.48.0') }}"
 
 # How to start Python 3.11 or later on the server: the py launcher by default.
 keycensus_windows_python: ["py", "-3"]

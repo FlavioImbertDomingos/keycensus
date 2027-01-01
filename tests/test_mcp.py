@@ -73,8 +73,8 @@ def test_handshake_negotiates_a_version_and_says_what_the_server_is(scanned):
 def test_every_tool_is_read_only_and_strict_about_arguments(scanned):
     s = Server(InventoryStore(scanned))
     tools = rpc(s, "tools/list")["result"]["tools"]
-    assert [t["name"] for t in tools] == ["summary", "search_assets", "get_asset", "list_findings", "explain_rule",
-                                         "coverage", "pqc_plan", "changes", "triage"]  # fmt: skip
+    assert [t["name"] for t in tools] == ["summary", "what_to_fix", "search_assets", "get_asset", "list_findings",
+                                         "explain_rule", "coverage", "pqc_plan", "changes", "triage"]  # fmt: skip
     for t in tools:
         a = t["annotations"]
         assert a["readOnlyHint"] and not a["destructiveHint"] and not a["openWorldHint"]
@@ -229,3 +229,24 @@ def test_pqc_plan_rows_give_an_endpoints_key_exchange():
     key = _plan_row({"id": "k", "name": "kek", "kind": "key", "display_algorithm": "RSA-4096", "key_exchange": None})
     assert ep["key_exchange"] == "x25519"
     assert "key_exchange" not in key
+
+
+def test_what_to_fix_is_the_reports_steps(scanned, tmp_path):
+    s = Server(InventoryStore(scanned))
+    d = json.loads(scanned.read_text())
+    got = call(s, "what_to_fix")[0]
+    want = d["executive"]["fixes"]
+    assert [x["title"] for x in got["steps"]] == [x["title"] for x in want] and got["steps"][0]["step"] == 1
+    small = next(x for x in got["steps"] if "strong-cryptography minimum" in x["title"])
+    assert small["places_total"] >= 2 and small["places"][0]["what_to_do"]
+    assert all(x["severity"] in ("critical", "high")
+               for x in call(s, "what_to_fix", min_severity="high")[0]["steps"])  # fmt: skip
+    # an inventory from before 0.48 has no steps: they are worked out from its findings
+    del d["executive"]["fixes"]
+    old = tmp_path / "old.json"
+    old.write_text(json.dumps(d))
+    assert call(Server(InventoryStore(old)), "what_to_fix")[0]["steps"] == got["steps"]
+    # a command that would be cut is left out, never shortened
+    d["executive"]["fixes"] = [want[0] | {"places": [want[0]["places"][0] | {"commands": ["ok", "x" * 400]}]}]
+    old.write_text(json.dumps(d))
+    assert call(Server(InventoryStore(old)), "what_to_fix")[0]["steps"][0]["places"][0]["commands"] == ["ok"]

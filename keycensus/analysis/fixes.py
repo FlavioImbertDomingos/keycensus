@@ -12,11 +12,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..model import KIND_LIBRARY, CryptoAsset, Finding, Inventory
+from ..model import KIND_ALGORITHM, KIND_LIBRARY, CryptoAsset, Finding, Inventory
 from . import image_advice
 from .brief import QUANTUM_RULES, SEVERITY_RANK
 
 UNUSED_IMAGE = "crypto-library-unused-image"
+MAX_CALLS = 10  # file:line per step; the findings list and SARIF have them all
 IMAGE_RULES = ("crypto-library-end-of-support", UNUSED_IMAGE)
 
 
@@ -42,6 +43,18 @@ def _image(f: Finding, a: CryptoAsset | None) -> str | None:
 def _add(row: dict[str, Any], key: str, value: str) -> None:
     if value and value not in row[key]:
         row[key].append(value)
+
+
+def _where(a: CryptoAsset | None) -> list[str]:
+    """Where to look: for a crypto call in code the file and line of each, else the asset's location."""
+    if a is None:
+        return []
+    calls = (a.extra or {}).get("occurrences") or [] if a.kind == KIND_ALGORITHM else []
+    if not calls:
+        return [a.location or ""]
+    seen = [f"{c.get('file')}:{c.get('line')}" for c in calls[:MAX_CALLS]]
+    more = ((a.extra or {}).get("occurrence_count") or len(calls)) - len(seen)
+    return seen + ([f"{more} more"] if more > 0 else [])
 
 
 def _plural(n: int, one: str) -> str:
@@ -77,14 +90,15 @@ def steps(inv: Inventory) -> list[dict[str, Any]]:
         where = image or (a.location if a else None) or ""
         row = g["rows"].setdefault(image or (f.asset_name, where), {
             "name": image or f.asset_name, "details": [], "on": [], "containers": [], "in_use": None,
-            "do": "", "commands": []})  # fmt: skip
-        _add(row, "details", f.asset_name if image else where)
+            "do": "", "commands": [], "code": a is not None and a.kind == KIND_ALGORITHM})  # fmt: skip
+        for place in [f.asset_name] if image else _where(a):
+            _add(row, "details", place)
         _add(row, "on", _host(f.source))
         if image and a is not None:
             advice = {"do": "", "commands": []} if f.rule_id == UNUSED_IMAGE else image_advice.advise(a)
             row["do"] = max(row["do"], advice["do"], key=len) if not row["commands"] else row["do"]
             for cmd in advice["commands"]:
-                _add(row, "commands", f"{_host(f.source)}: {cmd}" if ": " in f.source else cmd)
+                _add(row, "commands", f"# on {_host(f.source)}\n{cmd}" if ": " in f.source else cmd)
             used = (a.extra or {}).get("image_in_use")
             row["in_use"] = used if row["in_use"] is None else row["in_use"] or used
             for c in (a.extra or {}).get("containers") or []:

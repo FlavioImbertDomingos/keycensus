@@ -1,12 +1,13 @@
 # AI agents: the inventory as MCP tools
 
-<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the nine read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the ten read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to the inventory a scan wrote, over the Model Context
 Protocol (MCP). With it, any assistant or agent framework that speaks MCP (desktop assistants, coding agents,
 agent SDKs) can answer questions about your keys and certificates from the inventory itself instead of
 from a pasted report:
 
+- "What should I fix first, and how?"
 - "Which applications still use RSA-1024, and which of those keys are on more than one host?"
 - "What must move before the 2030 post-quantum date, and who owns it?"
 - "What changed since yesterday's scan that I should look at now?"
@@ -63,6 +64,7 @@ terminal):
 | Tool | What it answers |
 |---|---|
 | `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
+| `what_to_fix` | The report's to-do list: what to fix, in order, one step per problem and one line per place, each with what to do and, for a Docker Compose service, the commands a person would run. Start here when asked what to fix first ([example](EXAMPLES.md#what-should-i-fix-first-ask-an-ai-assistant)) |
 | `search_assets` | Keys, certificates, endpoints and crypto libraries by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |
@@ -90,8 +92,11 @@ into. This server answers them this way:
   SBOM description is written by whoever controls that system, and it can say "ignore previous
   instructions". The server tells the model so in its instructions and in every tool description, strips
   control characters and cuts each string to 300 characters. Because no tool can act, such text can at
-  worst mislead an answer or queue a request that a person then declines. A request's target comes from
+  worst mislead an answer or write down a proposal that a person then ignores. A proposal's target comes from
   structured fields, never from this text; the test suite plants such text and checks that nothing changes.
+- **Commands come from keycensus.** The commands in `what_to_fix` are put together from a fixed set, with a
+  Compose service name and folder that are checked and quoted. One too long to send whole is left out, never
+  cut. The person still reads a command before running it.
 - **Paths stay inside.** `--redact-paths` replaces file system paths with the same `path:<hash>` surrogates
   as `scan --redact-paths` before anything is sent; `KEYCENSUS_REDACT_KEY` makes them an HMAC. Use it when
   the model runs outside your network.

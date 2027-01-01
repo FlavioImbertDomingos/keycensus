@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.48.0 — 2026-12-31
+
+The report says what to fix, step by step, and an AI assistant can read you the same list.
+
 - The report opens with "What to fix, step by step": findings that repeat are one step, with a line for each
   place. An old OpenSSL in twenty Docker images is one step with twenty rows: the image, what it carries, the
   servers it is on and the containers that use it. The summary counts those rows, and `keycensus scan` and
@@ -17,6 +21,14 @@
   else's to update. It was `cert-expired` (critical), which is for certificates you use.
 - CA bundles inside any Python package (`grpc`, `stripe`) count as the package's to fix.
 - `key-exportable` no longer fires on an SSH server's host key, which has to be a file.
+- New MCP tool `what_to_fix`: the report's steps, with what to do for each place and the commands a person would
+  run. It works on inventories from older versions too. A command that is too long to send whole is left out.
+- A weak crypto call in code is listed in the steps with its file and line.
+- New page [docs/EXAMPLES.md](docs/EXAMPLES.md): five questions with the command that answers each one, on made-up
+  servers in `docs/examples`. The tests run every command on the page and compare the output.
+- `--redact-paths` also hides the Docker Compose folders in those commands.
+- Documentation: new screenshots of the report, the README and MCP page cover the steps, and the training guide no
+  longer says keycensus can run a fix after approval (it has not since 0.40.0).
 
 ## 0.47.0 — 2026-12-31
 

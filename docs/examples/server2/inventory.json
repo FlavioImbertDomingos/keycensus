@@ -1,0 +1,735 @@
+{
+  "tool": "keycensus",
+  "generated_at": "2027-01-04T09:00:00Z",
+  "policy": "default",
+  "policy_pack": {
+    "name": "default",
+    "version": "2026.12.31",
+    "ref": "default@2026.12.31",
+    "digest": "941625369f2461bfe9c8f78417a82c4a022c40459296143e96fc7d74ce4e181d",
+    "source": "builtin:default",
+    "extends": null,
+    "effective": "2026-12-31",
+    "review_by": "2027-05-14",
+    "review_overdue": false,
+    "evaluated_on": "2027-01-01",
+    "references": [
+      {
+        "id": "PCI-DSS-4.0.1",
+        "title": "PCI DSS v4.0.1",
+        "url": "https://www.pcisecuritystandards.org/document_library/"
+      },
+      {
+        "id": "NIST-SP-800-57",
+        "title": "NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management",
+        "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+      },
+      {
+        "id": "NIST-SP-800-131A",
+        "title": "NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+        "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
+      },
+      {
+        "id": "NIST-IR-8547",
+        "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+        "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+      },
+      {
+        "id": "NIST-TRANSITIONS",
+        "title": "NIST Cryptographic Transitions, timelines of 30 December 2026",
+        "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines"
+      },
+      {
+        "id": "US-PQC-STATEMENT-2026",
+        "title": "ODNI, ONCD, NSA, CISA and NIST, follow-up joint statement on post-quantum cryptography, 30 December 2026",
+        "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
+      },
+      {
+        "id": "EO-14412",
+        "title": "Executive Order 14412"
+      },
+      {
+        "id": "CHROME-P256-CA",
+        "title": "Chrome distrust of ECDSA P-256 CA keys, Chrome 164, 2027-03-15",
+        "url": "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o"
+      },
+      {
+        "id": "MICROSOFT-P256-CA",
+        "title": "Edge and WebView2 distrust of P-256 CA keys (2027-03-15); Windows removes P-256 roots (2027-02-23)",
+        "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/"
+      },
+      {
+        "id": "MOZILLA-P256-CA",
+        "title": "Firefox distrust of P-256 intermediate and root certificates, 2027-03-15",
+        "url": "https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c"
+      },
+      {
+        "id": "APPLE-P256-CA",
+        "title": "Apple Root Program Policy 2.1, section 1.7.1, P-256 CA certificates blocked 2027-03-15",
+        "url": "https://github.com/apple/apple-root-program/blob/main/policy.md"
+      }
+    ],
+    "upcoming": [
+      {
+        "rule": "chrome-p256-ca",
+        "from": "2027-03-15",
+        "change": "severity critical"
+      }
+    ]
+  },
+  "summary": {
+    "assets": 4,
+    "assets_distinct": 4,
+    "assets_in_several_places": 0,
+    "relationships": 0,
+    "sources": 2,
+    "sources_failed": 0,
+    "sources_partial": 0,
+    "scan_status": "complete",
+    "assets_unobserved": 0,
+    "findings_unverified": 0,
+    "applications": 0,
+    "assets_linked": 0,
+    "assets_unlinked": null,
+    "assets_usage_covered": null,
+    "assets_used": null,
+    "assets_not_used": null,
+    "findings": 7,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 3,
+      "medium": 1,
+      "low": 3,
+      "info": 0
+    },
+    "assets_by_kind": {
+      "library": 3,
+      "key": 1
+    },
+    "assets_by_algorithm": {
+      "OpenSSL": 3,
+      "Ed25519-256": 1
+    }
+  },
+  "executive": {
+    "as_of": "2027-01-04",
+    "headline": "1 of 1 keys and certificates (100.0%) use quantum-vulnerable algorithms.",
+    "keys_and_certificates": 1,
+    "quantum_vulnerable": 1,
+    "quantum_vulnerable_percent": 100.0,
+    "ca_certificates": 0,
+    "quantum_vulnerable_ca_certificates": 0,
+    "harvest_now_decrypt_later": 0,
+    "vulnerable_by_use": {
+      "key-establishment": 0,
+      "signature": 1,
+      "unknown": 0
+    },
+    "endpoints": {
+      "probed": 0,
+      "unprobed": 0,
+      "classical": 0,
+      "hybrid": 0,
+      "post_quantum": 0
+    },
+    "broken_now": 0,
+    "milestones": [
+      {
+        "id": "now",
+        "date": "2025-03-31",
+        "title": "Broken or disallowed crypto",
+        "basis": "PCI DSS 4.0.1 12.3.3 (in force 31 Mar 2025); NIST SP 800-131A",
+        "binding": "PCI DSS: anyone with cardholder data in scope",
+        "covers": "Assets with a weak algorithm, short key, SHA-1 or MD5 signature, weak TLS or SSH setting",
+        "assets": 0,
+        "ca_certificates": 0,
+        "endpoints": 0,
+        "valid_past_date": 0,
+        "days_left": -644,
+        "past": true,
+        "asset_ids": []
+      },
+      {
+        "id": "small-curves-2027",
+        "date": "2027-12-31",
+        "title": "Curves under 384 bits disallowed",
+        "basis": "NIST transition timelines, 30 Dec 2026: P-256, P-224 and Ed25519 deprecated now, disallowed after 2027. X25519 and other curves of that size are counted with them",
+        "binding": "FIPS-validated use. Verifying old signatures and hybrids with ML-KEM or ML-DSA stay allowed",
+        "covers": "P-256, Ed25519, X25519 and similar keys and certificates, and endpoints whose key exchange uses only such a curve",
+        "assets": 1,
+        "ca_certificates": 0,
+        "endpoints": 0,
+        "valid_past_date": 0,
+        "days_left": 361,
+        "past": false,
+        "asset_ids": [
+          "kc-4095c86e9cc6"
+        ]
+      },
+      {
+        "id": "key-establishment-2030",
+        "date": "2030-12-31",
+        "title": "Post-quantum key establishment",
+        "basis": "EO 14412. NIST deprecates RSA, P-384 and larger and safe-prime DH after 2028",
+        "binding": "EO 14412: US federal high-value assets and high-impact systems",
+        "covers": "Quantum-vulnerable encryption, wrapping and key-agreement keys, and endpoints with classical key exchange",
+        "assets": 0,
+        "ca_certificates": 0,
+        "endpoints": 0,
+        "valid_past_date": 0,
+        "days_left": 1457,
+        "past": false,
+        "asset_ids": []
+      },
+      {
+        "id": "signatures-2031",
+        "date": "2031-12-31",
+        "title": "Post-quantum signatures",
+        "basis": "EO 14412. NIST deprecates RSA, P-384 and larger after 2028",
+        "binding": "EO 14412: US federal high-value assets and high-impact systems",
+        "covers": "Quantum-vulnerable signing keys and certificates",
+        "assets": 1,
+        "ca_certificates": 0,
+        "endpoints": 0,
+        "valid_past_date": 0,
+        "days_left": 1822,
+        "past": false,
+        "asset_ids": [
+          "kc-4095c86e9cc6"
+        ]
+      },
+      {
+        "id": "disallowed-2032",
+        "date": "2032-12-31",
+        "title": "Classical public-key crypto disallowed",
+        "basis": "NIST transition timelines, 30 Dec 2026: RSA, P-384 and larger curves and DH disallowed after 2032",
+        "binding": "FIPS-validated use. The G7 roadmap's general target is 2035",
+        "covers": "Everything still quantum-vulnerable, whatever its purpose",
+        "assets": 1,
+        "ca_certificates": 0,
+        "endpoints": 0,
+        "valid_past_date": 0,
+        "days_left": 2188,
+        "past": false,
+        "asset_ids": [
+          "kc-4095c86e9cc6"
+        ]
+      }
+    ],
+    "top_sources": [
+      {
+        "source": "keys",
+        "vulnerable": 1,
+        "total": 1,
+        "percent": 100.0
+      }
+    ],
+    "notes": [
+      "G7 roadmap (Jan 2026, not binding): critical systems by 2030 to 2032, everything else by 2035.",
+      "Hybrid endpoints meet the key-establishment dates; NIST IR 8547 treats hybrids as temporary, so plan a second move to pure ML-KEM."
+    ],
+    "fixes": [
+      {
+        "rule_id": "crypto-library-end-of-support",
+        "severity": "high",
+        "title": "Update 3 Docker images with an OpenSSL past its end of support",
+        "do": "Each line says what to change for that image. Do the small websites first and the databases last, one at a time, checking each before the next. Keep the old image until the new one works. Then scan again.",
+        "images": true,
+        "findings": 3,
+        "places": [
+          {
+            "name": "ankane/pgvector:latest",
+            "details": [
+              "OpenSSL 3.0.11"
+            ],
+            "on": [
+              "images"
+            ],
+            "containers": [
+              "db"
+            ],
+            "in_use": true,
+            "do": "This image moved to pgvector/pgvector. Back up the database, then use the tag for the same Postgres major version (pgvector/pgvector:pg15).",
+            "commands": [],
+            "code": false
+          },
+          {
+            "name": "docker.elastic.co/kibana/kibana:8.12.2",
+            "details": [
+              "OpenSSL 1.1.1f"
+            ],
+            "on": [
+              "images"
+            ],
+            "containers": [
+              "kibana"
+            ],
+            "in_use": true,
+            "do": "Update Elasticsearch, Kibana and Logstash together, to the newest release of the same major version, and read its upgrade notes. Take a snapshot first.",
+            "commands": [],
+            "code": false
+          },
+          {
+            "name": "shop-site:latest",
+            "details": [
+              "OpenSSL 3.3.3"
+            ],
+            "on": [
+              "images"
+            ],
+            "containers": [
+              "site"
+            ],
+            "in_use": true,
+            "do": "Built on nginx 1.27.5. In its Dockerfile, change the FROM nginx line of the final stage to nginx:stable-alpine (or nginx:stable). Then rebuild and recreate the container.",
+            "commands": [
+              "cd /opt/shop && docker compose build --pull site && docker compose up -d --no-deps site"
+            ],
+            "code": false
+          }
+        ]
+      }
+    ],
+    "brief": [
+      {
+        "id": "now",
+        "tone": "bad",
+        "title": "3 problems to fix now",
+        "text": "3 high. Most serious: Update 3 Docker images with an OpenSSL past its end of support."
+      },
+      {
+        "id": "plan",
+        "tone": "neutral",
+        "title": "Plan ahead",
+        "text": "The one key or certificate found uses RSA, elliptic-curve or similar cryptography, as almost every system does today. A future quantum computer could break it, so NIST disallows new use of P-256, Ed25519 and other small curves after 2027, and of RSA and larger curves after 2032."
+      },
+      {
+        "id": "coverage",
+        "tone": "good",
+        "title": "Checked",
+        "text": "All 2 sources scanned in full."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "images",
+      "type": "crypto-libs",
+      "assets": 3,
+      "error": null,
+      "status": "complete",
+      "coverage": {
+        "scopes": {},
+        "optional_denied": {}
+      },
+      "carried": 0,
+      "duration_seconds": 0.0
+    },
+    {
+      "name": "keys",
+      "type": "files",
+      "assets": 1,
+      "error": null,
+      "status": "complete",
+      "coverage": {
+        "scopes": {},
+        "optional_denied": {}
+      },
+      "carried": 0,
+      "duration_seconds": 0.0
+    }
+  ],
+  "applications": [],
+  "usage": null,
+  "assets": [
+    {
+      "source": "images",
+      "source_type": "crypto-libs",
+      "kind": "library",
+      "name": "OpenSSL 3.3.3",
+      "native_id": "3.3.3|shop-site:latest|/usr/lib/libcrypto.so.3",
+      "algorithm": "OpenSSL",
+      "key_size": null,
+      "curve": null,
+      "key_type": "key",
+      "purposes": [],
+      "created": null,
+      "last_rotated": null,
+      "expires": null,
+      "state": "unknown",
+      "rotation_enabled": null,
+      "exportable": null,
+      "hardware_backed": null,
+      "fips_validated": null,
+      "fips_evidence": null,
+      "location": "shop-site:latest:/usr/lib/libcrypto.so.3",
+      "subject": null,
+      "issuer": null,
+      "signature_algorithm": null,
+      "signature_hash": null,
+      "self_signed": null,
+      "fingerprint_sha256": null,
+      "public_key_sha256": null,
+      "protocol": null,
+      "protocol_version": null,
+      "cipher_suites": [],
+      "weak_versions_accepted": [],
+      "key_exchange": null,
+      "tags": {},
+      "extra": {
+        "library": "OpenSSL",
+        "version": "3.3.3",
+        "file": "/usr/lib/libcrypto.so.3",
+        "image": "shop-site:latest",
+        "image_env": {
+          "NGINX_VERSION": "1.27.5"
+        },
+        "image_in_use": true,
+        "containers": [
+          "site"
+        ],
+        "compose": [
+          {
+            "service": "site",
+            "folder": "/opt/shop",
+            "files": []
+          }
+        ],
+        "pq_hybrid": "no",
+        "pq_hybrid_why": "OpenSSL 3.3.3 predates post-quantum hybrid key exchange",
+        "end_of_support": "2026-04-09"
+      },
+      "used_by": [],
+      "applications": [],
+      "observed_use": null,
+      "observed": true,
+      "last_observed": "2027-01-04T09:00:00Z",
+      "id": "kc-356f6cd50b08",
+      "age_days": null,
+      "days_until_expiry": null,
+      "display_algorithm": "OpenSSL",
+      "identity": "ki-e8f35c4b3c9a"
+    },
+    {
+      "source": "images",
+      "source_type": "crypto-libs",
+      "kind": "library",
+      "name": "OpenSSL 1.1.1f",
+      "native_id": "1.1.1f|docker.elastic.co/kibana/kibana:8.12.2|/usr/lib/x86_64-linux-gnu/libcrypto.so.1.1",
+      "algorithm": "OpenSSL",
+      "key_size": null,
+      "curve": null,
+      "key_type": "key",
+      "purposes": [],
+      "created": null,
+      "last_rotated": null,
+      "expires": null,
+      "state": "unknown",
+      "rotation_enabled": null,
+      "exportable": null,
+      "hardware_backed": null,
+      "fips_validated": null,
+      "fips_evidence": null,
+      "location": "docker.elastic.co/kibana/kibana:8.12.2:/usr/lib/x86_64-linux-gnu/libcrypto.so.1.1",
+      "subject": null,
+      "issuer": null,
+      "signature_algorithm": null,
+      "signature_hash": null,
+      "self_signed": null,
+      "fingerprint_sha256": null,
+      "public_key_sha256": null,
+      "protocol": null,
+      "protocol_version": null,
+      "cipher_suites": [],
+      "weak_versions_accepted": [],
+      "key_exchange": null,
+      "tags": {},
+      "extra": {
+        "library": "OpenSSL",
+        "version": "1.1.1f",
+        "file": "/usr/lib/x86_64-linux-gnu/libcrypto.so.1.1",
+        "image": "docker.elastic.co/kibana/kibana:8.12.2",
+        "image_env": {},
+        "image_in_use": true,
+        "containers": [
+          "kibana"
+        ],
+        "compose": [
+          {
+            "service": "kibana",
+            "folder": "/opt/logs",
+            "files": []
+          }
+        ],
+        "pq_hybrid": "no",
+        "pq_hybrid_why": "OpenSSL 1.1.1f predates post-quantum hybrid key exchange",
+        "end_of_support": "2023-09-11"
+      },
+      "used_by": [],
+      "applications": [],
+      "observed_use": null,
+      "observed": true,
+      "last_observed": "2027-01-04T09:00:00Z",
+      "id": "kc-af9ccb52b6b6",
+      "age_days": null,
+      "days_until_expiry": null,
+      "display_algorithm": "OpenSSL",
+      "identity": "ki-4fdbc0a30719"
+    },
+    {
+      "source": "images",
+      "source_type": "crypto-libs",
+      "kind": "library",
+      "name": "OpenSSL 3.0.11",
+      "native_id": "3.0.11|ankane/pgvector:latest|/usr/lib/libcrypto.so.3",
+      "algorithm": "OpenSSL",
+      "key_size": null,
+      "curve": null,
+      "key_type": "key",
+      "purposes": [],
+      "created": null,
+      "last_rotated": null,
+      "expires": null,
+      "state": "unknown",
+      "rotation_enabled": null,
+      "exportable": null,
+      "hardware_backed": null,
+      "fips_validated": null,
+      "fips_evidence": null,
+      "location": "ankane/pgvector:latest:/usr/lib/libcrypto.so.3",
+      "subject": null,
+      "issuer": null,
+      "signature_algorithm": null,
+      "signature_hash": null,
+      "self_signed": null,
+      "fingerprint_sha256": null,
+      "public_key_sha256": null,
+      "protocol": null,
+      "protocol_version": null,
+      "cipher_suites": [],
+      "weak_versions_accepted": [],
+      "key_exchange": null,
+      "tags": {},
+      "extra": {
+        "library": "OpenSSL",
+        "version": "3.0.11",
+        "file": "/usr/lib/libcrypto.so.3",
+        "image": "ankane/pgvector:latest",
+        "image_env": {
+          "PG_MAJOR": "15"
+        },
+        "image_in_use": true,
+        "containers": [
+          "db"
+        ],
+        "compose": [
+          {
+            "service": "db",
+            "folder": "/opt/shop",
+            "files": []
+          }
+        ],
+        "pq_hybrid": "no",
+        "pq_hybrid_why": "OpenSSL 3.0.11 predates post-quantum hybrid key exchange",
+        "end_of_support": "2026-09-07"
+      },
+      "used_by": [],
+      "applications": [],
+      "observed_use": null,
+      "observed": true,
+      "last_observed": "2027-01-04T09:00:00Z",
+      "id": "kc-e5df07cde315",
+      "age_days": null,
+      "days_until_expiry": null,
+      "display_algorithm": "OpenSSL",
+      "identity": "ki-569736ff3ca7"
+    },
+    {
+      "source": "keys",
+      "source_type": "files",
+      "kind": "key",
+      "name": "deploy@laptop",
+      "native_id": "deploy@laptop",
+      "algorithm": "Ed25519",
+      "key_size": 256,
+      "curve": null,
+      "key_type": "public-key",
+      "purposes": [
+        "sign"
+      ],
+      "created": "2026-01-05T00:00:00Z",
+      "last_rotated": null,
+      "expires": null,
+      "state": "unknown",
+      "rotation_enabled": null,
+      "exportable": null,
+      "hardware_backed": null,
+      "fips_validated": null,
+      "fips_evidence": null,
+      "location": "/root/.ssh/authorized_keys",
+      "subject": null,
+      "issuer": null,
+      "signature_algorithm": null,
+      "signature_hash": null,
+      "self_signed": null,
+      "fingerprint_sha256": null,
+      "public_key_sha256": null,
+      "protocol": null,
+      "protocol_version": null,
+      "cipher_suites": [],
+      "weak_versions_accepted": [],
+      "key_exchange": null,
+      "tags": {},
+      "extra": {},
+      "used_by": [],
+      "applications": [],
+      "observed_use": null,
+      "observed": true,
+      "last_observed": "2027-01-04T09:00:00Z",
+      "id": "kc-4095c86e9cc6",
+      "age_days": 361.1,
+      "days_until_expiry": null,
+      "display_algorithm": "Ed25519-256",
+      "identity": "ki-045af37a305d"
+    }
+  ],
+  "identities": [],
+  "relationships": [],
+  "findings": [
+    {
+      "rule_id": "crypto-library-end-of-support",
+      "severity": "high",
+      "title": "OpenSSL 1.1.1f is past its end of support",
+      "detail": "OpenSSL 1.1.1f in the image docker.elastic.co/kibana/kibana:8.12.2 (/usr/lib/x86_64-linux-gnu/libcrypto.so.1.1) reached the end of upstream support on 2023-09-11 and gets no more public security fixes. A distribution package may still get backported fixes under the old version number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+      "remediation": "Update Elasticsearch, Kibana and Logstash together, to the newest release of the same major version, and read its upgrade notes. Take a snapshot first.",
+      "asset_id": "kc-af9ccb52b6b6",
+      "asset_name": "OpenSSL 1.1.1f",
+      "source": "images",
+      "controls": [
+        "PCI-DSS-4.0:12.3.4",
+        "PCI-DSS-4.0:6.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "crypto-library-end-of-support",
+      "severity": "high",
+      "title": "OpenSSL 3.0.11 is past its end of support",
+      "detail": "OpenSSL 3.0.11 in the image ankane/pgvector:latest (/usr/lib/libcrypto.so.3) reached the end of upstream support on 2026-09-07 and gets no more public security fixes. A distribution package may still get backported fixes under the old version number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+      "remediation": "This image moved to pgvector/pgvector. Back up the database, then use the tag for the same Postgres major version (pgvector/pgvector:pg15).",
+      "asset_id": "kc-e5df07cde315",
+      "asset_name": "OpenSSL 3.0.11",
+      "source": "images",
+      "controls": [
+        "PCI-DSS-4.0:12.3.4",
+        "PCI-DSS-4.0:6.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "crypto-library-end-of-support",
+      "severity": "high",
+      "title": "OpenSSL 3.3.3 is past its end of support",
+      "detail": "OpenSSL 3.3.3 in the image shop-site:latest (/usr/lib/libcrypto.so.3) reached the end of upstream support on 2026-04-09 and gets no more public security fixes. A distribution package may still get backported fixes under the old version number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+      "remediation": "Built on nginx 1.27.5. In its Dockerfile, change the FROM nginx line of the final stage to nginx:stable-alpine (or nginx:stable). Then rebuild and recreate the container.",
+      "asset_id": "kc-356f6cd50b08",
+      "asset_name": "OpenSSL 3.3.3",
+      "source": "images",
+      "controls": [
+        "PCI-DSS-4.0:12.3.4",
+        "PCI-DSS-4.0:6.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "quantum-vulnerable",
+      "severity": "medium",
+      "title": "Ed25519-256 is quantum-vulnerable",
+      "detail": "deploy@laptop: Elliptic-curve: broken by Shor's algorithm; migrate to ML-KEM / ML-DSA. NIST: deprecated now, disallowed after 2027.",
+      "remediation": "Nothing to replace today. Put it in the plan: once both ends run OpenSSH 10.6 or later, make a new ssh-mldsa44-ed25519 key, add it, check that it logs in, and only then remove this one.",
+      "asset_id": "kc-4095c86e9cc6",
+      "asset_name": "deploy@laptop",
+      "source": "keys",
+      "controls": [
+        "NIST-IR-8547",
+        "US-EO-14412",
+        "PCI-DSS-4.0:12.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "crypto-library-no-pq-hybrid",
+      "severity": "low",
+      "title": "OpenSSL 1.1.1f cannot offer post-quantum key exchange",
+      "detail": "OpenSSL 1.1.1f predates post-quantum hybrid key exchange. TLS through the image docker.elastic.co/kibana/kibana:8.12.2 (/usr/lib/x86_64-linux-gnu/libcrypto.so.1.1) stays classical, so traffic recorded today can be read once a quantum computer can break X25519 and ECDH.",
+      "remediation": "Plan the upgrade: OpenSSL 3.5, Go 1.24, NSS 3.118 and later offer X25519MLKEM768 by default.",
+      "asset_id": "kc-af9ccb52b6b6",
+      "asset_name": "OpenSSL 1.1.1f",
+      "source": "images",
+      "controls": [
+        "NIST-IR-8547",
+        "PCI-DSS-4.0:12.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "crypto-library-no-pq-hybrid",
+      "severity": "low",
+      "title": "OpenSSL 3.0.11 cannot offer post-quantum key exchange",
+      "detail": "OpenSSL 3.0.11 predates post-quantum hybrid key exchange. TLS through the image ankane/pgvector:latest (/usr/lib/libcrypto.so.3) stays classical, so traffic recorded today can be read once a quantum computer can break X25519 and ECDH.",
+      "remediation": "Plan the upgrade: OpenSSL 3.5, Go 1.24, NSS 3.118 and later offer X25519MLKEM768 by default.",
+      "asset_id": "kc-e5df07cde315",
+      "asset_name": "OpenSSL 3.0.11",
+      "source": "images",
+      "controls": [
+        "NIST-IR-8547",
+        "PCI-DSS-4.0:12.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    },
+    {
+      "rule_id": "crypto-library-no-pq-hybrid",
+      "severity": "low",
+      "title": "OpenSSL 3.3.3 cannot offer post-quantum key exchange",
+      "detail": "OpenSSL 3.3.3 predates post-quantum hybrid key exchange. TLS through the image shop-site:latest (/usr/lib/libcrypto.so.3) stays classical, so traffic recorded today can be read once a quantum computer can break X25519 and ECDH.",
+      "remediation": "Plan the upgrade: OpenSSL 3.5, Go 1.24, NSS 3.118 and later offer X25519MLKEM768 by default.",
+      "asset_id": "kc-356f6cd50b08",
+      "asset_name": "OpenSSL 3.3.3",
+      "source": "images",
+      "controls": [
+        "NIST-IR-8547",
+        "PCI-DSS-4.0:12.3.3"
+      ],
+      "references": [],
+      "verified": true,
+      "policy": "default@2026.12.31",
+      "fix_owner": "you",
+      "fix_owner_why": null
+    }
+  ]
+}
+

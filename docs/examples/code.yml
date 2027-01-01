@@ -1,0 +1,5 @@
+# keycensus scan -c docs/examples/code.yml -o out/code
+sources:
+  - name: shop-code
+    type: code
+    paths: [docs/examples/shop-code]

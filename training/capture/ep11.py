@@ -161,9 +161,9 @@ S.append(
 S.append(
     seg(
         s.doc(D / "MCP.md", "## The tools", upto="## Security design", name="mcp-tools"),
-        """The tools cover a summary, search, one asset in full, findings, a rule's explanation, coverage,
+        """The tools cover a summary, the list of what to fix, search, one asset in full, findings, a rule's explanation, coverage,
              the post-quantum plan, changes since the last scan, and triage. Each is read-only, and results are
-             capped so one question cannot flood the model. One more tool, propose action, appears only when
+             capped so one question cannot flood the model. One more tool, propose fix, appears only when
              you start the server with allow proposals; the next screens cover it.""",
     )
 )

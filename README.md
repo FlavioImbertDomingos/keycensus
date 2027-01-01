@@ -25,6 +25,7 @@ and SARIF. It only reads: no collector changes a key store, and no key material 
 - [Deploy it](#deploy-it)
 - [Supported sources](#supported-sources)
 - [What it checks](#what-it-checks)
+- [What to fix, step by step](#what-to-fix-step-by-step)
 - [Outputs and integrations](#outputs-and-integrations)
 - [CI/CD](#cicd)
 - [Security model](#security-model)
@@ -67,9 +68,10 @@ full list in a format auditors and other tools can read.
 | Produces | CycloneDX 1.6 / 1.7 CBOM, HTML report, JSON and CSV, SARIF, Prometheus metrics and alerts, a Grafana dashboard, signed evidence, remediation plans and draft tickets, the PCI DSS 4.2.1.1 and 12.3.3 inventories |
 | Integrates | CI/CD gates, Dependency-Track, GitHub code scanning, Prometheus, Slack and Teams webhooks, Jira and ServiceNow tickets, ServiceNow CMDB exports, OSCAL POA&M, CODEOWNERS, AI agents over MCP |
 | Runs as | A CLI, a scheduled job, a long-running service (`keycensus serve`) with a web UI for owners, due dates and risk exceptions, agents in each network zone reporting to a central server, a container, a Helm chart, or air-gapped |
+| Tells you | What to fix, in order: one step per problem, one line per place, with the commands for Docker Compose services, for a person to run |
 | Access | Read-only toward every key store, least privilege per source, credentials kept out of the config file (environment, files or your secret store). It writes only its own records and, behind `--apply`, tickets in Jira or ServiceNow. A fix it proposes is a set of commands for a person to run |
 
-<img width="1100" alt="The keycensus HTML report for a sample estate: an executive summary in plain words (what to fix now, what to plan, what is already done, what was not checked), then the findings counted by severity" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
+<img width="1100" alt="The keycensus HTML report of the demo: an executive summary in plain words (what to fix now, what to plan, what is partly done, what was checked), then the first steps of what to fix" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/report.png" />
 
 ## Try the demo
 
@@ -307,7 +309,7 @@ tested against recorded or documented API responses. Each collector's test bed a
 
 ## What it checks
 
-<img width="1100" alt="Findings in the report, ranked by severity: an expired certificate, an endpoint that still accepts TLS 1.0, 3DES in an HSM and in code, AES in ECB mode, RSA-1024, each with the asset, the source and the PCI DSS or NIST control" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/findings.png" />
+<img width="1100" alt="Findings in the report of the demo, ranked by severity: expired certificates, RSA-1024, a private key file every account can read, an OPC UA server with no security, 3DES in an HSM, each with the asset, where it is, the source and the PCI DSS or NIST control" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/findings.png" />
 
 | Area | Examples of findings | Controls |
 |---|---|---|
@@ -330,12 +332,28 @@ Thresholds and severities live in a versioned policy pack, and every finding rec
 that produced it. Copy the default, change the numbers, pass `--policy`. Every rule:
 [docs/POLICY.md](docs/POLICY.md).
 
+## What to fix, step by step
+
+A scan of a few servers can give fifty findings that come down to five jobs. The report starts with those jobs.
+Findings that repeat are one step, with a line for each place: an old OpenSSL in five Docker images is one
+step with five lines, and each line says what to change for that image.
+
+<img width="1100" alt="One step of the report: five Docker images with an OpenSSL past its end of support, each with the version it carries, the server it is on, the container that uses it and what to do, with the commands for Compose services and a backup first for the database" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/what-to-fix.png" />
+
+`keycensus scan` and `keycensus merge` print the same steps, and an AI assistant gets them from `what_to_fix`
+([AI agents](#ai-agents-mcp)). Every finding of every source has text on how to fix it. Ready commands exist so
+far for Docker Compose services, AWS KMS key rotation and cert-manager renewal. keycensus prints them and never
+runs them.
+
+[docs/EXAMPLES.md](docs/EXAMPLES.md) has five questions you can try right away with made-up servers: is my
+website ready for post-quantum, what do I fix first, what NIST's 2027 date affects, and more.
+
 ## Outputs and integrations
 
 | Output | For | Notes |
 |---|---|---|
 | `cbom.json` | Auditors, Dependency-Track, migration tools | CycloneDX 1.6, or 1.7 with Cryptography Registry names; schema-validated in CI ([docs/CBOM.md](docs/CBOM.md)) |
-| `report.html` | People | Self-contained; opens with an executive summary: fix now, plan, done, not checked |
+| `report.html` | People | Self-contained; opens with an executive summary (fix now, plan, done, not checked) and then [what to fix, step by step](#what-to-fix-step-by-step) |
 | `inventory.json`, `inventory.csv` | Scripts, spreadsheets, GRC uploads | Everything, including raw source fields |
 | `keycensus.sarif` | GitHub code scanning | Findings at file and line on the pull request ([docs/SARIF.md](docs/SARIF.md)) |
 | `/metrics` | Prometheus and Grafana | Findings, coverage, expiry, key age, post-quantum dates, change counters; alert rules and dashboard included ([docs/ALERTING.md](docs/ALERTING.md)) |
@@ -350,7 +368,7 @@ that produced it. Copy the default, change the numbers, pass `--policy`. Every r
 | `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
 | `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 | `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |
-| `keycensus mcp` | AI agents | Nine read-only tools over the inventory, triage included, and on request one that proposes a fix for a person to approve ([docs/MCP.md](docs/MCP.md)) |
+| `keycensus mcp` | AI agents | Ten read-only tools over the inventory, the to-do list and triage included, and on request one that writes down a fix for a person to make ([docs/MCP.md](docs/MCP.md)) |
 
 ## CI/CD
 
@@ -533,7 +551,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; nine read-only tools, triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; fix proposals, where an agent proposes and a person makes the change, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; ten read-only tools, the to-do list and triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; fix proposals, where an agent proposes and a person makes the change, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:
@@ -549,7 +567,8 @@ Any MCP client (a desktop assistant, a coding agent, your own agent framework) s
 }
 ```
 
-Besides answering questions, the `triage` tool drafts a remediation plan for an asset: who owns it,
+Ask "What should I fix first, and how?" and the agent calls `what_to_fix`, which returns the report's steps with
+their commands for you to read and run. The `triage` tool drafts a remediation plan for an asset: who owns it,
 what uses it, when it is due and what to do, built from the inventory alone so it can be checked
 ([docs/TRIAGE.md](docs/TRIAGE.md)). No tool scans, connects to a source, files a ticket or changes anything. Started with
 `--allow-proposals`, one more tool writes down keycensus's fix for a finding as the commands a person would run;
@@ -582,7 +601,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 
 | For | Read |
 |---|---|
-| Getting started | [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
+| Getting started | [EXAMPLES](docs/EXAMPLES.md) · [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [WEB-UI](docs/WEB-UI.md) · [AGENT-SERVER](docs/AGENT-SERVER.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [PROPOSALS](docs/PROPOSALS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |

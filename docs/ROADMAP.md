@@ -19,7 +19,17 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 Nothing yet.
 
-## Now: 0.47.0, NIST's new dates, and several scans in one report
+## Now: 0.48.0, what to fix, step by step
+
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| What to fix, step by step | implemented | The report, `scan` and `merge` group findings that repeat into steps, with what to do per Docker image and the Compose commands. The commands were run against a real Compose site, which moved from nginx 1.27.5 to 1.30.9. |
+| `what_to_fix` over MCP | implemented | The tool returns exactly the report's steps; tests cover older inventories, path redaction and commands too long to send. |
+| Examples page | implemented | Every command in [EXAMPLES.md](EXAMPLES.md) runs in the tests, and its output must match the page. |
+
+Next: ready commands for nginx, Apache, HAProxy, SSH, AWS and Kubernetes, in that order.
+
+## Shipped in 0.47.0, NIST's new dates, and several scans in one report
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|
