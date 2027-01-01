@@ -1,0 +1,112 @@
+1
+00:00:00,350 --> 00:00:03,414
+This is what changed in KeyCensus 0.48.0.
+
+2
+00:00:03,414 --> 00:00:07,001
+The report now opens with what to fix, in order.
+
+3
+00:00:07,001 --> 00:00:10,215
+An AI assistant can read you the same list.
+
+4
+00:00:10,215 --> 00:00:16,418
+And there is a page of examples you can run in a few minutes, with made-up servers.
+
+5
+00:00:17,418 --> 00:00:20,560
+These are two small servers from the examples.
+
+6
+00:00:20,560 --> 00:00:25,546
+There are six high findings, and they all say that an OpenSSL is too old.
+
+7
+00:00:25,546 --> 00:00:28,825
+Before, you read six lines that looked the same.
+
+8
+00:00:28,825 --> 00:00:34,289
+Now they are one step, with the five Docker images to update and the server each
+
+9
+00:00:34,289 --> 00:00:34,972
+one is on.
+
+10
+00:00:35,972 --> 00:00:37,775
+The report has the details.
+
+11
+00:00:37,775 --> 00:00:39,644
+Each image has its own line:
+
+12
+00:00:39,644 --> 00:00:45,184
+the version it carries, the server, the container that uses it, and what to change.
+
+13
+00:00:45,184 --> 00:00:49,656
+For a service in a Docker Compose file, the commands are there too.
+
+14
+00:00:49,656 --> 00:00:51,525
+A database gets no commands.
+
+15
+00:00:51,525 --> 00:00:53,594
+Its line says to back up first.
+
+16
+00:00:53,594 --> 00:00:55,463
+KeyCensus runs none of this.
+
+17
+00:00:55,463 --> 00:00:57,799
+You read a command, and you run it.
+
+18
+00:00:58,799 --> 00:01:04,682
+If you connect an AI assistant to KeyCensus, ask it what to fix first, and how.
+
+19
+00:01:04,682 --> 00:01:10,044
+It calls a new tool, what to fix, and gets the same steps as the report.
+
+20
+00:01:10,044 --> 00:01:15,703
+The assistant can explain them, but it can't run anything through KeyCensus.
+
+21
+00:01:16,703 --> 00:01:19,564
+The examples page answers five questions.
+
+22
+00:01:19,564 --> 00:01:22,146
+Is my website ready for post-quantum?
+
+23
+00:01:22,146 --> 00:01:24,728
+What should I fix, and in what order?
+
+24
+00:01:24,728 --> 00:01:27,101
+What does NIST's 2027 date affect?
+
+25
+00:01:27,101 --> 00:01:30,171
+Each one has the command and what it prints.
+
+26
+00:01:31,171 --> 00:01:33,296
+Start with EXAMPLES dot M D.
+
+27
+00:01:33,296 --> 00:01:39,216
+MCP dot M D shows how to connect an assistant, and the changelog has the rest.
+
+28
+00:01:39,216 --> 00:01:41,341
+That's all for this release.
+

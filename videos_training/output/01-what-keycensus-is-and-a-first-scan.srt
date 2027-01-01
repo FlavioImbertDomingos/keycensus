@@ -411,78 +411,82 @@ Below it, the worst findings come first, each with the asset and a one-line titl
 The rest are in the report.
 
 104
-00:06:27,355 --> 00:06:29,708
+00:06:27,355 --> 00:06:29,646
 These files come out of every scan.
 
 105
-00:06:29,708 --> 00:06:31,725
+00:06:29,646 --> 00:06:31,610
 The HTML report is for people.
 
 106
-00:06:31,725 --> 00:06:34,885
+00:06:31,610 --> 00:06:34,687
 The inventory JSON file is the source of truth:
 
 107
-00:06:34,885 --> 00:06:39,456
+00:06:34,687 --> 00:06:39,138
 every other output can be rendered from it again without rescanning.
 
 108
-00:06:39,456 --> 00:06:44,364
+00:06:39,138 --> 00:06:43,916
 The CBOM is a CycloneDX cryptographic bill of materials that other tools,
 
 109
-00:06:44,364 --> 00:06:46,717
+00:06:43,916 --> 00:06:46,207
 such as Dependency-Track, can read.
 
 110
-00:06:46,717 --> 00:06:51,826
+00:06:46,207 --> 00:06:51,182
 And the CSV file has one row per asset for anyone who prefers a spreadsheet.
 
 111
-00:06:51,826 --> 00:06:55,591
+00:06:51,182 --> 00:06:54,848
 Episode eleven covers the other outputs you can turn on.
 
 112
-00:06:56,591 --> 00:06:58,516
+00:06:55,848 --> 00:06:57,765
 Here is the top of the report.
 
 113
-00:06:58,516 --> 00:07:01,084
-The executive summary repeats the brief,
+00:06:57,765 --> 00:07:00,321
+The executive summary repeats the brief.
 
 114
-00:07:01,084 --> 00:07:04,358
-and the boxes below it give the counts at a glance.
+00:07:00,321 --> 00:07:03,389
+Under it is what to fix, step by step, in order.
 
 115
-00:07:04,358 --> 00:07:08,851
-Episode seven walks through every section of this page, one at a time.
+00:07:03,389 --> 00:07:06,328
+The counts and the full lists come after that.
 
 116
-00:07:09,851 --> 00:07:11,346
-That is the whole loop:
+00:07:06,328 --> 00:07:10,801
+Episode seven walks through every section of this page, one at a time.
 
 117
-00:07:11,346 --> 00:07:14,270
-configure sources, scan, and read the result.
+00:07:11,801 --> 00:07:13,278
+That is the whole loop:
 
 118
-00:07:14,270 --> 00:07:17,325
-The rest of the series takes each part in turn:
+00:07:13,278 --> 00:07:16,168
+configure sources, scan, and read the result.
 
 119
-00:07:17,325 --> 00:07:22,719
-configuration, then the sources in three episodes, the report, findings and policy,
+00:07:16,168 --> 00:07:19,186
+The rest of the series takes each part in turn:
 
 120
-00:07:22,719 --> 00:07:27,268
-post-quantum planning, acting on the results, and finally the outputs,
+00:07:19,186 --> 00:07:24,515
+configuration, then the sources in three episodes, the report, findings and policy,
 
 121
-00:07:27,268 --> 00:07:29,283
-automation and AI agent access.
+00:07:24,515 --> 00:07:29,010
+post-quantum planning, acting on the results, and finally the outputs,
 
 122
-00:07:29,283 --> 00:07:33,117
+00:07:29,010 --> 00:07:31,001
+automation and AI agent access.
+
+123
+00:07:31,001 --> 00:07:34,789
 In the next episode, we write a configuration from scratch.
 

@@ -21,7 +21,7 @@
      "text": "KeyCensus works in four steps. It reads from sources, from HSMs and cloud key services to files, code and network endpoints. It turns everything it finds into one inventory, with a record per key, certificate, protocol or library, and it keeps track of how much of each source it actually reached. It analyses that inventory against a versioned policy pack, the post-quantum dates, and who uses each key. Then it writes the outputs people use: an HTML report, a CycloneDX cryptographic bill of materials, a spreadsheet export, and more."
     },
     {
-     "content": "07f72853a56301e8",
+     "content": "cf6db522d5b643ec",
      "deps": [
       {
        "file": "docs/3d/index.html",
@@ -71,7 +71,7 @@
      "text": "This is the demo's configuration file. It names a policy pack, and then lists the sources. Each source has a name you choose, which shows on every asset it finds, a type, and options for that type. Look at the PIN for the HSM: the file holds only the name of an environment variable, pin underscore env, never the PIN itself. That pattern is the same for every credential."
     },
     {
-     "content": "d7211b5a766263c0",
+     "content": "cede4e5595f27010",
      "deps": [],
      "image": "10-scan-run.png",
      "text": "Now run a scan by hand. Inside the demo container, keycensus scan takes the config file and an output folder. Each source runs on its own, so a broken one is reported and the rest still finish. Then the applications declared in the config are linked to the keys they use, and the output files are written."
@@ -95,7 +95,7 @@
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "caca0e11b03e71b1",
+     "content": "91235999f9c987e9",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, the small curves that NIST disallows after 2027, what must move to post-quantum key establishment by the end of 2030 and to post-quantum signatures by the end of 2031, and everything by 2032. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -107,7 +107,7 @@
      "text": "These files come out of every scan. The HTML report is for people. The inventory JSON file is the source of truth: every other output can be rendered from it again without rescanning. The CBOM is a CycloneDX cryptographic bill of materials that other tools, such as Dependency-Track, can read. And the CSV file has one row per asset for anyone who prefers a spreadsheet. Episode eleven covers the other outputs you can turn on."
     },
     {
-     "content": "a514c5caa0711d29",
+     "content": "8ce5a395657772fd",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -813,7 +813,7 @@
      "text": "Here is a scan of a sample payments repository, together with the libraries on an application server. The code gives algorithm assets, and the server gives library assets. The fix line counts findings by who can fix them: yours, and the operating system vendor's, for libraries the OS installed. The brief names the worst problems first."
     },
     {
-     "content": "1f03130b5ac5d13d",
+     "content": "f7d3a92822329046",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1010,7 +1010,7 @@
      "text": "The PCI DSS scope section answers two requirements directly. 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect card data in transit; 12.3.3, for the protocols, cipher suites and algorithms in use. Only assets tagged as in scope are listed, and the box at the top says how complete the tagging is: here, an endpoint is not tagged in or out yet, so the scope is not complete. Episode ten covers how to tag."
     },
     {
-     "content": "dac129c797263b4b",
+     "content": "caac2dd2f12fb646",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1050,7 +1050,7 @@
      "text": "Compliance controls touched counts findings per control. It is the page an assessor asks for: which requirements have open findings, and how many. Every control has its framework and a one-line reminder of what it requires."
     },
     {
-     "content": "2b052bc8e830b5eb",
+     "content": "4cbc6454a7e17e14",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1105,7 +1105,7 @@
      "text": "Applications lists each application with its owner, its SBOM, how many assets it uses and its worst finding. The worst finding on any key an application uses is that application's exposure. The line below counts assets no application claims."
     },
     {
-     "content": "ae148b3e4762308a",
+     "content": "562afa9d30d47d00",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1118,7 +1118,7 @@
      "text": "Owners from the CMDB shows how the ServiceNow export matched. Here two rows both list the host voltage, so its endpoint and certificate are ambiguous, and KeyCensus lists both candidates with the reason each matched rather than guessing. A person settles it with one line under applications. Below that, the assets nothing matched."
     },
     {
-     "content": "96c2e7ba069a6e9c",
+     "content": "64cad4410d75fabb",
      "deps": [
       {
        "end": "h2:Sources",
@@ -1163,7 +1163,7 @@
      "text": "Every finding in KeyCensus comes from a rule in a policy pack. In this episode you will see what a finding contains, the rules and their severities, how to write your own pack, how to check and compare packs before rolling them out, and how to use a pack as a gate in CI."
     },
     {
-     "content": "bd4bebe0d171935a",
+     "content": "37260c50a131656e",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1176,7 +1176,7 @@
      "text": "Take the first finding. It has a severity, a title, the asset and its source, and a detail line that says exactly what was seen: here, how long ago the certificate expired. Under what to do is the remediation. On the right are the controls it maps to. Behind the scenes it also records the rule, the pack and version that produced it, and whose fix it is."
     },
     {
-     "content": "05be8ef5a785fcfd",
+     "content": "b8b18e084f401f64",
      "deps": [
       {
        "cmd": "keycensus rules",
@@ -1242,7 +1242,7 @@
      "text": "Each rule can be switched off, re-graded, given a start date, stepped up on a schedule, limited to some sources or kinds, mapped to your own control IDs and references, and given a rationale for reviewers. Cryptoperiods and certificate thresholds are replaced wholesale when present: your numbers are the numbers. That policy file is also the documented cryptoperiod PCI DSS 3.7.4 asks for."
     },
     {
-     "content": "ad3554a3dc9eaf7b",
+     "content": "44b703a2b5bba2c0",
      "deps": [
       {
        "cmd": "keycensus policy validate acme-crypto.yml",
@@ -1274,7 +1274,7 @@
      "text": "policy diff shows what a new pack changes compared with another, setting by setting. Put that in the change request, so reviewers see exactly which thresholds and severities move."
     },
     {
-     "content": "e9f719dd27e2ddde",
+     "content": "0ce11d45cf27005d",
      "deps": [
       {
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
@@ -1628,7 +1628,7 @@
      "text": "In the last episode of the series we look at everything that leaves KeyCensus: the file formats, the metrics, signed evidence for auditors, running it in CI and Kubernetes, and how an AI agent can answer questions from the inventory without being able to change anything."
     },
     {
-     "content": "24ee0af91e099c51",
+     "content": "e145a69d71830bbd",
      "deps": [],
      "image": "02-cbom.png",
      "text": "The CBOM is a CycloneDX 1.6 cryptographic bill of materials, or 1.7 if you ask. Each key, certificate, protocol and algorithm is a component with its crypto properties: here a key's type, size, state, dates, whether it is in hardware, and a reference to its algorithm component. KeyCensus properties carry what CycloneDX has no field for, such as the source and the quantum class. Findings become vulnerabilities with their controls. Dependency-Track and other CycloneDX tools read it as it is."
@@ -1674,7 +1674,7 @@
      "text": "For evidence, sign the scan. keycensus keygen creates a signing key pair with two algorithms in it: Ed25519, and ML-DSA-65, the post-quantum signature standard. Point signing at the private key and every scan writes a manifest with the hash of each output, signed with both. Add a timestamp authority and the manifest also gets an RFC 3161 timestamp, which proves when the scan ran."
     },
     {
-     "content": "26524ecbd10a90e1",
+     "content": "bbf205f53d4c2fe9",
      "deps": [],
      "image": "07-verify.png",
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
