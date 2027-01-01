@@ -96,7 +96,7 @@ def _others(inv: Inventory) -> str:
             "(trust-store roots, bundled CA files, provider-managed keys); they are listed apart.")  # fmt: skip
 
 
-def _now(inv: Inventory) -> dict[str, str]:
+def _now(inv: Inventory, ex: dict[str, Any] | None = None) -> dict[str, str]:
     mine = [f for f in inv.findings if f.fix_owner == "you"]
     urgent = [f for f in mine if f.severity in ("critical", "high")]
     medium = [f for f in mine if f.severity == "medium" and f.rule_id not in QUANTUM_RULES]
@@ -106,8 +106,15 @@ def _now(inv: Inventory) -> dict[str, str]:
         crit = sum(1 for f in urgent if f.severity == "critical")
         counts = " and ".join(x for x in (f"{crit} critical" if crit else "",
                                           f"{len(urgent) - crit} high" if len(urgent) > crit else "") if x)  # fmt: skip
-        return _line("now", BAD, f"{_n(len(urgent), 'problem')} to fix now",
-                     f"{counts}. Most serious: {_top(urgent)}.{others}")  # fmt: skip
+        todo = [s for s in (ex or {}).get("fixes") or [] if s["severity"] in ("critical", "high")]
+        places = sum(len(s["places"]) for s in todo) or len(urgent)
+        if places < len(urgent):  # several findings on one thing, such as two old libraries in one image
+            counts += f" findings, in {_n(len(todo), 'step')}"
+        top = _top(urgent)
+        if any(s["images"] for s in todo):  # the step says it better than one finding per image
+            top = "; ".join(s["title"] for s in todo[:MOST_SERIOUS])
+        return _line("now", BAD, f"{_n(places, 'problem')} to fix now",
+                     f"{counts}. Most serious: {top}.{others}")  # fmt: skip
     if inv.status == SCAN_FAILED and inv.sources:
         rest = " What follows is from an earlier scan." if inv.assets else ""
         return _line("now", ATTENTION, "Nothing could be checked",
@@ -203,4 +210,4 @@ def _coverage(inv: Inventory) -> dict[str, str] | None:
 
 def brief(inv: Inventory, ex: dict[str, Any]) -> list[dict[str, str]]:
     """`ex` is the rest of the executive summary. Each line: id, tone (bad/attention/good/neutral), title, text."""
-    return [x for x in (_now(inv), _plan(ex), _traffic(ex), _coverage(inv)) if x]
+    return [x for x in (_now(inv, ex), _plan(ex), _traffic(ex), _coverage(inv)) if x]

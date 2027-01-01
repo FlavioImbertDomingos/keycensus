@@ -6,6 +6,7 @@ version can do post-quantum hybrid key exchange (X25519MLKEM768).
       paths: [/usr/lib, /opt/payments/bin]      # files or directories: executables and shared libraries
       image_archives: [/tmp/api.tar]            # `docker image save` output or an OCI image layout tarball
       images: [ghcr.io/acme/api:1.4]            # saved with the local docker CLI first (needs docker)
+      containers: true                          # say which containers use each image (docker ps -a on this host)
       max_file_mb: 256                          # larger files are skipped and counted
 
 A TLS endpoint scan shows what a server negotiates today; this shows what the software could negotiate after
@@ -57,6 +58,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from ..analysis.image_advice import ENV_NAMES
 from ..model import GAP_DENIED, GAP_ERROR, GAP_UNAVAILABLE, KIND_LIBRARY, CryptoAsset
 from .base import Collector
 
@@ -218,8 +220,14 @@ class CryptoLibsCollector(Collector):
         self.coverage.expect("images", len(archives) + len(images))
         for a in archives:
             out += self._scan_archive(Path(a), image=Path(a).name)
+        users = self._containers(images) if images and self.opt.get("containers") else None
         for ref in images:
-            out += self._scan_image(ref)
+            found = self._scan_image(ref)
+            if users is not None:
+                for a in found:
+                    names, compose = users[ref]
+                    a.extra.update(image_in_use=bool(names), containers=names, compose=compose)
+            out += found
         if self.skipped_large:
             log.info("[%s] %d file(s) over max_file_mb were skipped", self.name, self.skipped_large)
         return out
@@ -272,6 +280,42 @@ class CryptoLibsCollector(Collector):
                 return []
             return self._scan_archive(tar, image=ref)
 
+    def _containers(self, images: list[str]) -> dict[str, tuple[list[str], list[dict]]] | None:
+        """For each image, the containers on this host made from it (stopped ones marked) and the Compose services
+        they belong to; None when docker cannot say."""
+        docker = shutil.which("docker")
+        if not docker:
+            return None
+
+        def run(*args: str) -> str:
+            return subprocess.run([docker, *args], check=True, capture_output=True, text=True, timeout=60).stdout
+
+        label = '{{index .Config.Labels "com.docker.compose.%s"}}'
+        fields = ["{{.Image}}", "{{.Config.Image}}", "{{.Name}}", "{{.State.Running}}", label % "service",
+                  label % "project.working_dir", label % "project.config_files"]  # fmt: skip
+        try:
+            ids = run("ps", "-aq", "--no-trunc").split()
+            text = run("inspect", "--type", "container", "--format", "\t".join(fields), *ids) if ids else ""
+            image_ids = {ref: run("image", "inspect", "--format", "{{.Id}}", ref).strip() for ref in images}
+        except (OSError, subprocess.SubprocessError) as exc:
+            log.info("[%s] which containers use each image is not known: %s", self.name, exc)
+            return None
+        out: dict[str, tuple[list[str], list[dict]]] = {ref: ([], []) for ref in images}
+        for row in (line.split("\t") for line in text.splitlines()):
+            if len(row) != len(fields):
+                continue
+            image_id, name, container, running, service, folder, files = ("" if v == "<no value>" else v for v in row)
+            # by ID, and by name too: Docker's containerd store gives the container another ID than the image
+            by_id = [ref for ref, i in image_ids.items() if i == image_id]
+            tagged = name if "@" in name or ":" in name.rpartition("/")[2] else f"{name}:latest"
+            for ref in by_id or [ref for ref in images if ref == tagged]:
+                out[ref][0].append(container.lstrip("/") + ("" if running == "true" else " (stopped)"))
+                if service and folder:
+                    entry = {"service": service, "folder": folder, "files": _compose_files(folder, files)}
+                    if entry not in out[ref][1]:
+                        out[ref][1].append(entry)
+        return out
+
     def _scan_archive(self, path: Path, image: str) -> list[CryptoAsset]:
         try:
             outer = tarfile.open(path)
@@ -281,6 +325,7 @@ class CryptoLibsCollector(Collector):
         with outer:
             try:
                 layers = _layers(outer)
+                env = _image_env(outer)
             except (KeyError, ValueError) as exc:
                 self.coverage.gap("images", image, f"no manifest.json or index.json: {exc}", GAP_ERROR)
                 return []
@@ -313,7 +358,10 @@ class CryptoLibsCollector(Collector):
                         else:
                             files.pop(key, None)
         self.coverage.ok("images")
-        return [self._asset(lib, ver, f"/{p}", image=image) for p, hits in sorted(files.items()) for lib, ver in hits]
+        found = [self._asset(lib, ver, f"/{p}", image=image) for p, hits in sorted(files.items()) for lib, ver in hits]
+        for asset in found:
+            asset.extra["image_env"] = env
+        return found
 
     def _asset(self, library: str, version: str | None, where: str, image: str | None = None) -> CryptoAsset:
         support, why = pq_support(library, version)
@@ -329,6 +377,27 @@ class CryptoLibsCollector(Collector):
             extra={"library": library, "version": version, "file": where, "image": image,
                    "pq_hybrid": support, "pq_hybrid_why": why, "end_of_support": eol},
         )  # fmt: skip
+
+
+def _compose_files(folder: str, files: str) -> list[str]:
+    """The -f options a Compose project needs: none when it is the one file Compose finds by itself."""
+    paths = [f for f in files.split(",") if f]
+    default = {"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"}
+    if len(paths) == 1 and os.path.dirname(paths[0]) == folder and os.path.basename(paths[0]) in default:
+        return []
+    return paths
+
+
+def _image_env(outer: tarfile.TarFile) -> dict[str, str]:
+    """The version variables of the official base images (NGINX_VERSION ...) from the image's config. Only those:
+    an image's other variables can hold secrets."""
+    try:
+        manifest = json.load(outer.extractfile("manifest.json"))  # type: ignore[arg-type]
+        config = json.load(outer.extractfile(manifest[0]["Config"]))  # type: ignore[arg-type]
+        env = dict(v.split("=", 1) for v in (config.get("config") or {}).get("Env") or [] if "=" in v)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+        return {}
+    return {k: env[k] for k in ENV_NAMES if env.get(k)}
 
 
 def _layers(outer: tarfile.TarFile) -> list[str]:

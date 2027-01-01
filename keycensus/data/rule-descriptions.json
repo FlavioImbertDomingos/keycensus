@@ -4,6 +4,11 @@
   "markdown": "an AD CS CA publishes a template whose minimum key size is weak by the `weak-key-size` test",
   "text": "an AD CS CA publishes a template whose minimum key size is weak by the weak-key-size test"
  },
+ "ca-bundle-expired-root": {
+  "default": "low",
+  "markdown": "an expired self-signed root in a trust store or CA bundle that is someone else's to update (the operating system, a product, a Python package): clients ignore it",
+  "text": "an expired self-signed root in a trust store or CA bundle that is someone else's to update (the operating system, a product, a Python package): clients ignore it"
+ },
  "cert-expired": {
   "default": "critical",
   "markdown": "notAfter in the past",
@@ -79,6 +84,11 @@
   "markdown": "`crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown",
   "text": "crypto-libs collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown"
  },
+ "crypto-library-unused-image": {
+  "default": "low",
+  "markdown": "the same, in a Docker image no container on the host uses, running or stopped (`crypto-libs` with `containers: true`)",
+  "text": "the same, in a Docker image no container on the host uses, running or stopped (crypto-libs with containers: true)"
+ },
  "ct-unexpected-issuer": {
   "default": "high",
   "markdown": "`ct` collector: a public certificate from a CA not in `expected_issuers`",
@@ -151,8 +161,8 @@
  },
  "key-exportable": {
   "default": "medium",
-  "markdown": "extractable / exportable / imported material",
-  "text": "extractable / exportable / imported material"
+  "markdown": "extractable / exportable / imported material. Not an SSH server's host key, which has to be a file",
+  "text": "extractable / exportable / imported material. Not an SSH server's host key, which has to be a file"
  },
  "key-not-active": {
   "default": "info",

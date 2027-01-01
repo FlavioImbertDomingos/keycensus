@@ -9,6 +9,7 @@ from __future__ import annotations
 import difflib
 import hashlib
 import json
+import re
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime
 from importlib import resources
@@ -34,7 +35,7 @@ from ..model import (
     CryptoAsset,
     Finding,
 )
-from . import strength, transitions
+from . import fix_owner, image_advice, strength, transitions
 
 WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
@@ -556,7 +557,13 @@ def rule_cert_expiry(p: Policy, a: CryptoAsset):
         return
     d = a.days_until_expiry
     left = "in less than a day" if round(d) < 1 else f"in {d:.0f} day{'' if round(d) == 1 else 's'}"
-    if d < 0:
+    if d < 0 and a.self_signed and (a.extra or {}).get("is_ca") and fix_owner.classify(a)[0] != fix_owner.YOU:
+        yield _f(p, "ca-bundle-expired-root", a, "Expired public root in a CA bundle",
+                 f"{a.name} expired {-d:.0f} days ago. It is a public CA's root in a list of trusted roots, not a "
+                 "certificate you use, and an expired root is simply ignored.",
+                 "Nothing urgent: updating the package or the operating system that ships the list removes it.",
+                 ["PCI-DSS-4.0:4.2.1"], default_sev="low")  # fmt: skip
+    elif d < 0:
         yield _f(p, "cert-expired", a, "Certificate has EXPIRED",
                  f"{a.name} expired {-d:.0f} days ago.",
                  "Renew immediately; anything validating it is failing or about to.",
@@ -602,7 +609,14 @@ def _tunnel_key(a: CryptoAsset) -> bool:
                                        or ex.get("openvpn_static_key"))  # fmt: skip
 
 
+def _ssh_host_key(a: CryptoAsset) -> bool:
+    """An SSH server's own key: sshd reads it from a file, so 'make it non-exportable' is no advice."""
+    return bool(re.search(r"/ssh_host_[a-z0-9]+_key$", a.location or ""))
+
+
 def rule_key_exportable(p: Policy, a: CryptoAsset):
+    if _ssh_host_key(a):
+        return
     if (a.kind == KIND_KEY and a.exportable is True and a.key_type != "public-key" and not _hardcoded(a)
             and not _tunnel_key(a)):  # fmt: skip
         yield _f(p, "key-exportable", a, "Key is marked exportable / extractable",
@@ -628,6 +642,17 @@ def rule_key_not_active(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:3.7.5"], default_sev="info")  # fmt: skip
 
 
+_SSH_PLAN = (
+    "Nothing to replace today. Put it in the plan: once both ends run OpenSSH 10.6 or later, make a new "
+    "ssh-mldsa44-ed25519 key, add it, check that it logs in, and only then remove this one."
+)
+
+
+def _ssh_key(a: CryptoAsset) -> bool:
+    return a.kind == KIND_KEY and bool(re.search(r"/\.ssh/|/ssh_host_[a-z0-9]+_key|authorized_keys|known_hosts",
+                                                 a.location or ""))  # fmt: skip
+
+
 def rule_quantum(p: Policy, a: CryptoAsset):
     if a.kind == KIND_PROTOCOL or _tunnel_key(a):
         return
@@ -650,6 +675,7 @@ def rule_quantum(p: Policy, a: CryptoAsset):
             yield _f(p, "quantum-vulnerable", a,
                      f"{a.display_algorithm} is quantum-vulnerable",
                      f"{a.name}: {s.note}",
+                     _SSH_PLAN if _ssh_key(a) else
                      "Add to the PQC migration plan required by PCI DSS 12.3.3; "
                      "target ML-DSA / SLH-DSA for signatures.",
                      ["NIST-IR-8547", "US-EO-14412", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
@@ -1445,13 +1471,22 @@ def rule_crypto_library(p: Policy, a: CryptoAsset):
     if a.kind != KIND_LIBRARY or (a.extra or {}).get("hsm"):
         return
     ex = a.extra or {}
-    where = ex.get("file") or a.location
+    where = f"the image {ex['image']} ({ex.get('file')})" if ex.get("image") else ex.get("file") or a.location
     eol = ex.get("end_of_support")
-    if eol and str(eol) < p.as_of.isoformat():
+    past = bool(eol) and str(eol) < p.as_of.isoformat()
+    if past and ex.get("image_in_use") is False:
+        yield _f(p, "crypto-library-unused-image", a, f"Unused image carries {a.name}, past its end of support",
+                 f"No container on this host uses the image {ex['image']}. Its {a.name} reached the end of upstream "
+                 f"support on {eol}.",
+                 f"Delete the image if you do not need it (docker image rm {ex['image']}), or pull or rebuild it "
+                 "before you use it.",
+                 ["PCI-DSS-4.0:12.3.4"], default_sev="low")  # fmt: skip
+    elif past:
         yield _f(p, "crypto-library-end-of-support", a, f"{a.name} is past its end of support",
                  f"{a.name} in {where} reached the end of upstream support on {eol} and gets no more public "
                  "security fixes. A distribution package may still get backported fixes under the old version "
                  "number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+                 image_advice.advise(a)["do"] if ex.get("image") else
                  "Move to a supported release: OpenSSL 3.5 is supported until 2030-04-08 and also offers "
                  "post-quantum key exchange.",
                  ["PCI-DSS-4.0:12.3.4", "PCI-DSS-4.0:6.3.3"], default_sev="high")  # fmt: skip

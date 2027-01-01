@@ -114,6 +114,7 @@ def render(inv: Inventory) -> str:
         summary=inv.summary(),
         findings=[f.to_dict() for f in inv.findings],
         assets=assets,
+        locations={a.id: a.location for a in inv.assets if a.location and a.location != a.name},
         sources=[
             {
                 "name": s.name,

@@ -1312,6 +1312,7 @@ seconds; every key found was a test key, correctly flagged as such.
   paths: [/usr/lib, /usr/local/bin, /opt/payments]   # files or folders: programs and shared libraries
   image_archives: [/scans/api-1.4.tar]                # `docker image save` output or an OCI layout tar
   images: [ghcr.io/acme/api:1.4]                      # saved with the local docker CLI first
+  containers: true                                    # say which containers on this host use each image
   max_file_mb: 256
   # skip_missing: true                                # a path that is not there is left out, not reported as a gap
 ```
@@ -1346,6 +1347,13 @@ can but only if enabled or built in. A library under /usr/lib, /lib64, /usr/bin 
 the OS vendor's to fix, and the finding says that distributions backport fixes under the old version number
 (Ubuntu 24.04's OpenSSL 3.0.13 still gets security fixes); a library in a container image is yours, because you
 rebuild the image.
+
+With `containers: true`, each library in an image also records the containers made from it (`docker ps -a`, which
+changes nothing), and an old OpenSSL in an image no container uses is `crypto-library-unused-image` (low) instead:
+delete the image, or pull it before using it. Set it when the scanning host is the one that runs the containers; the
+[Ansible playbook](../deploy/ansible/README.md) does. It also records the Compose service and folder, so the report
+can give the commands to update it. Of an image's environment only the base images' version variables are read
+(`NGINX_VERSION`, `NODE_VERSION` and the like), never the others, which can hold secrets.
 
 Without docker on the scanning host, `images:` is a coverage gap; save the image elsewhere and list the tar
 under `image_archives:`. Only the first platform of a multi-platform index is read.

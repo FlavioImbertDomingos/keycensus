@@ -113,7 +113,7 @@
        "end": "h2:Post-quantum readiness",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "9ebea942d15864bb",
+       "sha": "be89d5e167eea35a",
        "start": "h2:Executive summary"
       }
      ],
@@ -819,7 +819,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "4fc39e3ffd1fa67d",
+       "sha": "01fb6fee419b892b",
        "start": "h2:Findings"
       }
      ],
@@ -859,7 +859,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `crypto-libs`",
-       "sha": "6705ca2fa3ce141f"
+       "sha": "79e1ed7bab928347"
       }
      ],
      "image": "08-libs-doc.png",
@@ -934,7 +934,7 @@
        "end": "h2:At a glance",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "6e21e8592118f564",
+       "sha": "3334cd27c2b3fb40",
        "start": "h2:Executive summary"
       }
      ],
@@ -1003,7 +1003,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "4fc39e3ffd1fa67d",
+       "sha": "01fb6fee419b892b",
        "start": "h2:Findings"
       }
      ],
@@ -1156,7 +1156,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "4fc39e3ffd1fa67d",
+       "sha": "01fb6fee419b892b",
        "start": "h2:Findings"
       }
      ],
@@ -1169,7 +1169,7 @@
       {
        "cmd": "keycensus rules",
        "kind": "cmd",
-       "sha": "896f4696ed03e34e"
+       "sha": "8758513a54f9c2db"
       }
      ],
      "image": "03-rules.png",
@@ -1236,7 +1236,7 @@
        "cmd": "keycensus policy validate acme-crypto.yml",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "6a617a64622f63cb"
+       "sha": "d95dbcb08bd60cef"
       },
       {
        "cmd": "keycensus policy validate typo.yml",
@@ -1268,7 +1268,7 @@
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
        "cwd": "training/estate/policy",
        "kind": "cmd",
-       "sha": "b2503a2a0bd127f0"
+       "sha": "58c50b89be66140e"
       }
      ],
      "image": "10-asof.png",
@@ -3264,7 +3264,7 @@
       {
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "4fc39e3ffd1fa67d",
+       "sha": "01fb6fee419b892b",
        "start": "h2:Findings"
       }
      ],

@@ -114,11 +114,12 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `rotation-disabled` | source supports auto-rotation and it's off | low | 3.7.4 |
 | `no-creation-date` | key has no created/rotated timestamp | info | 12.3.3, 3.6.1.1 |
 | `cert-expired` | notAfter in the past | critical | 4.2.1 |
+| `ca-bundle-expired-root` | an expired self-signed root in a trust store or CA bundle that is someone else's to update (the operating system, a product, a Python package): clients ignore it | low | 4.2.1 |
 | `cert-expiring-critical` | < `expiring_critical_days` (7) | high | 4.2.1 |
 | `cert-expiring-soon` | < `expiring_soon_days` (30) | medium | 4.2.1 |
 | `cert-self-signed` | subject == issuer (not Vault PKI roots) | info | 4.2.1 |
 | `cert-long-validity` | end-entity validity > `max_validity_days`; CA certificates are exempt. The default follows the CA/B Forum limits for public TLS by issue date: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. keycensus cannot always tell a private CA from a public one, so give one number (`max_validity_days: 365`) if yours issues for longer | info | 3.7.4 |
-| `key-exportable` | extractable / exportable / imported material | medium | 3.7.3, 3.6.1 |
+| `key-exportable` | extractable / exportable / imported material. Not an SSH server's host key, which has to be a file | medium | 3.7.3, 3.6.1 |
 | `key-software-backed` | `hardware_backed: false` with a protective purpose | low | 3.6.1, FIPS 140-3 |
 | `key-not-active` | state is disabled / pending deletion / destroyed | info | 3.7.5 |
 | `quantum-vulnerable-encryption` | RSA/EC/DH **key** used to encrypt/wrap/derive | medium | IR 8547, EO 14412, 12.3.3 |
@@ -168,6 +169,7 @@ the documented cryptoperiod PCI DSS 3.7.4 asks for.
 | `working-key-not-reconciled` | `atalla`: an AKB from the key inventory that does not open on a unit, or opens to other check digits | high | 3.6.1, 3.7.5 |
 | `ignore-without-reason` | `code` collector, off by default: a `keycensus:ignore` marker with no reason. With the rule on, such a line is not skipped: it is reported as usual, with this finding naming it | low | 12.3.3 |
 | `crypto-library-end-of-support` | `crypto-libs` collector: an OpenSSL release line past its end of upstream support on the scan date (3.0 on 2026-09-07, 1.1.1 on 2023-09-11). The detail notes that distributions may still backport fixes | high | 12.3.4, 6.3.3 |
+| `crypto-library-unused-image` | the same, in a Docker image no container on the host uses, running or stopped (`crypto-libs` with `containers: true`) | low | 12.3.4 |
 | `crypto-library-no-pq-hybrid` | `crypto-libs` collector: a library version that cannot offer post-quantum hybrid key exchange (OpenSSL before 3.5, Go before 1.24, NSS before 3.105, Mbed TLS) | low | IR 8547, 12.3.3 |
 | `crypto-library-pq-not-default` | `crypto-libs` collector: a version that can offer it only if enabled or built in (NSS 3.105 to 3.117, LibreSSL, GnuTLS, wolfSSL), or BoringSSL, whose version is unknown | info | IR 8547, 12.3.3 |
 | `crypto-dependency-unmaintained` | `dependencies` collector: a lockfile or SBOM pins a cryptography package that is no longer developed (pycrypto, crypto-js, `dgrijalva/jwt-go`, `bcprov-jdk15on` …); the finding names its successor | medium | 12.3.4, SSDF PW.4.1 |
