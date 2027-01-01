@@ -29,13 +29,24 @@ S.append(
 
 S.append(
     seg(
-        r("h2:Executive summary", "h2:At a glance", name="summary"),
+        r("h2:Executive summary", "h2:What to fix", name="summary"),
         """At the top, the executive summary, written for someone who will read only this. First, the
              problems to fix now: the critical and high findings that are yours to fix, with the worst named.
              Plan ahead, the post-quantum paragraph. Already done, what is in good shape. And Checked, which says
              whether every source was scanned in full. If one was not, it says so here in the first box, and
              the report calls itself incomplete.""",
         "Executive summary",
+    )
+)
+
+S.append(
+    seg(
+        r("h2:What to fix", None, height=1500, name="fix"),
+        """Next, what to fix, step by step. This is the to-do list. Findings that repeat are one step, with a line for
+             every place, so one problem in several places is one job. Each step says what to do. For Docker images
+             that run as a Compose service, the line also has the commands. KeyCensus doesn't run them; you do. Work from
+             the top, then scan again.""",
+        "What to fix",
     )
 )
 
@@ -199,14 +210,14 @@ S.append(
         s.points(
             "To remember",
             [
-                "Read top down: <b>summary</b>, then <b>findings</b>, then the inventory",
+                "Read top down: <b>summary</b>, then <b>what to fix</b>, then the rest",
                 "Severity counts are <b>yours</b>; others' fixes are listed apart",
                 "A report that is <b>not complete</b> says so in its first box",
                 "Next: where findings come from, and how to change them with a policy pack",
             ],
             name="summary-end",
         ),
-        """To remember: read it top down, the summary first, then the findings, then the inventory. Severity
+        """To remember: read it top down, the summary first, then what to fix, then the rest. Severity
     counts are what you can fix; other people's fixes are listed apart. And a report that is not complete
     says so in its first box. Next episode: where findings come from, and how to change them with your own
     policy pack.""",
@@ -221,7 +232,7 @@ write_episode(
         "slug": "reading-the-report",
         "title": "KeyCensus training 7: Reading the report",
         "description": (
-            "A section-by-section tour of the KeyCensus HTML report: executive summary, counts, post-quantum "
+            "A section-by-section tour of the KeyCensus HTML report: executive summary, what to fix step by step, counts, post-quantum "
             "readiness and migration order, PCI DSS scope, findings and whose fix each is, controls, "
             "assets, relationships, observed use, applications, CMDB owners, the link helper and coverage."
         ),

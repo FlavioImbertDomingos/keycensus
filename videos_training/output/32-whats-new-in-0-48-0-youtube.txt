@@ -1,0 +1,19 @@
+KeyCensus training 32: What's new in 0.48.0
+
+The KeyCensus 0.48.0 report opens with what to fix, step by step: findings that repeat are one step, with what to do for each Docker image and the commands for a person to run. An AI assistant gets the same list over MCP, and a new page has five examples to run on made-up servers.
+
+Recorded with KeyCensus 0.48.0.
+
+Chapters
+0:00 Welcome
+0:17 One step, not six findings
+0:35 What to do for each image
+0:58 Ask an assistant
+1:16 The examples
+1:30 Summary
+
+KeyCensus: https://github.com/FlavioImbertDomingos/keycensus
+What changed since: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md
+Examples: https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/EXAMPLES.md
+AI assistants (MCP): https://github.com/FlavioImbertDomingos/keycensus/blob/main/docs/MCP.md
+Changelog: https://github.com/FlavioImbertDomingos/keycensus/blob/main/CHANGELOG.md

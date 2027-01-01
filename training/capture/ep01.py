@@ -306,9 +306,9 @@ S.append(
 
 S.append(
     seg(
-        s.report(REPORT, "h2:Executive summary", end="h2:Post-quantum readiness", name="report-top"),
-        """Here is the top of the report. The executive summary repeats the brief, and the boxes below it
-             give the counts at a glance. Episode seven walks through every section of this page, one at a
+        s.report(REPORT, "h2:Executive summary", height=1200, name="report-top"),
+        """Here is the top of the report. The executive summary repeats the brief. Under it is what to
+             fix, step by step, in order. The counts and the full lists come after that. Episode seven walks through every section of this page, one at a
              time.""",
         "The report",
     )

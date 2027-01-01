@@ -71,7 +71,7 @@
      "text": "This is the demo's configuration file. It names a policy pack, and then lists the sources. Each source has a name you choose, which shows on every asset it finds, a type, and options for that type. Look at the PIN for the HSM: the file holds only the name of an environment variable, pin underscore env, never the PIN itself. That pattern is the same for every credential."
     },
     {
-     "content": "d7211b5a766263c0",
+     "content": "cede4e5595f27010",
      "deps": [],
      "image": "10-scan-run.png",
      "text": "Now run a scan by hand. Inside the demo container, keycensus scan takes the config file and an output folder. Each source runs on its own, so a broken one is reported and the rest still finish. Then the applications declared in the config are linked to the keys they use, and the output files are written."
@@ -95,7 +95,7 @@
      "text": "Then comes a plain-language brief for people who do not read finding lists. The problems to fix now, with the most serious named first. Plan ahead explains the post-quantum position in one paragraph, starting with the keys that encrypt data, because data copied today could be decrypted later. Already done, and checked, close the brief."
     },
     {
-     "content": "caca0e11b03e71b1",
+     "content": "91235999f9c987e9",
      "deps": [],
      "image": "14-scan-quantum.png",
      "text": "The quantum block counts what has to move by each date: what already fails today's rules, the small curves that NIST disallows after 2027, what must move to post-quantum key establishment by the end of 2030 and to post-quantum signatures by the end of 2031, and everything by 2032. Below it, the worst findings come first, each with the asset and a one-line title. The rest are in the report."
@@ -107,18 +107,17 @@
      "text": "These files come out of every scan. The HTML report is for people. The inventory JSON file is the source of truth: every other output can be rendered from it again without rescanning. The CBOM is a CycloneDX cryptographic bill of materials that other tools, such as Dependency-Track, can read. And the CSV file has one row per asset for anyone who prefers a spreadsheet. Episode eleven covers the other outputs you can turn on."
     },
     {
-     "content": "87560197c2b929fb",
+     "content": "8ce5a395657772fd",
      "deps": [
       {
-       "end": "h2:Post-quantum readiness",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "be89d5e167eea35a",
+       "sha": "775d41ab38daab46",
        "start": "h2:Executive summary"
       }
      ],
      "image": "16-report-top.png",
-     "text": "Here is the top of the report. The executive summary repeats the brief, and the boxes below it give the counts at a glance. Episode seven walks through every section of this page, one at a time."
+     "text": "Here is the top of the report. The executive summary repeats the brief. Under it is what to fix, step by step, in order. The counts and the full lists come after that. Episode seven walks through every section of this page, one at a time."
     },
     {
      "content": "29ea2072448add4d",
@@ -814,7 +813,7 @@
      "text": "Here is a scan of a sample payments repository, together with the libraries on an application server. The code gives algorithm assets, and the server gives library assets. The fix line counts findings by who can fix them: yours, and the operating system vendor's, for libraries the OS installed. The brief names the worst problems first."
     },
     {
-     "content": "efb9142796b5ab20",
+     "content": "f7d3a92822329046",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -853,7 +852,7 @@
      "text": "Some code picks the algorithm at run time, from a settings file for example. No scan of the code can read that, so KeyCensus does not guess: it lists the call, with the argument it could not follow, under Calls the code scan could not read. Check each one by hand, or make the name a constant so the next scan reads it."
     },
     {
-     "content": "d7b644eab4373d94",
+     "content": "2c6b1825914ddd27",
      "deps": [
       {
        "file": "docs/COLLECTORS.md",
@@ -931,15 +930,28 @@
      "content": "2493bb98aed41706",
      "deps": [
       {
-       "end": "h2:At a glance",
+       "end": "h2:What to fix",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "3334cd27c2b3fb40",
+       "sha": "775d41ab38daab46",
        "start": "h2:Executive summary"
       }
      ],
      "image": "02-summary.png",
      "text": "At the top, the executive summary, written for someone who will read only this. First, the problems to fix now: the critical and high findings that are yours to fix, with the worst named. Plan ahead, the post-quantum paragraph. Already done, what is in good shape. And Checked, which says whether every source was scanned in full. If one was not, it says so here in the first box, and the report calls itself incomplete."
+    },
+    {
+     "content": "c7a71f92325700ea",
+     "deps": [
+      {
+       "file": "keycensus/templates/report.html",
+       "kind": "template",
+       "sha": "0f50728298b19373",
+       "start": "h2:What to fix"
+      }
+     ],
+     "image": "03-fix.png",
+     "text": "Next, what to fix, step by step. This is the to-do list. Findings that repeat are one step, with a line for every place, so one problem in several places is one job. Each step says what to do. For Docker images that run as a Compose service, the line also has the commands. KeyCensus doesn't run them; you do. Work from the top, then scan again."
     },
     {
      "content": "825be69cb36d4be9",
@@ -952,7 +964,7 @@
        "start": "h2:At a glance"
       }
      ],
-     "image": "03-glance.png",
+     "image": "04-glance.png",
      "text": "At a glance gives the counts: distinct assets, findings by severity, quantum-vulnerable keys and certificates, and how many sources completed. The severity tiles count what is yours to fix, like the summary above. Findings that belong to someone else, such as the operating system vendor, are shown under the tile as plus some number for others to fix, and they link to their own list."
     },
     {
@@ -966,7 +978,7 @@
        "start": "h2:Post-quantum readiness"
       }
      ],
-     "image": "04-pq.png",
+     "image": "05-pq.png",
      "text": "Post-quantum readiness starts with a bar: quantum-vulnerable, classically weak, reduced, quantum-safe and unknown, for the keys and certificates in the inventory. Below it, the key exchange of every endpoint. Then the dates to plan for: what must have moved by each deadline, how many keys, certificates and endpoints that is, how many will still be valid on the date, and the basis for each date and who it binds. Episode nine is all about this part."
     },
     {
@@ -980,7 +992,7 @@
        "start": "h3:Migration order"
       }
      ],
-     "image": "05-migration.png",
+     "image": "06-migration.png",
      "text": "Migration order ranks applications by Mosca's inequality: how long the data must stay confidential plus how long the move takes, against the years until a quantum computer that matters. Each row says why it ranks where it does, and which values were assumed because nobody declared them. Declare them under the application's risk block and the ranking gets sharper."
     },
     {
@@ -994,11 +1006,11 @@
        "start": "h2:PCI DSS scope"
       }
      ],
-     "image": "06-pci.png",
+     "image": "07-pci.png",
      "text": "The PCI DSS scope section answers two requirements directly. 4.2.1.1 asks for an inventory of the trusted keys and certificates that protect card data in transit; 12.3.3, for the protocols, cipher suites and algorithms in use. Only assets tagged as in scope are listed, and the box at the top says how complete the tagging is: here, an endpoint is not tagged in or out yet, so the scope is not complete. Episode ten covers how to tag."
     },
     {
-     "content": "c3f3b29e9648c649",
+     "content": "caac2dd2f12fb646",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1007,7 +1019,7 @@
        "start": "h2:Findings"
       }
      ],
-     "image": "07-findings.png",
+     "image": "08-findings.png",
      "text": "Findings are ranked by severity. Each one says what is wrong, why it matters, what to do, and which controls it maps to: PCI DSS requirements, NIST publications, the post-quantum executive order. The asset column carries a short stable identifier, so the same finding keeps the same identity from scan to scan, in tickets and in diffs."
     },
     {
@@ -1020,7 +1032,7 @@
        "start": "#theirs"
       }
      ],
-     "image": "08-theirs.png",
+     "image": "09-theirs.png",
      "text": "Below your findings, a folded list holds the ones for someone else to fix: certificates in an operating system trust store, CA bundles shipped inside products, public CAs' own certificates, provider-managed keys, and here, libraries the operating system installed. Each one says whose fix it is and why. You cannot change them yourself; an update or the provider does. Keeping them apart stops them burying what you can act on."
     },
     {
@@ -1034,11 +1046,11 @@
        "start": "h2:Compliance controls"
       }
      ],
-     "image": "09-controls.png",
+     "image": "10-controls.png",
      "text": "Compliance controls touched counts findings per control. It is the page an assessor asks for: which requirements have open findings, and how many. Every control has its framework and a one-line reminder of what it requires."
     },
     {
-     "content": "2b052bc8e830b5eb",
+     "content": "4cbc6454a7e17e14",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1047,7 +1059,7 @@
        "start": "h2:Assets"
       }
      ],
-     "image": "10-assets.png",
+     "image": "11-assets.png",
      "text": "The asset table is the inventory itself: every key, certificate, protocol endpoint, algorithm and library. The search box filters by name, algorithm, source or state, as you saw in the earlier episodes. Flags show software, exportable and rotation, and used-by shows the applications."
     },
     {
@@ -1061,7 +1073,7 @@
        "start": "h2:Relationships"
       }
      ],
-     "image": "11-relationships.png",
+     "image": "12-relationships.png",
      "text": "Relationships connect assets: which key a certificate certifies, which CA issued a certificate, matched by key identifier, and which Key Vault key backs a certificate. They are what lets the Chrome check walk a certificate's chain, which episode eight covers."
     },
     {
@@ -1075,7 +1087,7 @@
        "start": "h2:Observed use"
       }
      ],
-     "image": "12-observed.png",
+     "image": "13-observed.png",
      "text": "Observed use appears when you give KeyCensus key store audit logs: CloudTrail, the Vault audit device, Key Vault logs or Google Cloud audit logs. It lists who actually called each key, how often, and when last. A caller the key store does not list as a consumer is marked not in used-by, which is worth a look. Consumers that are allowed but never called the key are candidates for removing a grant. A key no log covers is shown as unknown, never as unused. This view comes from a different sample estate, because the demo has no audit logs."
     },
     {
@@ -1089,11 +1101,11 @@
        "start": "h2:Applications"
       }
      ],
-     "image": "13-apps.png",
+     "image": "14-apps.png",
      "text": "Applications lists each application with its owner, its SBOM, how many assets it uses and its worst finding. The worst finding on any key an application uses is that application's exposure. The line below counts assets no application claims."
     },
     {
-     "content": "ae148b3e4762308a",
+     "content": "562afa9d30d47d00",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1102,11 +1114,11 @@
        "start": "h2:Owners from the CMDB"
       }
      ],
-     "image": "14-cmdb.png",
+     "image": "15-cmdb.png",
      "text": "Owners from the CMDB shows how the ServiceNow export matched. Here two rows both list the host voltage, so its endpoint and certificate are ambiguous, and KeyCensus lists both candidates with the reason each matched rather than guessing. A person settles it with one line under applications. Below that, the assets nothing matched."
     },
     {
-     "content": "96c2e7ba069a6e9c",
+     "content": "64cad4410d75fabb",
      "deps": [
       {
        "end": "h2:Sources",
@@ -1116,7 +1128,7 @@
        "start": "h2:Link an asset"
       }
      ],
-     "image": "15-linkhelper.png",
+     "image": "16-linkhelper.png",
      "text": "The link helper is for those unclaimed assets. Pick an asset, type its application and owner, and copy the applications entry it writes into your config; the next scan links it. The page only writes text; it changes nothing."
     },
     {
@@ -1130,14 +1142,14 @@
        "start": "h2:Sources"
       }
      ],
-     "image": "16-sources.png",
+     "image": "17-sources.png",
      "text": "Sources closes the report with what was reached: each source's type, asset count, status and coverage, such as mounts expected and scanned, and how long it took. If anything here is not complete, the summary at the top already said so."
     },
     {
-     "content": "1e881ce98c54e8c4",
+     "content": "f8dde00ea8beb0ef",
      "deps": [],
-     "image": "17-summary-end.png",
-     "text": "To remember: read it top down, the summary first, then the findings, then the inventory. Severity counts are what you can fix; other people's fixes are listed apart. And a report that is not complete says so in its first box. Next episode: where findings come from, and how to change them with your own policy pack."
+     "image": "18-summary-end.png",
+     "text": "To remember: read it top down, the summary first, then what to fix, then the rest. Severity counts are what you can fix; other people's fixes are listed apart. And a report that is not complete says so in its first box. Next episode: where findings come from, and how to change them with your own policy pack."
     }
    ],
    "title": "KeyCensus training 7: Reading the report"
@@ -1151,7 +1163,7 @@
      "text": "Every finding in KeyCensus comes from a rule in a policy pack. In this episode you will see what a finding contains, the rules and their severities, how to write your own pack, how to check and compare packs before rolling them out, and how to use a pack as a gate in CI."
     },
     {
-     "content": "5ce4748bd19c0051",
+     "content": "37260c50a131656e",
      "deps": [
       {
        "file": "keycensus/templates/report.html",
@@ -1164,7 +1176,7 @@
      "text": "Take the first finding. It has a severity, a title, the asset and its source, and a detail line that says exactly what was seen: here, how long ago the certificate expired. Under what to do is the remediation. On the right are the controls it maps to. Behind the scenes it also records the rule, the pack and version that produced it, and whose fix it is."
     },
     {
-     "content": "05be8ef5a785fcfd",
+     "content": "b8b18e084f401f64",
      "deps": [
       {
        "cmd": "keycensus rules",
@@ -1230,7 +1242,7 @@
      "text": "Each rule can be switched off, re-graded, given a start date, stepped up on a schedule, limited to some sources or kinds, mapped to your own control IDs and references, and given a rationale for reviewers. Cryptoperiods and certificate thresholds are replaced wholesale when present: your numbers are the numbers. That policy file is also the documented cryptoperiod PCI DSS 3.7.4 asks for."
     },
     {
-     "content": "ad3554a3dc9eaf7b",
+     "content": "44b703a2b5bba2c0",
      "deps": [
       {
        "cmd": "keycensus policy validate acme-crypto.yml",
@@ -1262,7 +1274,7 @@
      "text": "policy diff shows what a new pack changes compared with another, setting by setting. Put that in the change request, so reviewers see exactly which thresholds and severities move."
     },
     {
-     "content": "e9f719dd27e2ddde",
+     "content": "0ce11d45cf27005d",
      "deps": [
       {
        "cmd": "keycensus policy show acme-crypto.yml --as-of 2028-02-01",
@@ -1650,7 +1662,7 @@
      "text": "keycensus upload dtrack sends the CBOM to OWASP Dependency-Track, where it sits next to each application's SBOM. Dependency-Track keeps the history, so you can see an application's cryptography change version by version."
     },
     {
-     "content": "3e90688849075483",
+     "content": "490be9268bc61eb5",
      "deps": [],
      "image": "05-metrics.png",
      "text": "keycensus serve rescans on an interval and serves Prometheus metrics: findings by rule, severity and source, the quantum-vulnerable ratio, days left to each post-quantum date, scan duration and failures, and changes by urgency. A Grafana dashboard ships in the repository. The report, the CBOM and the inventory are served too, but only with a token, or through your identity provider with OIDC; metrics stay public by default."
@@ -1662,13 +1674,13 @@
      "text": "For evidence, sign the scan. keycensus keygen creates a signing key pair with two algorithms in it: Ed25519, and ML-DSA-65, the post-quantum signature standard. Point signing at the private key and every scan writes a manifest with the hash of each output, signed with both. Add a timestamp authority and the manifest also gets an RFC 3161 timestamp, which proves when the scan ran."
     },
     {
-     "content": "d6f573a05465b172",
+     "content": "bbf205f53d4c2fe9",
      "deps": [],
      "image": "07-verify.png",
      "text": "Whoever receives the folder runs keycensus verify with the public key. It checks both signatures, then every file's hash. Change one byte of the report and verification fails, naming the file. Hand an assessor the folder and the public key, and the results are evidence, not screenshots. An audit block adds a hash-chained log of every scan, report read and webhook, which keycensus audit verify checks."
     },
     {
-     "content": "3d084af9ec41f0d4",
+     "content": "0c5fc2973380bd59",
      "deps": [
       {
        "file": "docs/OFFLINE.md",
@@ -1710,7 +1722,7 @@
      "text": "In Kubernetes, the Helm chart runs keycensus serve as a deployment, with the config from a ConfigMap, credentials from a Secret, a ServiceMonitor for Prometheus, and optional read-only RBAC if you want the cluster itself scanned."
     },
     {
-     "content": "071583250b3e7ee1",
+     "content": "fbdbb52a56e77b0f",
      "deps": [
       {
        "file": "docs/img/ai-agent-mcp.png",
@@ -1722,7 +1734,7 @@
      "text": "Last, AI agents. keycensus mcp serves the inventory to any assistant or agent that speaks the Model Context Protocol. Here an agent asks what must move before the 2030 post-quantum date, calls the pqc plan tool, and answers from the inventory itself, not from a pasted report."
     },
     {
-     "content": "60f7cffd8afac1af",
+     "content": "ce6ecae2f9d675d8",
      "deps": [
       {
        "file": "docs/MCP.md",
@@ -1733,10 +1745,10 @@
       }
      ],
      "image": "12-mcp-tools.png",
-     "text": "The tools cover a summary, search, one asset in full, findings, a rule's explanation, coverage, the post-quantum plan, changes since the last scan, and triage. Each is read-only, and results are capped so one question cannot flood the model. One more tool, propose action, appears only when you start the server with allow proposals; the next screens cover it."
+     "text": "The tools cover a summary, the list of what to fix, search, one asset in full, findings, a rule's explanation, coverage, the post-quantum plan, changes since the last scan, and triage. Each is read-only, and results are capped so one question cannot flood the model. One more tool, propose fix, appears only when you start the server with allow proposals; the next screens cover it."
     },
     {
-     "content": "f2cb062be64885ba",
+     "content": "b4ef2f19da5b1979",
      "deps": [
       {
        "file": "docs/MCP.md",
