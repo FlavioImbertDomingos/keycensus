@@ -219,7 +219,8 @@ report have it. In CI, the same scan can comment on a pull request or fail it
 
 ## Where to go next
 
-The [training guide](KeyCensus-training-guide.pdf) goes through each part step by step, and the
+For someone who is not an engineer, [Try KeyCensus, step by step](Try-KeyCensus.pdf) takes about 30 minutes, on a
+Mac or on Windows. The [training guide](KeyCensus-training-guide.pdf) goes through each part step by step, and the
 [training videos](../videos_training/README.md) show it on screen. To add an example, edit
 [`examples/build.py`](examples/build.py) and this page, then run `python docs/examples/build.py`. The tests run
 every command here and fail when an output no longer matches.
