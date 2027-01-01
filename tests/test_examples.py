@@ -14,7 +14,7 @@ spec.loader.exec_module(build)
 def test_the_page_shows_what_the_commands_print(monkeypatch):
     monkeypatch.chdir(REPO)
     text = build.PAGE.read_text(encoding="utf-8")
-    assert len(build.BLOCK.findall(text)) == 6
+    assert len(build.BLOCK.findall(text)) == 7
     # the days left until a date change every day; nothing on the page may show them
     assert "days_left" not in text
     assert build.page() == text, "run: python docs/examples/build.py"

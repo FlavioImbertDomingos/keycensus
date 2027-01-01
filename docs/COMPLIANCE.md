@@ -65,6 +65,20 @@ when the config or policy changed, and who read the inventory.
 |---|---|---|
 | G7 Cyber Expert Group roadmap (Jan 2026) | Non-binding. Critical systems in 2030 to 2032, 2035 as a general target; starts with an inventory of cryptographic assets, protocols and third-party dependencies | The CBOM is that inventory; `used_by` and SBOM linking show the dependencies. No finding cites it, because it sets no requirement |
 
+### New York DFS alert, 31 December 2026
+
+The New York State Department of Financial Services sent an
+[industry letter](https://www.dfs.ny.gov/industry_guidance/industry_letters/il20261231-Accelerated-Migration-of-Specific-Cryptographic-Algorithms-to-Post-Quantum-Cryptography)
+to the firms it regulates. It says they should review the federal guidance of 30 December and take four steps, as
+applicable. It sets no deadline of its own and names no section of its cybersecurity regulation.
+
+| Step in the letter | What keycensus gives you |
+|---|---|
+| Reassess exposure: find DSA, the deprecated Diffie-Hellman groups, pairing-based cryptography and P-256, Ed25519 and similar curves, in systems third parties run for you too | `keycensus scan`, with the rules `weak-algorithm`, `ike-weak-algorithm`, `pairing-based-crypto` and `quantum-vulnerable`. For what a vendor runs and you cannot scan, [`vendors.yml`](BOARD.md#the-vendor-list) |
+| Prioritize: internet-facing systems, high-value assets and nonpublic information first | "What to fix, step by step" in the report, and `keycensus pqc-plan` when applications are linked with their exposure and data classification |
+| Revisit migration plans against NIST's new dates, with the readiness of third parties | The milestones in the report ([PQC-TIMELINE](PQC-TIMELINE.md)), and the two dates per vendor in `keycensus board` |
+| Escalate material risks, challenges and resource needs to senior management and the board | [`keycensus board`](BOARD.md): one page, with what there is to decide |
+
 ## What keycensus does *not* do
 
 - Prove keys are *used* for PAN — tag them (`tags: {pci: "true"}`) and filter.

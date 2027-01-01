@@ -1,0 +1,36 @@
+# The vendors only they can answer for. You write this file; keycensus reads it and sends nothing.
+# keycensus board -i out/all/inventory.json --vendors docs/examples/vendors.yml
+escalate_after_days: 30   # no answer: take it to the vendor's account manager
+plan_after_days: 60       # still no answer: start planning the replacement
+
+vendors:
+  - name: Relay vendor
+    owner: Ana
+    devices: 340            # how many you have; counted as unknown until they answer
+    asked: 2026-11-02
+    notice: 2027-06-30      # last day to give notice on the contract
+    replace_months: 18      # how long a replacement takes
+    note: Firmware signing key
+
+  - name: VPN vendor
+    owner: Joao
+    devices: 12
+    asked: 2026-12-01
+    notice: 2027-04-30
+    replace_months: 6
+
+  - name: HSM vendor
+    owner: Ana
+    devices: 4
+    asked: 2026-11-16
+    answered: 2026-12-10
+    can_change: yes         # can the product move off P-256, Ed25519 and the rest?
+    committed: 2027-09-30   # their date for it
+    notice: 2027-10-31
+    replace_months: 9
+
+  - name: Log search vendor
+    covers: ["docker.elastic.co/*"]   # matched on name, source, location and image in the scan
+    devices: 1
+    notice: 2027-08-31
+    replace_months: 6

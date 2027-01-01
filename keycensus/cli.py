@@ -1638,6 +1638,52 @@ def pqc_plan(inventory_path, crqc_year, fmt, output):
     show_default=True,
     type=click.Path(dir_okay=False),
 )
+@click.option(
+    "--vendors", "vendors_path", default=None, help="Your vendors.yml: who you asked, when, and who chases it."
+)
+@click.option("-o", "--output", "output_dir", default="out/board", show_default=True, help="Output directory.")
+@click.option(
+    "--as-of", "as_of", default=None, type=click.DateTime(["%Y-%m-%d"]), help="Date of the page; default today."
+)
+def board(inventory_path, vendors_path, output_dir, as_of):
+    """One page for a board: what we don't know yet, what is affected, which vendors have not answered.
+
+    Writes board.html and board.json. Keep using the same directory: board.json holds the earlier numbers, so the page
+    shows whether they go down. See docs/BOARD.md."""
+    import json as _json
+    from datetime import UTC, datetime
+
+    from . import board as _board
+    from .model import Inventory
+    from .vendors import VendorError, load
+
+    try:
+        inv = Inventory.from_dict(_json.loads(Path(inventory_path).read_text(encoding="utf-8")))
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"cannot read {inventory_path}: {exc}") from exc
+    out = Path(output_dir)
+    try:
+        listed = load(vendors_path) if vendors_path else None
+        day = as_of.date() if as_of else datetime.now(UTC).astimezone().date()
+        b = _board.build(inv, listed, day, _board.read_history(out / "board.json"))
+    except (VendorError, _board.BoardError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "board.html").write_text(_board.render_html(b), encoding="utf-8")
+    (out / "board.json").write_text(_json.dumps(b, indent=2) + "\n", encoding="utf-8")
+    click.echo(_board.render_text(b))
+    click.echo(f"wrote {out / 'board.html'} and board.json", err=True)
+
+
+@main.command()
+@click.option(
+    "-i",
+    "--inventory",
+    "inventory_path",
+    default="out/inventory.json",
+    show_default=True,
+    type=click.Path(dir_okay=False),
+)
 @click.option("--asset", "asset_ids", multiple=True, help="Plan for this asset id (kc-...). Repeatable.")
 @click.option(
     "--min-severity",

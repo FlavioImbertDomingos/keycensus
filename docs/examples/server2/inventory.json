@@ -283,7 +283,7 @@
             "in_use": true,
             "do": "Built on nginx 1.27.5. In its Dockerfile, change the FROM nginx line of the final stage to nginx:stable-alpine (or nginx:stable). Then rebuild and recreate the container.",
             "commands": [
-              "cd /opt/shop && docker compose build --pull site && docker compose up -d --no-deps site"
+              "# after you change the FROM line in the Dockerfile; without that, nothing is updated\ncd /opt/shop && docker compose build --pull site && docker compose up -d --no-deps site"
             ],
             "code": false
           }
@@ -587,7 +587,7 @@
       "observed": true,
       "last_observed": "2027-01-04T09:00:00Z",
       "id": "kc-4095c86e9cc6",
-      "age_days": 361.1,
+      "age_days": 361.7,
       "days_until_expiry": null,
       "display_algorithm": "Ed25519-256",
       "identity": "ki-045af37a305d"

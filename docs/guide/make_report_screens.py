@@ -27,14 +27,23 @@ SHOTS = [
     ("demo", "Findings", 1100, 900, 1.5, "guide/img/report-findings.png"),
     ("examples", "What to fix, step by step", 1180, 0, 2, "img/what-to-fix.png"),
     ("examples", "What to fix, step by step", 1180, 0, 1.5, "guide/img/what-to-fix.png"),
+    ("board", None, 1000, -1, 2, "img/board.png"),  # -1: the whole page
 ]
 
 
 def report(parts: list[str], out: Path) -> Path:
-    r = CliRunner().invoke(main, ["merge", *parts, "-o", str(out), "-f", "html"])
+    r = CliRunner().invoke(main, ["merge", *parts, "-o", str(out), "-f", "html", "-f", "json"])
     if r.exit_code:
         raise SystemExit(r.output)
     return out / "report.html"
+
+
+def board(inventory: Path, out: Path) -> Path:
+    r = CliRunner().invoke(main, ["board", "-i", str(inventory), "--vendors", str(DOCS / "examples/vendors.yml"),
+                                  "-o", str(out), "--as-of", "2027-01-04"])  # fmt: skip
+    if r.exit_code:
+        raise SystemExit(r.output)
+    return out / "board.html"
 
 
 def run(demo: Path) -> None:
@@ -43,6 +52,7 @@ def run(demo: Path) -> None:
             "demo": report([f"demo={demo}"], Path(tmp) / "demo"),
             "examples": report([str(DOCS / "examples" / s) for s in ("server1", "server2")], Path(tmp) / "examples"),
         }
+        pages["board"] = board(Path(tmp) / "examples" / "inventory.json", Path(tmp) / "board")
         browser = p.chromium.launch()
         for name, heading, width, height, scale, target in SHOTS:
             page = browser.new_page(viewport={"width": width, "height": 1000}, device_scale_factor=scale)
@@ -55,6 +65,8 @@ def run(demo: Path) -> None:
                     ".getBoundingClientRect().top - 16", heading)  # fmt: skip
             if not height:  # the whole section
                 height = page.evaluate("document.querySelector('#fixes').getBoundingClientRect().bottom") - top + 16
+            if height < 0:
+                height = page.evaluate("document.documentElement.scrollHeight")
             page.screenshot(path=str(DOCS / target), full_page=True,
                             clip={"x": 0, "y": top, "width": width, "height": height})  # fmt: skip
             print(target)

@@ -1,6 +1,6 @@
 # Examples: what KeyCensus can do for you
 
-Five questions people ask, with the command that answers each one and what it prints. You can run all of them
+Six questions people ask, with the command that answers each one and what it prints. You can run all of them
 from a clone of this repository, without scanning anything of yours first:
 
 ```bash
@@ -20,6 +20,7 @@ KeyCensus only reads and reports. Where it prints commands, a person reads them 
 - [What should I fix on my servers, and in what order?](#what-should-i-fix-on-my-servers-and-in-what-order)
 - [What should I fix first? Ask an AI assistant](#what-should-i-fix-first-ask-an-ai-assistant)
 - [What does NIST's 2027 date affect?](#what-does-nists-2027-date-affect)
+- [What do I show the board?](#what-do-i-show-the-board)
 - [Is there weak cryptography in my code?](#is-there-weak-cryptography-in-my-code)
 
 ## Is my website ready for post-quantum?
@@ -121,7 +122,7 @@ it "What should I fix first, and how?" and it calls `what_to_fix`. Part of the a
      ],
      "what_to_do": "Built on nginx 1.27.5. In its Dockerfile, change the FROM nginx line of the final stage to nginx:stable-alpine (or nginx:stable). Then rebuild and recreate the container.",
      "commands": [
-      "# on server1\ncd /opt/shop && docker compose build --pull blog && docker compose up -d --no-deps blog"
+      "# on server1\n# after you change the FROM line in the Dockerfile; without that, nothing is updated\ncd /opt/shop && docker compose build --pull blog && docker compose up -d --no-deps blog"
      ],
      "used_by": [
       "blog"
@@ -168,6 +169,33 @@ after 2027. RSA and the larger curves have until the end of 2032. Ask the assist
 One person's SSH key, on both servers. The RSA key `backup@nas` is not in the list, because it has five more
 years. Without an assistant, the same list is in the report under "Post-quantum readiness". The dates and where
 they come from are in [PQC-TIMELINE.md](PQC-TIMELINE.md).
+
+## What do I show the board?
+
+Some answers can only come from a vendor: what signs the firmware of a relay, or when a VPN gateway will support
+the new algorithms. [`examples/vendors.yml`](examples/vendors.yml) lists four of them, with who was asked, when,
+and who chases the answer. `board` puts that together with the scan on one page:
+
+<!-- output: keycensus board -i out/all/inventory.json --vendors docs/examples/vendors.yml -o out/board --as-of 2027-01-04 -->
+```text
+We don't know yet: 353
+  353 devices that 3 vendors have not answered for.
+Affected by NIST's 2027-12-31 date: 2 (2 yours, 0 a supplier's)
+
+Vendors, earliest deadline first:
+  2026-06-30  Relay vendor (Ana): No answer: unknown. Start planning the replacement. Stop if they answer.
+  2027-04-30  VPN vendor (Joao): No answer yet. Joao takes it to the vendor's account manager.
+  2027-06-30  Log search vendor (nobody named): Not asked. Someone sends the question now.
+  2027-09-30  HSM vendor (Ana): On track. Check that it is delivered.
+
+To decide:
+  1. Fund a replacement plan for Relay vendor: no answer in time. Planning is not a decision to buy.
+  2. Name one person for Log search vendor.
+```
+
+The relay vendor's date has already passed. Replacing 340 relays takes 18 months, so to be done by the end of
+2027 the work had to start in June 2026. Open `out/board/board.html` for the page itself, and see
+[BOARD.md](BOARD.md) for the vendor list.
 
 ## Is there weak cryptography in my code?
 
