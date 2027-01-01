@@ -182,8 +182,11 @@ def assess(v: Vendor, assets: list[CryptoAsset], today: date, settings: Vendors)
             status, todo = WAITING, by(f"takes it to the vendor's account manager if there is no answer by "
                                        f"{on.isoformat()}.")  # fmt: skip
     what = "contract notice" if deadline == v.notice else "start replacing"
+    why = ("the last day to give notice on the contract" if what == "contract notice" else
+           f"to start replacing: it takes {v.replace_months} month{'' if v.replace_months == 1 else 's'} and is "
+           f"needed by {need_by.isoformat()}")  # fmt: skip
     if status == ON_TRACK:  # nothing to start or to cancel: the date to watch is theirs
-        deadline, what = v.committed, "their date"
+        deadline, what, why = v.committed, "their date", "the day the vendor promised"
     return {
         "name": v.name,
         "owner": v.owner,
@@ -199,6 +202,8 @@ def assess(v: Vendor, assets: list[CryptoAsset], today: date, settings: Vendors)
         "start_replacing": start.isoformat(),
         "deadline": deadline.isoformat(),
         "deadline_is": what,
+        "deadline_why": why,
+        "passed": deadline < today,
         "days_left": (deadline - today).days,
         "need_by": need_by.isoformat(),
         "unknown": (1 if v.devices is None else v.devices) if status in UNKNOWN else 0,

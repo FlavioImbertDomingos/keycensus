@@ -26,7 +26,7 @@
       {
        "file": "docs/3d/index.html",
        "kind": "file",
-       "sha": "39e86131ea56c78e"
+       "sha": "aa7dc042a48c115b"
       }
      ],
      "image": "04-map3d.png",
@@ -1727,7 +1727,7 @@
       {
        "file": "docs/img/ai-agent-mcp.png",
        "kind": "file",
-       "sha": "aff5110ddf721310"
+       "sha": "287d60953960f466"
       }
      ],
      "image": "11-mcp-image.png",
@@ -1740,7 +1740,7 @@
        "file": "docs/MCP.md",
        "kind": "doc",
        "section": "## The tools",
-       "sha": "ce6ecae2f9d675d8",
+       "sha": "87e5e09a5a7e0610",
        "upto": "## Security design"
       }
      ],
@@ -3460,7 +3460,72 @@
     }
    ],
    "title": "KeyCensus training 32: What's new in 0.48.0"
+  },
+  "33": {
+   "segments": [
+    {
+     "content": "d45924a5b9e6e5a9",
+     "deps": [],
+     "image": "01-title.png",
+     "text": "This is what changed in KeyCensus 0.49.0. There is a new page for people who decide and don't read findings. And there is a list you keep of the vendors only they can answer for."
+    },
+    {
+     "content": "91ee3882ddd1d9bb",
+     "deps": [
+      {
+       "file": "docs/BOARD.md",
+       "kind": "doc",
+       "section": "## The vendor list",
+       "sha": "60defcadc1a69091",
+       "upto": "### Two dates, and the earlier one counts"
+      }
+     ],
+     "image": "02-vendors.png",
+     "text": "Some answers can't come from a scan, such as what signs the firmware of a device. So you keep a short file, vendors dot yaml. For each vendor it has one person's name, how many devices you have, the day you asked, the last day to give notice on the contract, and how long a replacement takes. KeyCensus reads this file. It never changes it, and it sends nothing to a vendor."
+    },
+    {
+     "content": "0b04681c87d72779",
+     "deps": [],
+     "image": "03-board.png",
+     "text": "This command makes the page from your scan and that file. These servers and vendors are made up. Each vendor has two dates: the contract notice, and the day a replacement would have to start. The earlier one is the deadline. The first vendor's has already passed, because a replacement takes eighteen months."
+    },
+    {
+     "content": "55a86657dedfbb98",
+     "deps": [
+      {
+       "end": "footer",
+       "file": "keycensus/templates/report.html",
+       "kind": "template",
+       "sha": "27255b19970c75bf",
+       "start": "h1"
+      }
+     ],
+     "image": "04-page.png",
+     "text": "This is the page. It opens with what you don't know yet, as a number of its own. While that number is large, the others are minimums. Then come the facts, the decisions to take, and the vendors with the earliest deadline first. A vendor that hasn't answered counts as unknown, never as fine. Make the page in the same folder every month, and it shows whether the number goes down."
+    },
+    {
+     "content": "0236778ba3321e5a",
+     "deps": [
+      {
+       "file": "docs/BOARD.md",
+       "kind": "doc",
+       "section": "### A question to send",
+       "sha": "a2fa1309300ee8c2",
+       "upto": "## Ask an assistant"
+      }
+     ],
+     "image": "05-question.png",
+     "text": "If you haven't asked your vendors yet, the documentation has a short question you can send. Ask for each model and firmware version, and ask what signs the firmware, because a scan of the network can't see that."
+    },
+    {
+     "content": "b6dd89eefb9189ad",
+     "deps": [],
+     "image": "06-next.png",
+     "text": "Start with BOARD dot M D. An AI assistant connected to KeyCensus can give you the same numbers too. That's all for this release."
+    }
+   ],
+   "title": "KeyCensus training 33: What's new in 0.49.0"
   }
  },
- "recorded_with": "0.48.0"
+ "recorded_with": "0.49.0"
 }

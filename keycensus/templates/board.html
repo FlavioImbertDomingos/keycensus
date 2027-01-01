@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cryptography: where we stand, {{ b.as_of }}</title>
+<title>Cryptography: where we stand, {{ b.as_of|words }}</title>
 <style>
   :root { --ink:#16202b; --muted:#566273; --line:#d9dee5; --bad:#b3261e; --warn:#8a5a00; --ok:#1f7a4d }
   * { box-sizing:border-box }
@@ -16,7 +16,7 @@
   .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 28px }
   .facts div { padding:16px 0; border-bottom:1px solid var(--line) } .facts b { font-size:28px; line-height:1.1; display:block }
   table { width:100%; border-collapse:collapse } th, td { text-align:left; vertical-align:top; padding:8px 12px 8px 0; border-bottom:1px solid var(--line) }
-  th { font-size:13px; color:var(--muted); font-weight:600 } td { overflow-wrap:anywhere } .date { white-space:nowrap }
+  th { font-size:13px; color:var(--muted); font-weight:600 } td { overflow-wrap:anywhere } .date { white-space:nowrap } .date.late { color:var(--bad); font-weight:600 } td:first-child { width:25% }
   .s { font-weight:600 } .s.silent,.s.cannot,.s.late { color:var(--bad) } .s.escalate,.s.no-date,.s.not-asked { color:var(--warn) } .s.on-track { color:var(--ok) }
   ol { margin:0; padding-left:22px } li { margin:0 0 8px } .scroll { overflow-x:auto } .scroll table { min-width:640px }
   footer { margin-top:28px; font-size:13px; color:var(--muted) }
@@ -26,29 +26,30 @@
 <body>
 <main>
 <h1>Cryptography: where we stand</h1>
-<p class="muted">{{ b.as_of }}{% if b.scanned_at != b.as_of %}, from a scan on {{ b.scanned_at }}{% endif %}</p>
+<p class="muted">{{ b.as_of|words }}{% if b.scanned_at != b.as_of %}, from a scan on {{ b.scanned_at|words }}{% endif %}</p>
 
 <section class="lead">
   <b>{{ b.unknown.total }}</b>
   <div>
     <h2>We don't know yet</h2>
     <p>{{ b.unknown.text or "Every key, connection and device on this page has an answer." }}
-    {%- if b.previous %} It was {{ b.previous.unknown }} on {{ b.previous.date }}.{% endif %}</p>
+    {%- if b.previous %} It was {{ b.previous.unknown }} on {{ b.previous.date|words }}.{% endif %}</p>
+    {% if b.unknown.total %}<p class="muted">We can't say if these are safe, so the other numbers on this page are minimums.</p>{% endif %}
     {% if b.unknown.sources_missed %}<p>Not fully scanned, so not counted: {{ b.unknown.sources_missed|join(", ") }}.</p>{% endif %}
   </div>
 </section>
 
 <section class="facts">
-  <div><b>{{ b.small_curves.total }}</b>{{ "key or certificate uses" if b.small_curves.total == 1 else "keys, certificates and connections use" }} P-256, Ed25519 or a similar curve. NIST's last day for new use is <span class="date">{{ b.small_curves.date }}</span>.
-    <span class="muted">{{ b.small_curves.yours }} yours to change, {{ b.small_curves.suppliers }} a supplier's.</span></div>
-  <div><b>{{ b.immediate }}</b>{{ "item uses" if b.immediate == 1 else "items use" }} DSA, an old Diffie-Hellman group or pairing-based cryptography, which should be replaced without delay.</div>
+  <div><b>{{ b.small_curves.total }}</b>{{ "key, certificate or connection uses" if b.small_curves.total == 1 else "keys, certificates and connections use" }} the kind of cryptography that NIST ends first. No new use after <span class="date">{{ b.small_curves.date|words }}</span>.
+    <span class="muted">{{ b.small_curves.yours }} yours to change, {{ b.small_curves.suppliers }} a supplier's. Technical names: P-256, Ed25519 and similar.</span></div>
+  <div><b>{{ b.immediate }}</b>{{ "item uses" if b.immediate == 1 else "items use" }} DSA, an old Diffie-Hellman group or pairing-based cryptography, old methods that should be replaced without delay.</div>
   {% if b.traffic.tested %}<div><b>{{ b.traffic.protected }} of {{ b.traffic.tested }}</b>tested connections are protected against a future quantum computer.</div>{% endif %}
-  <div><b>{{ b.later.total }}</b>{{ "key or certificate uses" if b.later.total == 1 else "keys and certificates use" }} cryptography that NIST stops by <span class="date">{{ b.later.date }}</span>, RSA included.</div>
+  <div><b>{{ b.later.total }}</b>{{ "key or certificate uses" if b.later.total == 1 else "keys and certificates use" }} cryptography that NIST stops by <span class="date">{{ b.later.date|words }}</span>, RSA included. The first number is part of this one.</div>
 </section>
 
 {% if b.decide %}
 <h2>To decide</h2>
-<ol>{% for d in b.decide %}<li>{{ d }}</li>{% endfor %}</ol>
+<ol>{% for d in b.decide %}<li>{{ d|words }}</li>{% endfor %}</ol>
 {% endif %}
 
 <h2>Waiting on vendors</h2>
@@ -56,11 +57,11 @@
 <div class="scroll"><table>
 <tr><th>Deadline</th><th>Vendor</th><th>Chased by</th><th>Status</th><th>Next</th></tr>
 {% for r in b.vendors %}<tr>
-  <td class="date">{{ r.deadline }}<br><span class="muted">{{ r.deadline_is }}</span></td>
+  <td><span class="date{{ " late" if r.passed }}">{{ r.deadline|words }}{{ ", passed" if r.passed }}</span><br><span class="muted">{{ r.deadline_why|words }}</span></td>
   <td>{{ r.name }}{% if r.devices is not none %}<br><span class="muted">{{ r.devices }} device{{ "" if r.devices == 1 else "s" }}</span>{% endif %}</td>
   <td>{{ r.owner or "Nobody named" }}</td>
   <td><span class="s {{ r.status }}">{{ r.label }}</span></td>
-  <td>{{ r.todo }}{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td>
+  <td>{{ r.todo|words }}{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td>
 </tr>{% endfor %}
 </table></div>
 {% elif b.has_vendors %}<p>No vendors are listed in the file yet.</p>
@@ -70,7 +71,7 @@
 <h2>Is it going down?</h2>
 <table>
 <tr><th>Date</th><th>We don't know yet</th><th>P-256, Ed25519 and similar</th><th>Vendors with no answer</th></tr>
-{% for h in b.history[-6:] %}<tr><td class="date">{{ h.date }}</td><td>{{ h.unknown }}</td><td>{{ h.small_curves }}</td><td>{{ h.vendors_unanswered }}</td></tr>{% endfor %}
+{% for h in b.history[-6:] %}<tr><td class="date">{{ h.date|words }}</td><td>{{ h.unknown }}</td><td>{{ h.small_curves }}</td><td>{{ h.vendors_unanswered }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 

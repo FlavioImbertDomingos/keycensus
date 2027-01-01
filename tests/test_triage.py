@@ -144,7 +144,7 @@ def test_cli_and_mcp(inv, tmp_path):
     srv = Server(InventoryStore(path))
     tools = srv.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]
     t = next(t for t in tools if t["name"] == "triage")
-    assert t["annotations"]["readOnlyHint"] is True and len(tools) == 10
+    assert t["annotations"]["readOnlyHint"] is True and len(tools) == 11
     out = srv.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                       "params": {"name": "triage", "arguments": {"asset_id": "kc-md5"}}})["result"]  # fmt: skip
     body = json.loads(out["content"][0]["text"])

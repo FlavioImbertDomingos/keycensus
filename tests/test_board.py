@@ -114,7 +114,11 @@ def test_the_page_says_when_the_number_does_not_go_down(tmp_path):
                                          "-o", str(out), "--as-of", day])  # fmt: skip
 
     first = run("2027-01-04")
-    assert first.exit_code == 0 and "We don't know yet: 2\n" in first.output and "at least 1 device" in first.output
+    assert (
+        first.exit_code == 0
+        and "We don't know yet: 2\n" in first.output
+        and "at least 1 of the 1 device in the vendor list" in first.output
+    )
     run("2027-01-04")  # twice in a day is one line of history
     second = run("2027-02-01")
     assert "(was 2 on 2027-01-04)" in second.output and "has not gone down since 2027-01-04" in second.output
@@ -124,3 +128,34 @@ def test_the_page_says_when_the_number_does_not_go_down(tmp_path):
     assert "already has numbers" in run("2027-01-15").output  # an older date would drop the newer line
     (out / "board.json").write_text("{}")
     assert run("2027-03-01").exit_code == 1 and (out / "board.json").read_text() == "{}"
+
+
+def test_a_passed_deadline_says_why(tmp_path):
+    vs = listed(tmp_path, "vendors: [{name: Relay, devices: 340, asked: 2026-11-02, replace_months: 18}, "
+                          "{name: HSM, devices: 4, answered: 2026-12-01, can_change: yes, "
+                          "committed: 2027-09-30}]")  # fmt: skip
+    b = board.build(inventory(key("k")), vs, DAY)
+    assert b["unknown"]["text"].startswith("340 of the 344 devices")
+    r = b["vendors"][0]
+    assert r["passed"] and r["deadline_why"] == "to start replacing: it takes 18 months and is needed by 2027-12-31"
+    html = board.render_html(b)
+    assert "30 Jun 2026, passed" in html and "needed by 31 Dec 2027" in html and "are minimums" in html
+
+
+def test_an_assistant_gets_the_same_numbers(tmp_path):
+    from keycensus.mcp_server import InventoryStore, Server
+
+    (tmp_path / "inventory.json").write_text(render_format("json", inventory(key("blob", "unknown", None))))
+    store = InventoryStore(tmp_path / "inventory.json")
+
+    def ask():
+        msg = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "board_summary", "arguments": {}}}
+        return Server(store).handle(msg)["result"]
+
+    got = json.loads(ask()["content"][0]["text"])
+    assert got["unknown"]["total"] == 1 and "vendors are missing" in got["next"]
+    store.vendors = tmp_path / "vendors.yml"
+    store.vendors.write_text("vendors: [{name: Acme, devices: 5}]")
+    assert json.loads(ask()["content"][0]["text"])["unknown"]["total"] == 6
+    store.vendors.write_text("vendors: [{devices: 5}]")
+    assert ask()["isError"] and "needs a name" in ask()["content"][0]["text"]
