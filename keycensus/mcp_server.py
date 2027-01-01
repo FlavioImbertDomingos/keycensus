@@ -55,8 +55,9 @@ UNTRUSTED = (
 )
 INSTRUCTIONS = (
     "keycensus: a read-only cryptographic inventory (keys, certificates, TLS/SSH endpoints) with findings "
-    "graded against PCI DSS, NIST and post-quantum dates. Start with `summary`, then narrow with "
-    "`search_assets`, `list_findings` or `pqc_plan`, and open one asset with `get_asset`. `coverage` says "
+    "graded against PCI DSS, NIST and post-quantum dates. Start with `summary`, or with `what_to_fix` when "
+    "asked what to do, then narrow with `search_assets`, `list_findings` "
+    "or `pqc_plan`, and open one asset with `get_asset`. `coverage` says "
     "what the scan could not see; an answer about the estate is only as complete as that. "
     + UNTRUSTED
     + " These tools cannot change anything; to fix a finding, give the user the remediation text."
@@ -413,6 +414,41 @@ def tool_triage(d: dict, args: dict, store: InventoryStore) -> dict:
             "note": UNTRUSTED}  # fmt: skip
 
 
+def _steps(d: dict) -> list[dict]:
+    """The report's steps; worked out again for an inventory written before 0.48, which has none."""
+    found = (d.get("executive") or {}).get("fixes")
+    if found is None:
+        from .analysis.fixes import steps  # noqa: PLC0415
+        from .model import Inventory  # noqa: PLC0415
+
+        found = steps(Inventory.from_dict(d))
+    return found
+
+
+def tool_what_to_fix(d: dict, args: dict, store: InventoryStore) -> dict:
+    limit = _limit(args, 20, 200)
+    floor = _min_severity(args, None)
+    found = [s for s in _steps(d) if SEVERITY_ORDER.get(s["severity"], 0) >= floor]
+    out = []
+    for i, s in enumerate(found, 1):
+        places = [{"name": p["name"], "where": p["details"], "on": p["on"], "what_to_do": p.get("do") or s["do"],
+                   # a command cut at the length limit would be a different command, so a long one is left out
+                   "commands": [c for c in p.get("commands") or [] if len(c) <= MAX_STRING],
+                   "used_by": p["containers"], "in_use": p["in_use"]}
+                  for p in s["places"][:limit]]  # fmt: skip
+        out.append({"step": i, "severity": s["severity"], "title": s["title"], "what_to_do": s["do"],
+                    "findings": s["findings"], "places_total": len(s["places"]), "places": places})  # fmt: skip
+    return {
+        "scanned_at": d.get("generated_at"),
+        "scan_status": (d.get("summary") or {}).get("scan_status"),
+        "steps": out,
+        "next": "Nothing has changed, and keycensus changes nothing. Show the person the steps in this order and the "
+                "commands as written: a person reads them and runs them. Have them back up anything that holds data "
+                "first, and scan again after. Post-quantum planning is not in this list: see pqc_plan.",
+        "note": UNTRUSTED,
+    }  # fmt: skip
+
+
 def _obj(props: dict | None = None, required: list[str] | None = None) -> dict:
     return {"type": "object", "properties": props or {}, "required": required or [], "additionalProperties": False}
 
@@ -422,6 +458,13 @@ TOOLS = [
          "The estate at a glance: when it was scanned, whether every source was complete, assets by kind, "
          "findings by severity, the post-quantum headline and dates, and each source's status.",
          _obj(), tool_summary),
+    Tool("what_to_fix", "What to fix, step by step",
+         "The to-do list: what to fix, in order. Findings that repeat are one step with a line per place, each "
+         "with what to do there and, for a Docker Compose service, the commands a person would run. Start here "
+         "when asked what to fix first. Read-only: nothing is run or changed.",
+         _obj({"min_severity": SEV,
+               "limit": {"type": "integer", "minimum": 1, "maximum": 200,
+                         "description": "places listed per step"}}), tool_what_to_fix),
     Tool("search_assets", "Search keys and certificates",
          "Find keys, certificates, endpoints and crypto libraries. Filter by text (name, subject, issuer, "
          "location, SAN), kind, algorithm (e.g. RSA-1024, 3DES, P-256, OpenSSL), source, worst finding severity, "

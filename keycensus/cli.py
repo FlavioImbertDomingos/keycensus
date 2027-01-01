@@ -370,6 +370,8 @@ def _echo_fixes(fixes: list[dict]) -> None:
         click.echo(f"  {i}. [{s['severity']}] {s['title']}")
         for p in s["places"][:5]:
             on = f" on {', '.join(p['on'])}" if p["on"] else ""
+            if p.get("code"):  # say the file and line instead
+                on = ": " + ", ".join(p["details"][:3]) + (", ..." if len(p["details"]) > 3 else "")
             click.echo(f"       {p['name']}{on}")
         if len(s["places"]) > 5:
             click.echo(f"       … {len(s['places']) - 5} more in the report")

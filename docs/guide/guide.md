@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.47.0: NIST's dates of December 2026, several scans merged into one report, Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.48.0: a report that says what to fix, step by step, and the same to-do list for an AI assistant, NIST's dates of December 2026, several scans merged into one report, Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -94,7 +94,7 @@ KeyCensus is meant to be pointed at production key stores, so a few rules hold e
 - Least privilege. The `deploy/` folder of the repository has a policy or role for each source with only the read permissions it needs, and `keycensus doctor` names any that is missing.
 - Honest coverage. A source that failed is reported as failed. Its keys from earlier scans are carried forward as "not observed", never silently dropped and never reported as fixed.
 
-The two exceptions to "read only" are opt-in and covered in modules 14 and 16: tickets in Jira or ServiceNow, and, from 0.29, two fixes that run only after a person signs each one.
+One thing can write to a system of yours, and it is opt-in: tickets in Jira or ServiceNow (module 14). KeyCensus never changes a key, a certificate or a server. Where it knows the fix, it writes down the commands for a person to run (module 16).
 
 ##### Check yourself
 
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.47.0
+keycensus, version 0.48.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -301,15 +301,16 @@ Vault runs in development mode and keeps its data in memory: after `down`, the n
 
 The report is one self-contained HTML file. It opens with plain words for a manager and gets more detailed as you scroll, ending with the full asset list for an engineer or an auditor.
 
-After 0.47 the report also has **What to fix, step by step**, right under the summary. Findings that repeat are one step with a line for every place, so an old OpenSSL in twenty Docker images is one job with twenty rows, each with its servers, the containers that use it, and what to do for that image, with the commands when it is a Compose service. keycensus runs none of them. The screenshots below are from before that section was added.
+From 0.48 the report has **What to fix, step by step**, right under the summary. Findings that repeat are one step with a line for every place, so an old OpenSSL in twenty Docker images is one job with twenty rows, each with its servers, the containers that use it, and what to do for that image, with the commands when it is a Compose service. keycensus runs none of them.
 
-![The top of the report from this guide's lab: the executive summary, then the counts at a glance.](img/report-top.png)
+![The top of the report: the executive summary, then the first steps of what to fix.](img/report-top.png)
 
 ### The sections, top to bottom
 
 | Section | What it answers |
 |---|---|
 | Executive summary | Four short paragraphs. Fix now: the critical and high findings that are yours. Plan ahead: how much uses quantum-vulnerable cryptography and where to start. Already done: what is already in good shape. Checked: whether every source was scanned in full |
+| What to fix, step by step | The to-do list, in order: one step per problem, one line per place, with what to do and, for Docker Compose services, the commands |
 | At a glance | Counts: distinct assets, findings by severity (the ones you can fix, with "+N for others to fix" underneath), quantum-vulnerable assets, sources complete |
 | Post-quantum readiness | How many keys and endpoints fall due at each NIST date: now, 2027 small curves, 2030 key establishment, 2031 signatures, 2032 disallowed |
 | PCI DSS scope | The protocols, cipher suites and keys of applications tagged as carrying card data |
@@ -323,6 +324,8 @@ After 0.47 the report also has **What to fix, step by step**, right under the su
 | Link an asset to its application | A helper that writes the config lines for keys nobody claims |
 | Sources | Each source's status, what it reached and what it missed |
 | Ignored lines, Calls the code scan could not read | Lines in code marked to be ignored, and crypto calls whose algorithm could not be read (from 0.29) |
+
+![What to fix, for two servers: five Docker images in one step, each with its own line, and the commands for the ones that are a Compose service.](img/what-to-fix.png)
 
 ![Findings, most severe first. Each one names the asset, the source and the control.](img/report-findings.png)
 
@@ -1959,6 +1962,7 @@ The answers come from the tool results, not from the model's memory, so they can
 | Tool | Answers |
 |---|---|
 | `summary` | Counts, severities, post-quantum dates, coverage |
+| `what_to_fix` | The report's to-do list, in order, with what to do for each place and the commands a person would run |
 | `search_assets` | Keys and certificates by name, algorithm, source, expiry |
 | `get_asset` | One asset in full, with its findings and who uses it |
 | `list_findings` | Open findings, filtered |
@@ -1967,6 +1971,8 @@ The answers come from the tool results, not from the model's memory, so they can
 | `pqc_plan` | What must move before each post-quantum date, and the application order |
 | `changes` | What changed since the last scan |
 | `triage` | A remediation plan and draft ticket for an asset |
+
+Good first question: "What should I fix first, and how?" The assistant calls `what_to_fix` and gets the same steps as the report. `docs/EXAMPLES.md` in the repository shows that answer, and four other questions you can try without scanning anything of yours.
 
 ### Steps
 

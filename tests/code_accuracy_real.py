@@ -25,6 +25,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -76,6 +77,16 @@ def load_labels() -> dict[tuple[str, str, int], dict]:
     return out
 
 
+def _retry(cmd: list[str], tries: int = 4) -> None:
+    """Run a git command that downloads; a name that did not resolve for a moment is not a failed test."""
+    for left in reversed(range(tries)):
+        if subprocess.run(cmd).returncode == 0:
+            return
+        if left:
+            time.sleep(10 * (tries - left))
+    raise SystemExit(f"still failing after {tries} tries: {' '.join(cmd)}")
+
+
 def fetch(repo: dict, cache: Path) -> Path:
     dest = cache / repo["name"].replace("/", "__")
     head = dest / ".git" / "HEAD"
@@ -91,8 +102,8 @@ def fetch(repo: dict, cache: Path) -> Path:
     subprocess.run([*git, "config", "core.sparseCheckout", str(bool(repo["paths"])).lower()], check=True)
     if repo["paths"]:
         subprocess.run([*git, "sparse-checkout", "set", "--no-cone", *[f"/{p}" for p in repo["paths"]]], check=True)
-    subprocess.run([*git, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", repo["commit"]], check=True)
-    subprocess.run([*git, "checkout", "-q", "--force", repo["commit"]], check=True)
+    _retry([*git, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", repo["commit"]])
+    _retry([*git, "checkout", "-q", "--force", repo["commit"]])  # a partial clone downloads the files here
     return dest
 
 

@@ -27,6 +27,7 @@ NEWER = {
     "python": "the same python tag, pulled again",
 }  # fmt: skip
 # Images that hold data: no ready-made commands, because a backup comes first
+_SERVICE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")  # what Compose allows, and never an option
 _DATA = {"redis", "mongo", "postgres", "pgvector", "spilo", "elastic", "mysql", "mariadb", "etcd"}
 _PULLED = {
     "redis": "Pull the same tag again: its current build has a supported OpenSSL. Check that the data is on a volume "
@@ -79,7 +80,7 @@ def _commands(a: CryptoAsset, build: bool) -> list[str]:
     out = []
     for c in (a.extra or {}).get("compose") or []:
         folder, service = str(c.get("folder") or ""), str(c.get("service") or "")
-        if not (folder and service):
+        if not (_SERVICE.match(service) and folder.startswith("/") and folder.isprintable()):
             continue
         files = "".join(f" -f {shlex.quote(f)}" for f in c.get("files") or [])
         dc = f"docker compose{files}"

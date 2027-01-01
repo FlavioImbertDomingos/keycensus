@@ -43,6 +43,8 @@ def collect_paths(inv: Inventory, config=None) -> set[str]:
     paths: set[str] = set()
     local = {s.name for s in inv.sources if s.type in LOCAL_TYPES}
     for a in inv.assets:
+        for use in (a.extra or {}).get("compose") or []:  # the folders in the to-do list's Docker commands
+            paths.update(str(p) for p in [use.get("folder"), *(use.get("files") or [])] if p)
         if a.source not in local:
             continue
         for v in (a.location, str(a.native_id).split("#", 1)[0]):

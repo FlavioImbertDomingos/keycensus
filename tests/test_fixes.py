@@ -8,13 +8,17 @@ import subprocess
 import tarfile
 from datetime import UTC, datetime, timedelta
 
+from click.testing import CliRunner
+
 from keycensus.analysis.image_advice import advise
 from keycensus.analysis.policy import Policy
+from keycensus.cli import main
 from keycensus.collectors import build
 from keycensus.collectors.crypto_libs import end_of_support, pq_support
 from keycensus.config import Config
 from keycensus.exporters import html_report
-from keycensus.model import SourceResult
+from keycensus.model import CryptoAsset, SourceResult
+from keycensus.redact import collect_paths
 from keycensus.scanner import finish
 
 from .conftest import make_asset, source
@@ -130,6 +134,8 @@ def test_each_image_gets_its_own_advice():
         "cd '/opt/my sites' && docker compose build --pull web && docker compose up -d --no-deps web"
     ]
     assert "node:24-alpine" in do("api:latest", "/usr/local/bin/node")["do"]
+    for bad in ({"service": "--help"}, {"service": "a b"}, {"folder": "opt"}, {"folder": "/opt/a\nb"}):
+        assert do("nginx:1", compose=[web | bad])["commands"] == [], bad
     two = web | {"files": ["a.yml", "b.yml"]}
     assert "docker compose -f a.yml -f b.yml pull web" in do("nginx:1.27-alpine", compose=[two])["commands"][0]
     for image, word in (("ankane/pgvector:latest", "pg15"), ("docker.elastic.co/kibana/kibana:8.12.2", "snapshot"),
@@ -169,3 +175,19 @@ def test_ssh_keys_are_told_when_they_can_move():
                    key_type="public-key", location="/root/.ssh/authorized_keys")  # fmt: skip
     (f,) = [f for f in _finish(f=[a]).findings if f.rule_id == "quantum-vulnerable"]
     assert "OpenSSH 10.6" in f.remediation
+
+
+def test_a_weak_call_in_code_has_its_file_and_line(tmp_path):
+    (tmp_path / "pay.py").write_text("import hashlib\n\nhashlib.md5(b'x')\n")
+    cfg = tmp_path / "k.yml"
+    cfg.write_text(f"sources:\n  - {{name: shop, type: code, paths: [{tmp_path}]}}\n")
+    r = CliRunner().invoke(main, ["scan", "-c", str(cfg), "-o", str(tmp_path / "out"), "-f", "json"])
+    assert ": pay.py:3\n" in r.output, r.output
+
+
+def test_redacted_commands_do_not_show_the_folder():
+    a = CryptoAsset(source="libs", source_type="crypto-libs", kind="library", name="OpenSSL 3.3.3", native_id="x",
+                    algorithm="OpenSSL", extra={"compose": [{"service": "web", "folder": "/opt/secret-client",
+                                                             "files": ["/opt/secret-client/c.yml"]}]})  # fmt: skip
+    inv = finish(Config(sources=[]), Policy.default(), [SourceResult("libs", "crypto-libs", [a])])
+    assert collect_paths(inv) == {"/opt/secret-client", "/opt/secret-client/c.yml"}
