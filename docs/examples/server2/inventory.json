@@ -587,7 +587,7 @@
       "observed": true,
       "last_observed": "2027-01-04T09:00:00Z",
       "id": "kc-4095c86e9cc6",
-      "age_days": 361.7,
+      "age_days": 361.8,
       "days_until_expiry": null,
       "display_algorithm": "Ed25519-256",
       "identity": "ki-045af37a305d"

@@ -17,11 +17,16 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
+Nothing yet.
+
+## Now: 0.49.0, a page for the board
+
 | Item | Stage | Acceptance criterion |
 |---|---|---|
 | A page for the board | implemented | One page with "we don't know yet" as its own number, the two dates per vendor and the decisions. Tests cover every vendor status and the trend from one month to the next. |
+| `board_summary` over MCP | implemented | The tool returns the numbers of the page; a mistake in the vendor list is named in the answer. |
 
-## Now: 0.48.0, what to fix, step by step
+## Shipped in 0.48.0, what to fix, step by step
 
 | Item | Stage | Acceptance criterion |
 |---|---|---|

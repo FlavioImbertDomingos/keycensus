@@ -1729,12 +1729,14 @@ def triage(inventory_path, asset_ids, min_severity, top, everyone, fmt, output):
               help="The inventory.json a scan wrote; re-read when it changes.")  # fmt: skip
 @click.option("--redact-paths", is_flag=True,
               help="Replace file paths with path:<hash> surrogates before anything reaches the model.")  # fmt: skip
+@click.option("--vendors", "vendors_path", default=None, type=click.Path(dir_okay=False),
+              help="Your vendors.yml, for the board_summary tool.")  # fmt: skip
 @click.option("--audit-log", "audit_path", default=None, type=click.Path(dir_okay=False),
               help="Append every tool call to this hash-chained audit log (audit verify).")  # fmt: skip
 @click.option("--allow-proposals", "proposals_config", default=None, type=click.Path(dir_okay=False),
               help="A config whose proposals: block is enabled: adds the propose_fix tool, which writes down a "
                    "fix for a person to make. keycensus never makes it.")  # fmt: skip
-def mcp(inventory_path, redact_paths, audit_path, proposals_config):
+def mcp(inventory_path, redact_paths, vendors_path, audit_path, proposals_config):
     """Serve the inventory to an AI agent as read-only MCP tools, over stdin and stdout. See docs/MCP.md."""
     from .audit import AuditLog
     from .mcp_server import InventoryStore, Server, serve
@@ -1755,7 +1757,9 @@ def mcp(inventory_path, redact_paths, audit_path, proposals_config):
             raise click.ClickException(str(exc)) from exc
         if audit is None and config.audit:
             audit = AuditLog.from_config(config.audit)
-    serve(Server(InventoryStore(inventory_path, redact_paths=redact_paths), audit, settings))
+    store = InventoryStore(inventory_path, redact_paths=redact_paths)
+    store.vendors = Path(vendors_path) if vendors_path else None
+    serve(Server(store, audit, settings))
 
 
 @main.command()

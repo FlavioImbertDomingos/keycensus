@@ -93,6 +93,7 @@ class InventoryStore:
         self.data: dict[str, Any] = {}
         self.mapping: dict[str, str] = {}
         self.audit = None
+        self.vendors: Path | None = None  # vendors.yml for the board page, when one is given
         self.proposals = None  # proposals.Settings, when the server may propose fixes
 
     def load(self) -> dict[str, Any]:
@@ -414,6 +415,29 @@ def tool_triage(d: dict, args: dict, store: InventoryStore) -> dict:
             "note": UNTRUSTED}  # fmt: skip
 
 
+def tool_board_summary(d: dict, args: dict, store: InventoryStore) -> dict:
+    from datetime import UTC, datetime  # noqa: PLC0415
+
+    from .board import build  # noqa: PLC0415
+    from .model import Inventory  # noqa: PLC0415
+    from .vendors import VendorError, load  # noqa: PLC0415
+
+    try:
+        listed = load(store.vendors) if store.vendors else None
+    except VendorError as exc:
+        raise ToolError(str(exc)) from exc
+    b = build(Inventory.from_dict(d), listed, datetime.now(UTC).astimezone().date())
+    for key in ("history", "previous"):  # kept by `keycensus board`, which makes the page
+        b.pop(key)
+    b["next"] = ("Open with the number not known yet and say that the others are minimums while it is not zero. "
+                 "Then the decisions. Silence from a vendor is unknown, never fine. "
+                 "`keycensus board` makes the page.")  # fmt: skip
+    if listed is None:
+        b["next"] += " No vendor list was given to this server (--vendors), so say that vendors are missing."
+    b["note"] = UNTRUSTED
+    return b
+
+
 def _steps(d: dict) -> list[dict]:
     """The report's steps; worked out again for an inventory written before 0.48, which has none."""
     found = (d.get("executive") or {}).get("fixes")
@@ -465,6 +489,10 @@ TOOLS = [
          _obj({"min_severity": SEV,
                "limit": {"type": "integer", "minimum": 1, "maximum": 200,
                          "description": "places listed per step"}}), tool_what_to_fix),
+    Tool("board_summary", "What to show the board",
+         "For people who decide and do not read findings: how much is not known yet, what NIST's dates affect, "
+         "which vendors have not answered and by when a replacement has to start, and what there is to decide.",
+         _obj({}), tool_board_summary),
     Tool("search_assets", "Search keys and certificates",
          "Find keys, certificates, endpoints and crypto libraries. Filter by text (name, subject, issuer, "
          "location, SAN), kind, algorithm (e.g. RSA-1024, 3DES, P-256, OpenSSL), source, worst finding severity, "

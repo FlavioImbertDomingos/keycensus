@@ -179,11 +179,11 @@ and who chases the answer. `board` puts that together with the scan on one page:
 <!-- output: keycensus board -i out/all/inventory.json --vendors docs/examples/vendors.yml -o out/board --as-of 2027-01-04 -->
 ```text
 We don't know yet: 353
-  353 devices that 3 vendors have not answered for.
+  353 of the 357 devices in the vendor list, where 3 vendors have not answered.
 Affected by NIST's 2027-12-31 date: 2 (2 yours, 0 a supplier's)
 
 Vendors, earliest deadline first:
-  2026-06-30  Relay vendor (Ana): No answer: unknown. Start planning the replacement. Stop if they answer.
+  2026-06-30 (passed)  Relay vendor (Ana): No answer: unknown. Start planning the replacement. Stop if they answer.
   2027-04-30  VPN vendor (Joao): No answer yet. Joao takes it to the vendor's account manager.
   2027-06-30  Log search vendor (nobody named): Not asked. Someone sends the question now.
   2027-09-30  HSM vendor (Ana): On track. Check that it is delivered.

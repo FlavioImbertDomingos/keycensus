@@ -7,7 +7,9 @@ page shows whether that number is going down.
 
 from __future__ import annotations
 
+import calendar
 import json
+import re
 from datetime import date
 from importlib import resources
 from pathlib import Path
@@ -20,6 +22,7 @@ from .vendors import CANNOT, LATE, SILENT, Vendors, assess
 # The joint statement of 30 December 2026 asks for these first
 IMMEDIATE_RULES = frozenset({"pairing-based-crypto", "ike-weak-algorithm"})
 HISTORY = 24
+_ISO = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 TREND = ("unknown", "small_curves", "vendors_unanswered")
 
 
@@ -64,9 +67,9 @@ def build(inv: Inventory, vendors: Vendors | None, today: date, history: list[di
     parts = []
     if devices:
         least = "at least " if any(r["devices"] is None for r in waiting) else ""
-        parts.append(
-            f"{least}{_n(devices, 'device')} that {_n(len(waiting), 'vendor has', 'vendors have')} not answered for"
-        )
+        listed = sum(1 if r["devices"] is None else r["devices"] for r in rows)
+        parts.append(f"{least}{devices} of the {_n(listed, 'device')} in the vendor list, where "
+                     f"{_n(len(waiting), 'vendor has', 'vendors have')} not answered")  # fmt: skip
     if unidentified:
         parts.append(f"{_n(unidentified, 'key or certificate', 'keys and certificates')} with no algorithm recorded")
     if untested:
@@ -129,6 +132,16 @@ def build(inv: Inventory, vendors: Vendors | None, today: date, history: list[di
     }  # fmt: skip
 
 
+def _day(iso: str) -> str:
+    """2027-12-31 as 31 Dec 2027, which reads the same everywhere."""
+    d = date.fromisoformat(iso)
+    return f"{d.day} {calendar.month_abbr[d.month]} {d.year}"
+
+
+def _in_words(text: str) -> str:
+    return _ISO.sub(lambda m: _day(m.group()), text)
+
+
 def _names(names: list[str]) -> str:
     shown = names[:4] + ([f"{len(names) - 4} more"] if len(names) > 4 else [])
     return shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
@@ -156,7 +169,9 @@ def render_html(b: dict[str, Any]) -> str:
     from .exporters.html_report import _env  # noqa: PLC0415
 
     page = resources.files("keycensus.templates").joinpath("board.html").read_text(encoding="utf-8")
-    return _env().from_string(page).render(b=b)
+    env = _env()
+    env.filters["words"] = _in_words
+    return env.from_string(page).render(b=b)
 
 
 def render_text(b: dict[str, Any]) -> str:
@@ -177,7 +192,8 @@ def render_text(b: dict[str, Any]) -> str:
     if b["vendors"]:
         lines += ["", "Vendors, earliest deadline first:"]
         for r in b["vendors"]:
-            lines.append(f"  {r['deadline']}  {r['name']} ({r['owner'] or 'nobody named'}): {r['label']}. {r['todo']}")
+            when = f"{r['deadline']}{' (passed)' if r['passed'] else ''}"
+            lines.append(f"  {when}  {r['name']} ({r['owner'] or 'nobody named'}): {r['label']}. {r['todo']}")
     if b["decide"]:
         lines += ["", "To decide:", *(f"  {i}. {x}" for i, x in enumerate(b["decide"], 1))]
     return "\n".join(lines)

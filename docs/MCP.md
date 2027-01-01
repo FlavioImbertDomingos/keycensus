@@ -1,6 +1,6 @@
 # AI agents: the inventory as MCP tools
 
-<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the ten read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent asks keycensus mcp which keys must move before the 2030 post-quantum date and answers from the pqc_plan result; the eleven read-only tools and the guardrails" src="img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to the inventory a scan wrote, over the Model Context
 Protocol (MCP). With it, any assistant or agent framework that speaks MCP (desktop assistants, coding agents,
@@ -8,6 +8,7 @@ agent SDKs) can answer questions about your keys and certificates from the inven
 from a pasted report:
 
 - "What should I fix first, and how?"
+- "What do I tell the board?"
 - "Which applications still use RSA-1024, and which of those keys are on more than one host?"
 - "What must move before the 2030 post-quantum date, and who owns it?"
 - "What changed since yesterday's scan that I should look at now?"
@@ -65,6 +66,7 @@ terminal):
 |---|---|
 | `summary` | When the scan ran, whether every source was complete, assets by kind, findings by severity, the post-quantum headline and dates, each source's status, and the PCI DSS scope counts when anything is tagged |
 | `what_to_fix` | The report's to-do list: what to fix, in order, one step per problem and one line per place, each with what to do and, for a Docker Compose service, the commands a person would run. Start here when asked what to fix first ([example](EXAMPLES.md#what-should-i-fix-first-ask-an-ai-assistant)) |
+| `board_summary` | What to show the board: how much is not known yet, what NIST's dates affect, the vendors that have not answered with the date a replacement has to start, and what to decide. It reads your vendor list when the server starts with `--vendors vendors.yml` ([BOARD.md](BOARD.md)) |
 | `search_assets` | Keys, certificates, endpoints and crypto libraries by text (name, subject, issuer, location, SAN), kind, algorithm, source, worst finding, or expiry within N days |
 | `get_asset` | One asset: metadata, findings with remediation, the other places the same key or certificate was found, relationships, applications |
 | `list_findings` | Open findings with remediation and controls; yours to fix by default, or a public CA's, the OS vendor's, a product vendor's or anyone's (`fix_owner`) |

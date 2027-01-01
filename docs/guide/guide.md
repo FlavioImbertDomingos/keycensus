@@ -3,7 +3,7 @@
 <h1 class="title">KeyCensus, step by step</h1>
 <p class="lede">From the first install to scans in CI and an AI agent that reads your inventory. Every step has the command to type, what you should see, and why it works that way.</p>
 <div class="meta">
-<div><p class="label">Covers</p><p>keycensus 0.48.0: a report that says what to fix, step by step, and the same to-do list for an AI assistant, NIST's dates of December 2026, several scans merged into one report, Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
+<div><p class="label">Covers</p><p>keycensus 0.49.0: a page for the board with the vendors who have not answered, a report that says what to fix, step by step, and the same to-do list for an AI assistant, NIST's dates of December 2026, several scans merged into one report, Terraform and OpenTofu plans read before they are deployed, one Ansible playbook for Linux and Windows servers, load balancers and cloud, code analysis measured on 24 open-source repositories and local variables followed, a web UI with roles for owners, due dates and risk exceptions, agents in each network zone and a central server, with retention, backup and a measured scale limit, HSM readiness for post-quantum, read-only toward every scanned system, with fix proposals for a person to make, DNP3 Secure Authentication in captures, CBOMs from other tools, VPN tunnels and plaintext protocols in captures, DTLS services, OpenVPN configurations and keys, recorded traffic and Zeek logs, CPE names for each endpoint, the cryptography packages applications pull in, OpenPGP key files, SARIF in NCCoE's common format, how commits and tags are signed, HTTP/3 over QUIC and WireGuard tunnels, developer and deploy keys on GitHub and GitLab, GitLab security reports, OPC UA servers on plant networks, the CNSA 2.0 pack, crypto-agility and a quantum gate for merge requests</p></div>
 <div><p class="label">Time</p><p>about four and a half hours for the labs, in one sitting or in modules</p></div>
 <div><p class="label">You need</p><p>a Mac or Linux machine, Docker, Python 3.11 or later, and a terminal</p></div>
 <div><p class="label">Project</p><p>github.com/FlavioImbertDomingos/keycensus</p></div>
@@ -158,7 +158,7 @@ keycensus collectors
 ```
 
 ```output
-keycensus, version 0.48.0
+keycensus, version 0.49.0
 adcs               Microsoft AD CS: CA certificates and templates from AD (LDAP), issued certificates from certutil
 atalla             Utimaco Atalla payment HSMs: MFK per unit, fleet consistency, self test, and the AKB key inventory
 aws-kms            AWS KMS keys (incl. CloudHSM key stores); one account or every account and region in an Organization
@@ -1969,6 +1969,7 @@ The answers come from the tool results, not from the model's memory, so they can
 |---|---|
 | `summary` | Counts, severities, post-quantum dates, coverage |
 | `what_to_fix` | The report's to-do list, in order, with what to do for each place and the commands a person would run |
+| `board_summary` | What to show the board: what is not known yet, what NIST's dates affect, which vendors have not answered, and what to decide. Start the server with `--vendors vendors.yml` to include the vendors |
 | `search_assets` | Keys and certificates by name, algorithm, source, expiry |
 | `get_asset` | One asset in full, with its findings and who uses it |
 | `list_findings` | Open findings, filtered |

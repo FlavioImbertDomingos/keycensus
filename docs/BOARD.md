@@ -72,6 +72,15 @@ CISA publishes longer questions for vendors. This short one gets the three answe
 
 Ask per model and version. Ask about the firmware signature too, because a scan of the network can't see it.
 
+## Ask an assistant
+
+Start the MCP server with the same file, and an assistant can answer "What do I tell the board?" from the same
+numbers with its `board_summary` tool ([MCP.md](MCP.md)):
+
+```bash
+keycensus mcp -i out/inventory.json --vendors vendors.yml
+```
+
 ## What the page does not say
 
 The numbers are for what was scanned and what you listed. A system in neither is missing from the page, and

@@ -369,7 +369,7 @@ website ready for post-quantum, what do I fix first, what NIST's 2027 date affec
 | `keycensus board` | Board, steering group | One page: what you don't know yet, what NIST's dates affect, which vendors have not answered and by when to replace them, and what to decide ([docs/BOARD.md](docs/BOARD.md)) |
 | `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 | `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |
-| `keycensus mcp` | AI agents | Ten read-only tools over the inventory, the to-do list and triage included, and on request one that writes down a fix for a person to make ([docs/MCP.md](docs/MCP.md)) |
+| `keycensus mcp` | AI agents | Eleven read-only tools over the inventory, the to-do list, the board summary and triage included, and on request one that writes down a fix for a person to make ([docs/MCP.md](docs/MCP.md)) |
 
 ## CI/CD
 
@@ -552,7 +552,7 @@ estate. A scan that could not see a source never reports its keys as removed. De
 
 ## AI agents (MCP)
 
-<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; ten read-only tools, the to-do list and triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; fix proposals, where an agent proposes and a person makes the change, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
+<img width="1233" alt="An AI agent reads the inventory: the agent asks which keys must move before the 2030 post-quantum key-establishment date, calls the pqc_plan tool of keycensus mcp, and answers from the inventory.json result; eleven read-only tools, the to-do list and triage included; guardrails for untrusted text, path redaction, no key material and a hash-chained audit log; fix proposals, where an agent proposes and a person makes the change, and the central server next" src="https://raw.githubusercontent.com/FlavioImbertDomingos/keycensus/main/docs/img/ai-agent-mcp.png" />
 
 `keycensus mcp` gives an AI agent read-only access to what a scan found, over the Model Context Protocol.
 Any MCP client (a desktop assistant, a coding agent, your own agent framework) starts it as a local server:

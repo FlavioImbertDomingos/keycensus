@@ -73,8 +73,9 @@ def test_handshake_negotiates_a_version_and_says_what_the_server_is(scanned):
 def test_every_tool_is_read_only_and_strict_about_arguments(scanned):
     s = Server(InventoryStore(scanned))
     tools = rpc(s, "tools/list")["result"]["tools"]
-    assert [t["name"] for t in tools] == ["summary", "what_to_fix", "search_assets", "get_asset", "list_findings",
-                                         "explain_rule", "coverage", "pqc_plan", "changes", "triage"]  # fmt: skip
+    assert [t["name"] for t in tools] == ["summary", "what_to_fix", "board_summary", "search_assets", "get_asset",
+                                         "list_findings", "explain_rule", "coverage", "pqc_plan", "changes",
+                                         "triage"]  # fmt: skip
     for t in tools:
         a = t["annotations"]
         assert a["readOnlyHint"] and not a["destructiveHint"] and not a["openWorldHint"]
