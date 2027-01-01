@@ -301,7 +301,7 @@ Vault runs in development mode and keeps its data in memory: after `down`, the n
 
 The report is one self-contained HTML file. It opens with plain words for a manager and gets more detailed as you scroll, ending with the full asset list for an engineer or an auditor.
 
-After 0.47 the report also has **What to fix, step by step**, right under the summary. Findings that repeat are one step with a line for every place, so an old OpenSSL in twenty Docker images is one job with twenty rows, each with its servers and the containers that use it. The screenshots below are from before that section was added.
+After 0.47 the report also has **What to fix, step by step**, right under the summary. Findings that repeat are one step with a line for every place, so an old OpenSSL in twenty Docker images is one job with twenty rows, each with its servers, the containers that use it, and what to do for that image, with the commands when it is a Compose service. keycensus runs none of them. The screenshots below are from before that section was added.
 
 ![The top of the report from this guide's lab: the executive summary, then the counts at a glance.](img/report-top.png)
 

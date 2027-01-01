@@ -55,6 +55,7 @@
   .steps > li { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:0 0 12px; counter-increment:step }
   .steps h3 { margin:0 0 6px } .steps h3::before { content:counter(step) ". " }
   .steps p { margin:0 0 10px } .steps td { overflow-wrap:anywhere }
+  .cmd { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); padding:8px 10px; border-radius:6px; margin:6px 0 0; font-size:12px }
   .due.past td:first-child { font-weight:600 }
   .num { text-align:right; white-space:nowrap }
   .linker { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 }
@@ -107,10 +108,10 @@
     <p>{{ s.do }}</p>
     {% set images = s.places|rejectattr("in_use", "none")|list %}
     <div class="scroll"><table>
-      <thead><tr><th>{{ 'Image' if s.images else 'What' }}</th><th>{{ 'Carries' if s.images else 'Where' }}</th><th>Found on</th>{% if images %}<th>Used by</th>{% endif %}</tr></thead>
+      <thead><tr><th>{{ 'Image' if s.images else 'What' }}</th><th>{{ 'Carries' if s.images else 'Where' }}</th><th>Found on</th>{% if images %}<th>Used by</th>{% endif %}{% if s.images %}<th>What to do</th>{% endif %}</tr></thead>
       <tbody>
       {% for p in s.places[:100] %}
-      <tr><td><strong>{{ p.name }}</strong></td><td class="small">{{ p.details|join(', ') or '—' }}</td><td class="small">{{ p.on|join(', ') }}</td>{% if images %}<td class="small">{{ p.containers|join(', ') or ('no container' if p.in_use is sameas false else 'not checked') }}</td>{% endif %}</tr>
+      <tr><td><strong>{{ p.name }}</strong></td><td class="small">{{ p.details|join(', ') or '—' }}</td><td class="small">{{ p.on|join(', ') }}</td>{% if images %}<td class="small">{{ p.containers|join(', ') or ('no container' if p.in_use is sameas false else 'not checked') }}</td>{% endif %}{% if s.images %}<td class="small">{{ p.do or 'Delete it, or update it before use.' }}{% if p.commands %}<details><summary>commands</summary>{% for c in p.commands %}<pre class="cmd">{{ c }}</pre>{% endfor %}</details>{% endif %}</td>{% endif %}</tr>
       {% endfor %}
       </tbody>
     </table></div>

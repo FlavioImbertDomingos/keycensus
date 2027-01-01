@@ -1351,7 +1351,9 @@ rebuild the image.
 With `containers: true`, each library in an image also records the containers made from it (`docker ps -a`, which
 changes nothing), and an old OpenSSL in an image no container uses is `crypto-library-unused-image` (low) instead:
 delete the image, or pull it before using it. Set it when the scanning host is the one that runs the containers; the
-[Ansible playbook](../deploy/ansible/README.md) does.
+[Ansible playbook](../deploy/ansible/README.md) does. It also records the Compose service and folder, so the report
+can give the commands to update it. Of an image's environment only the base images' version variables are read
+(`NGINX_VERSION`, `NODE_VERSION` and the like), never the others, which can hold secrets.
 
 Without docker on the scanning host, `images:` is a coverage gap; save the image elsewhere and list the tar
 under `image_archives:`. Only the first platform of a multi-platform index is read.

@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..model import KIND_LIBRARY, CryptoAsset, Finding, Inventory
+from . import image_advice
 from .brief import QUANTUM_RULES, SEVERITY_RANK
 
 UNUSED_IMAGE = "crypto-library-unused-image"
@@ -53,9 +54,9 @@ def _image_step(rule: str, n: int) -> tuple[str, str]:
                 "Delete each one you do not need with docker image rm. If you will use it again, pull or rebuild it "
                 "first: its OpenSSL is past its end of support.")  # fmt: skip
     return (f"Update {n} Docker {_plural(n, 'image')} with an OpenSSL past its end of support",
-            "An image you build: change the FROM line of its Dockerfile to a newer base image, rebuild, and recreate "
-            "the container. An image you pull: move to a newer tag, pull it, and recreate the container. Back up a "
-            "database first and stay on its major version. Then scan again.")  # fmt: skip
+            "Each line says what to change for that image. Do the small websites first and the databases last, one at "
+            "a time, checking each before the next. Keep the old image until the new one works. Then scan "
+            "again.")  # fmt: skip
 
 
 def steps(inv: Inventory) -> list[dict[str, Any]]:
@@ -75,10 +76,15 @@ def steps(inv: Inventory) -> list[dict[str, Any]]:
             g["titles"].append(f.title)
         where = image or (a.location if a else None) or ""
         row = g["rows"].setdefault(image or (f.asset_name, where), {
-            "name": image or f.asset_name, "details": [], "on": [], "containers": [], "in_use": None})  # fmt: skip
+            "name": image or f.asset_name, "details": [], "on": [], "containers": [], "in_use": None,
+            "do": "", "commands": []})  # fmt: skip
         _add(row, "details", f.asset_name if image else where)
         _add(row, "on", _host(f.source))
         if image and a is not None:
+            advice = {"do": "", "commands": []} if f.rule_id == UNUSED_IMAGE else image_advice.advise(a)
+            row["do"] = max(row["do"], advice["do"], key=len) if not row["commands"] else row["do"]
+            for cmd in advice["commands"]:
+                _add(row, "commands", f"{_host(f.source)}: {cmd}" if ": " in f.source else cmd)
             used = (a.extra or {}).get("image_in_use")
             row["in_use"] = used if row["in_use"] is None else row["in_use"] or used
             for c in (a.extra or {}).get("containers") or []:

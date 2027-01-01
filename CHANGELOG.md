@@ -6,6 +6,10 @@
   place. An old OpenSSL in twenty Docker images is one step with twenty rows: the image, what it carries, the
   servers it is on and the containers that use it. The summary counts those rows, and `keycensus scan` and
   `keycensus merge` print the same steps. In `inventory.json` they are `executive.fixes`.
+- Each image has its own "what to do": the image to move to, by its name or by the base image it was built on, and
+  for a Compose service the commands to run. Images that hold data say to back up first and get no commands.
+  keycensus runs none of them.
+- SSH keys on Ed25519 or P-256 are told when they can move (OpenSSH 10.6 or later on both ends) and how.
 - Findings on a library in a Docker image name the image, and the findings table shows where each asset is.
 - `crypto-libs` source: `containers: true` records which containers on the host use each image. An old OpenSSL in
   an image nothing uses is the new rule `crypto-library-unused-image` (low). The Ansible playbook sets it.

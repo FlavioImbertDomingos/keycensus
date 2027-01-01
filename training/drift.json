@@ -113,7 +113,7 @@
        "end": "h2:Post-quantum readiness",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "1f1de00c0547e29e",
+       "sha": "be89d5e167eea35a",
        "start": "h2:Executive summary"
       }
      ],
@@ -859,7 +859,7 @@
        "file": "docs/COLLECTORS.md",
        "kind": "doc",
        "section": "## `crypto-libs`",
-       "sha": "d0217b4dcb7dc8a7"
+       "sha": "79e1ed7bab928347"
       }
      ],
      "image": "08-libs-doc.png",
@@ -934,7 +934,7 @@
        "end": "h2:At a glance",
        "file": "keycensus/templates/report.html",
        "kind": "template",
-       "sha": "6ca5fa1543eae11d",
+       "sha": "3334cd27c2b3fb40",
        "start": "h2:Executive summary"
       }
      ],

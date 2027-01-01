@@ -35,7 +35,7 @@ from ..model import (
     CryptoAsset,
     Finding,
 )
-from . import fix_owner, strength, transitions
+from . import fix_owner, image_advice, strength, transitions
 
 WEAK_ALGORITHMS = {ALG_DES, ALG_RC4, ALG_3DES} | strength.LEGACY_CIPHERS
 WEAK_HASHES = {"MD2", "MD4", "MD5", "SHA1", "SHA-1"}
@@ -642,6 +642,17 @@ def rule_key_not_active(p: Policy, a: CryptoAsset):
                  ["PCI-DSS-4.0:3.7.5"], default_sev="info")  # fmt: skip
 
 
+_SSH_PLAN = (
+    "Nothing to replace today. Put it in the plan: once both ends run OpenSSH 10.6 or later, make a new "
+    "ssh-mldsa44-ed25519 key, add it, check that it logs in, and only then remove this one."
+)
+
+
+def _ssh_key(a: CryptoAsset) -> bool:
+    return a.kind == KIND_KEY and bool(re.search(r"/\.ssh/|/ssh_host_[a-z0-9]+_key|authorized_keys|known_hosts",
+                                                 a.location or ""))  # fmt: skip
+
+
 def rule_quantum(p: Policy, a: CryptoAsset):
     if a.kind == KIND_PROTOCOL or _tunnel_key(a):
         return
@@ -664,6 +675,7 @@ def rule_quantum(p: Policy, a: CryptoAsset):
             yield _f(p, "quantum-vulnerable", a,
                      f"{a.display_algorithm} is quantum-vulnerable",
                      f"{a.name}: {s.note}",
+                     _SSH_PLAN if _ssh_key(a) else
                      "Add to the PQC migration plan required by PCI DSS 12.3.3; "
                      "target ML-DSA / SLH-DSA for signatures.",
                      ["NIST-IR-8547", "US-EO-14412", "PCI-DSS-4.0:12.3.3"], default_sev="low")  # fmt: skip
@@ -1474,6 +1486,7 @@ def rule_crypto_library(p: Policy, a: CryptoAsset):
                  f"{a.name} in {where} reached the end of upstream support on {eol} and gets no more public "
                  "security fixes. A distribution package may still get backported fixes under the old version "
                  "number (Ubuntu, Red Hat, Debian): check its support status before treating it as unpatched.",
+                 image_advice.advise(a)["do"] if ex.get("image") else
                  "Move to a supported release: OpenSSL 3.5 is supported until 2030-04-08 and also offers "
                  "post-quantum key exchange.",
                  ["PCI-DSS-4.0:12.3.4", "PCI-DSS-4.0:6.3.3"], default_sev="high")  # fmt: skip
