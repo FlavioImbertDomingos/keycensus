@@ -11,6 +11,7 @@ sources:
     skip_missing: {{ (keycensus_lib_paths == keycensus__common_lib_paths) | to_json }}
 {% if keycensus__images | length > 0 %}
     images: {{ keycensus__images | to_json }}
+    containers: true
 {% endif %}
 {% if keycensus_tls_endpoints | length > 0 %}
   - name: local-tls

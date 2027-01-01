@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The report opens with "What to fix, step by step": findings that repeat are one step, with a line for each
+  place. An old OpenSSL in twenty Docker images is one step with twenty rows: the image, what it carries, the
+  servers it is on and the containers that use it. The summary counts those rows, and `keycensus scan` and
+  `keycensus merge` print the same steps. In `inventory.json` they are `executive.fixes`.
+- Findings on a library in a Docker image name the image, and the findings table shows where each asset is.
+- `crypto-libs` source: `containers: true` records which containers on the host use each image. An old OpenSSL in
+  an image nothing uses is the new rule `crypto-library-unused-image` (low). The Ansible playbook sets it.
+- New rule `ca-bundle-expired-root` (low): an expired public root in a trust store or CA bundle that is someone
+  else's to update. It was `cert-expired` (critical), which is for certificates you use.
+- CA bundles inside any Python package (`grpc`, `stripe`) count as the package's to fix.
+- `key-exportable` no longer fires on an SSH server's host key, which has to be a file.
+
 ## 0.47.0 — 2026-12-31
 
 NIST's new dates, and the algorithms the U.S. agencies say to move first (both published 30 December 2026);

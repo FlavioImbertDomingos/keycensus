@@ -84,6 +84,7 @@ rules:
   rotation-disabled:         {enabled: true, severity: low}
   no-creation-date:          {enabled: true, severity: info}
   cert-expired:              {enabled: true, severity: critical}
+  ca-bundle-expired-root:    {enabled: true, severity: low}   # an expired public root in an OS, product or package CA bundle
   cert-expiring-critical:    {enabled: true, severity: high}
   cert-expiring-soon:        {enabled: true, severity: medium}
   cert-self-signed:          {enabled: true, severity: info}
@@ -127,6 +128,7 @@ rules:
   keystore-weak-protection:  {enabled: true, severity: medium}   # JKS/JCEKS, legacy PKCS#12, default passwords
   ignore-without-reason:     {enabled: false, severity: low}     # code: enable to make keycensus:ignore need a reason
   crypto-library-end-of-support: {enabled: true, severity: high}  # crypto-libs: OpenSSL past upstream support
+  crypto-library-unused-image: {enabled: true, severity: low}   # crypto-libs with containers: true: same, in an image nothing runs
   crypto-library-no-pq-hybrid:   {enabled: true, severity: low}   # crypto-libs: cannot offer X25519MLKEM768
   crypto-library-pq-not-default: {enabled: true, severity: info}  # crypto-libs: only if enabled or built in
   crypto-dependency-unmaintained: {enabled: true, severity: medium} # dependencies: a crypto package no longer developed

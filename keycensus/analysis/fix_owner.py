@@ -52,6 +52,7 @@ _PRODUCT_STORES = [
     (re.compile(r"/botocore/cacert\.pem$", re.I), "botocore"),
     (re.compile(r"/site-packages/[^/]+/.*cacert\.pem$|/dist-packages/[^/]+/.*cacert\.pem$", re.I),
      "the Python package that bundles it"),
+    (re.compile(r"/(site|dist)-packages/.+\.(pem|crt)$", re.I), "the Python package that bundles it"),
     (re.compile(r"/node_modules/.+\.(pem|crt)$", re.I), "the npm package that bundles it"),
     (re.compile(r"/Contents/Resources/.*\.(pem|crt)$", re.I), "the application that bundles it"),
 ]  # fmt: skip

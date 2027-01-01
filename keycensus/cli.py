@@ -237,7 +237,8 @@ def scan(
         eps = f", {m['endpoints']} endpoints" if m["endpoints"] else ""
         ca = f" ({m['ca_certificates']} CA)" if m["ca_certificates"] else ""
         click.echo(f"  {when}  {m['assets']:5} keys/certs{ca}{eps}  {m['title']}")
-    if inv.findings:
+    _echo_fixes(ex["fixes"])
+    if inv.findings and not ex["fixes"]:
         click.echo("")
         for f in inv.findings[:15]:
             click.echo(f"  [{f.severity:8}] {f.asset_name} — {f.title}")
@@ -359,6 +360,21 @@ def scan(
         sys.exit(rc)
 
 
+def _echo_fixes(fixes: list[dict]) -> None:
+    """What to fix, in order: one step per problem, one line per place."""
+    if not fixes:
+        return
+    click.echo("")
+    click.echo("what to fix, in order:")
+    for i, s in enumerate(fixes, 1):
+        click.echo(f"  {i}. [{s['severity']}] {s['title']}")
+        for p in s["places"][:5]:
+            on = f" on {', '.join(p['on'])}" if p["on"] else ""
+            click.echo(f"       {p['name']}{on}")
+        if len(s["places"]) > 5:
+            click.echo(f"       … {len(s['places']) - 5} more in the report")
+
+
 @main.command("merge")
 @click.argument("parts", nargs=-1, required=True, metavar="[NAME=]INVENTORY...")
 @click.option("-o", "--output-dir", default="./merged", show_default=True, help="Where to write the reports.")
@@ -387,8 +403,10 @@ def merge_cmd(parts, output_dir, formats, policy_path, cbom_version):
     click.echo(f"{len(parts)} scan(s), {s['sources']} source(s), {s['assets']} asset(s) -> {out}")
     click.echo("findings: " + ", ".join(f"{k}={v}" for k, v in s["findings_by_severity"].items()))
     click.echo("")
-    for b in inv.executive()["brief"]:
+    ex = inv.executive()
+    for b in ex["brief"]:
         click.echo(f"{b['title']}{'.' if b['id'] == 'now' else ':'} {b['text']}")
+    _echo_fixes(ex["fixes"])
 
 
 @main.command()

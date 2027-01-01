@@ -6,6 +6,7 @@ version can do post-quantum hybrid key exchange (X25519MLKEM768).
       paths: [/usr/lib, /opt/payments/bin]      # files or directories: executables and shared libraries
       image_archives: [/tmp/api.tar]            # `docker image save` output or an OCI image layout tarball
       images: [ghcr.io/acme/api:1.4]            # saved with the local docker CLI first (needs docker)
+      containers: true                          # say which containers use each image (docker ps -a on this host)
       max_file_mb: 256                          # larger files are skipped and counted
 
 A TLS endpoint scan shows what a server negotiates today; this shows what the software could negotiate after
@@ -218,8 +219,13 @@ class CryptoLibsCollector(Collector):
         self.coverage.expect("images", len(archives) + len(images))
         for a in archives:
             out += self._scan_archive(Path(a), image=Path(a).name)
+        users = self._containers(images) if images and self.opt.get("containers") else None
         for ref in images:
-            out += self._scan_image(ref)
+            found = self._scan_image(ref)
+            if users is not None:
+                for a in found:
+                    a.extra.update(image_in_use=bool(users[ref]), containers=users[ref])
+            out += found
         if self.skipped_large:
             log.info("[%s] %d file(s) over max_file_mb were skipped", self.name, self.skipped_large)
         return out
@@ -271,6 +277,34 @@ class CryptoLibsCollector(Collector):
                 self.coverage.gap("images", ref, f"docker image save failed: {why[:200]}", GAP_ERROR)
                 return []
             return self._scan_archive(tar, image=ref)
+
+    def _containers(self, images: list[str]) -> dict[str, list[str]] | None:
+        """The containers on this host made from each image, stopped ones marked; None when docker cannot say."""
+        docker = shutil.which("docker")
+        if not docker:
+            return None
+
+        def run(*args: str) -> str:
+            return subprocess.run([docker, *args], check=True, capture_output=True, text=True, timeout=60).stdout
+
+        try:
+            ids = run("ps", "-aq", "--no-trunc").split()
+            rows = [line.split("\t") for line in
+                    (run("inspect", "--type", "container", "--format",
+                         "{{.Image}}\t{{.Config.Image}}\t{{.Name}}\t{{.State.Running}}", *ids) if ids else "")
+                    .splitlines()]  # fmt: skip
+            image_ids = {ref: run("image", "inspect", "--format", "{{.Id}}", ref).strip() for ref in images}
+        except (OSError, subprocess.SubprocessError) as exc:
+            log.info("[%s] which containers use each image is not known: %s", self.name, exc)
+            return None
+        out: dict[str, list[str]] = {ref: [] for ref in images}
+        for image_id, name, container, running in (r for r in rows if len(r) == 4):
+            # by ID, and by name too: Docker's containerd store gives the container another ID than the image
+            by_id = [ref for ref, i in image_ids.items() if i == image_id]
+            tagged = name if "@" in name or ":" in name.rpartition("/")[2] else f"{name}:latest"
+            for ref in by_id or [ref for ref in images if ref == tagged]:
+                out[ref].append(container.lstrip("/") + ("" if running == "true" else " (stopped)"))
+        return out
 
     def _scan_archive(self, path: Path, image: str) -> list[CryptoAsset]:
         try:

@@ -51,6 +51,10 @@
   .brief { font-size:15px; margin:0 0 10px }
   .brief.lead { font-size:17px } .brief.lead strong { font-size:19px }
   .brief.tone-bad strong { color:var(--bad) } .brief.tone-good strong { color:var(--ok) } .brief.tone-attention strong { color:#8a5a00 }
+  .steps { padding:0; margin:0; list-style:none; counter-reset:step }
+  .steps > li { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:0 0 12px; counter-increment:step }
+  .steps h3 { margin:0 0 6px } .steps h3::before { content:counter(step) ". " }
+  .steps p { margin:0 0 10px } .steps td { overflow-wrap:anywhere }
   .due.past td:first-child { font-weight:600 }
   .num { text-align:right; white-space:nowrap }
   .linker { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 }
@@ -91,6 +95,31 @@
   </p>
   </details>
 </section>
+
+{% if ex.fixes %}
+<section id="fixes">
+<h2>What to fix, step by step</h2>
+<p class="muted">Each step is one job. Findings that repeat are grouped, with a line for every place. Work from the top, then scan again.</p>
+<ol class="steps">
+{% for s in ex.fixes %}
+  <li>
+    <h3><span class="sev {{ s.severity }}">{{ s.severity }}</span> {{ s.title }}</h3>
+    <p>{{ s.do }}</p>
+    {% set images = s.places|rejectattr("in_use", "none")|list %}
+    <div class="scroll"><table>
+      <thead><tr><th>{{ 'Image' if s.images else 'What' }}</th><th>{{ 'Carries' if s.images else 'Where' }}</th><th>Found on</th>{% if images %}<th>Used by</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for p in s.places[:100] %}
+      <tr><td><strong>{{ p.name }}</strong></td><td class="small">{{ p.details|join(', ') or '—' }}</td><td class="small">{{ p.on|join(', ') }}</td>{% if images %}<td class="small">{{ p.containers|join(', ') or ('no container' if p.in_use is sameas false else 'not checked') }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if s.places|length > 100 %}<p class="small muted">{{ s.places|length - 100 }} more in the findings below.</p>{% endif %}
+  </li>
+{% endfor %}
+</ol>
+</section>
+{% endif %}
 
 <div class="explain">
   <strong>What is this?</strong> A census of every cryptographic key, certificate and TLS endpoint keycensus could find,
@@ -229,7 +258,7 @@
     <td><strong>{{ f.title }}</strong><div class="small muted">{{ f.detail }}</div>
         {% if f.exception %}<div class="small">Accepted by {{ f.exception.id }} until {{ f.exception.expires[:10] }} ({{ f.exception.approved_by|join(', ') }}): {{ f.exception.reason }}</div>{% endif %}
         <details><summary class="small">what to do</summary><div class="small">{{ f.remediation }}</div></details></td>
-    <td>{{ f.asset_name }}<div class="small muted"><code>{{ f.asset_id }}</code></div></td>
+    <td>{{ f.asset_name }}{% if locations.get(f.asset_id) %}<div class="small muted" style="overflow-wrap:anywhere">{{ locations[f.asset_id] }}</div>{% endif %}<div class="small muted"><code>{{ f.asset_id }}</code></div></td>
     <td>{{ f.source }}</td>
     <td class="small">{% for c in f.controls %}<span class="pill" title="{{ control_titles[c] }}">{{ c }}</span>{% endfor %}</td>
   </tr>
