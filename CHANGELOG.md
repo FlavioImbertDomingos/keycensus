@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New `keycensus board`: one page for a board or a steering group ([docs/BOARD.md](docs/BOARD.md)). It opens with
+  "We don't know yet" as a number of its own, says what NIST's dates affect, and lists what there is to decide.
+  `board.json` keeps the earlier numbers, so the page shows whether they go down.
+- New `vendors.yml`, a list you keep of the vendors only they can answer for. Each has one person's name and two
+  dates: the day the contract notice is due and the day a replacement would have to start. The earlier one is the
+  deadline, and a vendor that has not answered by then counts as unknown, never as fine.
+- The Docker Compose commands in the steps now say first which line to change. Without that change they update
+  nothing.
+- [COMPLIANCE](docs/COMPLIANCE.md) maps the New York DFS alert of 31 December 2026 to what keycensus gives you.
+
 ## 0.48.0 — 2026-12-31
 
 The report says what to fix, step by step, and an AI assistant can read you the same list.

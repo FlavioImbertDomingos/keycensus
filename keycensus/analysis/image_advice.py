@@ -86,7 +86,9 @@ def _commands(a: CryptoAsset, build: bool) -> list[str]:
         dc = f"docker compose{files}"
         s = shlex.quote(service)
         first = f"{dc} build --pull {s}" if build else f"{dc} pull {s}"
-        out.append(f"cd {shlex.quote(folder)} && {first} && {dc} up -d --no-deps {s}")
+        change = "the FROM line in the Dockerfile" if build else "the image tag in the Compose file"
+        note = f"# after you change {change}; without that, nothing is updated"
+        out.append(f"{note}\ncd {shlex.quote(folder)} && {first} && {dc} up -d --no-deps {s}")
     return out
 
 

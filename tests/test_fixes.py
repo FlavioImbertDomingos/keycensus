@@ -131,6 +131,7 @@ def test_each_image_gets_its_own_advice():
     r = do("site:latest", image_env={"NGINX_VERSION": "1.27.5"}, compose=[web])
     assert "Built on nginx 1.27.5" in r["do"] and "nginx:stable-alpine" in r["do"]
     assert r["commands"] == [
+        "# after you change the FROM line in the Dockerfile; without that, nothing is updated\n"
         "cd '/opt/my sites' && docker compose build --pull web && docker compose up -d --no-deps web"
     ]
     assert "node:24-alpine" in do("api:latest", "/usr/local/bin/node")["do"]

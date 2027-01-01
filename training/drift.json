@@ -3431,7 +3431,7 @@
        "file": "docs/EXAMPLES.md",
        "kind": "doc",
        "section": "## What should I fix first? Ask an AI assistant",
-       "sha": "afc1f91bd7d21db5",
+       "sha": "a8f5a209fa541d6a",
        "upto": "## What does NIST's 2027 date affect?"
       }
      ],
@@ -3445,7 +3445,7 @@
        "file": "docs/EXAMPLES.md",
        "kind": "doc",
        "section": "# Examples: what KeyCensus can do for you",
-       "sha": "34fa69c7084cd8de",
+       "sha": "5dcaadf46bebbb12",
        "upto": "## Is my website ready for post-quantum?"
       }
      ],

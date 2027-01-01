@@ -345,7 +345,7 @@ step with five lines, and each line says what to change for that image.
 far for Docker Compose services, AWS KMS key rotation and cert-manager renewal. keycensus prints them and never
 runs them.
 
-[docs/EXAMPLES.md](docs/EXAMPLES.md) has five questions you can try right away with made-up servers: is my
+[docs/EXAMPLES.md](docs/EXAMPLES.md) has six questions you can try right away with made-up servers: is my
 website ready for post-quantum, what do I fix first, what NIST's 2027 date affects, and more.
 
 ## Outputs and integrations
@@ -366,6 +366,7 @@ website ready for post-quantum, what do I fix first, what NIST's 2027 date affec
 | Webhooks | Slack, Teams | Page-worthy changes, for teams without Prometheus |
 | `keycensus merge` | Teams that scan server by server | One report from several scans' `inventory.json` files, with every asset and finding they have ([docs/DIFF.md](docs/DIFF.md#several-scans-in-one-report)) |
 | `keycensus triage` | Security and application teams | A remediation plan and draft ticket per asset: owner, blast radius, due date, steps ([docs/TRIAGE.md](docs/TRIAGE.md)) |
+| `keycensus board` | Board, steering group | One page: what you don't know yet, what NIST's dates affect, which vendors have not answered and by when to replace them, and what to decide ([docs/BOARD.md](docs/BOARD.md)) |
 | `keycensus pqc-plan` | Security leadership, architects | Applications in post-quantum migration order, by Mosca's X + Y > Z, with the reasons ([docs/PQC-TIMELINE.md](docs/PQC-TIMELINE.md#migration-order)) |
 | `keycensus tickets` | Jira, ServiceNow, GRC tools | One ticket per finding, closed only when a complete scan shows the fix; CSV and OSCAL POA&M exports ([docs/TICKETS.md](docs/TICKETS.md)) |
 | `keycensus mcp` | AI agents | Ten read-only tools over the inventory, the to-do list and triage included, and on request one that writes down a fix for a person to make ([docs/MCP.md](docs/MCP.md)) |

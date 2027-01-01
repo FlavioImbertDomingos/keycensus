@@ -17,7 +17,9 @@ Every item moves through four stages. The roadmap names the stage an item has re
 
 ## Merged, in the next release
 
-Nothing yet.
+| Item | Stage | Acceptance criterion |
+|---|---|---|
+| A page for the board | implemented | One page with "we don't know yet" as its own number, the two dates per vendor and the decisions. Tests cover every vendor status and the trend from one month to the next. |
 
 ## Now: 0.48.0, what to fix, step by step
 

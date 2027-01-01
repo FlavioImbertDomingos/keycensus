@@ -1766,6 +1766,12 @@ keycensus merge web1=out/web1/inventory.json web2=out/web2/inventory.json -o out
 
 It reads each `inventory.json` in full, scans nothing, and applies the policy again, so the combined report has every asset and finding the parts have. Each source is named after its part, such as `web1: files`. Use this rather than reading the CBOMs back: a CBOM is made for exchange and does not hold everything a scan records. Links to applications are not carried over; run `keycensus link` on the result.
 
+### A page for the board (0.49)
+
+`keycensus board -i out/inventory.json --vendors vendors.yml -o out/board` makes one page for people who decide and do not read findings. It opens with "We don't know yet": devices a vendor has not answered for, keys with no algorithm recorded, and connections that could not be tested. Then come the number of keys NIST's 2027 date affects, the decisions to take, and the vendors with the earliest deadline first.
+
+You keep `vendors.yml` yourself: one person's name per vendor, when you asked, the last day to give notice on the contract, and how long a replacement takes. The earlier of those two dates is the deadline. Silence counts as unknown, never as fine. Make the page in the same folder every month, and it shows whether the numbers go down. `docs/BOARD.md` explains each field.
+
 ### Deciding together: the web UI
 
 From 0.44, a `ui:` block adds pages under `/ui/` where people record owners, due dates, risk exceptions and the annual review. Module 17 walks through it.
