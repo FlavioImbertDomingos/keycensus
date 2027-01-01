@@ -1,0 +1,124 @@
+1
+00:00:00,350 --> 00:00:02,784
+This is what changed in KeyCensus 0.49.0.
+
+2
+00:00:02,784 --> 00:00:06,703
+There is a new page for people who decide and don't read findings.
+
+3
+00:00:06,703 --> 00:00:10,799
+And there is a list you keep of the vendors only they can answer for.
+
+4
+00:00:11,799 --> 00:00:17,329
+Some answers can't come from a scan, such as what signs the firmware of a device.
+
+5
+00:00:17,329 --> 00:00:20,265
+So you keep a short file, vendors dot yaml.
+
+6
+00:00:20,265 --> 00:00:24,907
+For each vendor it has one person's name, how many devices you have,
+
+7
+00:00:24,907 --> 00:00:29,208
+the day you asked, the last day to give notice on the contract,
+
+8
+00:00:29,208 --> 00:00:31,461
+and how long a replacement takes.
+
+9
+00:00:31,461 --> 00:00:33,236
+KeyCensus reads this file.
+
+10
+00:00:33,236 --> 00:00:36,923
+It never changes it, and it sends nothing to a vendor.
+
+11
+00:00:37,923 --> 00:00:41,400
+This command makes the page from your scan and that file.
+
+12
+00:00:41,400 --> 00:00:43,718
+These servers and vendors are made up.
+
+13
+00:00:43,718 --> 00:00:45,304
+Each vendor has two dates:
+
+14
+00:00:45,304 --> 00:00:49,391
+the contract notice, and the day a replacement would have to start.
+
+15
+00:00:49,391 --> 00:00:51,343
+The earlier one is the deadline.
+
+16
+00:00:51,343 --> 00:00:56,406
+The first vendor's has already passed, because a replacement takes eighteen months.
+
+17
+00:00:57,406 --> 00:00:58,441
+This is the page.
+
+18
+00:00:58,441 --> 00:01:02,216
+It opens with what you don't know yet, as a number of its own.
+
+19
+00:01:02,216 --> 00:01:05,382
+While that number is large, the others are minimums.
+
+20
+00:01:05,382 --> 00:01:08,000
+Then come the facts, the decisions to take,
+
+21
+00:01:08,000 --> 00:01:10,983
+and the vendors with the earliest deadline first.
+
+22
+00:01:10,983 --> 00:01:14,818
+A vendor that hasn't answered counts as unknown, never as fine.
+
+23
+00:01:14,818 --> 00:01:17,558
+Make the page in the same folder every month,
+
+24
+00:01:17,558 --> 00:01:20,115
+and it shows whether the number goes down.
+
+25
+00:01:21,115 --> 00:01:23,414
+If you haven't asked your vendors yet,
+
+26
+00:01:23,414 --> 00:01:26,561
+the documentation has a short question you can send.
+
+27
+00:01:26,561 --> 00:01:30,978
+Ask for each model and firmware version, and ask what signs the firmware,
+
+28
+00:01:30,978 --> 00:01:33,700
+because a scan of the network can't see that.
+
+29
+00:01:34,700 --> 00:01:36,304
+Start with BOARD dot M D.
+
+30
+00:01:36,304 --> 00:01:40,985
+An AI assistant connected to KeyCensus can give you the same numbers too.
+
+31
+00:01:40,985 --> 00:01:42,781
+That's all for this release.
+
