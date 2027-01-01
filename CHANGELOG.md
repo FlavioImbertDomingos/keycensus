@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New guide for a program manager, [Try KeyCensus, step by step](docs/Try-KeyCensus.pdf): install it, make the example
+  board page, check one website, and list your own vendors.
+
 ## 0.49.0 — 2027-01-01
 
 A page for the board, and the vendors only they can answer for.

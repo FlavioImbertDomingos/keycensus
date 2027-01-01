@@ -602,7 +602,7 @@ holds no key material, and every tool call can be written to the audit log. Deta
 
 | For | Read |
 |---|---|
-| Getting started | [EXAMPLES](docs/EXAMPLES.md) · [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
+| Getting started | [EXAMPLES](docs/EXAMPLES.md) · [Try it in 30 minutes (PDF)](docs/Try-KeyCensus.pdf) · [Training guide (PDF)](docs/KeyCensus-training-guide.pdf) · [INSTALL](docs/INSTALL.md) · [COLLECTORS](docs/COLLECTORS.md) · [CODE-ANALYSIS](docs/CODE-ANALYSIS.md) · [OT and OPC UA](docs/OT.md) · [DOCTOR](docs/DOCTOR.md) · [FAQ](docs/FAQ.md) |
 | Operations | [PERMISSIONS](docs/PERMISSIONS.md) and [deploy/](deploy/README.md) · [WEB-UI](docs/WEB-UI.md) · [AGENT-SERVER](docs/AGENT-SERVER.md) · [SECRETS](docs/SECRETS.md) · [HELM](docs/HELM.md) · [OFFLINE](docs/OFFLINE.md) · [ALERTING](docs/ALERTING.md) · [DIFF](docs/DIFF.md) · [CI](docs/CI.md) |
 | Security and compliance | [COMPLIANCE](docs/COMPLIANCE.md) · [PCI-SCOPE](docs/PCI-SCOPE.md) · [POLICY](docs/POLICY.md) · [PQC-TIMELINE](docs/PQC-TIMELINE.md) · [CHROME-P256](docs/CHROME-P256.md) · [QUALIFICATION](docs/QUALIFICATION.md) · [SECURITY](SECURITY.md) |
 | Ownership and use | [TRIAGE](docs/TRIAGE.md) · [PROPOSALS](docs/PROPOSALS.md) · [LINKING](docs/LINKING.md) · [OBSERVED-USE](docs/OBSERVED-USE.md) · [IDENTITY](docs/IDENTITY.md) |

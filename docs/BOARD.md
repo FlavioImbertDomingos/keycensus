@@ -81,6 +81,11 @@ numbers with its `board_summary` tool ([MCP.md](MCP.md)):
 keycensus mcp -i out/inventory.json --vendors vendors.yml
 ```
 
+## For a program manager
+
+[Try KeyCensus, step by step](Try-KeyCensus.pdf) goes from the installation to a board page with your own vendors, in
+about 30 minutes. `python docs/guide/try_keycensus.py` builds it again after a change.
+
 ## What the page does not say
 
 The numbers are for what was scanned and what you listed. A system in neither is missing from the page, and
